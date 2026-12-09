@@ -15,14 +15,42 @@ import { cn } from "../lib/cn.js";
 /* ------------------------------------------------------------------ Card */
 
 /**
- * Solid content on the page: a card with a hairline. Cards are content,
- * not controls, so they never take the raised material.
+ * How much a card in a set asks to be looked at.
+ *
+ * - `plain`: solid content with a hairline.
+ * - `focus`: the card that waits on the reader. It takes the raised
+ *   texture (face gradient, translucent edge, highlight inside the top edge)
+ *   on shadow level 3, the one surface that came forward; its status still
+ *   shows only as a dot or icon.
+ * - `quiet`: a card that sits back, settled or not yet started: the flat
+ *   face with no hairline.
  */
-export function Card({ className, ...rest }: ComponentPropsWithoutRef<"div">) {
+export type CardEmphasis = "plain" | "focus" | "quiet";
+
+const EMPHASIS: Record<CardEmphasis, string> = {
+  plain: "border border-border bg-card",
+  focus: "material-focus",
+  quiet: "border border-transparent bg-flat-face",
+};
+
+export interface CardProps extends ComponentPropsWithoutRef<"div"> {
+  emphasis?: CardEmphasis;
+}
+
+/**
+ * Solid content on the page: a card with a hairline. Cards are content,
+ * not controls, so they never take the raised material. In a set of cards,
+ * `emphasis` brings the one that waits on the reader forward and lets the
+ * settled ones sit back, without a colored edge, wash or glow.
+ */
+export function Card({ emphasis = "plain", className, ...rest }: CardProps) {
   return (
     <div
+      data-emphasis={emphasis === "plain" ? undefined : emphasis}
       className={cn(
-        "rounded-continuous-3xl border border-border bg-card p-6 text-card-foreground",
+        "rounded-continuous-3xl p-6 text-card-foreground",
+        "transition-[background-color,border-color,box-shadow] duration-(--duration-toggle) ease-out",
+        EMPHASIS[emphasis],
         className,
       )}
       {...rest}

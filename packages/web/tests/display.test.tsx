@@ -41,6 +41,25 @@ describe("display", () => {
     expect(card.className).not.toContain("material");
   });
 
+  it("a card waiting on the reader takes the raised texture; a settled one sits back flat", () => {
+    render(
+      <>
+        <Card data-testid="focus" emphasis="focus" />
+        <Card data-testid="quiet" emphasis="quiet" />
+      </>,
+    );
+    const focus = screen.getByTestId("focus");
+    expect(focus.className).toContain("material-focus");
+    expect(focus.dataset.emphasis).toBe("focus");
+    const quiet = screen.getByTestId("quiet");
+    expect(quiet.className).toContain("bg-flat-face");
+    expect(quiet.className).toContain("border-transparent");
+    expect(quiet.className).not.toContain("material");
+    for (const card of [focus, quiet]) {
+      expect(card.className).not.toMatch(/warning|danger|success|info|primary|ring-/);
+    }
+  });
+
   it("an alert is a status with a dot, its text in ink", () => {
     render(
       <Alert tone="danger">

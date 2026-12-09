@@ -39,13 +39,55 @@ func Divider(c *ui.Context) ui.Element {
 	return ui.Box(c).Height(1).FillWidth().Background(Colors(c).Border)
 }
 
+// Emphasis is how much a card in a set asks to be looked at.
+type Emphasis int
+
+const (
+	// Plain is solid content with a hairline.
+	Plain Emphasis = iota
+	// Focus is the card that waits on the reader: the raised texture (face
+	// gradient, translucent edge, highlight inside the top edge) on shadow
+	// level 3, the one surface that came forward. Its status still shows
+	// only as a dot or icon.
+	Focus
+	// Quiet is a card that sits back, settled or not yet started: the flat
+	// face with no hairline.
+	Quiet
+)
+
+func (e Emphasis) String() string {
+	switch e {
+	case Focus:
+		return "focus"
+	case Quiet:
+		return "quiet"
+	}
+	return "plain"
+}
+
 // Card builds its children on solid content with a hairline: a card on the
 // window. Cards are content, so they never take the raised material.
 func Card(c *ui.Context, build func()) ui.Element {
+	e := ui.Column(c).Padding(24).Gap(8).Radius(Radius3XL)
+	return CardSurface(c, e, Plain).Children(build)
+}
+
+// CardSurface gives e the surface of a card of emphasis em, for a card of
+// your own layout: in a set of cards it brings the one that waits on the
+// reader forward and lets the settled ones sit back, without a colored
+// edge, wash or glow. Every surface has a 1-DIP border, transparent when
+// quiet, so a card keeps its size as its emphasis changes.
+func CardSurface(c *ui.Context, e ui.Element, em Emphasis) ui.Element {
 	p := Colors(c)
-	e := ui.Column(c).Padding(24).Gap(8).Radius(Radius3XL).
-		Background(p.Card).Border(1, p.Border).TextColor(p.CardForeground)
-	return e.Children(build)
+	e.TextColor(p.CardForeground)
+	switch em {
+	case Focus:
+		e.Border(1, p.RaisedEdge).Gradient(p.RaisedFaceFrom, p.RaisedFaceTo, 180).InsetShadow(0, 1, 0, 0, p.RaisedHighlight)
+		return apply(e, p.Shadow3)
+	case Quiet:
+		return e.Background(p.FlatFace).Border(1, ui.Transparent)
+	}
+	return e.Background(p.Card).Border(1, p.Border)
 }
 
 // Avatar is a round picture of a person named name: their initials on a

@@ -423,7 +423,7 @@ Inner radius = outer radius − inset: a {rounded.tile} card with an 8px inset h
 The component tokens are recipes: color pairs, type and shape for the parts every Sunbeam page uses. Hairline and dot entries (`divider`, `text-field-border`, `focus-ring`, `canvas-dot`, `figure-line`, `stage-line`, `stage-edge`, `image-outline`) give the color of a line or dot of that size.
 
 - **Buttons.** `button-primary` is the one yellow action on a screen; everything else is `button-secondary` or a quiet text button. Pressing scales to 0.97 over 150ms.
-- **Cards and popovers.** `card` holds solid content; `popover` floats on shadow level 2.
+- **Cards and popovers.** `card` holds solid content; `popover` floats on shadow level 2. In a set of cards, the one that waits on the reader takes the raised texture (face gradient, translucent edge, top highlight) on shadow level 3, and settled ones sit back on the flat face without a hairline. Attention is never a colored edge bar, a status-colored wash or border, or a glow.
 - **Panels.** A panel is a raised layer with {rounded.tile} corners and an 8px inset, so the 40px pills inside it nest concentrically; its corners curve continuously where the platform can draw them.
 - **Fields.** `text-field` is a solid field with a `text-field-border` hairline and a `focus-ring` on keyboard focus.
 - **Backdrop card.** `backdrop-card` is a motion-blurred natural photograph (on {colors.substrate} until it loads) with one `backdrop-focus` surface, `backdrop-chip` neighbors that may bleed off the edges, and a `backdrop-caption`. Because the photograph does not change with the theme, these components have no dark variant.

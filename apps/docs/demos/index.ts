@@ -14,6 +14,7 @@ import buttonWithIcon from "./button/with-icon";
 import calendarBasic from "./calendar/basic";
 import calendarRange from "./calendar/range";
 import cardBasic from "./card/basic";
+import cardEmphasis from "./card/emphasis";
 import checkboxBasic from "./checkbox/basic";
 import checkboxIndeterminate from "./checkbox/indeterminate";
 import collapsibleBasic from "./collapsible/basic";
@@ -84,6 +85,7 @@ export const demos: Record<string, ComponentType> = {
   "calendar/basic": calendarBasic,
   "calendar/range": calendarRange,
   "card/basic": cardBasic,
+  "card/emphasis": cardEmphasis,
   "checkbox/basic": checkboxBasic,
   "checkbox/indeterminate": checkboxIndeterminate,
   "collapsible/basic": collapsibleBasic,

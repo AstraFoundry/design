@@ -132,6 +132,26 @@ func TestDisplayParts(t *testing.T) {
 	}
 }
 
+// A card's emphasis changes its surface, never its size.
+func TestCardEmphasis(t *testing.T) {
+	sizes := map[Emphasis]ui.Rect{}
+	for _, em := range []Emphasis{Plain, Focus, Quiet} {
+		tt := ui.NewTester(func(c *ui.Context) {
+			Use(c)
+			CardSurface(c, ui.Column(c).Padding(16).Radius(Radius3XL), em).Role(ui.RoleGroup).Label("Branch").
+				Children(func() { ui.Text(c, "Waits on you") })
+		}, 300, 200)
+		info, ok := tt.AccessByRole(ui.RoleGroup, "Branch")
+		if !ok || !tt.HasText("Waits on you") {
+			t.Fatalf("%s: no card", em)
+		}
+		sizes[em] = info.Bounds
+	}
+	if sizes[Focus] != sizes[Plain] || sizes[Quiet] != sizes[Plain] {
+		t.Errorf("card sizes by emphasis: %v", sizes)
+	}
+}
+
 func TestMotionTokensAreGenerated(t *testing.T) {
 	if DurationPopup <= 0 || DurationPopupExit >= DurationPopup {
 		t.Errorf("popup %v, exit %v: want an exit faster than the entrance", DurationPopup, DurationPopupExit)

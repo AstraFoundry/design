@@ -5,6 +5,12 @@ description: "页面上的实心内容：带细线的卡片，从不浮起。"
 
 <Demo name="card/basic" />
 
+## 强调
+
+一组卡片里（比如工作流的各个步骤），`emphasis` 让等读者处理的那一张站到前面，让已经结束的退后。`focus` 用浮起材质的质感：淡淡的上下渐变面、半透明描边、顶边内侧一道高光，落在三级阴影上；`quiet` 是没有细线的平面底色。状态只用圆点或图标表示，绝不用彩色侧边条、底色或外发光。MyGo 里用 `sunbeam.CardSurface(c, e, sunbeam.Focus)`。
+
+<Demo name="card/emphasis" />
+
 ## 引入
 
 ```tsx
