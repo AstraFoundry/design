@@ -152,6 +152,18 @@ func TestCardEmphasis(t *testing.T) {
 	}
 }
 
+func TestKeys(t *testing.T) {
+	tt := ui.NewTester(func(c *ui.Context) {
+		Use(c)
+		Keys(c, "⌘", "1")
+	}, 120, 40)
+	for _, k := range []string{"⌘", "1"} {
+		if !tt.HasText(k) {
+			t.Errorf("no key %q", k)
+		}
+	}
+}
+
 func TestMotionTokensAreGenerated(t *testing.T) {
 	if DurationPopup <= 0 || DurationPopupExit >= DurationPopup {
 		t.Errorf("popup %v, exit %v: want an exit faster than the entrance", DurationPopup, DurationPopupExit)

@@ -164,3 +164,27 @@ func Accordion(c *ui.Context, open *bool, title string, build func()) ui.Element
 	})
 	return acc.Root
 }
+
+// Kbd is one key as it is printed on the keyboard ("⌘", "K", "↵"): a small
+// flat keycap with a hairline under it. Write a shortcut as one Kbd per
+// key, or with Keys.
+func Kbd(c *ui.Context, key string) ui.Element {
+	p := Colors(c)
+	e := ui.Row(c).Height(20).MinWidth(20).PaddingX(4).Radius(5).Center().
+		Background(p.FlatFace).InsetShadow(0, -1, 0, 0, p.Border).TextColor(p.MutedForeground).
+		AccessHidden(true)
+	return e.Children(func() {
+		ui.Text(c, key).SingleLine().FontSize(11).FontWeight(500)
+	})
+}
+
+// Keys is a shortcut, one Kbd per key with a hairline gap between them.
+// Name it with Label where it stands alone; beside a control the control's
+// own name says what it does.
+func Keys(c *ui.Context, keys ...string) ui.Element {
+	return ui.Row(c).Gap(3).AlignItems(ui.Center).Children(func() {
+		for _, k := range keys {
+			Kbd(c.Key(k), k)
+		}
+	})
+}
