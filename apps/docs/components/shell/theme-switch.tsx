@@ -1,7 +1,7 @@
 "use client";
 
 import { IconButton, Tooltip } from "@astrafoundry/design/ui";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { MonitorIcon, MoonIcon, SunIcon } from "@astrafoundry/design/icons";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { UI } from "@/lib/i18n-ui";
@@ -9,7 +9,7 @@ import { useDocsLang } from "../lang";
 
 const ORDER = ["light", "dark", "system"] as const;
 type Choice = (typeof ORDER)[number];
-const ICON = { light: Sun, dark: Moon, system: Monitor } as const;
+const ICON = { light: SunIcon, dark: MoonIcon, system: MonitorIcon } as const;
 
 /**
  * One button that steps through light, dark and system. The icon shows the

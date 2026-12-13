@@ -15,22 +15,24 @@ The package contains no user-facing copy. Every label, title and accessible name
 
 ## Contents
 
-| Path                   | What                                                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tokens/sunbeam.json`  | Token values, the single source for both platforms. `tokens/sunbeam.css`, the skill's token tables, the DESIGN.md front matter and the MyGo package's `tokens_gen.go` are generated from it (`pnpm tokens:build`; tests fail on drift).          |
-| `DESIGN.md`            | Sunbeam in the open DESIGN.md format (published at `/design.md`); see [DESIGN.md](#designmd).                                                                                                                                                    |
-| `skills/sunbeam/`      | `SKILL.md`, the Sunbeam specification as an Agent Skill (published at `/design` and `/design/skill.md`).                                                                                                                                         |
-| `tokens/sunbeam.css`   | `:root` / `.dark` semantic tokens, ink and yellow scales, the always-dark substrate, warm two-layer shadows.                                                                                                                                     |
-| `tokens/theme.css`     | Tailwind v4 `@theme inline` mapping, `@custom-variant dark`, keyframes and utilities; `@source` for the package itself.                                                                                                                          |
-| `tokens/material.css`  | The flat and raised materials: layer toggles, `material-*` utilities and `rounded-continuous-*` corners; see [Materials](#materials).                                                                                                            |
-| `tokens/base.css`      | Document defaults: body colors and font, selection, focus ring, reduced motion.                                                                                                                                                                  |
-| `fonts/cjk.css`        | Font stacks with Chinese (`:lang(zh)`) and Japanese (`:lang(ja)`) fallbacks.                                                                                                                                                                     |
-| `styles.css`           | All of the above, in order.                                                                                                                                                                                                                      |
-| `src/ui`               | Over 60 components on Base UI (forms, overlays, navigation, display; see the [docs site](../../apps/docs)), plus `Container`, `Reveal`, `Brand`, `BrandMark`, `ChatMessage`, `SiteHeaderShell`, `SiteFooterShell`, `LocaleSwitch`, `LocaleList`. |
-| `src/mock`             | `Backdrop`, `BackdropCard`, `FloatingStage`, `AppWindow`, `DesktopWindow`, `MockFrame`, `useStepTimeline`, `useInViewOnce`.                                                                                                                      |
-| `src/beui`             | Vendored beUI. See [`docs/beui.md`](docs/beui.md).                                                                                                                                                                                               |
-| `assets/`              | Backdrop manifest, originals and the image build script.                                                                                                                                                                                         |
-| `../../examples/taste` | A consumer of this package. Add further taste examples beside it; they are not published.                                                                                                                                                        |
+| Path                    | What                                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens/sunbeam.json`   | Token values, the single source for both platforms. `tokens/sunbeam.css`, the skill's token tables, the DESIGN.md front matter and the MyGo package's `tokens_gen.go` are generated from it (`pnpm tokens:build`; tests fail on drift).                                                                                          |
+| `DESIGN.md`             | Sunbeam in the open DESIGN.md format (published at `/design.md`); see [DESIGN.md](#designmd).                                                                                                                                                                                                                                    |
+| `skills/sunbeam/`       | `SKILL.md`, the Sunbeam specification as an Agent Skill (published at `/design` and `/design/skill.md`).                                                                                                                                                                                                                         |
+| `skills/sunbeam-icons/` | `SKILL.md`, the icon skill: using the icons, their rules, and drawing a missing one.                                                                                                                                                                                                                                             |
+| `tokens/sunbeam.css`    | `:root` / `.dark` semantic tokens, ink and yellow scales, the always-dark substrate, warm two-layer shadows.                                                                                                                                                                                                                     |
+| `tokens/theme.css`      | Tailwind v4 `@theme inline` mapping, `@custom-variant dark`, keyframes and utilities; `@source` for the package itself.                                                                                                                                                                                                          |
+| `tokens/material.css`   | The flat and raised materials: layer toggles, `material-*` utilities and `rounded-continuous-*` corners; see [Materials](#materials).                                                                                                                                                                                            |
+| `tokens/base.css`       | Document defaults: body colors and font, selection, focus ring, reduced motion.                                                                                                                                                                                                                                                  |
+| `fonts/cjk.css`         | Font stacks with Chinese (`:lang(zh)`) and Japanese (`:lang(ja)`) fallbacks.                                                                                                                                                                                                                                                     |
+| `styles.css`            | All of the above, in order.                                                                                                                                                                                                                                                                                                      |
+| `src/ui`                | Over 60 components on Base UI (forms, overlays, navigation, display; see the [docs site](../../apps/docs)), plus `Container`, `Reveal`, `Brand`, `BrandMark`, `ChatMessage`, `SiteHeaderShell`, `SiteFooterShell`, `LocaleSwitch`, `LocaleList`.                                                                                 |
+| `icons/`                | Icon sources (`icons/src/*.mjs`), the compiler and linter (`icons/lib`), and the generated `icons/svg/*.svg` and `icons/manifest.json`. The React components (`src/icons`, exported as `@astrafoundry/design/icons`) and MyGo's `icons_gen.go` are generated too (`pnpm icons:build`; tests fail on drift). See [Icons](#icons). |
+| `src/mock`              | `Backdrop`, `BackdropCard`, `FloatingStage`, `AppWindow`, `DesktopWindow`, `MockFrame`, `useStepTimeline`, `useInViewOnce`.                                                                                                                                                                                                      |
+| `src/beui`              | Vendored beUI. See [`docs/beui.md`](docs/beui.md).                                                                                                                                                                                                                                                                               |
+| `assets/`               | Backdrop manifest, originals and the image build script.                                                                                                                                                                                                                                                                         |
+| `../../examples/taste`  | A consumer of this package. Add further taste examples beside it; they are not published.                                                                                                                                                                                                                                        |
 
 ## Use in a Next.js site
 
@@ -206,6 +208,19 @@ const [ref, inView] = useInViewOnce<HTMLDivElement>(0.4);
 </div>;
 ```
 
+## Icons
+
+```tsx
+import { FolderIcon, SearchIcon } from "@astrafoundry/design/icons";
+
+<Button variant="secondary">
+  <FolderIcon aria-hidden />
+  Open
+</Button>;
+```
+
+The icons are two-tone solid: the low tone (36% of the text color) for the back or container, the opaque high tone for the subject, with a band of background cut where parts overlap. Each component takes `size` (24 by default; button and menu CSS sets it inside them) and `title`. `@astrafoundry/design/icons/catalog` lists every icon with its names and tags; static SVGs are at `@astrafoundry/design/icons/svg/<name>.svg`. To add one, follow `skills/sunbeam-icons/SKILL.md`: write its parts in `icons/src/<name>.mjs`, check it with `pnpm icons:sheet <name>`, then `pnpm icons:build`.
+
 ## Agent skill
 
 `skills/sunbeam/SKILL.md` is the Sunbeam specification for people and coding agents: principles, tokens, type, materials, backdrop cards, feature tiles, 3D demonstration figures, motion, copy and a review checklist. Its token tables are generated; edit the prose, then run `pnpm tokens:build`. Install it with the skills CLI (`npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/skills/sunbeam`), download it from `https://astrafoundry.si/design/skill.md`, or read `skills/sunbeam/SKILL.md` from the installed package.
@@ -251,6 +266,8 @@ pnpm typecheck
 pnpm lint
 pnpm test          # token, skill, DESIGN.md and Go drift check + vitest
 pnpm tokens:build  # regenerate tokens/sunbeam.css, the skill's token tables, DESIGN.md and ../mygo/sunbeam/tokens_gen.go
+pnpm icons:build   # compile icons/src to icons/svg, icons/manifest.json, src/icons and ../mygo/sunbeam/icons_gen.go
+pnpm icons:sheet <names>  # a contact sheet PNG and its findings, to look at while drawing
 pnpm assets:build <outDir>
 pnpm check
 make login         # npm login for the @astrafoundry scope

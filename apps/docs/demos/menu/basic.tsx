@@ -14,24 +14,30 @@ import {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from "@astrafoundry/design/ui";
-import { ChevronDown, Copy, Pencil, Share, Trash2 } from "lucide-react";
+import {
+  ChevronDownIcon,
+  CopyIcon,
+  PencilIcon,
+  ShareIcon,
+  TrashIcon,
+} from "@astrafoundry/design/icons";
 
 export default function MenuBasic() {
   return (
     <Menu>
       <MenuTrigger render={<Button variant="secondary" />}>
-        Actions <ChevronDown aria-hidden className="size-4" />
+        Actions <ChevronDownIcon aria-hidden className="size-4" />
       </MenuTrigger>
       <MenuPopup>
         <MenuItem shortcut="⌘R">
-          <Pencil aria-hidden /> Rename
+          <PencilIcon aria-hidden /> Rename
         </MenuItem>
         <MenuItem shortcut="⌘D">
-          <Copy aria-hidden /> Duplicate
+          <CopyIcon aria-hidden /> Duplicate
         </MenuItem>
         <MenuSubmenu>
           <MenuSubmenuTrigger>
-            <Share aria-hidden /> Share
+            <ShareIcon aria-hidden /> Share
           </MenuSubmenuTrigger>
           <MenuSubmenuPopup>
             <MenuItem>Copy link</MenuItem>
@@ -46,7 +52,7 @@ export default function MenuBasic() {
         </MenuGroup>
         <MenuSeparator />
         <MenuItem>
-          <Trash2 aria-hidden /> Move to trash
+          <TrashIcon aria-hidden /> Move to trash
         </MenuItem>
       </MenuPopup>
     </Menu>

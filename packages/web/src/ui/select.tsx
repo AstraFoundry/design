@@ -3,7 +3,7 @@
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon, XIcon } from "../icons/index.js";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
@@ -53,7 +53,7 @@ export function SelectTrigger({
     >
       {children}
       <BaseSelect.Icon className="flex text-muted-foreground">
-        <ChevronsUpDown aria-hidden className="size-4" />
+        <ChevronsUpDownIcon aria-hidden className="size-4" />
       </BaseSelect.Icon>
     </BaseSelect.Trigger>
   );
@@ -129,7 +129,7 @@ export function SelectItem({ className, children, ...rest }: SelectItemProps) {
     <BaseSelect.Item className={cn(itemClasses, "pr-8", className as string)} {...rest}>
       <BaseSelect.ItemText className="truncate">{children}</BaseSelect.ItemText>
       <BaseSelect.ItemIndicator className="absolute right-2.5 flex">
-        <Check aria-hidden className="text-foreground!" />
+        <CheckIcon aria-hidden className="text-foreground!" />
       </BaseSelect.ItemIndicator>
     </BaseSelect.Item>
   );
@@ -203,7 +203,7 @@ export function ComboboxInput({
           aria-label={clearLabel}
           className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-flat-face-hover hover:text-foreground"
         >
-          <X aria-hidden className="size-3.5" />
+          <XIcon aria-hidden className="size-3.5" />
         </BaseCombobox.Clear>
       ) : null}
       {triggerLabel ? (
@@ -211,7 +211,7 @@ export function ComboboxInput({
           aria-label={triggerLabel}
           className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-flat-face-hover hover:text-foreground"
         >
-          <ChevronsUpDown aria-hidden className="size-4" />
+          <ChevronsUpDownIcon aria-hidden className="size-4" />
         </BaseCombobox.Trigger>
       ) : null}
     </BaseCombobox.InputGroup>
@@ -289,7 +289,7 @@ export function ComboboxItem({
     <BaseCombobox.Item className={cn(itemClasses, "pr-8", className as string)} {...rest}>
       {children}
       <BaseCombobox.ItemIndicator className="absolute right-2.5 flex">
-        <Check aria-hidden className="text-foreground!" />
+        <CheckIcon aria-hidden className="text-foreground!" />
       </BaseCombobox.ItemIndicator>
     </BaseCombobox.Item>
   );

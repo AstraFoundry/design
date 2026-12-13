@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { MenuIcon, XIcon } from "../icons/index.js";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
@@ -72,9 +72,9 @@ export function SiteHeaderShell({
               className="grid size-9 place-items-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
             >
               {menuOpen ? (
-                <X className="size-5" aria-hidden="true" />
+                <XIcon className="size-5" aria-hidden="true" />
               ) : (
-                <Menu className="size-5" aria-hidden="true" />
+                <MenuIcon className="size-5" aria-hidden="true" />
               )}
             </button>
           ) : null}

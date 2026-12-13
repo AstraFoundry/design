@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { CheckIcon, XIcon } from "@astrafoundry/design/icons";
 import type { ReactNode } from "react";
 
 export interface DoDontProps {
@@ -32,9 +32,9 @@ export function DoDont({
           className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${ok ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`}
         >
           {ok ? (
-            <Check aria-hidden className="size-3" />
+            <CheckIcon aria-hidden className="size-3" />
           ) : (
-            <X aria-hidden className="size-3" />
+            <XIcon aria-hidden className="size-3" />
           )}
         </span>
         <div>

@@ -1,0 +1,59 @@
+---
+title: "Icons"
+description: "Two-tone solid: the low tone is the ground, the high tone the subject, and gaps keep the parts apart."
+---
+
+<Demo name="foundations/icons-in-use" height={300} />
+
+Sunbeam's icons are solid, in the current text color only: the **low tone** (36%) for the back, the container or the field, the **high tone** (100%) for the subject, the thing you act on. Where one part lies over another, a band of background is cut around it, so the parts read apart at 16px without outlines. Symbols such as the check, arrows and plus are single lines in the high tone.
+
+```tsx
+import { FolderIcon, SearchIcon } from "@astrafoundry/design/icons";
+
+<IconButton label="Search">
+  <SearchIcon aria-hidden />
+</IconButton>;
+```
+
+MyGo draws the same shapes: `ui.Icon(c, sunbeam.IconFolder)`. Static SVGs are at `@astrafoundry/design/icons/svg/<name>.svg`; `icons/manifest.json` lists every icon with its Chinese name and search words.
+
+## Every icon
+
+<Demo name="foundations/icons" height={560} />
+
+## Rules
+
+1. **Low is the ground, high is the subject.** Exactly one idea per icon is high. An object never has only the low tone: it reads as disabled.
+2. **Gaps, not outlines.** A later part cuts a 0.85 gap into the parts it covers; small details inside a part (a keyhole, today's square) sit on it with no gap.
+3. **Knock out, never paint on.** A detail on a part is cut through to the background or is a part in the other tone, never a third color.
+4. **Round only.** Round caps and joins, rounded corners.
+5. **Literal, few metaphors.** One object, at most one thing happening to it (an arrow into a tray, a plus on a folder).
+6. **Even mass.** Circles reach a radius of 9 and squares 19.5, so they look the same size; the mass centers on 12, 12.
+
+## Size and color
+
+| Size | Where                                                  |
+| ---- | ------------------------------------------------------ |
+| 14   | symbols in compact controls: steppers, a toast's close |
+| 16   | dense rows, menus, inputs                              |
+| 18   | medium buttons                                         |
+| 20   | large buttons, navigation                              |
+| 24+  | illustration only                                      |
+
+Icons take the text color: `foreground` for content, `muted-foreground` for chrome. A status icon (`info`, `warning`, `circle-check`, `circle-x`) may take its status color. Never yellow. The row, segment or button around an icon shows its state; the icon itself never changes: there are no filled and outlined variants. It follows its text color, and on an ink fill turns with the text.
+
+<DoDont
+  do="When an icon is missing, draw it with the sunbeam-icons skill and check it beside the set."
+  dont="Borrow one from Lucide or another set, or give an icon a stroke width or a second color."
+/>
+
+## Drawing a new icon
+
+An icon's source is a list of parts in `packages/web/icons/src/<name>.mjs`: `body` (a closed shape, filled and grown by 0.75), `stroke` (a line 2 or 2.5 wide), `hole` and `mark` (cut-outs). The compiler merges them into two outlines that overlap nowhere, so React, MyGo and static SVG draw them identically.
+
+```sh
+pnpm icons:sheet lock,folder   # draw the contact sheet and its findings
+pnpm icons:build               # write the SVG, React, MyGo and manifest outputs
+```
+
+The sheet shows each icon large on its grid and keylines, then at 24, 20, 18 and 16 in light, dark and on an ink surface. The linter finds parts past the inset, slivers thinner than 1.4, specks, objects with only the low tone and widths off the scale. The full workflow and the part grammar are in `packages/web/skills/sunbeam-icons/SKILL.md`.

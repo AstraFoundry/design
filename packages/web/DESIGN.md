@@ -432,6 +432,7 @@ The component tokens are recipes: color pairs, type and shape for the parts ever
 - **Choices.** Checked, on and chosen are ink ({colors.foreground}), never yellow. A switch is a recessed track with a raised knob that fills with ink when on; a checkbox fills with ink and draws its mark; a slider fills its track with ink. Sets of choices (segmented controls, toggle groups, segmented tabs) are equal-width segments in a well.
 - **Floating layers.** Popovers, menus, selects, dialogs, drawers and toasts are raised layers, and so is every control inside them. A text field in a raised layer is recessed rather than solid. Tooltips are small ink labels with no material.
 - **Status.** Alerts, badges and toasts show status as a dot or icon in {colors.success}, {colors.danger} or {colors.info}; their text stays ink. Badges are never yellow.
+- **Icons.** Icons are two-tone solid on a 24 grid, in the text color: a low tone at 36% for the back, container or field, the opaque high tone for the subject, and a 0.85 band of background cut where one part lies over another. Symbols (check, chevrons, arrows) are single round lines. 14px for symbols in compact controls, 16 in dense rows, 18 and 20 in buttons and navigation. State never changes the icon: the control around it shows the state, and the icon follows its text color. The set is `@astrafoundry/design/icons`; a missing icon is drawn in it with the `sunbeam-icons` skill, never borrowed from another set.
 
 ## Motion
 
@@ -448,4 +449,5 @@ Four curves: ease-out `cubic-bezier(.22, 1, .36, 1)` for anything entering or mo
 - Do spend yellow on the one primary action or result; don't use it for badges, borders, icons and links at once.
 - Do play a scene once when it is seen and rest on the result; don't loop, bounce or pulse forever.
 - Do show a real object as shaded solids with one part lit; don't draw a wireframe, or a glossy render with labels and arrows.
+- Do draw a missing icon in the two-tone set; don't mix in an outline icon from another set or give an icon a second color.
 - Do keep WCAG AA contrast (4.5:1) for text; don't set status colors as running text.

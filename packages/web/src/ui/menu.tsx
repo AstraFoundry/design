@@ -3,7 +3,7 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { Check, ChevronRight } from "lucide-react";
+import { CheckIcon, ChevronRightIcon } from "../icons/index.js";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
@@ -118,7 +118,7 @@ export function MenuCheckboxItem({
       {...rest}
     >
       <BaseMenu.CheckboxItemIndicator className={indicator}>
-        <Check aria-hidden className="text-foreground!" />
+        <CheckIcon aria-hidden className="text-foreground!" />
       </BaseMenu.CheckboxItemIndicator>
       {children}
     </BaseMenu.CheckboxItem>
@@ -183,7 +183,7 @@ export function MenuSubmenuTrigger({
       {...rest}
     >
       {children}
-      <ChevronRight aria-hidden className="ml-auto" />
+      <ChevronRightIcon aria-hidden className="ml-auto" />
     </BaseMenu.SubmenuTrigger>
   );
 }

@@ -29,7 +29,6 @@
     "@base-ui/react": "^1.9.0",
     "fumadocs-core": "16.19.4",
     "fumadocs-mdx": "15.6.3",
-    "lucide-react": "^1.66.0",
     "motion": "^13.5.1",
     "next": "16.4.6",
     "next-themes": "^0.4.6",

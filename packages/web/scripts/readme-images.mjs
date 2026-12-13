@@ -13,23 +13,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "@tailwindcss/node";
-import {
-  Bot,
-  Clock,
-  Contrast,
-  Download,
-  Folder,
-  Image as ImageIcon,
-  Inbox,
-  Maximize,
-  Megaphone,
-  MessageCircle,
-  Scan,
-  Search,
-  Share,
-  Users,
-  Workflow,
-} from "lucide-react";
 import { createElement as h, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -38,11 +21,27 @@ const outDir = path.resolve(process.argv[2] ?? path.join(root, "../../docs/image
 const { Button, IconButton, Panel, Segmented } = await import(
   pathToFileURL(path.join(root, "dist/ui/index.js")).href
 );
+const {
+  BotIcon: Bot,
+  ChatIcon: MessageCircle,
+  ClockIcon: Clock,
+  ContrastIcon: Contrast,
+  DownloadIcon: Download,
+  FolderIcon: Folder,
+  ImageIcon,
+  InboxIcon: Inbox,
+  MaximizeIcon: Maximize,
+  MegaphoneIcon: Megaphone,
+  ScanIcon: Scan,
+  SearchIcon: Search,
+  ShareIcon: Share,
+  UsersIcon: Users,
+  WorkflowIcon: Workflow,
+} = await import(pathToFileURL(path.join(root, "dist/icons/index.js")).href);
 
 const photo = (id) => pathToFileURL(path.join(root, "assets/source", `${id}.jpg`)).href;
 const noop = () => {};
-const icon = (Icon, size = 16) =>
-  h(Icon, { size, strokeWidth: 1.75, "aria-hidden": true });
+const icon = (Icon, size = 16) => h(Icon, { size, "aria-hidden": true });
 
 // ---------------------------------------------------------------------------
 // Scenes
@@ -89,7 +88,7 @@ function AppWindow() {
       h(
         "span",
         { className: "flex items-center gap-2 text-sm text-muted-foreground" },
-        icon(Folder, 15),
+        icon(Folder, 16),
         "Campaigns",
         h("span", { className: "text-faint" }, "/"),
         h("span", { className: "text-foreground" }, "Nurture campaign"),
@@ -111,7 +110,7 @@ function AppWindow() {
             className:
               "mb-2 flex h-9 items-center gap-2 rounded-full bg-flat-face px-3 text-muted-foreground",
           },
-          icon(Search, 15),
+          icon(Search, 16),
           "Search",
         ),
         nav.map(([Icon, label, current]) =>
@@ -161,7 +160,7 @@ function AppWindow() {
               h(
                 "div",
                 { className: "flex items-center gap-1.5 text-xs text-muted-foreground" },
-                label === "Last updated" ? icon(Clock, 12) : null,
+                label === "Last updated" ? icon(Clock, 14) : null,
                 label,
               ),
               h("div", { className: "mt-1 text-sm font-medium tabular-nums" }, value),

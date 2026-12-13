@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "../icons/index.js";
 import { useState, type ComponentProps } from "react";
 import { DayPicker, type DayPickerProps, type Locale } from "react-day-picker";
 import { cn } from "../lib/cn.js";
@@ -60,9 +60,9 @@ export function Calendar({ className, classNames, ...rest }: CalendarProps) {
       components={{
         Chevron: ({ orientation }) =>
           orientation === "left" ? (
-            <ChevronLeft aria-hidden className="size-4" />
+            <ChevronLeftIcon aria-hidden className="size-4" />
           ) : (
-            <ChevronRight aria-hidden className="size-4" />
+            <ChevronRightIcon aria-hidden className="size-4" />
           ),
       }}
       {...(rest as ComponentProps<typeof DayPicker>)}
@@ -122,7 +122,7 @@ export function DatePicker({
           className,
         )}
       >
-        <CalendarDays aria-hidden className="size-4 text-muted-foreground" />
+        <CalendarIcon aria-hidden className="size-4 text-muted-foreground" />
         <span className={cn("truncate", !day && "text-muted-foreground")}>
           {day ? format(day) : placeholder}
         </span>

@@ -29,6 +29,8 @@ import fieldBasic from "./field/basic";
 import fieldInvalid from "./field/invalid";
 import formBasic from "./form/basic";
 import foundationsBackdrop from "./foundations/backdrop";
+import foundationsIcons from "./foundations/icons";
+import foundationsIconsInUse from "./foundations/icons-in-use";
 import foundationsMaterials from "./foundations/materials";
 import foundationsMotion from "./foundations/motion";
 import inputGroupBasic from "./input-group/basic";
@@ -100,6 +102,8 @@ export const demos: Record<string, ComponentType> = {
   "field/invalid": fieldInvalid,
   "form/basic": formBasic,
   "foundations/backdrop": foundationsBackdrop,
+  "foundations/icons": foundationsIcons,
+  "foundations/icons-in-use": foundationsIconsInUse,
   "foundations/materials": foundationsMaterials,
   "foundations/motion": foundationsMotion,
   "input-group/basic": inputGroupBasic,

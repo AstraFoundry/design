@@ -1,14 +1,14 @@
 "use client";
 
 import { Button, Input, InputGroup, InputGroupAddon } from "@astrafoundry/design/ui";
-import { Search } from "lucide-react";
+import { SearchIcon } from "@astrafoundry/design/icons";
 
 export default function InputGroupBasic() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <InputGroup>
         <InputGroupAddon>
-          <Search aria-hidden />
+          <SearchIcon aria-hidden />
         </InputGroupAddon>
         <Input aria-label="Search" placeholder="Search projects" />
       </InputGroup>

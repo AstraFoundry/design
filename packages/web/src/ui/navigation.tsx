@@ -5,7 +5,7 @@ import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "../icons/index.js";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import {
@@ -152,7 +152,7 @@ export function AccordionTrigger({
         {...rest}
       >
         {children}
-        <ChevronDown
+        <ChevronDownIcon
           aria-hidden
           className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-collapse) ease-in-out group-data-panel-open:rotate-180"
         />
@@ -410,7 +410,7 @@ export function Pagination({
   return (
     <nav aria-label={labels.nav} className={className} {...rest}>
       <ul className="flex items-center gap-1">
-        <li>{step(page - 1, labels.previous, <ChevronLeft aria-hidden />)}</li>
+        <li>{step(page - 1, labels.previous, <ChevronLeftIcon aria-hidden />)}</li>
         {pages.map((p, index) => (
           <li key={p === "gap" ? `gap-${index}` : p}>
             {p === "gap" ? (
@@ -435,7 +435,7 @@ export function Pagination({
             )}
           </li>
         ))}
-        <li>{step(page + 1, labels.next, <ChevronRight aria-hidden />)}</li>
+        <li>{step(page + 1, labels.next, <ChevronRightIcon aria-hidden />)}</li>
       </ul>
     </nav>
   );
@@ -499,7 +499,7 @@ export function NavigationMenuTrigger({
     >
       {children}
       <BaseNavigationMenu.Icon className="flex transition-transform duration-(--duration-popup) data-popup-open:rotate-180">
-        <ChevronDown aria-hidden className="size-3.5" />
+        <ChevronDownIcon aria-hidden className="size-3.5" />
       </BaseNavigationMenu.Icon>
     </BaseNavigationMenu.Trigger>
   );

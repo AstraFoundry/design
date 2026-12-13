@@ -1,19 +1,23 @@
 "use client";
 
 import { ToggleGroup, ToggleGroupItem } from "@astrafoundry/design/ui";
-import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
+import {
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+} from "@astrafoundry/design/icons";
 
 export default function ToggleGroupBasic() {
   return (
     <ToggleGroup aria-label="Text alignment" defaultValue={["left"]}>
       <ToggleGroupItem value="left" aria-label="Align left">
-        <AlignLeft aria-hidden />
+        <AlignLeftIcon aria-hidden />
       </ToggleGroupItem>
       <ToggleGroupItem value="center" aria-label="Align center">
-        <AlignCenter aria-hidden />
+        <AlignCenterIcon aria-hidden />
       </ToggleGroupItem>
       <ToggleGroupItem value="right" aria-label="Align right">
-        <AlignRight aria-hidden />
+        <AlignRightIcon aria-hidden />
       </ToggleGroupItem>
     </ToggleGroup>
   );

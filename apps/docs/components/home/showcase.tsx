@@ -39,13 +39,13 @@ import {
   TooltipProvider,
 } from "@astrafoundry/design/ui";
 import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Camera,
-  Download,
-  MoreHorizontal,
-} from "lucide-react";
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+  CameraIcon,
+  DownloadIcon,
+  MoreIcon,
+} from "@astrafoundry/design/icons";
 import { useState } from "react";
 import type { DocsLang } from "../lang";
 
@@ -145,11 +145,11 @@ export function Showcase({ lang }: { lang: DocsLang }) {
           />
           <div className="flex gap-2">
             <Button className="flex-1">
-              <Camera aria-hidden className="size-4" /> {t.capture}
+              <CameraIcon aria-hidden className="size-4" /> {t.capture}
             </Button>
             <Tooltip content={t.download}>
               <IconButton label={t.download}>
-                <Download aria-hidden />
+                <DownloadIcon aria-hidden />
               </IconButton>
             </Tooltip>
           </div>
@@ -215,7 +215,7 @@ export function Showcase({ lang }: { lang: DocsLang }) {
               />
               <Menu>
                 <MenuTrigger render={<IconButton label={t.more} variant="ghost" />}>
-                  <MoreHorizontal aria-hidden />
+                  <MoreIcon aria-hidden />
                 </MenuTrigger>
                 <MenuPopup align="end">
                   <MenuItem shortcut="⌘R">{t.rename}</MenuItem>
@@ -236,13 +236,13 @@ export function Showcase({ lang }: { lang: DocsLang }) {
             <Slider aria-label={t.volume} defaultValue={40} className="max-w-48" />
             <ToggleGroup aria-label={t.align} defaultValue={["left"]}>
               <ToggleGroupItem value="left" aria-label={t.left}>
-                <AlignLeft aria-hidden />
+                <AlignLeftIcon aria-hidden />
               </ToggleGroupItem>
               <ToggleGroupItem value="center" aria-label={t.center}>
-                <AlignCenter aria-hidden />
+                <AlignCenterIcon aria-hidden />
               </ToggleGroupItem>
               <ToggleGroupItem value="right" aria-label={t.right}>
-                <AlignRight aria-hidden />
+                <AlignRightIcon aria-hidden />
               </ToggleGroupItem>
             </ToggleGroup>
             <Select items={regions} defaultValue="fra">

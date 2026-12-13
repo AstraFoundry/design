@@ -2,7 +2,7 @@
 
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { Search } from "lucide-react";
+import { SearchIcon } from "../icons/index.js";
 import { useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
@@ -69,7 +69,10 @@ export function Command<Item>({
               {...rest}
             >
               <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border px-4">
-                <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <SearchIcon
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
                 <BaseAutocomplete.Input
                   ref={inputRef}
                   aria-label={label}

@@ -10,13 +10,13 @@ import {
   Button,
   DialogFooter,
 } from "@astrafoundry/design/ui";
-import { Trash2 } from "lucide-react";
+import { TrashIcon } from "@astrafoundry/design/icons";
 
 export default function AlertDialogBasic() {
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant="secondary" />}>
-        <Trash2 aria-hidden className="size-4" /> Delete project
+        <TrashIcon aria-hidden className="size-4" /> Delete project
       </AlertDialogTrigger>
       <AlertDialogPopup>
         <AlertDialogTitle>Delete “Atlas” for everyone?</AlertDialogTitle>
@@ -26,7 +26,7 @@ export default function AlertDialogBasic() {
         <DialogFooter>
           <AlertDialogClose render={<Button variant="ghost" />}>Keep it</AlertDialogClose>
           <AlertDialogClose render={<Button variant="secondary" />}>
-            <Trash2 aria-hidden className="size-4" /> Delete
+            <TrashIcon aria-hidden className="size-4" /> Delete
           </AlertDialogClose>
         </DialogFooter>
       </AlertDialogPopup>

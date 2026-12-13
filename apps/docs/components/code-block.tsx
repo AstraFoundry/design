@@ -1,7 +1,7 @@
 "use client";
 
 import { IconButton, ScrollArea, Tooltip } from "@astrafoundry/design/ui";
-import { Check, Copy, WrapText } from "lucide-react";
+import { CheckIcon, CopyIcon, WrapTextIcon } from "@astrafoundry/design/icons";
 import { useRef, useState, type ComponentProps } from "react";
 import { UI } from "@/lib/i18n-ui";
 import { useDocsLang } from "./lang";
@@ -45,7 +45,7 @@ export function CodeActions({
           className="aria-pressed:bg-flat-face-pressed aria-pressed:text-foreground"
           onClick={() => onWrapChange(!wrap)}
         >
-          <WrapText aria-hidden />
+          <WrapTextIcon aria-hidden />
         </IconButton>
       </Tooltip>
       <Tooltip content={copied ? t.copied : t.copy}>
@@ -59,7 +59,7 @@ export function CodeActions({
             setTimeout(() => setCopied(false), 1200);
           }}
         >
-          {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+          {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
         </IconButton>
       </Tooltip>
     </div>

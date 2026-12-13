@@ -20,6 +20,8 @@
     "dist",
     "src",
     "tokens",
+    "icons/svg",
+    "icons/manifest.json",
     "fonts",
     "styles.css",
     "assets/backdrops.json",
@@ -49,6 +51,16 @@
       "types": "./src/mock/index.ts",
       "import": "./src/mock/index.ts"
     },
+    "./icons": {
+      "types": "./src/icons/index.ts",
+      "import": "./src/icons/index.ts"
+    },
+    "./icons/catalog": {
+      "types": "./src/icons/catalog.ts",
+      "import": "./src/icons/catalog.ts"
+    },
+    "./icons/svg/*": "./icons/svg/*",
+    "./icons/manifest.json": "./icons/manifest.json",
     "./beui/agents/agent-activity": {
       "types": "./src/beui/components/agents/agent-activity/index.tsx",
       "import": "./src/beui/components/agents/agent-activity/index.tsx"
@@ -97,6 +109,16 @@
         "types": "./dist/mock/index.d.ts",
         "import": "./dist/mock/index.js"
       },
+      "./icons": {
+        "types": "./dist/icons/index.d.ts",
+        "import": "./dist/icons/index.js"
+      },
+      "./icons/catalog": {
+        "types": "./dist/icons/catalog.d.ts",
+        "import": "./dist/icons/catalog.js"
+      },
+      "./icons/svg/*": "./icons/svg/*",
+      "./icons/manifest.json": "./icons/manifest.json",
       "./beui/agents/agent-activity": {
         "types": "./dist/beui/components/agents/agent-activity/index.d.ts",
         "import": "./dist/beui/components/agents/agent-activity/index.js"
@@ -131,8 +153,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter taste-example typecheck",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build",
     "lint": "eslint . --max-warnings=0",
-    "test": "node scripts/tokens.mjs --check && vitest run",
+    "test": "node scripts/tokens.mjs --check && node scripts/icons.mjs --check && vitest run",
     "tokens:build": "node scripts/tokens.mjs",
+    "icons:build": "node scripts/icons.mjs",
+    "icons:sheet": "node scripts/icons.mjs sheet",
     "assets:build": "node scripts/build-backdrops.mjs --update-data"
   },
   "dependencies": {
@@ -174,6 +198,7 @@
     "@types/node": "^24.10.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "clipper-lib": "6.4.2",
     "cssnano": "^7.1.9",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",

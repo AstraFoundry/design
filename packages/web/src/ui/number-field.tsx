@@ -2,7 +2,7 @@
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
-import { Minus, Plus } from "lucide-react";
+import { MinusIcon, PlusIcon } from "../icons/index.js";
 import type { ComponentProps } from "react";
 import { cn } from "../lib/cn.js";
 import { fieldClasses } from "./styles.js";
@@ -50,7 +50,7 @@ export function NumberField({
         )}
       >
         <BaseNumberField.Decrement aria-label={decrementLabel} className={step}>
-          <Minus aria-hidden className="size-3.5" />
+          <MinusIcon aria-hidden className="size-3.5" />
         </BaseNumberField.Decrement>
         <BaseNumberField.Input
           aria-label={ariaLabel}
@@ -58,7 +58,7 @@ export function NumberField({
           className="h-full min-w-0 flex-1 bg-transparent text-center text-sm text-foreground tabular-nums outline-none"
         />
         <BaseNumberField.Increment aria-label={incrementLabel} className={step}>
-          <Plus aria-hidden className="size-3.5" />
+          <PlusIcon aria-hidden className="size-3.5" />
         </BaseNumberField.Increment>
       </BaseNumberField.Group>
     </BaseNumberField.Root>

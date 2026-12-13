@@ -13,6 +13,17 @@ pnpm test
 
 `pnpm test` fails if those generated files drift, and if DESIGN.md contrast falls below WCAG AA.
 
+## Icons
+
+Icons are written in `packages/web/icons/src`, one file of parts per icon, and drawn by the rules of the [icon skill](packages/web/skills/sunbeam-icons/SKILL.md). Look at the contact sheet before keeping one, then regenerate the static SVGs, the manifest, the React components and the Go icons (`packages/mygo/sunbeam/icons_gen.go`):
+
+```sh
+pnpm icons:sheet <name>
+pnpm icons:build
+```
+
+`pnpm test` fails if those generated files drift or an icon breaks a rule. Do not add another icon library to the components; `lucide-react` stays only for the vendored beUI.
+
 ## Components
 
 Web components go in `packages/web/src/ui`; mock stages in `packages/web/src/mock`. Vendored beUI stays in `packages/web/src/beui`; follow [`docs/beui.md`](packages/web/docs/beui.md) when adding one.

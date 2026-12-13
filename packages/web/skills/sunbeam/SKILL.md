@@ -10,7 +10,7 @@ Sunbeam is clear, quick and precise. Warm ink on a light ground, one yellow, pho
 ## 0. Before you build
 
 - Read the project first and build the way it already does (React, Tailwind, plain CSS, Go UI). Do not add an animation or UI library the project does not use.
-- If the project depends on `@astrafoundry/design`, use it: `styles.css` for tokens, `Backdrop`, `FloatingStage`, `AppWindow`, `useInViewOnce`, `useStepTimeline`, and the components of `@astrafoundry/design/ui` (section 12) rather than another component library. A MyGo app uses `github.com/AstraFoundry/design/packages/mygo/sunbeam` for the same tokens and components. Otherwise copy the token values from section 2.
+- If the project depends on `@astrafoundry/design`, use it: `styles.css` for tokens, the icons of `@astrafoundry/design/icons` (section 13), `Backdrop`, `FloatingStage`, `AppWindow`, `useInViewOnce`, `useStepTimeline`, and the components of `@astrafoundry/design/ui` (section 12) rather than another component library. A MyGo app uses `github.com/AstraFoundry/design/packages/mygo/sunbeam` for the same tokens and components. Otherwise copy the token values from section 2.
 - Every color is a token. No physical colors (`#fff`, `zinc-500`, `bg-white`) and no `dark:` branches in components; light and dark live in the token layer.
 - Every user-facing string comes from the project's dictionary. Art and mock UI carry no untranslated copy.
 
@@ -242,7 +242,7 @@ A backdrop card is a rounded card whose base is a motion-blurred natural photogr
 
 1. **Mark** — top-left at `p`. A 40–48px `substrate-focus` tile (radius ≈ 22% of its size) holding the dark glyph, then the wordmark in `substrate-hi`, sans 500, 28–36px.
 2. **Focus row** — a single horizontal row near the vertical middle (45–55%). It holds exactly one solid surface: `bg-substrate-focus`, `text-substrate-focus-ink` (white and ink in both modes, because the photograph does not change with the theme), radius 20–24px, `shadow-5`, body text 18–22px. The neighbors on either side are tint chips (`substrate-tint` fill, `substrate-tint-ink` label, `substrate-tint-muted` second line, radius 16–20px, same height as the solid surface). Chips may bleed off the left or right edge to show that the row continues.
-3. **Status** — directly under the solid surface, aligned to its left edge, 12–16px below it: a small line icon and a short present-tense status in `substrate-hi` (a shimmer while working is allowed).
+3. **Status** — directly under the solid surface, aligned to its left edge, 12–16px below it: a small Sunbeam icon (16px) and a short present-tense status in `substrate-hi` (a shimmer while working is allowed).
 4. **Caption** — bottom-left at `p`, the same left edge as the mark. Sans 400, 24–32px, leading 1.35, `substrate-tint-muted`, at most two lines and ~40ch.
 
 **Rules**
@@ -267,7 +267,7 @@ A feature grid where every tile carries a tiny animated scene that shows what th
 - Mini windows and cards: `--art-window`, radius 9px, `box-shadow: 0 0 0 1px var(--art-window-ring), var(--art-window-shadow)`. Tab strip 20px tall in `--art-strip`; tabs 16px with 6px top corners, the active tab in `--art-window`; favicons 10px.
 - Inner surfaces such as fields and charts: `--art-field`. Secondary data: `--art-data`. Accent `--art-accent` (yellow) is used only on the result.
 
-**Icon chip** — top-left of each tile, 32px, radius 10px, 1px `--border`, `--card` fill, `shadow-1`, a line glyph in `--art-glyph`.
+**Icon chip** — top-left of each tile, 32px, radius 10px, 1px `--border`, `--card` fill, `shadow-1`, a Sunbeam icon (18px) in `--art-glyph`.
 
 **Text** — title in sans 500 16px `--art-ink`, one line of description in `muted-foreground`. Both outside the art.
 
@@ -367,6 +367,7 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 | Size the segments of a choice equally, to the widest.               | Let the selected pill grow and shrink with each label.       |
 | Spend yellow on the one primary action or result.                   | Use yellow for badges, borders, icons and links at once.     |
 | Play a scene once when it is seen and rest on the result.           | Loop, bounce or pulse forever.                               |
+| Draw a missing icon in the two-tone set with `sunbeam-icons`.       | Mix in a Lucide icon, or restroke or recolor one of the set. |
 | Show a real object as shaded solids with one part lit.              | Draw a wireframe, or a glossy render with labels and arrows. |
 | Move a figure's part along its real path, or light it by real data. | Fake a state with a glow, a spinner or an idle loop.         |
 
@@ -379,7 +380,8 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 5. Every animation: plays once in view, rests on the final frame, honors reduced motion, uses the Sunbeam curves?
 6. A 3D figure: a real object at real proportions, solids painted back to front, at most one lit part, the three arrival slots done by 2.1s, one physical response, controls outside the drawing?
 7. Every string from the dictionary, none repeating a title or icon?
-8. Checked in light and dark, at phone width, with keyboard focus visible?
+8. Every icon from `@astrafoundry/design/icons` (or `sunbeam.Icon…` in MyGo), at 14–20px, in the text color, none from another set?
+9. Checked in light and dark, at phone width, with keyboard focus visible?
 
 ## 12. Components
 
@@ -392,7 +394,7 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 | Dates      | `Calendar`, `DatePicker` from `@astrafoundry/design/ui/calendar` (needs `react-day-picker`)                                                                                                             |
 | Overlays   | `Popover`, `Tooltip`, `PreviewCard`, `Menu`, `ContextMenu`, `Menubar`, `Dialog`, `AlertDialog`, `Drawer` / `Sheet`, `ToastProvider` + `useToast`, `Command`                                             |
 | Navigation | `Tabs` (underline, segmented), `Accordion`, `Collapsible`, `Breadcrumb`, `Pagination`, `NavigationMenu`, `Sidebar`, `ScrollArea`                                                                        |
-| Display    | `Panel`, `Card` (`emphasis`: plain, focus, quiet), `Alert`, `Badge`, `StatusDot`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                                                                |
+| Display    | `Panel`, `Card` (`emphasis`: plain, focus, quiet), `Alert`, `Badge`, `StatusDot`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                              |
 
 1. Checked, on and chosen are ink; yellow stays for the one primary action. `Progress` turns yellow only with `tone="result"`.
 2. Popups portal to `body` and carry `data-material="raised"` themselves. Toolbars, menubars and sidebars are flat chrome even inside a raised layer.
@@ -400,3 +402,13 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 4. A destructive action is a `secondary` button with a danger icon, confirmed by an `AlertDialog` whose title states the consequence. There is no red button.
 5. The seven overlapping beUI components (`motion/checkbox`, `input`, `select`, `otp-input`, `bouncy-accordion`, `popover-morph`, `center-morph-modal`) are deprecated in favor of these.
 6. In MyGo, `sunbeam.Switch`, `Checkbox`, `RadioGroup`, `TextInput`, `NumberInput`, `Field`, `Select`, `Combobox`, `Tabs`, `Toggle`, `Slider`, `Menu`, `Popover`, `Dialog`, `Toasts`, `Accordion`, `Avatar`, `Badge`, `Progress`, `Meter`, `Spinner`, `Divider`, `Card` and `CardSurface` (with `Plain`, `Focus`, `Quiet`), and `Kbd` and `Keys` follow the same rules: their popups are raised layers, checked choices are ink. Shortcut hints appear only while ⌘ is held (`Context.Modifiers()` in MyGo), as one `Kbd` per key beside the control they press, and leave when it is let go. Submenus keep a safe triangle on both platforms (Base UI's `safePolygon` on the web; `sunbeam.Menu` in MyGo): a pointer moving toward an open submenu passes over the rows it crosses, and a rest of 300ms gives them back.
+
+## 13. Icons
+
+Sunbeam's icons are two-tone solid: filled shapes in the text color, a low tone (36%) for the back, container or field and the high tone for the subject, with a band of background cut where one part lies over another. Symbols (check, chevrons, arrows, plus) are single lines in the high tone. The full rules, the part grammar and the loop for drawing a missing icon are in the `sunbeam-icons` skill (`skills/sunbeam-icons/SKILL.md`).
+
+1. Web: `import { FolderIcon } from "@astrafoundry/design/icons"` (each takes `size`, 24 by default, and `title`); `@astrafoundry/design/icons/catalog` lists them all with names and tags. MyGo: `ui.Icon(c, sunbeam.IconFolder)`. Static files: `@astrafoundry/design/icons/svg/<name>.svg`.
+2. 14 for symbols in compact controls, 16 in dense rows and menus, 18 in medium buttons, 20 in large buttons and navigation; larger only as illustration.
+3. The icon takes the text color: `foreground` for content, `muted-foreground` for chrome; a status icon may take its status color. Never yellow.
+4. State never changes the icon: no filled and outlined variants. The row, segment or button shows the state, and the icon follows its text color.
+5. One set. No Lucide, Heroicons or emoji beside it, no stroke widths or second colors on it. A missing icon is drawn with `sunbeam-icons` and checked beside its neighbors on the contact sheet.

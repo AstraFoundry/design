@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, IconButton, Panel, Segmented, Switch } from "@astrafoundry/design/ui";
-import { Download } from "lucide-react";
+import { DownloadIcon } from "@astrafoundry/design/icons";
 
 function Controls() {
   return (
@@ -10,7 +10,7 @@ function Controls() {
         <Button>Capture</Button>
         <Button variant="secondary">Cancel</Button>
         <IconButton label="Download">
-          <Download aria-hidden />
+          <DownloadIcon aria-hidden />
         </IconButton>
       </div>
       <div className="flex flex-wrap items-center gap-3">

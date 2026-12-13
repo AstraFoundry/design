@@ -1,21 +1,21 @@
 "use client";
 
 import { Button, IconButton } from "@astrafoundry/design/ui";
-import { Download, Plus, Share } from "lucide-react";
+import { DownloadIcon, PlusIcon, ShareIcon } from "@astrafoundry/design/icons";
 
 export default function ButtonWithIcon() {
   return (
     <>
       <Button>
-        <Plus aria-hidden className="size-4" />
+        <PlusIcon aria-hidden className="size-4" />
         New project
       </Button>
       <Button variant="secondary">
-        <Download aria-hidden className="size-4" />
+        <DownloadIcon aria-hidden className="size-4" />
         Export
       </Button>
       <IconButton label="Share">
-        <Share aria-hidden />
+        <ShareIcon aria-hidden />
       </IconButton>
     </>
   );

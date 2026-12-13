@@ -1,12 +1,12 @@
 "use client";
 
 import { IconButton, Tooltip, TooltipProvider } from "@astrafoundry/design/ui";
-import { Copy, Download, Trash2 } from "lucide-react";
+import { CopyIcon, DownloadIcon, TrashIcon } from "@astrafoundry/design/icons";
 
 const actions = [
-  { label: "Copy", icon: Copy },
-  { label: "Download", icon: Download },
-  { label: "Move to trash", icon: Trash2 },
+  { label: "Copy", icon: CopyIcon },
+  { label: "Download", icon: DownloadIcon },
+  { label: "Move to trash", icon: TrashIcon },
 ];
 
 export default function TooltipBasic() {

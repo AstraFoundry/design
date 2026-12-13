@@ -13,6 +13,8 @@
     "lint": "pnpm --filter @astrafoundry/design lint",
     "test": "pnpm --filter @astrafoundry/design test && pnpm run mygo:test",
     "tokens:build": "pnpm --filter @astrafoundry/design tokens:build",
+    "icons:build": "pnpm --filter @astrafoundry/design icons:build",
+    "icons:sheet": "pnpm --filter @astrafoundry/design icons:sheet",
     "assets:build": "pnpm --filter @astrafoundry/design assets:build",
     "mygo:check": "cd packages/mygo && gofmt -l . | (! grep .) && go vet ./... && go test ./...",
     "mygo:test": "cd packages/mygo && go test ./...",

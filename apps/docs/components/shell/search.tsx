@@ -8,7 +8,7 @@ import {
   Kbd,
 } from "@astrafoundry/design/ui";
 import { useStaticSearch } from "fumadocs-core/search/client";
-import { FileText, Hash, Search as SearchIcon, Text } from "lucide-react";
+import { FileIcon, HashIcon, SearchIcon, TextIcon } from "@astrafoundry/design/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UI } from "@/lib/i18n-ui";
@@ -21,7 +21,7 @@ interface Hit {
   content: string;
 }
 
-const ICON = { page: FileText, heading: Hash, text: Text } as const;
+const ICON = { page: FileIcon, heading: HashIcon, text: TextIcon } as const;
 
 /** Text of a search hit: its markup stripped, for the list and for matching. */
 const plain = (value: unknown) =>

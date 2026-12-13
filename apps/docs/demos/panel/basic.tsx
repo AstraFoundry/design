@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, IconButton, Panel, Segmented } from "@astrafoundry/design/ui";
-import { Camera, Download } from "lucide-react";
+import { CameraIcon, DownloadIcon } from "@astrafoundry/design/icons";
 
 export default function PanelBasic() {
   return (
@@ -18,10 +18,10 @@ export default function PanelBasic() {
       />
       <div className="flex gap-2">
         <Button className="flex-1">
-          <Camera aria-hidden className="size-4" /> Capture
+          <CameraIcon aria-hidden className="size-4" /> Capture
         </Button>
         <IconButton label="Download">
-          <Download aria-hidden />
+          <DownloadIcon aria-hidden />
         </IconButton>
       </div>
     </Panel>

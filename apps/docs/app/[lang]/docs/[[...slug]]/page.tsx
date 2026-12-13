@@ -1,6 +1,6 @@
 import { findNeighbour } from "fumadocs-core/page-tree";
 import { ScrollArea } from "@astrafoundry/design/ui";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@astrafoundry/design/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,9 +55,13 @@ export default async function Page({ params }: { params: Params }) {
                   }
                 >
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {index === 0 ? <ArrowLeft aria-hidden className="size-3.5" /> : null}
+                    {index === 0 ? (
+                      <ArrowLeftIcon aria-hidden className="size-3.5" />
+                    ) : null}
                     {index === 0 ? t.previous : t.next}
-                    {index === 1 ? <ArrowRight aria-hidden className="size-3.5" /> : null}
+                    {index === 1 ? (
+                      <ArrowRightIcon aria-hidden className="size-3.5" />
+                    ) : null}
                   </span>
                   <span className="font-medium">{item.name}</span>
                 </Link>

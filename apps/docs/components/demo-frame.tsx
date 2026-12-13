@@ -7,7 +7,13 @@ import {
   Tooltip,
   TooltipProvider,
 } from "@astrafoundry/design/ui";
-import { Layers, Moon, RotateCcw, Square, Sun } from "lucide-react";
+import {
+  LayersIcon,
+  MoonIcon,
+  RotateCcwIcon,
+  SquareIcon,
+  SunIcon,
+} from "@astrafoundry/design/icons";
 import {
   createContext,
   useContext,
@@ -145,8 +151,12 @@ export function DemoFrame({
                     onValueChange={setLayer}
                     iconOnly
                     options={[
-                      { value: "flat", label: t.flat, icon: <Square aria-hidden /> },
-                      { value: "raised", label: t.raised, icon: <Layers aria-hidden /> },
+                      { value: "flat", label: t.flat, icon: <SquareIcon aria-hidden /> },
+                      {
+                        value: "raised",
+                        label: t.raised,
+                        icon: <LayersIcon aria-hidden />,
+                      },
                     ]}
                   />
                 ) : null}
@@ -158,7 +168,7 @@ export function DemoFrame({
                       size="sm"
                       onClick={() => setKey((k) => k + 1)}
                     >
-                      <RotateCcw aria-hidden />
+                      <RotateCcwIcon aria-hidden />
                     </IconButton>
                   </Tooltip>
                 ) : null}
@@ -171,7 +181,7 @@ export function DemoFrame({
                     className="aria-pressed:bg-flat-face-pressed aria-pressed:text-foreground"
                     onClick={() => setDark(!showsDark)}
                   >
-                    {showsDark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+                    {showsDark ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
                   </IconButton>
                 </Tooltip>
               </>

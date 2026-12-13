@@ -5,13 +5,13 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from "@astrafoundry/design/ui";
-import { ChevronRight } from "lucide-react";
+import { ChevronRightIcon } from "@astrafoundry/design/icons";
 
 export default function CollapsibleBasic() {
   return (
     <Collapsible className="w-full max-w-sm">
       <CollapsibleTrigger className="group text-foreground">
-        <ChevronRight
+        <ChevronRightIcon
           aria-hidden
           className="size-4 transition-transform duration-(--duration-collapse) group-data-panel-open:rotate-90"
         />

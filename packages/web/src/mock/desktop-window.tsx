@@ -1,4 +1,4 @@
-import { Minus, Square, X } from "lucide-react";
+import { MinusIcon, SquareIcon, XIcon } from "../icons/index.js";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { MockFrame } from "./mock-frame.js";
@@ -30,9 +30,9 @@ function Controls({ platform }: { platform: DesktopPlatform }) {
       className="flex shrink-0 items-center gap-4 text-muted-foreground"
       aria-hidden="true"
     >
-      <Minus className="size-3.5" strokeWidth={1.5} />
-      <Square className="size-3" strokeWidth={1.5} />
-      <X className="size-3.5" strokeWidth={1.5} />
+      <MinusIcon className="size-3.5" />
+      <SquareIcon className="size-3" />
+      <XIcon className="size-3.5" />
     </div>
   );
 }

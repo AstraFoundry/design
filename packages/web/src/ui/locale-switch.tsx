@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Languages } from "lucide-react";
+import { CheckIcon, LanguagesIcon } from "../icons/index.js";
 import { cn } from "../lib/cn.js";
 import { Popover, PopoverPopup, PopoverTrigger } from "./popover.js";
 
@@ -37,7 +37,7 @@ function LocaleOption({ link, className }: { link: LocaleLink; className: string
       className={className}
     >
       {link.name}
-      {link.current ? <Check className="ml-auto size-4" aria-hidden="true" /> : null}
+      {link.current ? <CheckIcon className="ml-auto size-4" aria-hidden="true" /> : null}
     </a>
   );
 }
@@ -57,7 +57,7 @@ export function LocaleSwitch({ label, links, className }: LocaleSwitchProps) {
           className,
         )}
       >
-        <Languages className="size-4" aria-hidden="true" />
+        <LanguagesIcon className="size-4" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverPopup align="end" className="w-44 rounded-continuous-xl p-1">
         <ul className="flex flex-col">

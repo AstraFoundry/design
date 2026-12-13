@@ -36,7 +36,8 @@
 Sunbeam is one design language with two implementations that share every token: React components and Tailwind v4 tokens for the web, and a Go package for native windows that [MyGo](https://github.com/egoist/mygo) draws on the GPU.
 
 - **One source of truth.** Every color, radius, space and text style lives in [`sunbeam.json`](packages/web/tokens/sunbeam.json). The CSS, the specification's tables, DESIGN.md and the Go tokens are generated from it, and the tests fail when any of them drifts.
-- **Two materials, one rule.** The page and its chrome are flat. Layers that float above them are raised, along with everything inside them. Components pick the material up from their layer, so you never choose it by hand.
+- **One icon set, drawn by rule.** Sixty-nine two-tone solid icons, written as a few semantic parts each and compiled into two plain outlines that React, static SVG and MyGo draw alike. Agents draw missing ones with the [icon skill](packages/web/skills/sunbeam-icons/SKILL.md), its linter and contact sheet.
+- **Two materials, one rule. The page and its chrome are flat. Layers that float above them are raised, along with everything inside them. Components pick the material up from their layer, so you never choose it by hand.
 - **Made to be read by agents.** The [Sunbeam skill](packages/web/skills/sunbeam/SKILL.md) and [DESIGN.md](packages/web/DESIGN.md) state the rules for people and coding agents alike.
 - **Accessible by default.** Keyboard focus is always visible, segmented controls are real radio groups, and motion respects reduced-motion settings on both platforms.
 
@@ -88,6 +89,7 @@ Over 60 web components, built on [Base UI](https://base-ui.com), cover actions, 
 | Overlays     | `Popover`, `Tooltip`, `PreviewCard`, `Menu`, `ContextMenu`, `Menubar`, `Dialog`, `AlertDialog`, `Drawer`, `ToastProvider`, `Command`                              | `Popover`, `Menu`, `Dialog`, `Toasts`, `Tooltip`                                                        |
 | Navigation   | `Tabs`, `Accordion`, `Collapsible`, `Breadcrumb`, `Pagination`, `NavigationMenu`, `Sidebar`, `ScrollArea`                                                         | `Tabs`, `Accordion`                                                                                     |
 | Display      | `Panel`, `Card`, `Alert`, `Badge`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                                       | `Panel`, `Card`, `Badge`, `Avatar`, `Progress`, `Meter`, `Divider`                                      |
+| Icons        | `FolderIcon`, `SearchIcon` … (`@astrafoundry/design/icons`)                                                                                                       | `IconFolder`, `IconSearch` …                                                                            |
 | Layers       | `data-material="raised"`                                                                                                                                          | `Layer(sunbeam.Raised, …)`                                                                              |
 | Own controls | `material-face`, `material-well`, `material-field` …                                                                                                              | `Face`, `PrimaryFace`, `Thumb`, `Well`, `PanelSurface`                                                  |
 | Scheme       | `.dark`, `.light`, `Panel scheme`                                                                                                                                 | `Use`, `Scheme`                                                                                         |
@@ -150,13 +152,15 @@ Give your coding agent the specification, and it will build in Sunbeam on either
 
 ```sh
 npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/skills/sunbeam
+npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/skills/sunbeam-icons
 ```
 
-| File                                               | Contents                                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [`SKILL.md`](packages/web/skills/sunbeam/SKILL.md) | Principles, tokens, type, materials, backdrop cards, figures, motion, copy and a review checklist |
-| [`DESIGN.md`](packages/web/DESIGN.md)              | Sunbeam in the open DESIGN.md format, linted for WCAG AA contrast                                 |
-| [`sunbeam.json`](packages/web/tokens/sunbeam.json) | Every token value                                                                                 |
+| File                                                          | Contents                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`SKILL.md`](packages/web/skills/sunbeam/SKILL.md)            | Principles, tokens, type, materials, backdrop cards, figures, motion, copy and a review checklist |
+| [`sunbeam-icons`](packages/web/skills/sunbeam-icons/SKILL.md) | Using the icons and drawing missing ones: rules, part grammar, linter and contact sheet           |
+| [`DESIGN.md`](packages/web/DESIGN.md)                         | Sunbeam in the open DESIGN.md format, linted for WCAG AA contrast                                 |
+| [`sunbeam.json`](packages/web/tokens/sunbeam.json)            | Every token value                                                                                 |
 
 ## Run locally
 
@@ -172,19 +176,22 @@ pnpm mygo:gallery   # open the native gallery
 ```sh
 pnpm check          # web: typecheck, lint, test, build · Go: gofmt, vet, test
 pnpm tokens:build   # after editing sunbeam.json
+pnpm icons:sheet folder  # draw an icon's contact sheet and findings
+pnpm icons:build    # after editing packages/web/icons/src
 pnpm readme:images  # re-render the images in this README (needs Playwright's Chromium)
 ```
 
 ## Contributing
 
-| Location                 | Purpose                                                            |
-| ------------------------ | ------------------------------------------------------------------ |
-| `packages/web/tokens/`   | `sunbeam.json` (the source) and the generated and hand-written CSS |
-| `packages/web/src/ui/`   | Web components                                                     |
-| `packages/web/src/mock/` | Mock demo stages and backdrops                                     |
-| `packages/mygo/sunbeam/` | MyGo components and the generated Go tokens                        |
-| `packages/web/skills/`   | The Sunbeam specification                                          |
-| `docs/images/`           | The README's images, rendered by `pnpm readme:images`              |
+| Location                 | Purpose                                                                  |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `packages/web/tokens/`   | `sunbeam.json` (the source) and the generated and hand-written CSS       |
+| `packages/web/src/ui/`   | Web components                                                           |
+| `packages/web/src/mock/` | Mock demo stages and backdrops                                           |
+| `packages/web/icons/`    | Icon sources (`src/`), their compiler and linter, and the generated SVGs |
+| `packages/mygo/sunbeam/` | MyGo components and the generated Go tokens                              |
+| `packages/web/skills/`   | The Sunbeam specification and the icon skill                             |
+| `docs/images/`           | The README's images, rendered by `pnpm readme:images`                    |
 
 A component that both platforms have keeps the same name, rules and tokens in each, so change it in both. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 

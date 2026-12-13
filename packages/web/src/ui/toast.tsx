@@ -1,7 +1,7 @@
 "use client";
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { X } from "lucide-react";
+import { XIcon } from "../icons/index.js";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
@@ -114,7 +114,7 @@ function ToastList({ closeLabel, top }: { closeLabel: string; top: boolean }) {
           aria-label={closeLabel}
           className={iconButtonClasses("ghost", "sm", "absolute top-2 right-2 size-7")}
         >
-          <X aria-hidden className="size-3.5" />
+          <XIcon aria-hidden className="size-3.5" />
         </BaseToast.Close>
       </BaseToast.Content>
     </BaseToast.Root>

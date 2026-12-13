@@ -3,7 +3,7 @@
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
-import { X } from "lucide-react";
+import { XIcon } from "../icons/index.js";
 import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
@@ -23,7 +23,7 @@ function CloseButton({
       aria-label={label}
       className={iconButtonClasses("ghost", "sm", "absolute top-3 right-3")}
     >
-      <X aria-hidden />
+      <XIcon aria-hidden />
     </Close>
   );
 }

@@ -10,7 +10,7 @@ import {
   iconButtonClasses,
 } from "@astrafoundry/design/ui";
 import type * as PageTree from "fumadocs-core/page-tree";
-import { Menu } from "lucide-react";
+import { MenuIcon } from "@astrafoundry/design/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -72,7 +72,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
                 />
               }
             >
-              <Menu aria-hidden />
+              <MenuIcon aria-hidden />
             </DrawerTrigger>
             <DrawerPopup closeLabel={t.closeMenu} className="p-2 pt-12">
               <DrawerTitle className="sr-only">{t.nav}</DrawerTitle>

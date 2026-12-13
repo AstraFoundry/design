@@ -155,7 +155,7 @@ func Accordion(c *ui.Context, open *bool, title string, build func()) ui.Element
 			FocusRingColor(p.Ring).TextColor(p.Foreground)
 		item.Trigger.Children(func() {
 			ui.Text(c, title).FontSize(TypeBodyMD.Size - 1).FontWeight(500).Grow(1).Shrink(1).MinWidth(0)
-			ui.Icon(c, chevronDown).Size(16, 16).TextColor(p.MutedForeground).Rotate(180 * item.Progress())
+			ui.Icon(c, IconChevronDown).Size(16, 16).TextColor(p.MutedForeground).Rotate(180 * item.Progress())
 		})
 		item.Panel(func() {
 			ui.Column(c).Padding(0, 0, 14, 0).TextColor(p.MutedForeground).Children(build)

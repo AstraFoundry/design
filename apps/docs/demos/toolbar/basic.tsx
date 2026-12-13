@@ -7,12 +7,18 @@ import {
   Tooltip,
   TooltipProvider,
 } from "@astrafoundry/design/ui";
-import { Bold, Code, Italic, Link, List } from "lucide-react";
+import {
+  BoldIcon,
+  CodeIcon,
+  ItalicIcon,
+  LinkIcon,
+  ListIcon,
+} from "@astrafoundry/design/icons";
 
 const tools = [
-  { label: "Bold", icon: Bold },
-  { label: "Italic", icon: Italic },
-  { label: "Code", icon: Code },
+  { label: "Bold", icon: BoldIcon },
+  { label: "Italic", icon: ItalicIcon },
+  { label: "Code", icon: CodeIcon },
 ];
 
 export default function ToolbarBasic() {
@@ -28,10 +34,10 @@ export default function ToolbarBasic() {
         ))}
         <ToolbarSeparator />
         <ToolbarButton>
-          <Link aria-hidden className="size-4" /> Link
+          <LinkIcon aria-hidden className="size-4" /> Link
         </ToolbarButton>
         <ToolbarButton>
-          <List aria-hidden className="size-4" /> List
+          <ListIcon aria-hidden className="size-4" /> List
         </ToolbarButton>
       </Toolbar>
     </TooltipProvider>

@@ -1,0 +1,61 @@
+---
+title: "图标"
+description: "双色实心：低色调是底，高色调是主体，部件之间用间隙分开。"
+---
+
+<Demo name="foundations/icons-in-use" height={300} />
+
+Sunbeam 的图标是实心的，只用当前文字颜色：**低色调**（36%）画背面、容器或底面，**高色调**（100%）画主体，也就是被操作的那个东西。一个部件压在另一个上面时，它周围会切出一圈背景色的间隙，所以 16px 下不靠描边也分得清。勾、箭头、加号这类符号是单色调的线。
+
+```tsx
+import { FolderIcon, SearchIcon } from "@astrafoundry/design/icons";
+
+<IconButton label="搜索">
+  <SearchIcon aria-hidden />
+</IconButton>;
+```
+
+MyGo 里是同一组图形：`ui.Icon(c, sunbeam.IconFolder)`。静态 SVG 在 `@astrafoundry/design/icons/svg/<name>.svg`，全部图标的名称、中文名和关键词在 `icons/manifest.json`。
+
+## 全部图标
+
+<Demo name="foundations/icons" height={560} />
+
+## 规则
+
+1. **低色调是底，高色调是主体。** 每个图标只有一个想法是高色调。物件不能只有低色调，否则看起来像禁用。
+2. **用间隙分开，不用描边。** 后画的部件在它压住的部件上切出 0.85 的间隙；钥匙孔、今天这一格这类在部件内部的小细节直接贴合，不切间隙。
+3. **镂空，不叠色。** 部件上的细节要么镂空到背景，要么是另一个色调的部件，从不出现第三种颜色。
+4. **只有圆角。** 圆头圆角，形状的转角都倒圆。
+5. **隐喻直白而少。** 一个物件，最多加一件正在发生的事（箭头落进托盘、文件夹上一个加号）。
+6. **体量均匀。** 圆半径到 9，方形到 19.5，看起来一样大；重心落在 12, 12。
+
+## 尺寸与颜色
+
+| 尺寸 | 用在                                   |
+| ---- | -------------------------------------- |
+| 14   | 紧凑控件里的符号：步进器、Toast 的关闭 |
+| 16   | 密集的行、菜单、输入框                 |
+| 18   | 中号按钮                               |
+| 20   | 大号按钮、导航                         |
+| 24+  | 只作插画                               |
+
+图标跟随文字颜色：内容用 `foreground`，界面外框用 `muted-foreground`。状态图标（`info`、`warning`、`circle-check`、`circle-x`）可以用对应的状态色。图标从不用黄色。状态由图标所在的行、分段或按钮来表现，图标本身不换样子，没有“实心版”和“线框版”；它只跟着文字颜色走，放在墨色填充上时随文字一起反色。
+
+<DoDont
+  doLabel="这样做"
+  dontLabel="不要这样"
+  do="缺图标时按 sunbeam-icons skill 画一个，和这一套放在一起检查。"
+  dont="从 Lucide 或别的图标库借一个，或者给图标改线宽、加第二种颜色。"
+/>
+
+## 画新图标
+
+图标的源文件是 `packages/web/icons/src/<name>.mjs` 里的一串部件：`body`（填充并外扩 0.75 的闭合形状）、`stroke`（2 或 2.5 宽的线）、`hole` 和 `mark`（挖空）。编译器把它们合成两条互不重叠的轮廓，React、MyGo 和静态 SVG 画出来完全一样。
+
+```sh
+pnpm icons:sheet lock,folder   # 画出对照表和检查结果
+pnpm icons:build               # 生成 SVG、React、MyGo 和清单
+```
+
+对照表把图标放在网格和关键线上放大，再按 24、20、18、16 在亮色、暗色和墨色底上各画一遍；检查器找出越界、细于 1.4 的细条、碎点、只有低色调的物件和不在刻度上的线宽。完整流程和部件语法见 `packages/web/skills/sunbeam-icons/SKILL.md`。
