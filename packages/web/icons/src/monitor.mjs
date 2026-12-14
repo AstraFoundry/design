@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "system",
   zh: "跟随系统",
   tags: ["system", "display", "screen", "desktop", "显示器"],
   parts: [

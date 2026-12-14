@@ -59,7 +59,7 @@ Work in `packages/web`. Repeat steps 4 to 6 until the sheet shows no findings an
    - arrow and tray: `download`, `upload`, `share`, `external-link`
    - one mass: `bell`, `settings`, `pencil`
    - symbol, lines only: `check`, `chevron-down`, `arrow-right`, `menu`
-4. **Write the parts** in `icons/src/<name>.mjs` (section 4), with `kind`, `zh` and `tags`. Draw paths as if for a 2-wide line icon: a body's path is the centerline of its edge.
+4. **Write the parts** in `icons/src/<name>.mjs` (section 4), with `kind`, `category`, `zh` and `tags`. Draw paths as if for a 2-wide line icon: a body's path is the centerline of its edge.
 5. **Check.** `pnpm icons:sheet <name>[,<other>]` writes a PNG and its findings (paths printed at the end; `--out file.png`, `--scale 2`). Open both. The sheet shows the icon at 120px on its keylines (red: the inset; blue: the square and circle keyshapes), then at 24/20/18/16 in light and dark, then at 16 on an ink surface (an ink fill, a tooltip). Put the neighbors it will sit beside in the same sheet.
 6. **Fix** every finding (section 5), then look again: does it read as the object at 16? Is the subject the high tone? Is it the same weight as its neighbors?
 7. **Build.** `pnpm icons:build` writes the SVG, React, MyGo and manifest outputs and the table below. Commit the source with them; `pnpm test` fails when they drift or when an icon has an error.
@@ -76,7 +76,7 @@ An icon is a list of parts drawn in order, each over the ones before it. Shapes 
 | `{ mark: d, width }`             | a line cut out of everything before it; `width` 1.5 (default) or 2             |
 | `join: true` on a body or stroke | no gap: the part sits directly on what it covers                               |
 
-`tone` is `"lo"` or `"hi"` (the default). A symbol has `kind: "symbol"` and only high strokes; everything else is `kind: "object"`.
+`tone` is `"lo"` or `"hi"` (the default). A symbol has `kind: "symbol"` and only high strokes; everything else is `kind: "object"`. `category` files the icon in the docs' icon browser: one of `navigation`, `actions`, `files`, `text`, `communication`, `status`, `system` (`CATEGORIES` in `icons/spec.mjs`; add one there only when none fits).
 
 ```js
 // icons/src/lock.mjs
@@ -85,6 +85,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "status",
   zh: "锁定",
   tags: ["secure", "private", "password", "安全"],
   parts: [
@@ -114,76 +115,76 @@ No linter sees meaning. Look at the sheet every time: a lens that reads as a pad
 
 <!-- icons:list:start -->
 
-| Icon               | 中文       | Kind   | React                | MyGo                 |
-| ------------------ | ---------- | ------ | -------------------- | -------------------- |
-| `align-center`     | 居中       | symbol | `AlignCenterIcon`    | `IconAlignCenter`    |
-| `align-left`       | 左对齐     | symbol | `AlignLeftIcon`      | `IconAlignLeft`      |
-| `align-right`      | 右对齐     | symbol | `AlignRightIcon`     | `IconAlignRight`     |
-| `arrow-down`       | 下移       | symbol | `ArrowDownIcon`      | `IconArrowDown`      |
-| `arrow-left`       | 返回       | symbol | `ArrowLeftIcon`      | `IconArrowLeft`      |
-| `arrow-right`      | 前进       | symbol | `ArrowRightIcon`     | `IconArrowRight`     |
-| `arrow-up`         | 上移       | symbol | `ArrowUpIcon`        | `IconArrowUp`        |
-| `bell`             | 通知       | object | `BellIcon`           | `IconBell`           |
-| `bold`             | 粗体       | symbol | `BoldIcon`           | `IconBold`           |
-| `book`             | 文档       | object | `BookIcon`           | `IconBook`           |
-| `bot`              | 智能体     | object | `BotIcon`            | `IconBot`            |
-| `calendar`         | 日历       | object | `CalendarIcon`       | `IconCalendar`       |
-| `camera`           | 拍摄       | object | `CameraIcon`         | `IconCamera`         |
-| `chat`             | 对话       | object | `ChatIcon`           | `IconChat`           |
-| `check`            | 勾选       | symbol | `CheckIcon`          | `IconCheck`          |
-| `chevron-down`     | 向下       | symbol | `ChevronDownIcon`    | `IconChevronDown`    |
-| `chevron-left`     | 向左       | symbol | `ChevronLeftIcon`    | `IconChevronLeft`    |
-| `chevron-right`    | 向右       | symbol | `ChevronRightIcon`   | `IconChevronRight`   |
-| `chevron-up`       | 向上       | symbol | `ChevronUpIcon`      | `IconChevronUp`      |
-| `chevrons-up-down` | 选择       | symbol | `ChevronsUpDownIcon` | `IconChevronsUpDown` |
-| `circle-check`     | 成功       | object | `CircleCheckIcon`    | `IconCircleCheck`    |
-| `circle-x`         | 失败       | object | `CircleXIcon`        | `IconCircleX`        |
-| `clock`            | 时间       | object | `ClockIcon`          | `IconClock`          |
-| `code`             | 代码       | symbol | `CodeIcon`           | `IconCode`           |
-| `contrast`         | 对比度     | object | `ContrastIcon`       | `IconContrast`       |
-| `copy`             | 复制       | object | `CopyIcon`           | `IconCopy`           |
-| `download`         | 下载       | object | `DownloadIcon`       | `IconDownload`       |
-| `external-link`    | 外部链接   | object | `ExternalLinkIcon`   | `IconExternalLink`   |
-| `file`             | 文件       | object | `FileIcon`           | `IconFile`           |
-| `folder-plus`      | 新建文件夹 | object | `FolderPlusIcon`     | `IconFolderPlus`     |
-| `folder`           | 文件夹     | object | `FolderIcon`         | `IconFolder`         |
-| `globe`            | 网站       | object | `GlobeIcon`          | `IconGlobe`          |
-| `hash`             | 标题       | symbol | `HashIcon`           | `IconHash`           |
-| `home`             | 首页       | object | `HomeIcon`           | `IconHome`           |
-| `image`            | 图片       | object | `ImageIcon`          | `IconImage`          |
-| `inbox`            | 收件箱     | object | `InboxIcon`          | `IconInbox`          |
-| `info`             | 信息       | object | `InfoIcon`           | `IconInfo`           |
-| `italic`           | 斜体       | symbol | `ItalicIcon`         | `IconItalic`         |
-| `languages`        | 语言       | object | `LanguagesIcon`      | `IconLanguages`      |
-| `layers`           | 图层       | object | `LayersIcon`         | `IconLayers`         |
-| `link`             | 链接       | symbol | `LinkIcon`           | `IconLink`           |
-| `list`             | 列表       | symbol | `ListIcon`           | `IconList`           |
-| `lock`             | 锁定       | object | `LockIcon`           | `IconLock`           |
-| `maximize`         | 全屏       | object | `MaximizeIcon`       | `IconMaximize`       |
-| `megaphone`        | 公告       | object | `MegaphoneIcon`      | `IconMegaphone`      |
-| `menu`             | 菜单       | symbol | `MenuIcon`           | `IconMenu`           |
-| `mic`              | 麦克风     | object | `MicIcon`            | `IconMic`            |
-| `minus`            | 减少       | symbol | `MinusIcon`          | `IconMinus`          |
-| `monitor`          | 跟随系统   | object | `MonitorIcon`        | `IconMonitor`        |
-| `moon`             | 深色       | object | `MoonIcon`           | `IconMoon`           |
-| `more`             | 更多       | symbol | `MoreIcon`           | `IconMore`           |
-| `pencil`           | 编辑       | object | `PencilIcon`         | `IconPencil`         |
-| `plus`             | 添加       | symbol | `PlusIcon`           | `IconPlus`           |
-| `rotate-ccw`       | 重置       | symbol | `RotateCcwIcon`      | `IconRotateCcw`      |
-| `scan`             | 扫描       | object | `ScanIcon`           | `IconScan`           |
-| `search`           | 搜索       | object | `SearchIcon`         | `IconSearch`         |
-| `settings`         | 设置       | object | `SettingsIcon`       | `IconSettings`       |
-| `share`            | 分享       | object | `ShareIcon`          | `IconShare`          |
-| `square`           | 最大化     | symbol | `SquareIcon`         | `IconSquare`         |
-| `sun`              | 浅色       | object | `SunIcon`            | `IconSun`            |
-| `text`             | 文本       | symbol | `TextIcon`           | `IconText`           |
-| `trash`            | 删除       | object | `TrashIcon`          | `IconTrash`          |
-| `underline`        | 下划线     | symbol | `UnderlineIcon`      | `IconUnderline`      |
-| `upload`           | 上传       | object | `UploadIcon`         | `IconUpload`         |
-| `users`            | 成员       | object | `UsersIcon`          | `IconUsers`          |
-| `warning`          | 警告       | object | `WarningIcon`        | `IconWarning`        |
-| `workflow`         | 流程       | object | `WorkflowIcon`       | `IconWorkflow`       |
-| `wrap-text`        | 自动换行   | symbol | `WrapTextIcon`       | `IconWrapText`       |
-| `x`                | 关闭       | symbol | `XIcon`              | `IconX`              |
+| Icon               | 中文       | Kind   | Category      | React                | MyGo                 |
+| ------------------ | ---------- | ------ | ------------- | -------------------- | -------------------- |
+| `align-center`     | 居中       | symbol | text          | `AlignCenterIcon`    | `IconAlignCenter`    |
+| `align-left`       | 左对齐     | symbol | text          | `AlignLeftIcon`      | `IconAlignLeft`      |
+| `align-right`      | 右对齐     | symbol | text          | `AlignRightIcon`     | `IconAlignRight`     |
+| `arrow-down`       | 下移       | symbol | navigation    | `ArrowDownIcon`      | `IconArrowDown`      |
+| `arrow-left`       | 返回       | symbol | navigation    | `ArrowLeftIcon`      | `IconArrowLeft`      |
+| `arrow-right`      | 前进       | symbol | navigation    | `ArrowRightIcon`     | `IconArrowRight`     |
+| `arrow-up`         | 上移       | symbol | navigation    | `ArrowUpIcon`        | `IconArrowUp`        |
+| `bell`             | 通知       | object | communication | `BellIcon`           | `IconBell`           |
+| `bold`             | 粗体       | symbol | text          | `BoldIcon`           | `IconBold`           |
+| `book`             | 文档       | object | files         | `BookIcon`           | `IconBook`           |
+| `bot`              | 智能体     | object | communication | `BotIcon`            | `IconBot`            |
+| `calendar`         | 日历       | object | files         | `CalendarIcon`       | `IconCalendar`       |
+| `camera`           | 拍摄       | object | files         | `CameraIcon`         | `IconCamera`         |
+| `chat`             | 对话       | object | communication | `ChatIcon`           | `IconChat`           |
+| `check`            | 勾选       | symbol | actions       | `CheckIcon`          | `IconCheck`          |
+| `chevron-down`     | 向下       | symbol | navigation    | `ChevronDownIcon`    | `IconChevronDown`    |
+| `chevron-left`     | 向左       | symbol | navigation    | `ChevronLeftIcon`    | `IconChevronLeft`    |
+| `chevron-right`    | 向右       | symbol | navigation    | `ChevronRightIcon`   | `IconChevronRight`   |
+| `chevron-up`       | 向上       | symbol | navigation    | `ChevronUpIcon`      | `IconChevronUp`      |
+| `chevrons-up-down` | 选择       | symbol | navigation    | `ChevronsUpDownIcon` | `IconChevronsUpDown` |
+| `circle-check`     | 成功       | object | status        | `CircleCheckIcon`    | `IconCircleCheck`    |
+| `circle-x`         | 失败       | object | status        | `CircleXIcon`        | `IconCircleX`        |
+| `clock`            | 时间       | object | status        | `ClockIcon`          | `IconClock`          |
+| `code`             | 代码       | symbol | text          | `CodeIcon`           | `IconCode`           |
+| `contrast`         | 对比度     | object | system        | `ContrastIcon`       | `IconContrast`       |
+| `copy`             | 复制       | object | actions       | `CopyIcon`           | `IconCopy`           |
+| `download`         | 下载       | object | actions       | `DownloadIcon`       | `IconDownload`       |
+| `external-link`    | 外部链接   | object | navigation    | `ExternalLinkIcon`   | `IconExternalLink`   |
+| `file`             | 文件       | object | files         | `FileIcon`           | `IconFile`           |
+| `folder-plus`      | 新建文件夹 | object | files         | `FolderPlusIcon`     | `IconFolderPlus`     |
+| `folder`           | 文件夹     | object | files         | `FolderIcon`         | `IconFolder`         |
+| `globe`            | 网站       | object | communication | `GlobeIcon`          | `IconGlobe`          |
+| `hash`             | 标题       | symbol | text          | `HashIcon`           | `IconHash`           |
+| `home`             | 首页       | object | system        | `HomeIcon`           | `IconHome`           |
+| `image`            | 图片       | object | files         | `ImageIcon`          | `IconImage`          |
+| `inbox`            | 收件箱     | object | files         | `InboxIcon`          | `IconInbox`          |
+| `info`             | 信息       | object | status        | `InfoIcon`           | `IconInfo`           |
+| `italic`           | 斜体       | symbol | text          | `ItalicIcon`         | `IconItalic`         |
+| `languages`        | 语言       | object | communication | `LanguagesIcon`      | `IconLanguages`      |
+| `layers`           | 图层       | object | files         | `LayersIcon`         | `IconLayers`         |
+| `link`             | 链接       | symbol | actions       | `LinkIcon`           | `IconLink`           |
+| `list`             | 列表       | symbol | text          | `ListIcon`           | `IconList`           |
+| `lock`             | 锁定       | object | status        | `LockIcon`           | `IconLock`           |
+| `maximize`         | 全屏       | object | actions       | `MaximizeIcon`       | `IconMaximize`       |
+| `megaphone`        | 公告       | object | communication | `MegaphoneIcon`      | `IconMegaphone`      |
+| `menu`             | 菜单       | symbol | navigation    | `MenuIcon`           | `IconMenu`           |
+| `mic`              | 麦克风     | object | communication | `MicIcon`            | `IconMic`            |
+| `minus`            | 减少       | symbol | actions       | `MinusIcon`          | `IconMinus`          |
+| `monitor`          | 跟随系统   | object | system        | `MonitorIcon`        | `IconMonitor`        |
+| `moon`             | 深色       | object | system        | `MoonIcon`           | `IconMoon`           |
+| `more`             | 更多       | symbol | navigation    | `MoreIcon`           | `IconMore`           |
+| `pencil`           | 编辑       | object | actions       | `PencilIcon`         | `IconPencil`         |
+| `plus`             | 添加       | symbol | actions       | `PlusIcon`           | `IconPlus`           |
+| `rotate-ccw`       | 重置       | symbol | actions       | `RotateCcwIcon`      | `IconRotateCcw`      |
+| `scan`             | 扫描       | object | actions       | `ScanIcon`           | `IconScan`           |
+| `search`           | 搜索       | object | actions       | `SearchIcon`         | `IconSearch`         |
+| `settings`         | 设置       | object | actions       | `SettingsIcon`       | `IconSettings`       |
+| `share`            | 分享       | object | actions       | `ShareIcon`          | `IconShare`          |
+| `square`           | 最大化     | symbol | actions       | `SquareIcon`         | `IconSquare`         |
+| `sun`              | 浅色       | object | system        | `SunIcon`            | `IconSun`            |
+| `text`             | 文本       | symbol | text          | `TextIcon`           | `IconText`           |
+| `trash`            | 删除       | object | actions       | `TrashIcon`          | `IconTrash`          |
+| `underline`        | 下划线     | symbol | text          | `UnderlineIcon`      | `IconUnderline`      |
+| `upload`           | 上传       | object | actions       | `UploadIcon`         | `IconUpload`         |
+| `users`            | 成员       | object | communication | `UsersIcon`          | `IconUsers`          |
+| `warning`          | 警告       | object | status        | `WarningIcon`        | `IconWarning`        |
+| `workflow`         | 流程       | object | system        | `WorkflowIcon`       | `IconWorkflow`       |
+| `wrap-text`        | 自动换行   | symbol | text          | `WrapTextIcon`       | `IconWrapText`       |
+| `x`                | 关闭       | symbol | actions       | `XIcon`              | `IconX`              |
 
 <!-- icons:list:end -->

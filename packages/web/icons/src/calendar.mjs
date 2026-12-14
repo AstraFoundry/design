@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "files",
   zh: "日历",
   tags: ["date", "schedule", "日期"],
   parts: [

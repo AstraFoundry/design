@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "actions",
   zh: "全屏",
   tags: ["expand", "fullscreen", "enlarge", "放大"],
   parts: [

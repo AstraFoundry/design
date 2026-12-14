@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "communication",
   zh: "麦克风",
   tags: ["voice", "record", "audio", "语音"],
   parts: [

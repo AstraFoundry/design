@@ -1,6 +1,7 @@
 // Upload: an arrow rising out of a tray.
 export default {
   kind: "object",
+  category: "actions",
   zh: "上传",
   tags: ["import", "send", "导入"],
   parts: [

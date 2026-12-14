@@ -1,6 +1,7 @@
 // A speech bubble with two raised lines of text.
 export default {
   kind: "object",
+  category: "communication",
   zh: "对话",
   tags: ["message", "comment", "conversation", "消息"],
   parts: [

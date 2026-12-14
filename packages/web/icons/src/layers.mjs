@@ -3,6 +3,7 @@ import { rounded } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "files",
   zh: "图层",
   tags: ["stack", "levels", "material", "层级"],
   parts: [

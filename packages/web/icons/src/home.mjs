@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "system",
   zh: "首页",
   tags: ["house", "start", "dashboard", "主页"],
   parts: [

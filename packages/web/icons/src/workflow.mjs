@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "system",
   zh: "流程",
   tags: ["automation", "pipeline", "steps", "自动化"],
   parts: [

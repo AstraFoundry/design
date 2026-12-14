@@ -1,6 +1,7 @@
 // A square: a window's maximize, stop.
 export default {
   kind: "symbol",
+  category: "actions",
   zh: "最大化",
   tags: ["maximize", "window", "stop", "方块"],
   parts: [

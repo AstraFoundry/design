@@ -3,6 +3,7 @@ import { circle } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "actions",
   zh: "搜索",
   tags: ["find", "magnifier", "lookup", "查找"],
   parts: [

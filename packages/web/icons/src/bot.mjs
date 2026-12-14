@@ -3,6 +3,7 @@ import { circle, rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "communication",
   zh: "智能体",
   tags: ["agent", "ai", "assistant", "robot", "机器人"],
   parts: [

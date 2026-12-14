@@ -5,6 +5,7 @@ const shape = (points, r) => rounded(turn(points, 12, 12, -45), r, true);
 
 export default {
   kind: "object",
+  category: "actions",
   zh: "编辑",
   tags: ["edit", "write", "rename", "修改"],
   parts: [

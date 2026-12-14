@@ -3,6 +3,7 @@ import { circle } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "system",
   zh: "对比度",
   tags: ["theme", "appearance", "light and dark", "主题"],
   parts: [

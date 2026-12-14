@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "actions",
   zh: "扫描",
   tags: ["capture", "region", "screenshot", "识别"],
   parts: [

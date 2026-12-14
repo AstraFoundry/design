@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "actions",
   zh: "分享",
   tags: ["send", "export", "转发"],
   parts: [

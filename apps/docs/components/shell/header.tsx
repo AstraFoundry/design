@@ -53,6 +53,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
       label: t.components,
       on: section(`/${lang}/docs/components`),
     },
+    { href: `/${lang}/icons/`, label: t.icons, on: section(`/${lang}/icons`) },
   ];
   return (
     <header

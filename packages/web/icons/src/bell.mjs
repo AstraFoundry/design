@@ -1,6 +1,7 @@
 // A bell and its clapper: one raised mass, as a bell is.
 export default {
   kind: "object",
+  category: "communication",
   zh: "通知",
   tags: ["notification", "alert", "bell", "提醒"],
   parts: [

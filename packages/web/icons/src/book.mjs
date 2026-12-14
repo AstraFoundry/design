@@ -1,6 +1,7 @@
 // An open book: the left page low, the right page raised with lines knocked out.
 export default {
   kind: "object",
+  category: "files",
   zh: "文档",
   tags: ["docs", "guide", "read", "manual", "阅读"],
   parts: [

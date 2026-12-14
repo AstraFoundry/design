@@ -3,6 +3,7 @@ import { circle, crescent } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "system",
   zh: "深色",
   tags: ["dark", "night", "theme", "暗色"],
   parts: [

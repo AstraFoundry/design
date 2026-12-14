@@ -3,6 +3,7 @@ import { circle } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "status",
   zh: "时间",
   tags: ["time", "history", "recent", "时钟"],
   parts: [

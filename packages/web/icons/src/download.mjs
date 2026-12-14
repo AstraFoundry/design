@@ -1,6 +1,7 @@
 // Download: an arrow dropping into a tray.
 export default {
   kind: "object",
+  category: "actions",
   zh: "下载",
   tags: ["save", "export", "保存"],
   parts: [

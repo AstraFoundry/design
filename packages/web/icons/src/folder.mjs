@@ -4,6 +4,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "files",
   zh: "文件夹",
   tags: ["directory", "files", "目录"],
   parts: [

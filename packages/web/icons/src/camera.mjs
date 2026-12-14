@@ -3,6 +3,7 @@ import { circle } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "files",
   zh: "拍摄",
   tags: ["photo", "capture", "picture", "相机"],
   parts: [

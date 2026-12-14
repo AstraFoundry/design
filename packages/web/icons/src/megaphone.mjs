@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "communication",
   zh: "公告",
   tags: ["announce", "broadcast", "marketing", "广播"],
   parts: [

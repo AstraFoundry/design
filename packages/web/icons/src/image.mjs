@@ -14,6 +14,7 @@ const ridge = rounded(
 
 export default {
   kind: "object",
+  category: "files",
   zh: "图片",
   tags: ["picture", "photo", "media", "照片"],
   parts: [

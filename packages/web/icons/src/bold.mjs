@@ -1,6 +1,7 @@
 // Bold type: a heavy B.
 export default {
   kind: "symbol",
+  category: "text",
   zh: "粗体",
   tags: ["text", "format", "strong", "格式"],
   parts: [

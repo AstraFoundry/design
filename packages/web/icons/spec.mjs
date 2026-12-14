@@ -27,3 +27,17 @@ export const SPEC = {
 
 /** Sizes, in CSS pixels, that icons are drawn and checked at. */
 export const SIZES = [16, 18, 20, 24];
+
+/**
+ * The categories an icon belongs to, in the order the icon browser lists
+ * them. Every icon names one as its `category`.
+ */
+export const CATEGORIES = {
+  navigation: { zh: "导航与箭头", en: "Navigation and arrows" },
+  actions: { zh: "操作", en: "Actions" },
+  files: { zh: "文件与媒体", en: "Files and media" },
+  text: { zh: "文字与格式", en: "Text and formatting" },
+  communication: { zh: "沟通与协作", en: "Communication" },
+  status: { zh: "状态", en: "Status" },
+  system: { zh: "外观与系统", en: "Appearance and system" },
+};

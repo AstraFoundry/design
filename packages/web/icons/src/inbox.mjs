@@ -3,6 +3,7 @@ import { rounded } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "files",
   zh: "收件箱",
   tags: ["mail", "messages", "tray", "邮件"],
   parts: [

@@ -3,6 +3,7 @@ import { circle } from "../lib/geometry.mjs";
 
 export default {
   kind: "symbol",
+  category: "text",
   zh: "列表",
   tags: ["bullets", "items", "条目"],
   parts: [

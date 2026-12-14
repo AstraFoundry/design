@@ -1,6 +1,7 @@
 // Two links of a chain: a link.
 export default {
   kind: "symbol",
+  category: "actions",
   zh: "链接",
   tags: ["url", "chain", "hyperlink", "网址"],
   parts: [

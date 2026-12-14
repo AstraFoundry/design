@@ -3,6 +3,7 @@ import { circle } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "communication",
   zh: "成员",
   tags: ["team", "people", "group", "members", "团队"],
   parts: [

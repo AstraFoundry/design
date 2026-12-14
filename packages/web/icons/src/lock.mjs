@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "status",
   zh: "锁定",
   tags: ["secure", "private", "password", "安全"],
   parts: [

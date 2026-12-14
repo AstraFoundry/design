@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "communication",
   zh: "语言",
   tags: ["translate", "locale", "i18n", "翻译"],
   parts: [

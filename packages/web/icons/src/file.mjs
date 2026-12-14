@@ -1,6 +1,7 @@
 // A page of text: the page low, its folded corner and lines raised.
 export default {
   kind: "object",
+  category: "files",
   zh: "文件",
   tags: ["document", "page", "text", "文档"],
   parts: [

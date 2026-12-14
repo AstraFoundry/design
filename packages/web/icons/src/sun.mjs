@@ -9,6 +9,7 @@ const rays = Array.from({ length: 8 }, (_, k) => {
 
 export default {
   kind: "object",
+  category: "system",
   zh: "浅色",
   tags: ["light", "day", "theme", "亮色"],
   parts: [{ stroke: rays, tone: "lo" }, { body: circle(12, 12, 4) }],

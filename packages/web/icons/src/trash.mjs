@@ -1,6 +1,7 @@
 // A bin: a low can with knocked-out ribs under a raised lid.
 export default {
   kind: "object",
+  category: "actions",
   zh: "删除",
   tags: ["delete", "remove", "bin", "垃圾桶"],
   parts: [

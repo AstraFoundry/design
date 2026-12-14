@@ -3,7 +3,7 @@
 // `node scripts/icons.mjs --check`; warnings ask an author, or an agent, to
 // look at the contact sheet before keeping the icon.
 
-import { SPEC } from "../spec.mjs";
+import { CATEGORIES, SPEC } from "../spec.mjs";
 import { area, bounds, difference, grow, kindOf, SCALE, union } from "./compile.mjs";
 
 const fmt = (n) => +n.toFixed(2);
@@ -22,6 +22,13 @@ export function lint(icon, compiled) {
   }
   if (!icon.zh || !Array.isArray(icon.tags)) {
     add("error", "meta", "an icon needs zh (its Chinese name) and tags (search words)");
+  }
+  if (!Object.hasOwn(CATEGORIES, icon.category)) {
+    add(
+      "error",
+      "category",
+      `category must be one of ${Object.keys(CATEGORIES).join(", ")}, not ${JSON.stringify(icon.category)}`,
+    );
   }
   if (!all.length) {
     add("error", "empty", "the icon draws nothing");

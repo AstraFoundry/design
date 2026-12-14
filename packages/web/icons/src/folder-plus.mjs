@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "files",
   zh: "新建文件夹",
   tags: ["new folder", "add", "create", "新建"],
   parts: [

@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "../icons/lib/compile.mjs";
 import { lint } from "../icons/lib/lint.mjs";
-import { SIZES, SPEC } from "../icons/spec.mjs";
+import { CATEGORIES, SIZES, SPEC } from "../icons/spec.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (...parts) => path.join(root, ...parts);
@@ -86,9 +86,11 @@ export function renderManifest(icons) {
     {
       grid: SPEC.grid,
       lo: SPEC.lo,
-      icons: icons.map(({ name, kind, zh, tags }) => ({
+      categories: CATEGORIES,
+      icons: icons.map(({ name, kind, category, zh, tags }) => ({
         name,
         kind,
+        category,
         zh,
         tags,
         react: reactName(name),
@@ -139,6 +141,8 @@ export function renderCatalog(icons) {
     "  name: string;",
     '  /** "object": two tones; "symbol": a line in the high tone. */',
     '  kind: "object" | "symbol";',
+    "  /** The category the icon browser files it under: a key of iconCategories. */",
+    "  category: IconCategory;",
     "  /** Its Chinese name. */",
     "  zh: string;",
     "  /** Words to search it by. */",
@@ -146,11 +150,16 @@ export function renderCatalog(icons) {
     "  Icon: ComponentType<IconProps>;",
     "}",
     "",
+    "/** The icon browser's categories, in order, with their Chinese and English names. */",
+    `export const iconCategories = ${JSON.stringify(CATEGORIES, null, 2).replace(/"(\w+)":/g, "$1:")} as const;`,
+    "",
+    "export type IconCategory = keyof typeof iconCategories;",
+    "",
     "export const iconCatalog: readonly CatalogIcon[] = [",
   ];
-  for (const { name, kind, zh, tags } of icons) {
+  for (const { name, kind, category, zh, tags } of icons) {
     lines.push(
-      `  { name: ${JSON.stringify(name)}, kind: ${JSON.stringify(kind)}, zh: ${JSON.stringify(zh)}, tags: ${JSON.stringify(tags)}, Icon: icons.${reactName(name)} },`,
+      `  { name: ${JSON.stringify(name)}, kind: ${JSON.stringify(kind)}, category: ${JSON.stringify(category)}, zh: ${JSON.stringify(zh)}, tags: ${JSON.stringify(tags)}, Icon: icons.${reactName(name)} },`,
     );
   }
   lines.push("];", "");
@@ -234,11 +243,12 @@ export function renderSkill(skill, icons) {
   };
   const spec = table(["Rule", "Value"], rows);
   const list = table(
-    ["Icon", "中文", "Kind", "React", "MyGo"],
-    icons.map(({ name, zh, kind }) => [
+    ["Icon", "中文", "Kind", "Category", "React", "MyGo"],
+    icons.map(({ name, zh, kind, category }) => [
       `\`${name}\``,
       zh,
       kind,
+      category,
       `\`${reactName(name)}\``,
       `\`${goName(name)}\``,
     ]),

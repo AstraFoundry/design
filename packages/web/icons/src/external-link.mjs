@@ -3,6 +3,7 @@ import { rect } from "../lib/geometry.mjs";
 
 export default {
   kind: "object",
+  category: "navigation",
   zh: "外部链接",
   tags: ["open", "new tab", "outside", "新窗口"],
   parts: [
