@@ -14,8 +14,6 @@ import { useDocsLang } from "@/components/lang";
 import { ICON_COPY, iconIssueUrl, iconSourceUrl } from "@/lib/icon-copy";
 import { IconGrid, IconTile } from "./tile";
 
-const SIZES = ["16", "20", "24", "48"] as const;
-type Size = (typeof SIZES)[number];
 type Surface = "flat" | "raised" | "dark";
 type Lang = "react" | "go" | "svg";
 
@@ -40,7 +38,7 @@ function download(name: string, blob: Blob) {
 }
 
 /**
- * An icon's page: a large preview on a chosen surface and size, copy and
+ * An icon's page: a large preview on a chosen surface, copy and
  * download, its code for React, MyGo and SVG, its search words, and the
  * icons of its category.
  */
@@ -58,7 +56,6 @@ export function IconDetail({
   const t = ICON_COPY[lang];
   const icon = iconCatalog.find((each) => each.name === name)!;
   const { Icon } = icon;
-  const [size, setSize] = useState<Size>("48");
   const [surface, setSurface] = useState<Surface>("raised");
   const [snippet, setSnippet] = useState<Lang>("react");
   const [flash, setFlash] = useFlash();
@@ -95,7 +92,7 @@ export function IconDetail({
       className="relative flex min-h-80 flex-col items-center justify-center gap-10 p-6 pt-16 sm:min-h-96"
     >
       <div className="grid size-28 place-items-center">
-        <Icon size={Number(size)} aria-hidden />
+        <Icon size={48} aria-hidden />
       </div>
       <div className="flex items-end gap-6 text-muted-foreground">
         {[16, 18, 20, 24].map((px) => (
@@ -168,13 +165,7 @@ export function IconDetail({
               {preview}
             </Panel>
           )}
-          <div className="absolute top-3 right-3 left-3 flex flex-wrap justify-between gap-2">
-            <Segmented
-              label={t.size}
-              value={size}
-              onValueChange={setSize}
-              options={SIZES.map((value) => ({ value, label: value }))}
-            />
+          <div className="absolute top-3 right-3">
             <Segmented
               label={t.surface}
               value={surface}

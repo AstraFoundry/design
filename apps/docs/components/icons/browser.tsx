@@ -1,12 +1,20 @@
 "use client";
 
-import { IconButton, Input, Panel, Segmented } from "@astrafoundry/design/ui";
+import {
+  IconButton,
+  Input,
+  Panel,
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+  Segmented,
+} from "@astrafoundry/design/ui";
 import {
   iconCatalog,
   iconCategories,
   type IconCategory,
 } from "@astrafoundry/design/icons/catalog";
-import { SearchIcon, XIcon } from "@astrafoundry/design/icons";
+import { SearchIcon, SettingsIcon, XIcon } from "@astrafoundry/design/icons";
 import { useEffect, useMemo, useState } from "react";
 import { useDocsLang } from "@/components/lang";
 import { ICON_COPY } from "@/lib/icon-copy";
@@ -74,8 +82,32 @@ export function IconBrowser() {
     <p className="py-16 text-center text-sm text-muted-foreground">{t.none}</p>
   );
 
+  const display = (
+    <>
+      <Segmented
+        label={t.size}
+        value={size}
+        onValueChange={setSize}
+        options={SIZES.map((value) => ({ value, label: value }))}
+      />
+      <Segmented
+        label={t.surface}
+        value={surface}
+        onValueChange={setSurface}
+        options={[
+          { value: "flat", label: t.flat },
+          { value: "raised", label: t.raised },
+          { value: "dark", label: t.dark },
+        ]}
+      />
+    </>
+  );
+
   return (
-    <main id="content" className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-12">
+    <main
+      id="content"
+      className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:py-12"
+    >
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="font-display text-3xl tracking-tight sm:text-4xl">
           {t.icons}
@@ -91,9 +123,9 @@ export function IconBrowser() {
         </a>
       </div>
 
-      <div className="z-10 -mx-1 mt-6 flex flex-col gap-3 bg-background/90 px-1 py-3 supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur sm:sticky sm:top-14">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-0 flex-1 basis-64">
+      <div className="z-10 -mx-1 mt-4 flex flex-col gap-2 bg-background/90 px-1 py-2 sm:mt-6 sm:gap-3 sm:py-3 supports-[backdrop-filter]:bg-background/80 supports-[backdrop-filter]:backdrop-blur sm:sticky sm:top-14">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="relative min-w-0 flex-1">
             <SearchIcon
               aria-hidden
               size={16}
@@ -119,22 +151,19 @@ export function IconBrowser() {
               </IconButton>
             ) : null}
           </div>
-          <Segmented
-            label={t.size}
-            value={size}
-            onValueChange={setSize}
-            options={SIZES.map((value) => ({ value, label: value }))}
-          />
-          <Segmented
-            label={t.surface}
-            value={surface}
-            onValueChange={setSurface}
-            options={[
-              { value: "flat", label: t.flat },
-              { value: "raised", label: t.raised },
-              { value: "dark", label: t.dark },
-            ]}
-          />
+          <div className="hidden items-center gap-3 sm:flex">{display}</div>
+          <Popover>
+            <PopoverTrigger
+              render={
+                <IconButton label={t.display} variant="ghost" className="sm:hidden" />
+              }
+            >
+              <SettingsIcon aria-hidden />
+            </PopoverTrigger>
+            <PopoverPopup align="end" className="flex flex-col items-start gap-2 p-2">
+              {display}
+            </PopoverPopup>
+          </Popover>
         </div>
         <div
           role="group"
