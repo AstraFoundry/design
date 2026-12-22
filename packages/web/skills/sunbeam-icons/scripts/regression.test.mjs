@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2310);
+  const demos = JSON.parse(browserData()).slice(0, 2352);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3509,5 +3509,72 @@ test("the sloshing surface follows both walls throughout the tilt", () => {
     const [x, y, , , , , u, v] = d.match(/[\d.]+/g).map(Number);
     assert.ok(Math.abs((x - 6) * 7 + y - 10) < 1e-6);
     assert.ok(Math.abs((18 - u) * 7 + v - 10) < 1e-6);
+  }
+});
+
+test("finger seams start at the higher joint through every intermediate pose", () => {
+  const list = JSON.parse(browserData())
+    .slice(2310, 2352)
+    .filter((e) => e.name.startsWith("hand-"));
+  assert.equal(list.length, 10);
+  for (const { name, svg } of list) {
+    const frames = [...cues[`act-${name}-1`].keys.matchAll(/d:path\("([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    assert.equal(frames[0], frames.at(-1));
+    assert.ok(svg.includes('d="' + frames[0] + '"'), name);
+    let prior;
+    for (const d of frames) {
+      const points = [...d.matchAll(/(?:M8 13V|M(?:11|14|17) )([\d.]+)/g)].map((m) =>
+        Number(m[1]),
+      );
+      assert.equal(points.length, 7);
+      assert.ok(d.startsWith("M8 13") && d.includes("V16M11"), name);
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+        const p = points.map((x, j) => t * x + (1 - t) * (prior ?? points)[j]);
+        for (let j = 0; j < 3; j++)
+          assert.ok(Math.abs(p[4 + j] - Math.min(p[j], p[j + 1])) < 1e-6, name);
+      }
+      prior = points;
+    }
+  }
+});
+test("heart badges trim both ends on one continuous round-ended contour", () => {
+  const entries = JSON.parse(browserData())
+    .slice(2310, 2352)
+    .filter(
+      (e) =>
+        e.name.startsWith("heart-") &&
+        !["heart-broken", "heart-handshake", "heart-rate-monitor"].includes(e.name),
+    );
+  assert.equal(entries.length, 15);
+  for (const { name, svg } of entries) {
+    const paths = [...cues[`act-${name}-1`].keys.matchAll(/d:path\("([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    assert.equal(paths.length, 8, name);
+    assert.equal(paths[0], paths.at(-1), name);
+    assert.ok(svg.includes('d="' + paths[0] + '"'), name);
+    for (const d of paths) assert.equal(d.replace(/[^a-zA-Z]/g, ""), "MLLCCQ", name);
+  }
+});
+test("both grid axes keep clear of parallel neighbours", () => {
+  for (const parts of [
+    [1, 3, 5],
+    [2, 4, 6],
+  ]) {
+    const tracks = parts.map((i) =>
+      [
+        ...cues[`act-grid-4x4-${i}`].keys.matchAll(
+          /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)/g,
+        ),
+      ].map((m) => [+m[1], +m[i % 2 ? 3 : 2]]),
+    );
+    assert.equal(tracks[1].length, 6);
+    for (const [j, [t, y]] of tracks[1].entries()) {
+      assert.equal(tracks[0][j][0], t);
+      assert.equal(tracks[2][j][0], t);
+      assert.ok(y - tracks[0][j][1] > 3 && tracks[2][j][1] - y > 3);
+    }
   }
 });
