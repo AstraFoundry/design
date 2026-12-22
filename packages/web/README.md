@@ -210,7 +210,7 @@ const [ref, inView] = useInViewOnce<HTMLDivElement>(0.4);
 
 `skills/sunbeam/SKILL.md` is the Sunbeam specification for people and coding agents: principles, tokens, type, materials, backdrop cards, feature tiles, 3D demonstration figures, motion, copy and a review checklist. Its token tables are generated; edit the prose, then run `pnpm tokens:build`. Install it with the skills CLI (`npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/skills/sunbeam`), download it from `https://astrafoundry.si/design/skill.md`, or read `skills/sunbeam/SKILL.md` from the installed package.
 
-For icon work, install the entire [sunbeam-icons](skills/sunbeam-icons/SKILL.md) directory. It includes 49 drawings, geometry checks, static SVG export and optional motion CSS. Run `node skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html` with Node 24 for an interactive preview in both themes. See the [motion guide](skills/sunbeam-icons/references/motion.md) for hover, toggles and task feedback. The skill shares its geometry with the candidate sheets. Product components still use Lucide.
+For icon work, install the entire [sunbeam-icons](skills/sunbeam-icons/SKILL.md) directory. It includes 50 drawings, geometry checks, static SVG export and optional motion CSS. Run `node skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html` with Node 24 for an interactive preview in both themes. See the [motion guide](skills/sunbeam-icons/references/motion.md) for hover, toggles and task feedback. The skill shares its geometry with the candidate sheets. Product components still use Lucide.
 
 ## DESIGN.md
 

@@ -1,4 +1,4 @@
-import { catalog, globe, meridian, style } from "./catalog.mjs";
+import { catalog, globe, meridian, mutedStyle, replyStep, style } from "./catalog.mjs";
 import { sample, lengthOf, kit, toD } from "./lib/kit.mjs";
 
 // Path numbers here are one-based CSS indices. Geometry lives in catalog.mjs.
@@ -58,6 +58,10 @@ move("camera", 2, "@shutter", "8px 8.75px", 475);
 move("clock", 2, turn(90), "7.5px 7.5px", 520);
 move("copy", 1, shift(0.78, 0.78));
 move("copy", 2, shift(-0.65, -0.65));
+export const replyTimes = [0, 580, 980, 1320, 2000];
+const conversationMs = replyTimes.at(-1);
+move("messages", 1, "@reply-left", "5.85px 11.19px", conversationMs);
+move("messages", 2, "@reply-right", "10.15px 4.09px", conversationMs);
 move("message", 2, "scaleX(1.46)", "8px 7.5px");
 move("message", 1, turn(-5), "4px 12px");
 move("home", 1, "scaleY(1.085)", "8px 13.5px");
@@ -140,6 +144,51 @@ function linkEnd(direction) {
     80% {transform:${shift(direction * 0.13, 0)}}
     100% {transform:none}`;
 }
+// Four replies, each with a different amount of reading time. A bubble
+// changes rows while invisible. The opposite bubble becomes the older one.
+export function replyKeyframes(right) {
+  const frames = [];
+  const older = `var(--sb-history, ${style.duo})`;
+  const side = right ? 1 : -1;
+  const top = right ? 0 : -replyStep;
+  const bottom = right ? replyStep : 0;
+  const frame = (ms, x, y, scale, opacity, ink, easing = "ease-in-out") => {
+    frames.push({ ms, x, y, scale, opacity, ink, easing });
+  };
+  frame(0, 0, 0, 1, 1, right ? older : 1);
+  for (let i = 0; i < replyTimes.length - 1; i++) {
+    const start = replyTimes[i],
+      duration = replyTimes[i + 1] - start;
+    const at = (f) => start + duration * f;
+    if (right === (i % 2 === 0)) {
+      frame(at(0.27), 0, top - 0.96, 0.38, 0, older);
+      frame(
+        at(0.34),
+        side * 1.32,
+        bottom + 1.35,
+        0.2,
+        0,
+        1,
+        "cubic-bezier(.2,.68,.24,1)",
+      );
+      frame(at(0.77), 0, bottom - 0.09, 1.02, 1, 1);
+      frame(at(1), 0, bottom, 1, 1, 1);
+    } else {
+      frame(at(0.135), 0, bottom, 1, 1, 1, "cubic-bezier(.28,.62,.28,1)");
+      frame(at(0.72), 0, top, 1, 1, older);
+      frame(at(1), 0, top, 1, 1, older);
+    }
+  }
+  return frames;
+}
+function replies(right) {
+  return replyKeyframes(right)
+    .map(({ ms, x, y, scale, opacity, ink, easing }) => {
+      const at = Number(((100 * ms) / conversationMs).toFixed(3));
+      return `${at}%{transform:translate(${x}px,${y}px) scale(${scale});opacity:${opacity};stroke-opacity:${ink};animation-timing-function:${easing}}`;
+    })
+    .join("\n");
+}
 const frames = `/* Sunbeam Icons • Apply data-sunbeam="bell" to a button containing its inline SVG. */
 @supports (d:path("M0 0L1 1")) {
 @keyframes sb-longitude {
@@ -156,6 +205,12 @@ ${spin(1)}
   23%,38% {stroke-dasharray:5.75 5.75;stroke-dashoffset:5.75;opacity:0}
   45% {opacity:1}
   63% {stroke-dasharray:5.75 5.75;stroke-dashoffset:0}
+}
+@keyframes sb-reply-left {
+${replies(false)}
+}
+@keyframes sb-reply-right {
+${replies(true)}
 }
 @keyframes sb-search {
   0%   {transform:rotate(0deg) translateX(0px) rotate(0deg);animation-timing-function:ease-in}
@@ -255,6 +310,7 @@ export function motionCSS() {
     .join("\n");
   return `${frames}
 [data-sunbeam] > svg > path {transform-box:view-box}
+[data-sunbeam="messages"] > svg:has(> path[stroke-opacity="${mutedStyle.duo}"]) {--sb-history:${mutedStyle.duo}}
 ${pending} > svg > path:first-child {stroke-dasharray:25 14;transform-origin:8px 8px}
 ${pending} > svg > path:not(:first-child) {visibility:hidden}
 ${open}

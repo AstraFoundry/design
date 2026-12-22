@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { catalog, globe, meridian, style, svg } from "./catalog.mjs";
-import { globeFrame, folderMotion, motionCSS, motionNames, strokes } from "./motion.mjs";
+import { catalog, globe, meridian, replyStep, style, svg } from "./catalog.mjs";
+import {
+  replyKeyframes,
+  replyTimes,
+  globeFrame,
+  folderMotion,
+  motionCSS,
+  motionNames,
+  strokes,
+} from "./motion.mjs";
 import { kit, sample } from "./lib/kit.mjs";
 import { inspect } from "./inspect.mjs";
 import example from "../examples/window.mjs";
@@ -59,7 +67,15 @@ test("the UI family keeps its silhouettes and has no ornamental highlights", () 
 });
 
 test("supporting layers adapt to their context without changing geometry", () => {
-  for (const name of ["folder", "image", "message", "copy", "clock", "layers"]) {
+  for (const name of [
+    "folder",
+    "image",
+    "message",
+    "messages",
+    "copy",
+    "clock",
+    "layers",
+  ]) {
     const normal = svg(catalog[name]);
     assert.match(normal, /stroke-opacity="0.58"/, name);
     assert.equal(
@@ -218,4 +234,50 @@ test("globe caps stay inside the rim, including every longitude keyframe", () =>
         assert.ok(Math.hypot(x - center, y - center) >= radius - 0.45);
     }
   }
+});
+
+test("messages uses two mirrored bubbles and preserves both outlines", () => {
+  const [left, right] = catalog.messages.icon();
+  assert.ok(left.closed && right.closed);
+  assert.equal(left.role, "main");
+  assert.equal(right.role, "detail");
+  const [a] = sample(left.shape);
+  const [b] = sample(right.shape);
+  assert.equal(a.length, b.length);
+  for (const [i, [x, y]] of a.entries()) {
+    assert.ok(Math.abs(x + b[i][0] - 16) < 1e-6);
+    assert.ok(Math.abs(y - b[i][1] - replyStep) < 1e-6);
+  }
+});
+
+test("messages alternates four replies, accelerates, then settles at rest", () => {
+  const turns = [];
+  for (const right of [false, true]) {
+    const frames = replyKeyframes(right);
+    const { ms, ...start } = frames[0];
+    const { ms: end, ...finish } = frames.at(-1);
+    assert.equal(ms, 0);
+    assert.equal(end, 2000);
+    assert.deepEqual(finish, start);
+    for (let i = 1; i < frames.length; i++) {
+      const a = frames[i - 1],
+        b = frames[i];
+      assert.ok(b.ms > a.ms);
+      if (a.opacity === 0 && b.opacity === 0) {
+        assert.ok(b.y - a.y > replyStep);
+        turns.push([b.ms, right]);
+      }
+    }
+  }
+  turns.sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(
+    turns.map(([, right]) => right),
+    [true, false, true, false],
+  );
+  const intervals = replyTimes.slice(1).map((time, i) => time - replyTimes[i]);
+  assert.ok(
+    intervals[0] > intervals[1] &&
+      intervals[1] > intervals[2] &&
+      intervals[2] < intervals[3],
+  );
 });

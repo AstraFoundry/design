@@ -12,6 +12,8 @@ export function demo() {
     "search",
     "globe",
     "link",
+    "message",
+    "messages",
     "bell",
     "bot",
     "settings",
@@ -42,8 +44,8 @@ export function demo() {
     .map((n) => button(n, 70))
     .join("")}</div></section>
 <section id="states">
-<div class="stage"><h2>Hover</h2><p>Hover or tap to search.</p>
-<button class="big" id="lens" data-sunbeam="search" aria-label="Preview search">${icon("search", 62)}</button><span class="caption">Search</span></div>
+<div class="stage"><h2>Hover</h2><p>Hover or tap for replies.</p>
+<button class="big" id="conversation" data-sunbeam="messages" aria-label="Preview conversation">${icon("messages", 62)}</button><span class="caption">Messages</span></div>
 <div class="stage"><h2>Toggle</h2><p>Click to open or close.</p>
 <button class="big" data-sunbeam="folder" id="folder" aria-label="Open folder" aria-pressed="false">${icon("folder", 62)}</button><span class="caption" id="folder-label">Closed</span></div>
 <div class="stage"><h2>Result</h2><p>Simulate an upload.</p>
@@ -127,10 +129,11 @@ function pulse(b){
  if(reduced.matches)return
  clearTimeout(timers.get(b))
  b.setAttribute('data-active','')
+ let duration=1400
  for(const anim of b.getAnimations({subtree:true})){
-  if(anim instanceof CSSAnimation){anim.currentTime=0;anim.playbackRate=tiles.includes(b)?rate:1;anim.play()}
+  if(anim instanceof CSSAnimation){anim.currentTime=0;anim.playbackRate=tiles.includes(b)?rate:1;anim.play();duration=Math.max(duration,anim.effect.getComputedTiming().endTime/anim.playbackRate)}
  }
- timers.set(b,setTimeout(()=>b.removeAttribute('data-active'),1400))
+ timers.set(b,setTimeout(()=>b.removeAttribute('data-active'),duration))
 }
 function reset(){
  stop()
@@ -141,7 +144,7 @@ reset()
 reduced.addEventListener('change',reset)
 again.onclick=()=>{stop();featured.forEach(pulse)}
 play.onclick=()=>{stop();buttons.forEach((b,i)=>queue.push(setTimeout(()=>pulse(b),i*80)))}
-for(const b of [get('#lens'),...featured,...tiles,...buttons]){
+for(const b of [get('#conversation'),...featured,...tiles,...buttons]){
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stop()})
  b.onclick=()=>{stop();pulse(b)}
 }

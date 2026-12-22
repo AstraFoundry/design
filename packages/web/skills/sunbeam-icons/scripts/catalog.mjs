@@ -45,6 +45,7 @@ const secondary = {
   sparkles: [1, 2],
   link: [0],
   message: [1],
+  messages: [1],
   lock: [1],
   image: [2],
   megaphone: [1],
@@ -63,7 +64,24 @@ export function meridian(k, dx) {
     ["C", c + dx, c + h * r, c + h * dx, c + r, c, c + r],
   ]);
 }
+// Two independent, closed bubbles. Reflect the tail for the other speaker.
+export const replyStep = 7.1;
+function bubble(k, right) {
+  const x = (n) => (right ? 16 - n : n);
+  const y = (n) => (right ? n - replyStep : n);
+  return k.path([
+    ["M", x(5.85), y(8.8)],
+    ["C", x(8.78), y(8.8), x(9.86), y(9.56), x(9.86), y(11.19)],
+    ["C", x(9.86), y(12.82), x(8.73), y(13.57), x(6.06), y(13.57)],
+    ["C", x(4.69), y(13.57), x(4.74), y(13.13), x(2.99), y(14.13)],
+    ["Q", x(1.88), y(14.75), x(2.19), y(13.5)],
+    ["C", x(2.56), y(12.02), x(1.85), y(12.39), x(1.85), y(11.19)],
+    ["C", x(1.85), y(9.56), x(2.94), y(8.8), x(5.85), y(8.8)],
+    ["Z"],
+  ]);
+}
 const drawings = {
+  messages: (k) => [bubble(k, false), bubble(k, true)],
   "circle-x": (k) => [
     k.circle(8, 8, 6.1),
     k.line(5.75, 5.75, 10.25, 10.25),
@@ -374,7 +392,7 @@ const framed = {
   lock: [0, 2],
 };
 
-const closedOutlines = new Set(["search", "folder", "image", "message"]);
+const closedOutlines = new Set(["search", "folder", "image", "message", "messages"]);
 export const catalog = Object.fromEntries(
   Object.keys({ ...ICONS, ...drawings }).map((name) => {
     const base = drawings[name] ?? ICONS[name];

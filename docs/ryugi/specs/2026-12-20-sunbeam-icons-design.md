@@ -2,7 +2,7 @@
 
 ## 当前方案
 
-[Sunbeam Icons](../../../packages/web/skills/sunbeam-icons/SKILL.md) 收录 49 枚功能图标。16 格画布上使用 1.25 格主线和连续圆角，留白来自内部空间和遮挡。次要线条用 58% 的当前色，周围文字已经弱化时提高到 80%。组件仍使用 Lucide。
+[Sunbeam Icons](../../../packages/web/skills/sunbeam-icons/SKILL.md) 收录 50 枚功能图标。16 格画布上使用 1.25 格主线和连续圆角，留白来自内部空间和遮挡。次要线条用 58% 的当前色，周围文字已经弱化时提高到 80%。组件仍使用 Lucide。
 
 从仓库根目录生成可离线打开的动效预览。预览涵盖悬停、持续选择、任务等待与结果，以及勾叉的笔顺。详见[动效规范](../../../packages/web/skills/sunbeam-icons/references/motion.md)。
 
@@ -13,6 +13,10 @@ node packages/web/skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html
 ![文件夹、搜索、地球和链接的动效](../../images/sunbeam-icon-motion.gif)
 
 ![勾和叉的笔顺，慢速回放](../../images/sunbeam-icon-strokes.gif)
+
+单条消息用 `message`，双方对话用 `messages`。双气泡按右、左、右、左的次序出现，交谈节奏先加快再放慢，最后恢复初始构图。
+
+![双气泡交替回复](../../images/sunbeam-messages.gif)
 
 ## 早期候选稿
 
