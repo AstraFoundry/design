@@ -81,5 +81,8 @@ import "./stamps.mjs";
 import "./sunlight.mjs";
 import "./stars.mjs";
 import "./subway.mjs";
+import "./temperature.mjs";
+import "./text.mjs";
+import "./table.mjs";
 
 export { play, scores, cues } from "./score.mjs";

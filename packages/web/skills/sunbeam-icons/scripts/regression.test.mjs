@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1218);
+  const demos = JSON.parse(browserData()).slice(0, 1260);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2093,4 +2093,49 @@ test("the street lamp reveals its rays without overriding the secondary ink", ()
     /<g data-step="act-street-lamp-1" opacity="0"><g opacity="0.58"><path [^>]*data-step="act-street-lamp-2"/,
   );
   assert.match(cues["act-street-lamp-1"].keys, /opacity:1/);
+});
+
+test("the input field is closed beneath every position of the caret", () => {
+  const [defs, art] = render(library["text-cursor-input"]).split("</defs>");
+  for (const group of [defs, art])
+    assert.match(group, /data-step="act-text-cursor-input-1"/);
+  assert.match(art, /<path d="M5.15 8L[^M"]+5.15 8Z"/);
+});
+test("the rear ticket is complete when the front ticket moves", () => {
+  const [defs, art] = render(library.tickets).split("</defs>");
+  const outlines = [...art.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(outlines.length, 2);
+  assert.equal(outlines[0], outlines[1]);
+  assert.ok(outlines[0].endsWith("Z") && defs.includes(outlines[0]));
+  for (const group of [defs, art]) assert.match(group, /data-step="act-tickets-2"/);
+});
+test("the liquid line stays inside each test tube as the glass tips", () => {
+  for (const name of ["test-tube", "test-tube-diagonal"]) {
+    const [defs, art] = render(library[name]).split("</defs>");
+    assert.ok(defs.includes('id="sb-' + name + '-c2-0"'));
+    assert.ok(art.includes('data-step="act-' + name + '-1"'));
+    assert.ok(
+      art.includes('d="M8 14L16 14" opacity="0.58" data-step="act-' + name + '-2"'),
+    );
+    const samples = [
+      ...cues["act-" + name + "-2"].keys.matchAll(
+        /(\d+)%\{d:path\("M8 ([\d.]+)L16 ([\d.]+)"\)/g,
+      ),
+    ];
+    assert.equal(samples.length, 7);
+    for (const [, t, y, z] of samples) {
+      assert.ok(+y > 3 && +y < 18 && +z > 3 && +z < 18);
+      if (t === "0" || t === "100") assert.equal(y + ":" + z, "14:14");
+    }
+  }
+});
+test("crossing dividers and snowflake tips share their ink through motion", () => {
+  for (const name of ["table", "thermometer-snowflake", "target-arrow"]) {
+    for (const muted of [false, true]) {
+      const art = render(library[name], 16, muted).split("</defs>").at(-1);
+      assert.equal(art.split('opacity="' + (muted ? "0.8" : "0.58") + '"').length - 1, 1);
+      assert.ok(art.includes('<g opacity="' + (muted ? "0.8" : "0.58") + '">'));
+      assert.doesNotMatch(art, /stroke-opacity=|fill-opacity=/);
+    }
+  }
 });
