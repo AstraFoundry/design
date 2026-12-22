@@ -565,7 +565,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3318);
+  const demos = JSON.parse(browserData()).slice(0, 3360);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5065,5 +5065,43 @@ test("both tips of a bent arrow follow the same moving elbow", () => {
       assert.deepEqual([t, v], [b[i][0], b[i][4]]);
       assert.ok(Math.abs(u + dx - b[i][3]) < 1e-6);
     }
+  }
+});
+
+test("battery segments fill from the left, drain in reverse and restore the saved level", () => {
+  for (const [count, level] of ["empty", "low", "medium", "full"].entries()) {
+    const base = "battery-" + level;
+    const body = render(library[base + "-bolt"]).split("<g data-mark")[0];
+    const bars = [
+      ...body.matchAll(/<path [^>]*data-step="act-subject-battery-[^"]+"[^>]*\/>/g),
+    ];
+    assert.equal(bars.length, 3);
+    bars.forEach(([tag], j) => {
+      const id = `act-subject-${base}-${j + 1}`;
+      assert.ok(tag.includes(id));
+      assert.equal(tag.includes('opacity="0"'), j >= count);
+      const keys = cues[id].keys;
+      const on = Number(j < count);
+      assert.ok(keys.startsWith(`0%{opacity:${on};`));
+      assert.ok(keys.includes(`${31 + j * 7}%{opacity:1;`));
+      assert.ok(keys.includes(`${58 + (2 - j) * 6}%{opacity:0;`));
+      assert.ok(keys.includes(`100%{opacity:${on};`));
+    });
+  }
+  assert.ok(!cues["act-battery-plus-1"].keys.includes("rotate("));
+});
+test("the large basket marks leave a closed eyelet on their left", () => {
+  for (const mark of ["flame", "pin", "search", "share", "star"]) {
+    const body = render(library["basket-" + mark]);
+    assert.match(body, /M8\.15 14\.35a1\.72[^"]+Z"/);
+  }
+});
+test("the ripple keeps both ends on the beaker walls", () => {
+  const rows = pathPoses("subject-beaker", 1);
+  assert.equal(rows.length, 7);
+  for (const row of rows) {
+    assert.equal(row[1], 6);
+    assert.equal(row.at(-2), 18);
+    for (const y of [row[2], row[4], row[6], row[8]]) assert.ok(y > 2 && y < 22);
   }
 });
