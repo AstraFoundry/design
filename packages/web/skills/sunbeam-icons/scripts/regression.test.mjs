@@ -465,7 +465,7 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-alarm-clock-3",
   ]);
   assert.deepEqual(steps("coffee"), ["vapor-rise", "vapor-rise+2"]);
-  assert.deepEqual(steps("battery"), ["charge", "charge+2", "charge+4"]);
+  assert.deepEqual(steps("battery"), ["act-battery-1", "act-battery-2", "act-battery-3"]);
   assert.deepEqual(steps("wifi"), ["signal", "signal+2", "signal+4", "signal+6"]);
   assert.deepEqual(steps("key"), ["turn-key"]);
   assert.deepEqual(steps("folder-clock"), ["hand"]);
@@ -520,9 +520,9 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 126);
+  const demos = JSON.parse(browserData()).slice(0, 168);
   for (const { name, svg } of demos) {
-    if (dedicated.has(name)) continue;
+    if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
     const tracks = [...svg.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(tracks.length, name);
@@ -563,6 +563,46 @@ test("aperture blades meet their neighbours and remain under the rim", () => {
         const t = ((u - x) * (a - x) + (v - y) * (b - y)) / ((a - x) ** 2 + (b - y) ** 2);
         assert.ok(t > 0 && t < 1);
       }
+    }
+  }
+});
+
+test("ban draws only the diameter and never exposes either cap", () => {
+  const html = render(library.ban);
+  const [rim, bar] = [...html.matchAll(/<path [^>]+/g)].map((m) => m[0]);
+  assert.doesNotMatch(rim, /data-step/);
+  assert.match(bar, /pathLength="1"/);
+  assert.match(bar, /data-step="act-ban-1"/);
+  const [, x1, y1, x2, y2] = bar
+    .match(/d="M([.0-9]+) ([.0-9]+)L([.0-9]+) ([.0-9]+)"/)
+    .map(Number);
+  for (const [x, y] of [
+    [x1, y1],
+    [x2, y2],
+  ])
+    assert.ok(Math.hypot(x - 12, y - 12) <= 10);
+  assert.doesNotMatch(cues["act-ban-1"].keys, /transform/);
+  assert.match(cues["act-ban-1"].keys, /stroke-dashoffset:1.12/);
+});
+
+test("battery cells discharge right to left and recharge left to right", () => {
+  for (const [name, count] of [
+    ["battery", 3],
+    ["battery-low", 1],
+    ["battery-medium", 2],
+  ]) {
+    const html = render(library[name]);
+    assert.equal(
+      (
+        html.match(/<g data-step="act-battery[^"]+"><path [^>]*fill="currentColor"/g) ||
+        []
+      ).length,
+      count,
+    );
+    for (let i = 0; i < count; i++) {
+      const key = cues["act-" + name + "-" + (i + 1)].keys;
+      assert.ok(key.startsWith(8 * (count - 1 - i) + "%{transform:none"));
+      assert.ok(key.includes(37 + i * 16 + "%{transform:scaleY(.14)"));
     }
   }
 });
