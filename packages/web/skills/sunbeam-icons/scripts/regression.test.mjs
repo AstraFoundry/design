@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2772);
+  const demos = JSON.parse(browserData()).slice(0, 2814);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4099,9 +4099,9 @@ test("source refresh preserves the local paint order and pen clock but refreshes
 });
 
 function pathPoses(name, cue) {
-  return [...cues[`act-${name}-${cue}`].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)].map(
-    ([, t, d]) => [Number(t), ...d.match(/-?[\d.]+/g).map(Number)],
-  );
+  return [
+    ...cues[`act-${name}-${cue}`].keys.matchAll(/([\d.]+)%\{d:path\("([^"]+)"/g),
+  ].map(([, t, d]) => [Number(t), ...d.match(/-?[\d.]+/g).map(Number)]);
 }
 test("six panning landscapes anchor both ends and keep the rear peak on the front slope", () => {
   for (const [suffix, edge] of [
@@ -4157,4 +4157,83 @@ test("piano key travel and divider endpoints agree throughout each chord", () =>
       assert.deepEqual(key[j], [t, x - 1, 5, end, 2, 5]);
     }
   }
+});
+test("sports poses keep the shoulder joint on the torso throughout each play", () => {
+  for (const [name, torso, arm] of [
+    ["play-football", 2, 3],
+    ["play-handball", 1, 2],
+    ["play-basketball", 3, 4],
+  ]) {
+    const body = pathPoses(name, torso),
+      limbs = pathPoses(name, arm);
+    assert.ok(body.length >= 7);
+    for (const [i, row] of body.entries()) {
+      const line = limbs[i];
+      assert.equal(row[0], line[0]);
+      const shoulder =
+        name === "play-basketball"
+          ? [line[1] + 5.5, line[2] - 4]
+          : name === "play-football"
+            ? line.slice(4, 6)
+            : line.slice(5, 7);
+      shoulder.forEach((v, j) => assert.ok(Math.abs(v - row.at(j - 2)) < 1e-6, name));
+    }
+  }
+});
+test("the faint rank rides on its card and uses one paint operation across intersections", () => {
+  for (const [rank, count] of [
+    ["a", 2],
+    ["j", 1],
+    ["k", 3],
+    ["q", 2],
+  ]) {
+    const name = "play-card-" + rank;
+    const card = render(library[name])
+      .split(`data-step="act-${name}-1">`)[1]
+      .split("</g>")[0];
+    const strokes = [...card.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]).slice(3);
+    assert.equal(strokes.length, count + 1);
+    assert.equal(strokes.pop(), strokes.join(""));
+    assert.match(cues[`act-${name}-2`].keys, /opacity:\.36/);
+  }
+  assert.match(render(library.prescription), /data-ink="x0".*data-ink="x1"/);
+});
+test("polygon edges stop at the rim of each moving vertex", () => {
+  const nodes = [1, 2, 3, 4].map((j) => pathPoses("polygon", j));
+  for (const [j, [a, b]] of [
+    [2, 0],
+    [0, 1],
+    [1, 3],
+    [3, 2],
+  ].entries()) {
+    const edge = pathPoses("polygon", 5 + j);
+    assert.equal(edge.length, 6);
+    for (const [i, [t, x, y, u, v]] of edge.entries()) {
+      for (const [index, r, s] of [
+        [a, x, y],
+        [b, u, v],
+      ]) {
+        const [time, l, cy] = nodes[index][i];
+        assert.equal(time, t);
+        assert.ok(Math.abs(Math.hypot(r - l - 2, s - cy) - 2) < 1e-6);
+      }
+    }
+  }
+});
+test("the pool waves travel in phase with a constant gap between every pair of controls", () => {
+  const low = pathPoses("pool", 1),
+    high = pathPoses("pool", 2);
+  assert.equal(low.length, 25);
+  low.forEach(([t, ...coords], i) => {
+    const [time, ...other] = high[i];
+    assert.equal(time, t);
+    assert.equal(coords.length, 62);
+    coords.forEach((v, j) => assert.ok(Math.abs(v - other[j] - (j % 2) * 4) < 1e-6));
+  });
+});
+test("pump stem follows the nozzle while the bottom stays on the bottle", () => {
+  const top = pathPoses("pump-bottle", 1),
+    stem = pathPoses("pump-bottle", 2);
+  assert.equal(top.length, 7);
+  top.forEach(([t, , y], i) => assert.deepEqual(stem[i], [t, 12, y, 8]));
 });

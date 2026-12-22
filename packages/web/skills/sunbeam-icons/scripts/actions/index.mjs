@@ -198,5 +198,8 @@ import "./pen-badges.mjs";
 import "./swing.mjs";
 import "./landscapes.mjs";
 import "./practice.mjs";
+import "./touchline.mjs";
+import "./playback.mjs";
+import "./prisms.mjs";
 
 export { play, scores, cues } from "./score.mjs";

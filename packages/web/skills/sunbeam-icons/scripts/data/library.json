@@ -4401,7 +4401,7 @@
   "power-bank-check": {"category":"devices","source":"badge","base":"power-bank","mark":"check"},
   "power-bank-clock": {"category":"devices","source":"badge","base":"power-bank","mark":"clock"},
   "power-clock": {"category":"devices","source":"badge","base":"power","mark":"clock"},
-  "prescription": {"source":"tabler","category":"health","tags":"rx medicine pharmacy drug medication doctor medical pharmacist prescription"},
+  "prescription": {"source":"tabler","category":"health","tags":"rx medicine pharmacy drug medication doctor medical pharmacist prescription","ink":"x"},
   "presentation": {"category":"charts","zh":"演示","tags":"slides board present report meeting whiteboard 汇报 幻灯片 rectangle bars tall slideshow pitch briefing give talk 演示 PPT 会议","source":"line"},
   "presentation-analytics": {"source":"tabler","category":"files","tags":"presentation chart analytics statistics report slides dashboard meeting graph business"},
   "presentation-check": {"category":"charts","source":"badge","base":"presentation","mark":"check"},
