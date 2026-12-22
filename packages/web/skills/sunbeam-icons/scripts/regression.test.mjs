@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4158);
+  const demos = JSON.parse(browserData()).slice(0, 4200);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5948,5 +5948,28 @@ test("the spreadsheet handle stays on the moving intersection", () => {
     assert.equal(b, 14.12);
     assert.deepEqual([t, x, row], handle[i].slice(1).map(Number));
     assert.ok(x < 7.21 && row >= 4.17 && row <= 7.22);
+  }
+});
+
+test("the document caret clears both lines and is hidden for the return", () => {
+  const lines = [1, 2].map((n) => pathPoses("subject-file-text", n));
+  const caret = [
+    ...cues["act-subject-file-text-3"].keys.matchAll(
+      /(\d+)%\{transform:translate\(([\d.]+)px,([\d.]+)px\);opacity:(\d)/g,
+    ),
+  ];
+  assert.equal(caret.length, 15);
+  let active = 0;
+  for (const [i, [, t, x, y, o]] of caret.entries()) {
+    const row = Number(y) === 6.79 ? 0 : 1;
+    if (active !== row) {
+      assert.equal(o, "0");
+      assert.equal(caret[i - 1][4], "0");
+      active = row;
+    }
+    const [at, , base, end] = lines[row][i];
+    assert.deepEqual([at, base], [Number(t), Number(y)]);
+    assert.ok(Math.abs(Number(x) - end - 1.48) < 1e-6);
+    if (row) assert.ok(Number(x) < 7.5);
   }
 });
