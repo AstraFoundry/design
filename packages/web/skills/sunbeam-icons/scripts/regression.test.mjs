@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2268);
+  const demos = JSON.parse(browserData()).slice(0, 2310);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3472,5 +3472,42 @@ test("the ladder and both moving ribs keep their bearings", () => {
     assert.equal(heights.length, spine.length);
     for (const [j, y] of heights.entries())
       assert.ok(spine[j].includes(" " + x + " " + y + "S"));
+  }
+});
+test("lifting a Go stone uncovers a continuous intersection with its own mask", () => {
+  const [defs, art] = render(library["go-game"]).split("</defs>");
+  for (const [i, [x, y]] of [
+    [6, 6],
+    [6, 18],
+    [12, 12],
+    [18, 18],
+  ].entries()) {
+    const step = "act-go-game-" + (i + 1);
+    assert.ok(defs.includes(`data-step="${step}"><circle cx="${x}" cy="${y}"`));
+    assert.ok(art.includes(`data-step="${step}"`));
+    assert.ok(art.includes(`M3 ${y}H21`) && art.includes(`M${x} 3V21`));
+    assert.equal(cues[step].origin, `${x}px ${y}px`);
+  }
+});
+test("Git branch actions leave the two error strokes on the independent pen clock", () => {
+  for (const name of ["git-pull-request-conflict", "git-branch-deleted"]) {
+    const svg = render(library[name]);
+    assert.match(svg, /data-motion="ink"/);
+    assert.ok(svg.includes("act-" + name + "-1"));
+    const ink = [...svg.matchAll(/<path [^>]*data-ink="(x[01])"[^>]*\/>/g)];
+    assert.deepEqual(
+      ink.map((m) => m[1]),
+      ["x0", "x1"],
+    );
+    for (const [path] of ink) assert.doesNotMatch(path, /data-step=/);
+  }
+});
+test("the sloshing surface follows both walls throughout the tilt", () => {
+  const frames = [...cues["act-glass-full-2"].keys.matchAll(/d:path\("([^"]+)"/g)];
+  assert.equal(frames.length, 7);
+  for (const [, d] of frames) {
+    const [x, y, , , , , u, v] = d.match(/[\d.]+/g).map(Number);
+    assert.ok(Math.abs((x - 6) * 7 + y - 10) < 1e-6);
+    assert.ok(Math.abs((18 - u) * 7 + v - 10) < 1e-6);
   }
 });

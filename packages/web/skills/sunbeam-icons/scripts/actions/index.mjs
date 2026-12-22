@@ -162,5 +162,9 @@ import "./office.mjs";
 import "./banners.mjs";
 import "./rescue.mjs";
 import "./arrange.mjs";
+import "./symbols.mjs";
+import "./drafting.mjs";
+import "./revisions.mjs";
+import "./drinks.mjs";
 
 export { play, scores, cues } from "./score.mjs";
