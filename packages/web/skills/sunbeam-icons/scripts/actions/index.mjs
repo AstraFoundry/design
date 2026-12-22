@@ -39,5 +39,7 @@ import "./git.mjs";
 import "./glass.mjs";
 import "./grids.mjs";
 import "./hands.mjs";
+import "./head.mjs";
+import "./heart.mjs";
 
 export { play, scores, cues } from "./score.mjs";

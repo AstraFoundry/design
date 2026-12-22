@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 630);
+  const demos = JSON.parse(browserData()).slice(0, 672);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1197,5 +1197,51 @@ test("commit wires, rings and their cutouts use the same timeline", () => {
         [2, 9.25 + Number(ring[i][2]), 14.75 + Number(ring[i][2]), 22],
       );
     }
+  }
+});
+
+test("headband follows both rigid earcups throughout their travel", () => {
+  const bridge = [
+    ...cues["act-headphones-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M([.\d]+) ([.\d]+)V12A([.\d]+) 10 0 0 1 ([.\d]+) 12V([.\d]+)"/g,
+    ),
+  ];
+  assert.ok(bridge.length >= 6);
+  for (const i of [2, 3]) {
+    const cups = [
+      ...cues["act-headphones-" + i].keys.matchAll(
+        /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)\}/g,
+      ),
+    ];
+    assert.equal(cups.length, bridge.length);
+    for (const [k, [, time, dx, dy]] of cups.entries()) {
+      const [, t, x, y, r, u, v] = bridge[k];
+      assert.equal(time, t);
+      assert.ok(Math.abs((u - x) / 2 - r) < 1e-6);
+      assert.equal(+(i === 2 ? x : u), (i === 2 ? 2 : 22) + Number(dx));
+      assert.equal(+(i === 2 ? y : v), 16 + Number(dy));
+    }
+  }
+  assert.equal(cues["act-headset-1"].origin, "19.5px 18px");
+});
+
+test("the highlighter nib and the ink have identical contact points and timing", () => {
+  const body = cues["act-highlighter-1"];
+  const edge = cues["act-highlighter-2"];
+  const [x, y] = body.origin.split(" ").map((v) => parseFloat(v));
+  const frames = [
+    ...body.keys.matchAll(
+      /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\) rotate\(-45deg\)/g,
+    ),
+  ];
+  assert.equal(frames.length, 4);
+  for (const [i, [, t, dx, dy]] of frames.entries()) {
+    const ink = [...edge.keys.matchAll(/([%,\d]+)\{d:path\("M4 21L([\d.]+) 21"\)/g)].find(
+      (m) => m[1].split(",").includes(t + "%"),
+    );
+    assert.ok(ink);
+    assert.ok(Math.abs(x + Number(dx) - Number(ink[2])) < 1e-6);
+    assert.equal(y + Number(dy), 21);
+    assert.equal(Number(ink[2]), i < 2 ? 4 : 15);
   }
 });

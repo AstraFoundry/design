@@ -63,7 +63,7 @@
   "gumball-machine": "<circle cx=\"8\" cy=\"6.5\" r=\"4.7\"/><path d=\"M5 10.5L3.5 14H12.5L11 10.5\"/><g opacity=\"TONE\"><path d=\"M6.3 6H6.4M9.8 6H9.9M8 8.5H8.1\"/></g>",
   "hair-clipper": "<path d=\"M3.5 2H12.5L12 6H4ZM5 6L6 13Q8 15 10 13L11 6\"/><g opacity=\"TONE\"><path d=\"M6.5 2V3.5M9.5 2V3.5M8 9V10\"/></g>",
   "hammock": "<path d=\"M2 4V14M14 4V14M2 5Q8 10 14 5Q8 17 2 5Z\"/>",
-  "harp": "<path d=\"M3 2Q10 6 13 3L11 14Q5 14 3 2Z\"/><g opacity=\"TONE\"><path d=\"M7 4V10M10 4V11\"/></g>",
+  "harp": "<path d=\"M3 2Q10 6 13 3L11 14Q5 14 3 2Z\"/><g opacity=\"TONE\"><path d=\"M7 3.821V12.249M10 4.278V13.912\"/></g>",
   "hearing-aid": "<path d=\"M3 7C3 0 13 0 13 6Q13 8 10 11Q9 15 6 13\"/><g opacity=\"TONE\"><path d=\"M6 7C6 4 10 4 10 6.5Q10 8 8 9\"/></g>",
   "hiking-boot": "<path d=\"M2 3H7L9 8L13 9Q15 11 13 13H2Z\"/><g opacity=\"TONE\"><path d=\"M2 10.5H8M6 6H8\"/></g>",
   "island": "<path d=\"M2 13Q8 9 14 13M7 11Q10 7 7 4Q4 2 2 6Q5 5 7 4Q10 1 13 4Q10 4 7 4\"/><g opacity=\"TONE\"><path d=\"M7 4Q4 5 4 8\"/></g>",
