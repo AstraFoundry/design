@@ -485,7 +485,11 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-car-front-3",
   ]);
   assert.deepEqual(parts("cloud-rain"), ["r0", "r1", "r2"]);
-  assert.deepEqual(parts("chart-bar"), ["b0", "b1", "b2"]);
+  assert.deepEqual(steps("chart-bar"), [
+    "act-chart-bar-1",
+    "act-chart-bar-2",
+    "act-chart-bar-3",
+  ]);
   assert.deepEqual(parts("keyboard"), ["k0", "k1", "k2", "k3", "space"]);
   assert.deepEqual([...new Set(parts("book-open"))], ["leaf1", "leaf2"]);
   assert.equal(library["phone-done"].ink, "check");
@@ -529,7 +533,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 252);
+  const demos = JSON.parse(browserData()).slice(0, 294);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -728,4 +732,47 @@ test("paint follows the brush tip as it moves down the diagonal", () => {
       String(18 + Number(y)),
     ]),
   );
+});
+
+test("the chart pen reaches every step at the corresponding dash length", () => {
+  const nib = [
+    ...cues["act-chart-step-2"].keys.matchAll(
+      /([.\d]+)%\{opacity:1;transform:translate\(([-.\d]+)px,([-.\d]+)px\);animation-timing-function:([^}]+)/g,
+    ),
+  ];
+  const path = [
+    ...cues["act-chart-step-1"].keys.matchAll(
+      /([.\d]+)%\{opacity:1;stroke-dashoffset:([.\d]+);animation-timing-function:([^}]+)/g,
+    ),
+  ];
+  assert.equal(path.length, 8);
+  assert.equal(nib.length, path.length);
+  let length = 0,
+    last = [0, 0];
+  nib.forEach(([, t, x, y, ease], i) => {
+    assert.equal(path[i][1], t);
+    assert.equal(path[i][3], ease);
+    assert.ok(last[0] === +x || last[1] === +y);
+    length += Math.hypot(+x - last[0], +y - last[1]);
+    last = [+x, +y];
+    assert.ok(Math.abs(length / 38 + Number(path[i][2]) - 1) < 0.0001);
+  });
+});
+test("stacked bars keep the original gutter as the first series shrinks", () => {
+  for (const [type, lengths, sign] of [
+    ["column", [5, 8, 4], 1],
+    ["bar", [7, 9, 5], -1],
+  ]) {
+    lengths.forEach((len, i) => {
+      const step = "act-chart-" + type + "-stacked-";
+      const [, t, scale] = cues[step + (1 + i * 2)].keys.match(
+        /(\d+)%\{transform:scale[XY]\(([.\d]+)\)/,
+      );
+      const [, time, shift] = cues[step + (2 + i * 2)].keys.match(
+        /(\d+)%\{transform:translate[XY]\(([-.\d]+)px\) scale[XY]\(\.18\)/,
+      );
+      assert.equal(time, t);
+      assert.ok(Math.abs((1 - scale) * len - sign * shift) < 1e-6);
+    });
+  }
 });

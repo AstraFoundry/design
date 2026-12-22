@@ -12,5 +12,8 @@ import "./work.mjs";
 import "./vehicles.mjs";
 import "./calendar.mjs";
 import "./camp.mjs";
+import "./cases.mjs";
+import "./charts.mjs";
+import "./plots.mjs";
 
 export { play, scores, cues } from "./score.mjs";
