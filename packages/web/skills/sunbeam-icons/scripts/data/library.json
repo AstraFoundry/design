@@ -2605,7 +2605,7 @@
   "garage-plus": {"category":"home","source":"badge","base":"garage","mark":"plus"},
   "garbage-truck": {"category":"transport","zh":"垃圾车","tags":"trash refuse waste dustcart sanitation recycling 环卫 wide rounded rectangle refuse truck bin lorry waste collector collect rubbish schedule pickup empty bin 垃圾车 环卫车 清运 垃圾回收","source":"original"},
   "garden-cart": {"source":"tabler","category":"transport","tags":"wheelbarrow garden-cart garden gardening construction cart yard barrow dirt"},
-  "gas-can": {"category":"transport","zh":"油桶","tags":"jerrycan fuel can petrol gasoline fuel canister 汽油 油壶 rectangle rounded tab petrol can container emergency pour refill store 油桶 汽油桶 备用油","source":"line"},
+  "gas-can": {"category":"transport","zh":"油桶","tags":"jerrycan fuel can petrol gasoline fuel canister 汽油 油壶 rectangle rounded tab petrol can container emergency pour refill store 油桶 汽油桶 备用油","source":"line","ink":"x"},
   "gas-station": {"category":"transport","zh":"加油站","tags":"petrol station filling station service station forecourt refuel 油站 canopy rectangle wide fuel pump refuelling road trip fuel fill up find station 加油站 加油 汽油 服务站","source":"tabler"},
   "gas-station-pin": {"source":"tabler","category":"transport","tags":"gas-station petrol-station fuel gas petrol refuel pump diesel car filling-station station location marker place map-pin pinned pin gps","family":"gas-station"},
   "gauge": {"category":"charts","zh":"仪表","tags":"dashboard speedometer meter performance speed kpi 速度 semicircle arc pointed dial measurement measure check level monitor read value 仪表 仪表盘 表盘 性能 指标","source":"line"},

@@ -31,5 +31,9 @@ import "./fluid.mjs";
 import "./faces.mjs";
 import "./files.mjs";
 import "./f.mjs";
+import "./folders.mjs";
+import "./from-footprints.mjs";
+import "./gallery.mjs";
+import "./games.mjs";
 
 export { play, scores, cues } from "./score.mjs";

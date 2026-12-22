@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 546);
+  const demos = JSON.parse(browserData()).slice(0, 588);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1052,4 +1052,81 @@ test("moving spreadsheet dividers always start on the header rule", () => {
     column.map((m) => m.slice(1)),
     rows.map((m) => m.slice(1)),
   );
+});
+
+test("folder lip follows the rounded base and stays attached to the right rim", () => {
+  const frames = (i) => [
+    ...cues["act-folder-open-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ];
+  const rim = frames(1);
+  const lip = frames(2);
+  assert.equal(lip.length, rim.length);
+  assert.ok(lip.length > 6);
+  const points = [];
+  for (const curve of [
+    [
+      [7.85, 21],
+      [5.435, 21],
+      [3.904, 21],
+      [2.952, 20.048],
+    ],
+    [
+      [2.952, 20.048],
+      [2, 19.096],
+      [2, 17.565],
+      [2, 15.15],
+    ],
+  ]) {
+    for (let j = 0; j <= 300; j++) {
+      const t = j / 300,
+        u = 1 - t;
+      points.push(
+        [0, 1].map(
+          (k) =>
+            u ** 3 * curve[0][k] +
+            3 * t * u * u * curve[1][k] +
+            3 * t * t * u * curve[2][k] +
+            t ** 3 * curve[3][k],
+        ),
+      );
+    }
+  }
+  let last;
+  for (const [i, [, time, d]] of lip.entries()) {
+    const [, h, x, y] = d.match(/^M19 ([.\d]+)H[.\d]+L([.\d]+) ([.\d]+)$/);
+    assert.equal(time, rim[i][1]);
+    assert.ok(rim[i][2].includes("L19 " + h + "L19.823 " + h));
+    last ??= [+x, +y];
+    for (let j = 0; j <= 20; j++) {
+      const a = last[0] + ((x - last[0]) * j) / 20,
+        b = last[1] + ((y - last[1]) * j) / 20;
+      assert.ok(
+        points.some(([u, v]) => Math.hypot(u - a, v - b) < 0.08),
+        time + "% " + a + "," + b,
+      );
+    }
+    last = [+x, +y];
+  }
+});
+
+test("folder git node and wires move on one clock without crossing the hollow centre", () => {
+  const wire = [
+    ...cues["act-folder-git-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M6 14L([.\d]+) 14M([.\d]+) 14L18 14"/g,
+    ),
+  ];
+  const node = [
+    ...cues["act-folder-git-2"].keys.matchAll(
+      /(\d+)%\{transform:translateX\(([-.\d]+)px/g,
+    ),
+  ];
+  assert.ok(node.length >= 5);
+  assert.equal(node.length, wire.length);
+  for (const [i, [, time, x]] of node.entries()) {
+    const [, t, a, b] = wire[i];
+    assert.equal(t, time);
+    assert.equal(+a, 10 + Number(x));
+    assert.equal(+b, 14 + Number(x));
+    assert.ok(+a > 6 && +b < 18);
+  }
 });
