@@ -6,7 +6,7 @@ family("package", "clock down heart lock minus plus right search sync up x");
 {
   const { move, carry } = family("pager", "alert check off x", {
     drawing: (_, mark) =>
-      `<path d="M7.21 13.4H4.44Q1.69 13.4 1.69 10.65V5.35Q1.69 2.6 4.44 2.6H11.56Q14.31 2.6 14.31 5.35V7.13${mark === "off" ? "V10.65Q14.31 13.4 11.56 13.4H7.21" : ""}"/><rect x="4.21" y="5.21" width="7.03" height="3.01" rx=".85"/><path d="M4.41 10.79h.07"/><path d="M6.78 10.79h.07"/>`,
+      `<path d="M6.73 13.4H4.44Q1.69 13.4 1.69 10.65V5.35Q1.69 2.6 4.44 2.6H11.56Q14.31 2.6 14.31 5.35V6.56${mark === "off" ? "V10.65Q14.31 13.4 11.56 13.4H6.73" : ""}"/><rect x="4.21" y="5.21" width="6.11" height="2.35" rx=".85"/><path d="M4.41 10.79h.07"/><path d="M6.78 10.79h.07"/>`,
   });
   carry(
     "12%,26%,49%,63%{transform:rotate(-5deg)}19%,33%,56%,70%{transform:rotate(5deg)}40%,80%{transform:none}",
@@ -34,7 +34,7 @@ hinged(
     [100, 0, 0],
   ],
   (s, y) => [
-    `M${3.71 + s} 2H${11.71 + s}V5L${11.32 + s * 0.7} 7.36M${8.74 + s * 0.25} 9.11L${7.17 + s * 0.51} 6.87L${5.38 - s * 0.57} ${13.91 + y * 0.64}h-2.84L${3.71 + s} 5V2M${3.71 + s} 5H${11.71 + s}`,
+    `M${3.71 + s} 2H${11.71 + s}V5L${11.32 + s * 0.7} 7.16M${8.74 + s * 0.25} 8.49L${7.17 + s * 0.51} 6.87L${5.38 - s * 0.57} ${13.91 + y * 0.64}h-2.84L${3.71 + s} 5V2M${3.71 + s} 5H${11.71 + s}`,
   ],
 );
 {
@@ -56,7 +56,7 @@ hinged(
 {
   const { move } = family("passkey", "check plus x", {
     drawing:
-      '<path d="M7.24 13.69H2.11Q2.11 9.58 5.47 9.58H6.54"/><circle cx="5.13" cy="4.51" r="2.36"/><path d="M11.096 6.824l2.82-2.82m-1.17 1.17l1.15 1.15"/><circle cx="10.24" cy="7.68" r="1.21"/>',
+      '<path d="M7.24 13.69H2.11Q2.11 9.58 5.47 9.58H6.54"/><circle cx="5.13" cy="4.51" r="2.36"/><path d="M10.851 5.789l2.95-2.95m-1.17 1.17l1.15 1.15"/><circle cx="10.08" cy="6.56" r="1.09"/>',
   });
   move(
     2,
@@ -65,8 +65,8 @@ hinged(
   move(
     [3, 4],
     "16%{transform:translate(-.79px,.21px) scale(.77)}35%{transform:translate(.61px,-.68px) scale(.91)}54%{transform:translate(.61px,-.68px) rotate(13deg) scale(.81)}70%{transform:translate(.61px,-.68px) scale(.91)}",
-    10.24,
-    7.68,
+    10.08,
+    6.56,
   );
 }
 {
@@ -118,7 +118,7 @@ hinged(
             `<circle cx="${x}" cy="${y}" r="1.43" stroke="none" fill="currentColor"/>`,
         )
         .join("") +
-      '<path d="M7.15 13.66H4.69Q1.62 13.66 4.16 10.61L6.34 8.01Q7.61 6.37 9.43 8.21"/>',
+      '<path d="M7.15 13.66H4.69Q1.62 13.66 4.16 10.61L6.34 8.01Q7.61 6.37 8.91 7.91"/>',
   });
   for (let i = 0; i < 4; i++)
     move(
@@ -127,13 +127,13 @@ hinged(
     );
   move(
     5,
-    "17%{transform:scale(.48)}37%{transform:scale(1.07,.81)}53%{transform:none}71%{transform:scale(.71)}",
+    "17%{transform:scale(.48)}37%{transform:scale(.99,.81)}53%{transform:none}71%{transform:scale(.71)}",
   );
 }
 {
   const { move, ink } = family("pda", "check lock sync x", {
     drawing:
-      '<path d="M7.23 14.39H4.42Q2.72 14.39 2.72 12.69V3.31Q2.72 1.61 4.42 1.61H11.58Q13.28 1.61 13.28 3.31V7.24"/><path d="M8.17 8.97H5.27V4.11H10.73V7.68"/><path d="M5.62 11.6H7.22"/>',
+      '<path d="M7.23 14.39H4.42Q2.72 14.39 2.72 12.69V3.31Q2.72 1.61 4.42 1.61H11.58Q13.28 1.61 13.28 3.31V7.1"/><path d="M7.95 8.77H5.27V4.11H10.73V7.31"/><path d="M5.62 11.6H7.22"/>',
   });
   move(3, "13%,54%{transform:translateY(.72px) scaleX(.58)}28%,71%{transform:none}");
   move(
@@ -168,17 +168,17 @@ hinged(
   "pencil-case",
   "check plus",
   [
-    [0, 7.91, 0],
-    [12, 8.28, 0.28],
+    [0, 7.73, 0],
+    [12, 7.92, 0.28],
     [35, 4.18, 1.67],
     [49, 4.61, 1.31],
-    [72, 8.37, 0.06],
+    [72, 7.83, 0.06],
     [87, 7.49, 0.1],
-    [100, 7.91, 0],
+    [100, 7.73, 0],
   ],
   (x, h) => [
-    "M7.23 12.34H5.83Q1.67 12.34 1.67 8.18Q1.67 4.02 5.83 4.02H10.17Q13.51 4.02 14.17 7.33",
-    `M1.67 8.18H${x}Q${(x + 14.17) / 2} ${7.76 - h * 1.68} 14.17 7.33M${x} 8.18l-1.02 1.55`,
+    "M7.23 12.34H5.83Q1.67 12.34 1.67 8.18Q1.67 4.02 5.83 4.02H10.17Q13.51 4.02 14.17 7.21",
+    `M1.67 8.18H${x}Q${(x + 14.17) / 2} ${6.58 - h * 1.68} 14.17 7.21M${x} 8.18l-1.02 1.55`,
   ],
 );
 // Keep both corners of the sharpened end inside the notch, even at full reach.

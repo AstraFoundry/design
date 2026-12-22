@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5166);
+  const demos = JSON.parse(browserData()).slice(0, 5208);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6582,7 +6582,7 @@ test("the zipper slider stays on the seam and both ends stay attached to the cas
   const seam = pathPoses("subject-pencil-case", 2);
   assert.equal(seam.length, 7);
   for (const [, l, h, x, , , r, y, a, b] of seam) {
-    assert.deepEqual([l, h, r, y], [1.67, 8.18, 14.17, 7.33]);
+    assert.deepEqual([l, h, r, y], [1.67, 8.18, 14.17, 7.21]);
     assert.deepEqual([x, h], [a, b]);
   }
 });
@@ -6596,7 +6596,7 @@ test("the diagonal phone mask reveals an uninterrupted handset between rings", (
   assert.equal((lineData["phone-off"].match(/data-part="slash"/g) || []).length, 2);
 });
 test("the photo ridge stays on each frame and leaves the corner clear", () => {
-  for (const mark of "ai bolt circle-minus circle-plus code cog dollar down edit exclamation flame".split(
+  for (const mark of "ai bolt circle-minus circle-plus code cog dollar down edit exclamation flame heart key minus pause pin plus question search share spark star up".split(
     " ",
   )) {
     const frames = pathPoses("photo-" + mark, 1);
@@ -6607,6 +6607,40 @@ test("the photo ridge stays on each frame and leaves the corner clear", () => {
       else assert.deepEqual([x, y], mark === "edit" ? [4, 15] : [3, 16]);
       assert.ok(x < left && left < cx && cx < right && right < foot);
       assert.deepEqual([foot, end], [12.38, 13.46]);
+    }
+  }
+});
+test("the aircraft clear their runways without clipping the nose at the badge", () => {
+  for (const key of ["landing", "takeoff"]) {
+    const base = "subject-plane-" + key,
+      runway = pathPoses(base, 1),
+      aircraft = pathPoses(base, 2);
+    assert.equal(aircraft.length, 7);
+    for (const [i, row] of aircraft.entries()) {
+      assert.deepEqual(runway[i], [row[0], 1.73, 13.47, 7.21]);
+      const [, x, tail] = row,
+        nose = row.at(-1),
+        end = row.at(-2);
+      assert.ok(tail < 11 && nose < 7.37 && end === 14.16);
+      // The badge cutout starts with a radius-four arc at (12,12).
+      // Measure clearance to the belly including half the stroke.
+      const dx = end - x,
+        dy = nose - tail;
+      const gap = ((12 - tail) * dx - (12 - x) * dy) / Math.hypot(dx, dy);
+      assert.ok(gap > 4.625, key + " at " + row[0]);
+    }
+    assert.deepEqual(aircraft[0].slice(1), aircraft.at(-1).slice(1));
+  }
+});
+test("the pilcrow direction stays attached as the arrow extends", () => {
+  for (const side of ["left", "right"]) {
+    const frames = pathPoses("pilcrow-" + side, 1);
+    assert.equal(frames.length, 6);
+    for (const [, a, y, b, x1, y1, x2, y2, x3, y3] of frames) {
+      assert.equal(side === "left" ? a : b, x2);
+      assert.equal(x1, x3);
+      assert.equal(y, y2);
+      assert.equal(y1 + y3, 2 * y);
     }
   }
 });
