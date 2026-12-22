@@ -26,7 +26,7 @@ import {
   motionNames,
   strokes,
 } from "./motion.mjs";
-import { kit, sample } from "./lib/kit.mjs";
+import { kit, sample, toD } from "./lib/kit.mjs";
 import { inspect } from "./inspect.mjs";
 import example from "../examples/window.mjs";
 
@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4368);
+  const demos = JSON.parse(browserData()).slice(0, 4410);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6094,5 +6094,32 @@ test("the frustum lid follows the post and the base stays grounded", () => {
     assert.deepEqual([t, x], [at, 12]);
     assert.ok(Math.abs(start - y - 2.5) < 1e-6);
     assert.ok(Math.abs(start + height - 21.5) < 1e-6);
+  }
+});
+test("the globe badges use the inset meridians on both passes, including the hidden return", () => {
+  const k = kit(style);
+  for (const [i, n] of [1, 2].entries()) {
+    const frames = [
+      ...cues["act-subject-globe-" + n].keys.matchAll(
+        /([\d.]+)%\{d:path\("([^"]+)"\);opacity:([\d.]+)/g,
+      ),
+    ];
+    assert.equal(frames.length, 41);
+    for (const [j, [, t, d, alpha]] of frames.entries()) {
+      const pass = j > 20 ? 1 : 0;
+      const { dx, opacity } = globeFrame(j / 20 - pass)[(i + pass) % 2];
+      assert.equal(+t, 2.5 * j);
+      assert.equal(d, toD(meridian(k, dx).shape));
+      assert.equal(+alpha, +opacity.toFixed(3));
+    }
+    assert.deepEqual(frames.at(-1).slice(2), frames[0].slice(2));
+  }
+});
+test("both gem facets turn on the belt and the base stays at the tip", () => {
+  const facets = pathPoses("subject-gem", 2);
+  assert.equal(facets.length, 6);
+  for (const [, x, y, l, h, tip, b, r, v, m, q] of facets) {
+    assert.deepEqual([y, h, tip, b, v, q], [2.57, 6.65, 7.04, 13.85, 2.57, 6.65]);
+    assert.ok(4.53 < x && x < r && r < 11.47 && l > 1.58 && m < 14.52);
   }
 });

@@ -1,3 +1,5 @@
+import { globe, meridian } from "./lib/globe.mjs";
+export { globe, meridian };
 import { play, scores } from "./actions/index.mjs";
 import { draw, render } from "./lib/kit.mjs";
 import { ICONS, ALLOW } from "./lib/set.mjs";
@@ -52,19 +54,6 @@ const secondary = {
   megaphone: [1],
   monitor: [2],
 };
-// All three internal strokes end inside the outer stroke. Keep this inset
-// for the animated meridians too, including the frames near the horizon.
-export const globe = { center: 7.5, radius: 5.85, halfWidth: 2.62, inset: 0.4 };
-export function meridian(k, dx) {
-  const c = globe.center,
-    r = globe.radius - globe.inset;
-  const h = (4 * (Math.SQRT2 - 1)) / 3;
-  return k.path([
-    ["M", c, c - r],
-    ["C", c + h * dx, c - r, c + dx, c - h * r, c + dx, c],
-    ["C", c + dx, c + h * r, c + h * dx, c + r, c, c + r],
-  ]);
-}
 // Two independent, closed bubbles. Reflect the tail for the other speaker.
 export const replyStep = 7.1;
 function bubble(k, right) {

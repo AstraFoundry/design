@@ -1,8 +1,9 @@
+import { globeFrame } from "./lib/globe.mjs";
+export { globeFrame };
 import { replyTimes } from "./actions/messages.mjs";
 import { scores } from "./actions/index.mjs";
 import {
   catalog,
-  globe,
   meridian,
   mutedStyle,
   openFolder,
@@ -78,22 +79,6 @@ move("link", 3, "@link-bridge", "8px 7.5px", 760);
 move("pencil", "*", "@write", "3px 13px", 610);
 move("globe", 3, "@longitude", undefined, 650);
 move("globe", 4, "@horizon", undefined, 650);
-// The middle meridian visibly sweeps left to right. Its neighbor disappears
-// behind the rim, then emerges on the opposite side. At the end of a pass
-// the two strokes trade places, with no visual reset between passes.
-export function globeFrame(t) {
-  const radius = globe.radius - globe.inset;
-  const angle = Math.asin(globe.halfWidth / radius);
-  const x = radius * Math.sin((2 * t - 1) * angle);
-  const distance = Math.min(t, 1 - t);
-  const side = (t < 0.5 ? 1 : -1) * radius * Math.sin(angle + (distance * Math.PI) / 2);
-  const fade = Math.max(0, Math.min(1, (0.4 - distance) / 0.25));
-  return [
-    { dx: x, opacity: 1 },
-    { dx: side, opacity: fade * fade * (3 - 2 * fade) },
-  ];
-}
-
 function spin(which) {
   const k = kit(style);
   return Array.from({ length: 21 }, (_, i) => {
