@@ -475,14 +475,23 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-coffee-3",
   ]);
   assert.deepEqual(steps("battery"), ["act-battery-1", "act-battery-2", "act-battery-3"]);
-  assert.deepEqual(steps("wifi"), ["signal", "signal+2", "signal+4", "signal+6"]);
+  assert.deepEqual(steps("wifi"), [
+    "act-wifi-1",
+    "act-wifi-2",
+    "act-wifi-3",
+    "act-wifi-4",
+  ]);
   assert.deepEqual(steps("key"), ["act-key-1", "act-key-2"]);
   assert.deepEqual(steps("folder-clock"), ["hand"]);
   assert.deepEqual(steps("folder-lock"), ["shackle"]);
   assert.deepEqual(steps("folder-search"), ["orbit"]);
   assert.deepEqual(steps("mail"), ["act-mail-1", "act-mail-2"]);
   assert.deepEqual(steps("printer"), ["act-printer-1", "act-printer-2"]);
-  assert.deepEqual(steps("washing-machine"), ["suds"]);
+  assert.deepEqual(steps("washing-machine"), [
+    "act-washing-machine-1",
+    "act-washing-machine-2",
+    "act-washing-machine-3",
+  ]);
   assert.deepEqual(steps("car-fan"), Array(4).fill("windmill"));
   assert.deepEqual(steps("car-front"), [
     "act-car-front-1",
@@ -546,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1344);
+  const demos = JSON.parse(browserData()).slice(0, 1386);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2240,5 +2249,41 @@ test("the recorder indicators are hidden at rest and appear inside a camera", ()
     const art = render(library[name]).split("</defs>").at(-1);
     assert.ok(art.includes('data-step="' + id + '" opacity="0"'));
     assert.ok(cues[id].keys.includes("opacity:1"));
+  }
+});
+
+test("the yo-yo cord meets the tangent of the rim through both throws", () => {
+  const wheel = [
+    ...cues["act-yo-yo-1"].keys.matchAll(
+      /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\) scale\(([\d.]+)\)/g,
+    ),
+  ];
+  const cord = [
+    ...cues["act-yo-yo-2"].keys.matchAll(/(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L14 2/g),
+  ];
+  assert.equal(wheel.length, 8);
+  assert.equal(cord.length, wheel.length);
+  for (const [i, [, t, dx, dy, k]] of wheel.entries()) {
+    const [, tick, x, y] = cord[i].map(Number);
+    assert.equal(+t, tick);
+    const u = x - (7.5 + Number(dx)),
+      v = y - (9 + Number(dy));
+    assert.ok(Math.abs(Math.hypot(u, v) - k * 5) < 0.001);
+    assert.ok(Math.abs((14 - x) * u + (2 - y) * v) < 0.012);
+  }
+});
+test("the wristwatch turns both hands about a single pin at a 12 to 1 ratio", () => {
+  const frames = (i) => {
+    const { origin, keys } = cues["act-wristwatch-" + i];
+    assert.equal(origin, "12px 12px");
+    return [...keys.matchAll(/(\d+)%\{transform:rotate\(([-.\d]+)deg\)/g)];
+  };
+  const minute = frames(1),
+    hour = frames(2);
+  assert.equal(minute.length, 7);
+  assert.equal(hour.length, minute.length);
+  for (const [i, [, t, a]] of minute.entries()) {
+    assert.equal(t, hour[i][1]);
+    assert.ok(Math.abs(a - 12 * hour[i][2]) < 1e-6);
   }
 });

@@ -144,7 +144,7 @@
   "watering-can": "<rect x=\"5\" y=\"6\" width=\"7\" height=\"7.5\" rx=\"1.5\"/><path d=\"M5 11L2 5L5 8M12 7Q16 7 12 11M6 6Q6 1 10 3\"/><g opacity=\"TONE\"><path d=\"M8.5 9V10\"/></g>",
   "wheelbarrow": "<circle cx=\"11.5\" cy=\"12.5\" r=\"1.6\"/><path d=\"M2 4L4 6H14L12 10H6ZM6 10L5 13\"/>",
   "wind-chime": "<path d=\"M2 6Q8-2 14 6ZM4 6V11M8 6V14M12 6V11\"/><g opacity=\"TONE\"><path d=\"M6 12H10\"/></g>",
-  "yo-yo": "<circle cx=\"7.5\" cy=\"9\" r=\"5\"/><circle cx=\"7.5\" cy=\"9\" r=\"1.8\"/><path d=\"M12 11L14 2\"/>",
+  "yo-yo": "<circle cx=\"7.5\" cy=\"9\" r=\"5\"/><circle cx=\"7.5\" cy=\"9\" r=\"1.8\"/><path d=\"M12.403 9.981L14 2\"/>",
   "yoga-mat": "<path d=\"M4.5 14A2.5 2.5 0 0 1 4.5 9H12V4H5Q2 4 2 7V11.5ZM12 9L14 14H4.5\"/><g opacity=\"TONE\"><path d=\"M5 11.5H8\"/></g>",
   "zero-config": "<path d=\"M2 2L14 14\"/><g opacity=\"TONE\"><path d=\"M8 4H9M12 4H14M2 12H4M7 12H8\"/><circle cx=\"10.5\" cy=\"4\" r=\"1.5\"/><circle cx=\"5.5\" cy=\"12\" r=\"1.5\"/></g>"
 }

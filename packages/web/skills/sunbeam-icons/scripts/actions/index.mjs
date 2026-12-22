@@ -90,5 +90,8 @@ import "./toaster.mjs";
 import "./undo.mjs";
 import "./users.mjs";
 import "./video.mjs";
+import "./water.mjs";
+import "./wand.mjs";
+import "./wind.mjs";
 
 export { play, scores, cues } from "./score.mjs";
