@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5502);
+  const demos = JSON.parse(browserData()).slice(0, 5544);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6829,5 +6829,31 @@ test("shortcut arrows bend at the elbow without separating from their heads", ()
   for (const [, x, , b, l, y, , , u, , , a, v] of rows) {
     assert.deepEqual([x, u, y], [l, a, v]);
     assert.ok(b > y);
+  }
+});
+test("the sitemap routes every branch to the center of its node", () => {
+  const bus = pathPoses("subject-sitemap", 2),
+    node = pathPoses("subject-sitemap", 3);
+  assert.equal(bus.length, 6);
+  for (const [i, [t, , top, y, x, b, , u, v]] of bus.entries()) {
+    assert.deepEqual([top, x, y], [4.56, u, v]);
+    assert.deepEqual([node[i][0], node[i][2]], [t, b]);
+    assert.ok(Math.abs(node[i][1] + 1.39 - x) < 1e-8);
+  }
+  const leaf = pathPoses("sitemap-minus", 1),
+    lines = pathPoses("sitemap-minus", 2),
+    root = pathPoses("sitemap-minus", 3);
+  for (const [i, [t, x, , , u, y]] of lines.entries()) {
+    assert.deepEqual([t, x, y], [root[i][0], u, root[i][3]]);
+    assert.ok(Math.abs(x - leaf[i][1] - 3) < 1e-8);
+  }
+});
+test("the sock toe seam attaches at both ends through the ankle flex", () => {
+  const body = pathPoses("subject-sock", 1),
+    seam = pathPoses("subject-sock", 2);
+  assert.equal(body.length, 6);
+  for (const [i, row] of body.entries()) {
+    assert.deepEqual(seam[i].slice(4, 6), row.slice(-4, -2));
+    assert.deepEqual(seam[i].slice(-2), row.slice(9, 11));
   }
 });
