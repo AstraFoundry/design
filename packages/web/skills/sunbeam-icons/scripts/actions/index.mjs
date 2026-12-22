@@ -129,5 +129,7 @@ import "./cash.mjs";
 import "./chalk.mjs";
 import "./statistics.mjs";
 import "./chess.mjs";
+import "./ornaments.mjs";
+import "./dial.mjs";
 
 export { play, scores, cues } from "./score.mjs";

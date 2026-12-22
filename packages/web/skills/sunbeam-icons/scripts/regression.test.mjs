@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1848);
+  const demos = JSON.parse(browserData()).slice(0, 1890);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2949,5 +2949,87 @@ test("the candle wicks meet both ends of every candle body", () => {
       assert.deepEqual(top[j], [t, "M" + (+x + 2) + " 4V" + (+y - 1)]);
       assert.deepEqual(bottom[j], [t, "M" + (+x + 2) + " " + (+z + 1) + "V20"]);
     }
+  }
+});
+
+test("open circle arrows keep a fixed root, a joined tip and radial clearance", () => {
+  for (const [name, x, y] of [
+    ["up", 0, -1],
+    ["down", 0, 1],
+    ["left", -1, 0],
+    ["right", 1, 0],
+  ]) {
+    const key = "act-circle-open-arrow-" + name + "-";
+    const shaft = [
+      ...cues[key + 1].keys.matchAll(
+        /([\d.]+)%\{d:path\("M([\d.]+) ([\d.]+)A9 9 0 1 \d ([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g,
+      ),
+    ];
+    const tip = [
+      ...cues[key + 2].keys.matchAll(
+        /([\d.]+)%\{d:path\("M[\d.]+ [\d.]+L([\d.]+) ([\d.]+)/g,
+      ),
+    ];
+    assert.ok(shaft.length >= 7);
+    assert.equal(tip.length, shaft.length);
+    for (const [i, [, t, a, b, u, v, p, q]] of shaft.entries()) {
+      assert.ok(Math.abs(Math.hypot(a - 12, b - 12) - 9) < 0.001);
+      if (i) {
+        const [, , prevX, prevY] = shaft[i - 1];
+        const midRadius = Math.hypot(
+          (+prevX + Number(a)) / 2 - 12,
+          (+prevY + Number(b)) / 2 - 12,
+        );
+        assert.ok(Math.abs(midRadius - 9) < 0.036);
+      }
+      assert.equal(+u, 12 - 9 * x);
+      assert.equal(+v, 12 - 9 * y);
+      assert.deepEqual(tip[i].slice(1), [t, p, q]);
+      assert.ok(Math.hypot(p - 12, q - 12) < 6);
+    }
+  }
+});
+test("circle satellites have clearance even while exchanging positions", () => {
+  const frames = (i) =>
+    [
+      ...cues["act-circles-dots-" + i].keys.matchAll(
+        /(\d+)%\{transform:rotate\(([-.\d]+)deg\) scale\(([\d.]+)\)/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+  const inwards = frames(1),
+    outwards = frames(2);
+  assert.equal(inwards.length, 9);
+  assert.equal(outwards.length, inwards.length);
+  for (let j = 1; j < inwards.length; j++)
+    for (let k = 0; k <= 32; k++) {
+      const lerp = (f, i) => f[j - 1][i] + ((f[j][i] - f[j - 1][i]) * k) / 32;
+      const a = lerp(inwards, 1) - lerp(outwards, 1);
+      const d = lerp(inwards, 2),
+        e = lerp(outwards, 2);
+      const theta = ((45 - a) * Math.PI) / 180;
+      for (let h = 0; h < 4; h++) {
+        const x = theta + (h * Math.PI) / 2;
+        const r = 7.5 * Math.SQRT2 * e;
+        assert.ok(
+          Math.hypot(r * Math.cos(x) - 7 * d, r * Math.sin(x)) >
+            3.042 * d + 2.042 * e + 1,
+        );
+      }
+    }
+});
+test("the seams of the chocolate terminate on the moving bite", () => {
+  const paths = (i) =>
+    [...cues["act-chocolate-" + i].keys.matchAll(/([\d.]+)%\{d:path\("([^"]+)"/g)].map(
+      ([, t, d]) => [t, d],
+    );
+  const vertical = paths(1),
+    horizontal = paths(2),
+    edge = paths(3);
+  assert.equal(edge.length, 7);
+  for (const [j, [t, d]] of edge.entries()) {
+    assert.equal(t, vertical[j][0]);
+    assert.equal(t, horizontal[j][0]);
+    assert.ok(d.includes(" 12 " + vertical[j][1].split("V")[1] + "Q"));
+    assert.ok(d.includes(" " + horizontal[j][1].split("H")[1] + " 9Q"));
   }
 });
