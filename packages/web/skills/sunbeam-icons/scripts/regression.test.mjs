@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1680);
+  const demos = JSON.parse(browserData()).slice(0, 1722);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2700,4 +2700,56 @@ test("bookmark transfer arrows keep the shaft and chevron together", () => {
       assert.ok(Math.abs(y - wing[i][2] - rest) < 0.001);
     }
   }
+});
+
+test("bounce trajectories are masked by the moving ball in both directions", () => {
+  for (const side of ["left", "right"]) {
+    const name = "bounce-" + side;
+    const [defs, body] = render(library[name]).split("</defs>");
+    const motion = 'data-step="act-' + name + '-1"';
+    assert.ok(defs.includes(motion + "><circle"));
+    assert.ok(body.includes(motion));
+    assert.ok(body.includes('mask="url(#sb-' + name + '-ball)"'));
+    assert.doesNotMatch(cues["act-" + name + "-2"].keys, /stroke-dashoffset/);
+  }
+});
+test("box seams share projected corners and switch sides at the silhouette", () => {
+  const paths = [1, 2, 3, 4].map((i) =>
+    [
+      ...cues["act-box-" + i].keys.matchAll(
+        /([\d.]+)%\{d:path\("M([^"]+)"\);animation-timing-function:([^}]+)/g,
+      ),
+    ].map(([, t, d, e]) => [t, d.split("L"), e]),
+  );
+  assert.equal(paths[0].length, 17);
+  let swaps = 0;
+  for (const [i, [t, p, e]] of paths[0].entries()) {
+    assert.equal(p[0], p[6]);
+    for (const [k, j] of [
+      [1, 1],
+      [2, 3],
+      [3, 5],
+    ]) {
+      const [time, [start, end], ease] = paths[k][i];
+      assert.equal(time, t);
+      assert.equal(ease, e);
+      assert.equal(start, paths[1][i][1][0]);
+      assert.equal(end, p[j]);
+    }
+    if (e === "step-end") {
+      swaps++;
+      const x = (j) => paths[2][j][1][0].split(" ")[0];
+      assert.equal(x(i), p[1].split(" ")[0]);
+      assert.equal(x(i + 1), paths[0][i + 1][1][5].split(" ")[0]);
+    }
+  }
+  assert.equal(swaps, 2);
+});
+test("liquid touches both straight bottle walls below the shoulders while tilting", () => {
+  const poses = [
+    ...cues["act-bottle-2"].keys.matchAll(/M7 ([\d.]+)C[^"]+ 17 ([\d.]+)"/g),
+  ];
+  assert.equal(poses.length, 8);
+  for (const [, left, right] of poses)
+    for (const y of [left, right]) assert.ok(y >= 12.801 && y <= 19);
 });

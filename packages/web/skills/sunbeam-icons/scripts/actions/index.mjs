@@ -116,5 +116,7 @@ import "./gearbox.mjs";
 import "./bookmark.mjs";
 import "./bike.mjs";
 import "./borders.mjs";
+import "./containers.mjs";
+import "./bouncing.mjs";
 
 export { play, scores, cues } from "./score.mjs";
