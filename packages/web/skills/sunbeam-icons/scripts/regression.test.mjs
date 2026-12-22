@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1008);
+  const demos = JSON.parse(browserData()).slice(0, 1050);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1773,4 +1773,55 @@ test("temporary ring light rays stay in the single secondary layer", () => {
     );
     assert.match(cues["act-ring-light-2"].keys, /opacity:1;d:path/);
   }
+});
+
+test("scanner light and masks travel together inside a stable frame", () => {
+  for (const target of ["eye", "face", "fingerprint", "qr", "text", "barcode", "user"]) {
+    const name = "scan-" + target;
+    const [defs, art] = render(library[name]).split("</defs>");
+    const beam = 'data-step="act-' + name + '-1" opacity="0"';
+    assert.ok(art.includes(beam));
+    const masks = defs.match(/<mask /g);
+    assert.ok(masks.length >= 1);
+    assert.equal(defs.split(beam).length - 1, masks.length);
+    assert.doesNotMatch(art, /-m0\)/);
+    assert.match(art, /<path d="M3 [89]V7[^"]+"\/>/);
+  }
+  for (const muted of [false, true]) {
+    const safe = render(library.safe, 24, muted);
+    const tone = muted ? mutedStyle.duo : style.duo;
+    assert.equal(safe.split('opacity="' + tone + '"').length, 2);
+    assert.match(
+      safe,
+      /<g data-step="act-safe-2" opacity="0"><path d="M10 8V10" stroke-width="1.26"\/>/,
+    );
+  }
+});
+test("the projected arrow stays tangent through the angle wrap", () => {
+  const arc = [
+    ...cues["act-rotate-3d-2"].keys.matchAll(
+      /([\d.]+)%\{d:path\("M[^"]+?A10 5.5 0 1 0 ([.\d]+) ([.\d]+)"/g,
+    ),
+  ];
+  const head = [
+    ...cues["act-rotate-3d-3"].keys.matchAll(
+      /([\d.]+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\) rotate\(([-.\d]+)deg\)/g,
+    ),
+  ];
+  assert.equal(arc.length, 37);
+  assert.equal(head.length, arc.length);
+  for (const [i, [, t, x, y, angle]] of head.entries()) {
+    assert.equal(arc[i][1], t);
+    assert.ok(Math.abs(arc[i][2] - x - 17) < 0.001);
+    assert.ok(Math.abs(arc[i][3] - y - 15.563) < 0.001);
+    if (i) assert.ok(Math.abs(angle - head[i - 1][4]) < 20);
+  }
+});
+test("both scissor handles and blades pivot together under the front mask", () => {
+  const [defs, art] = render(library.scissors).split("</defs>");
+  for (const step of ["act-scissors-1", "act-scissors-2"]) {
+    assert.equal(cues[step].origin, "12px 9.256px");
+    assert.equal(art.split(step).length, 3);
+  }
+  assert.equal(defs.split("act-scissors-2").length, 3);
 });

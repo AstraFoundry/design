@@ -8,6 +8,7 @@ const shapes = /<(?:path|rect|ellipse|circle)\b[^>]*\/>/g;
 export function score(name, ms, { separateStrokes = false } = {}) {
   if (scores.has(name)) throw Error("Duplicate score for " + name);
   const parts = new Map(),
+    reveals = new Map(),
     masks = new Map(),
     extra = [],
     morphs = new Set(),
@@ -57,6 +58,15 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     const attr = inverse && path.includes(' d="' + outside) ? inverse : attrs;
     return path.replace("<path ", "<path " + attr + " ");
   }
+  // A hidden group has its own opacity. Animate that group together
+  // with its mask copies, leaving any secondary paint layer intact.
+  function reveal(key, keys, x, y) {
+    if (masks.has(key) || !keys.includes("opacity:") || keys.includes("d:path("))
+      throw Error("Invalid reveal in " + name);
+    const attrs = cue(keys, x, y);
+    reveals.set(key, attrs);
+    masks.set(key, { attrs });
+  }
   function ink(d, keys, x, y, width = 1.25) {
     extra.push(`<path d="${d}" opacity="0" stroke-width="${width}" ${cue(keys, x, y)}/>`);
   }
@@ -98,6 +108,11 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     }
     let i = 0;
     let visible = body.slice(start);
+    for (const [key, attrs] of reveals) {
+      const target = 'data-part="' + key + '" opacity="0"';
+      if (!visible.includes(target)) throw Error("Missing hidden group in " + name);
+      visible = visible.replace(target, attrs + ' opacity="0"');
+    }
     if (separateStrokes) {
       // SVG restarts the dash pattern at every move. Split only compound
       // pen paths and keep their attributes, including one opacity group.
@@ -145,7 +160,7 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     return defs + subject + extra.join("");
   }
   scores.set(name, paint);
-  return { move, ink, dot, mask, carry };
+  return { move, ink, dot, mask, carry, reveal };
 }
 export function play(name, body) {
   const paint = scores.get(name);
