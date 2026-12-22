@@ -293,6 +293,7 @@ import "./arena.mjs";
 import "./souvenirs.mjs";
 import "./workpads.mjs";
 import "./readouts.mjs";
+import "./freight.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5712);
+  const demos = JSON.parse(browserData()).slice(0, 5754);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6933,5 +6933,25 @@ test("both timeline dividers track their moving marker without overshooting", ()
       assert.ok(Math.abs(right[i][1] - x - 4) < 1e-7);
       assert.equal(right[i][2], y);
     }
+  }
+});
+test("each trend arrow hinges on the moving end of the chart", () => {
+  for (const dir of ["up", "down"]) {
+    const k = "subject-trending-" + dir;
+    const path = pathPoses(k, 1),
+      arrow = pathPoses(k, 2);
+    assert.equal(path.length, 7);
+    for (const [i, row] of path.entries())
+      assert.deepEqual(row.slice(-2), [arrow[i][3], arrow[i][2]]);
+  }
+});
+test("the tv antenna hinges stay on the screen even behind a slash", () => {
+  for (const [k, i, x, y] of [
+    ["subject-tv", 2, 8, 5.85],
+    ["tv-off", 1, 12, 8],
+  ]) {
+    const rows = pathPoses(k, i);
+    assert.equal(rows.length, 6);
+    for (const row of rows) assert.deepEqual(row.slice(3, 5), [x, y]);
   }
 });
