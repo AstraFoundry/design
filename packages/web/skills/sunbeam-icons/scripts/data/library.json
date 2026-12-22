@@ -3971,7 +3971,7 @@
   "noodles-clock": {"category":"food","source":"badge","base":"noodles","mark":"clock"},
   "noodles-heart": {"category":"food","source":"badge","base":"noodles","mark":"heart"},
   "north-star": {"source":"tabler","category":"travel","tags":"star compass guiding-star polaris direction christmas sparkle navigation north"},
-  "notdef": {"source":"tabler","category":"text","tags":"missing-glyph tofu placeholder font glyph unicode unknown-character box typography notdef"},
+  "notdef": {"source":"tabler","category":"text","tags":"missing-glyph tofu placeholder font glyph unicode unknown-character box typography notdef","ink":"x"},
   "note": {"source":"tabler","category":"files","tags":"sticky-note memo post-it notes reminder text paper annotation note"},
   "notebook": {"category":"files","zh":"笔记本","tags":"journal diary notes spiral rectangle tall rounded writing study personal log jottings write open notebook 笔记本 日记 记录 日志 本子","source":"line"},
   "notebook-check": {"category":"files","source":"badge","base":"notebook","mark":"check"},

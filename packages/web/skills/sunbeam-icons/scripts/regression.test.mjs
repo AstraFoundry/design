@@ -557,9 +557,9 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2688);
+  const demos = JSON.parse(browserData()).slice(0, 2730);
   for (const { name, svg } of demos) {
-    if (name === "mickey" || name === "michelin-bib-gourmand") continue; // Unchanged character artwork.
+    if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
     const tracks = [...svg.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
@@ -3995,4 +3995,71 @@ test("both curves of the flexing arm close at the elbow throughout the lift", ()
     assert.deepEqual(points.slice(0, 2), points.slice(-2));
   }
   assert.equal(poses[0][1], poses.at(-1)[1]);
+});
+
+test("badge pencils keep the end of the graphite line on the nib until lift-off", () => {
+  const names = Object.keys(library).filter(
+    (n) =>
+      n.startsWith("pencil-") &&
+      cues["act-" + n + "-2"]?.keys.includes('d:path("M3.3 20.9'),
+  );
+  assert.ok(names.length >= 10);
+  for (const name of names) {
+    const pen = cues["act-" + name + "-1"],
+      line = cues["act-" + name + "-2"];
+    const tip = pen.origin.match(/[\d.]+/g).map(Number);
+    const draws = [...line.keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)];
+    assert.equal(draws.length, 4);
+    assert.equal(pen.ms, line.ms);
+    assert.ok(render(library[name]).includes(`d="M${tip[0]} ${tip[1]}h4`), name);
+    for (const [, t, d] of draws) {
+      const move = pen.keys
+        .split(t + "%{transform:translate(")[1]
+        .split(")")[0]
+        .match(/[-\d.]+/g)
+        .map(Number);
+      const end = d.split("L").at(-1).split(" ").map(Number);
+      assert.equal(d.split("L").length, 4);
+      for (const i of [0, 1]) assert.ok(Math.abs(tip[i] + move[i] - end[i]) < 1e-6, name);
+    }
+  }
+});
+test("orbiting satellites stay on their own closed paths through the full revolution", () => {
+  const paths = [];
+  for (const [i, rx, ry] of [
+    [2, 9, 5],
+    [3, 5, 9],
+  ]) {
+    const points = [
+      ...cues["act-orbits-" + i].keys.matchAll(/translate\(([-\d.]+)px,([-\d.]+)px\)/g),
+    ].map((m) => m.slice(1).map(Number));
+    assert.equal(points.length, 33);
+    for (const [x, y] of points)
+      assert.ok(Math.abs((x / rx) ** 2 + (y / ry) ** 2 - 1) < 0.001);
+    assert.deepEqual(points[0], points.at(-1));
+    paths.push(points);
+  }
+  for (const [i, [x, y]] of paths[0].entries())
+    assert.ok(Math.hypot(x - paths[1][i][0], y - paths[1][i][1]) > 9);
+});
+test("the folded corner has matching crease endpoints at every size", () => {
+  const poses = (i) =>
+    [...cues["act-note-" + i].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) => m[1]);
+  const folds = poses(1),
+    edges = poses(2);
+  assert.equal(folds.length, 7);
+  for (const [i, fold] of folds.entries()) {
+    const [x, bottom, right, y] = fold.match(/[\d.]+/g).map(Number);
+    assert.equal(bottom, 20);
+    assert.equal(right, 20);
+    assert.ok(edges[i].startsWith(`M${x} 20V${y + 1}a1 1 0 0 1 1 -1H20`));
+  }
+});
+test("the missing glyph writes its crossed diagonals separately and keeps the four corners", () => {
+  const art = render(library.notdef);
+  assert.match(art, /data-ink="x0".*data-ink="x1"/);
+  const frame = cues["act-notdef-1"].keys;
+  assert.doesNotMatch(frame, /stroke-dash/);
+  for (const [, d] of frame.matchAll(/d:path\("([^"]+)"/g))
+    assert.equal(d.split("a2 2").length - 1, 4);
 });

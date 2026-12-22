@@ -204,6 +204,7 @@ for (const [direction, angle, index] of [
   ["east", 90, 3],
   ["north", 0, 1],
   ["south", 180, 2],
+  ["west", -90, 2],
 ]) {
   const name = "navigation-" + direction;
   const { move, ink } = score(name, 2750);
