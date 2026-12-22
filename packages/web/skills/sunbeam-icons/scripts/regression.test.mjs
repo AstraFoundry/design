@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 420);
+  const demos = JSON.parse(browserData()).slice(0, 462);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -884,4 +884,71 @@ test("the contact book cover and its two clipping shapes hinge around the bindin
   );
   assert.equal((body.match(/data-step="act-contact-book-1"/g) || []).length, 3);
   assert.equal(cues["act-contact-book-1"].origin, "7px 12px");
+});
+
+test("the ten currency signs lift the pen between strokes", () => {
+  const units = [
+    "cent",
+    "dollar",
+    "euro",
+    "franc",
+    "lira",
+    "pound",
+    "ruble",
+    "rupee",
+    "won",
+    "yuan",
+  ];
+  for (const u of units) {
+    const name = "currency-" + u;
+    const body = render(library[name]).split("</defs>").at(-1);
+    const paths = [...body.matchAll(/<path d="([^"]+)"[^>]*data-step="([^"]+)"/g)];
+    assert.ok(paths.length >= 2, name);
+    let last = 0;
+    for (const [, d, step] of paths) {
+      assert.equal(d.match(/M/g).length, 1);
+      const keys = cues[step].keys;
+      const start = +keys.match(/(\d+)%\{opacity:0;stroke-dashoffset/)[1];
+      assert.ok(start >= last, step);
+      last = +keys.match(/(\d+)%\{stroke-dashoffset:0\}$/)[1];
+      assert.ok(last > start);
+    }
+  }
+});
+test("the handle stays round and at the same fraction of the opening door", () => {
+  for (const name of ["door", "door-open"]) {
+    const open = name === "door-open";
+    const handles = [
+      ...cues["act-" + name + "-1"].keys.matchAll(
+        /(\d+)%\{transform:translateX\(([-.\d]+)px\)\}/g,
+      ),
+    ];
+    const edges = [
+      ...cues["act-" + name + "-2"].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g),
+    ];
+    assert.ok(handles.length >= 7);
+    assert.equal(edges.length, handles.length);
+    edges.forEach(([, t, d], i) => {
+      const x = Number(handles[i][2]) + (open ? 8 : 14.5);
+      const edge = open
+        ? +d.match(/C([.\d]+) 19.563/)[1]
+        : +d.match(/1 ([.\d]+) 4.5V22/)[1];
+      const hinge = open ? 12 : 5;
+      assert.equal(handles[i][1], t);
+      assert.ok(Math.abs((x - hinge) / (edge - hinge) - (open ? 0.5 : 9.5 / 14)) < 0.001);
+    });
+  }
+});
+test("separate strokes still share a single secondary layer", () => {
+  for (const n of ["diamond-plus", "dna"]) {
+    const body = render(library[n]);
+    assert.equal(
+      body
+        .split("</defs>")
+        .at(-1)
+        .match(/ opacity="0.58"/g).length,
+      1,
+    );
+    assert.match(body, /<g opacity="0.58"><path [^>]+data-step="act-/);
+  }
 });

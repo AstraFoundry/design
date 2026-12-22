@@ -23,5 +23,8 @@ import "./corners.mjs";
 import "./controls.mjs";
 import "./kitchen.mjs";
 import "./tools.mjs";
+import "./currency.mjs";
+import "./devices.mjs";
+import "./d.mjs";
 
 export { play, scores, cues } from "./score.mjs";

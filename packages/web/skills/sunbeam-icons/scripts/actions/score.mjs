@@ -5,7 +5,7 @@ export const scores = new Map();
 export const cues = {};
 const shapes = /<(?:path|rect|ellipse|circle)\b[^>]*\/>/g;
 
-export function score(name, ms) {
+export function score(name, ms, { separateStrokes = false } = {}) {
   if (scores.has(name)) throw Error("Duplicate score for " + name);
   const parts = new Map(),
     masks = new Map(),
@@ -78,21 +78,35 @@ export function score(name, ms) {
       if (!count) throw Error("Missing outline mask for " + name);
     }
     let i = 0;
-    const art = body
-      .slice(start)
-      .replaceAll(/ data-part="[^"]+"/g, "")
-      .replace(shapes, (s) => {
-        const attrs = parts.get(++i);
-        if (!attrs) return s;
-        // A reveal uses fractions of the path even when the original SVG
-        // had no pen animation. Temporary ink uses its own local units.
-        if (normalized.has(i) && !s.includes("pathLength="))
-          s = s.replace("/>", ' pathLength="1"/>');
-        // A wrapper protects existing SVG transforms and stroke opacity.
-        return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
-          ? `<g ${attrs}>${s}</g>`
-          : s.replace("/>", ` ${attrs}/>`);
+    let visible = body.slice(start);
+    if (separateStrokes) {
+      // SVG restarts the dash pattern at every move. Split only compound
+      // pen paths and keep their attributes, including one opacity group.
+      visible = visible.replace(/<path d="(M[^"]+)"([^>]*)\/>/g, (path, d, rest) => {
+        const strokes = d.match(/M[^M]+/g);
+        if (strokes.length === 1) return path;
+        const attrs = rest.replace(/ pathLength="[^"]+"/g, "");
+        return (
+          "<g" +
+          attrs +
+          ">" +
+          strokes.map((part) => '<path d="' + part + '"/>').join("") +
+          "</g>"
+        );
       });
+    }
+    const art = visible.replaceAll(/ data-part="[^"]+"/g, "").replace(shapes, (s) => {
+      const attrs = parts.get(++i);
+      if (!attrs) return s;
+      // A reveal uses fractions of the path even when the original SVG
+      // had no pen animation. Temporary ink uses its own local units.
+      if (normalized.has(i) && !s.includes("pathLength="))
+        s = s.replace("/>", ' pathLength="1"/>');
+      // A wrapper protects existing SVG transforms and stroke opacity.
+      return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
+        ? `<g ${attrs}>${s}</g>`
+        : s.replace("/>", ` ${attrs}/>`);
+    });
     if (Math.max(...parts.keys()) > i) throw Error("Missing moving part in " + name);
     const subject = assembly ? `<g ${assembly}>${art}</g>` : art;
     return defs + subject + extra.join("");
