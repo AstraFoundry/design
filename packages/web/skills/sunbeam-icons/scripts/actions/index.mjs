@@ -224,5 +224,8 @@ import "./readings.mjs";
 import "./typesetting.mjs";
 import "./gestures.mjs";
 import "./networks.mjs";
+import "./transfers.mjs";
+import "./hike.mjs";
+import "./cargo.mjs";
 
 export { play, scores, cues } from "./score.mjs";

@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3108);
+  const demos = JSON.parse(browserData()).slice(0, 3150);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4713,4 +4713,76 @@ test("topology connections start and end on a port, including diagonal spokes", 
       }
     }
   }
+});
+
+test("transition and transfer arrows retain a joined stem and tip", () => {
+  for (const dir of [
+    "transition-top",
+    "transition-left",
+    "transition-right",
+    "transition-bottom",
+    "transfer-in",
+    "transfer-out",
+  ]) {
+    const stem = pathPoses(dir, 1),
+      tip = pathPoses(dir, 2);
+    assert.equal(stem.length, 7);
+    for (const [j, [t, , , x, y]] of stem.entries()) {
+      assert.equal(t, tip[j][0]);
+      assert.deepEqual([x, y ?? stem[j][2]], tip[j].slice(3, 5));
+    }
+  }
+});
+test("treadmill and hiking feet articulate at the same hip as the torso", () => {
+  for (const name of ["treadmill", "trekking"]) {
+    const feet = pathPoses(name, 2),
+      body = pathPoses(name, 3);
+    assert.equal(feet.length, name === "treadmill" ? 13 : 8);
+    for (const [i, row] of feet.entries()) {
+      assert.equal(body[i][0], row[0]);
+      assert.deepEqual(row.slice(-2), body[i].slice(5, 7));
+    }
+  }
+});
+test("the hiking pole grip and tip travel with the hiker's hand", () => {
+  const arm = pathPoses("trekking", 3),
+    pole = pathPoses("trekking", 5);
+  for (const [i, [t, x, y]] of pathPoses("trekking", 6).entries()) {
+    assert.equal(pole[i][0], t);
+    assert.equal(pole[i][1], x + 1);
+    assert.equal(pole[i][1], arm[i].at(-2));
+    assert.ok(Math.abs(pole[i][2] + 8 - y) < 1e-6);
+    assert.ok(Math.abs(pole[i][2] + 2 - arm[i].at(-1)) < 1e-6);
+  }
+});
+test("the rear triangle breaks precisely behind the nearer peak", () => {
+  const edge = pathPoses("triangles", 1);
+  assert.equal(edge.length, 7);
+  const shifts = [
+    ...cues["act-triangles-2"].keys.matchAll(
+      /([0-9]+)%\{transform:translateX\(([-.\d]+)px\)/g,
+    ),
+  ].map((m) => m.slice(1).map(Number));
+  assert.equal(shifts.length, 5);
+  for (const [j, [t, dx]] of shifts.entries()) {
+    const line = edge[j + 1];
+    assert.equal(line[0], t);
+    assert.equal(line[1], 16.52 + dx);
+    assert.equal(line.at(-1), 11.48 + dx);
+  }
+});
+test("the umbrella opens from straight seams to a curved canopy attached at the shaft", () => {
+  const cloth = pathPoses("umbrella-closed", 1);
+  assert.equal(cloth.length, 7);
+  for (const [i, [t, x, y]] of pathPoses("umbrella-closed", 2).entries()) {
+    assert.equal(t, cloth[i][0]);
+    assert.deepEqual(cloth[i].slice(-6, -4), [x, y]);
+    assert.equal(cloth[i][2], y);
+  }
+});
+test("the trailer load and bed pitch around the same axle", () => {
+  const a = cues["act-utility-trailer-1"],
+    b = cues["act-utility-trailer-3"];
+  assert.equal(b.origin, a.origin);
+  assert.ok(b.keys.startsWith(a.keys));
 });
