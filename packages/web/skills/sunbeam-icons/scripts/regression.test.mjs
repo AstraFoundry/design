@@ -1,0 +1,221 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { catalog, globe, meridian, style, svg } from "./catalog.mjs";
+import { globeFrame, folderMotion, motionCSS, motionNames, strokes } from "./motion.mjs";
+import { kit, sample } from "./lib/kit.mjs";
+import { inspect } from "./inspect.mjs";
+import example from "../examples/window.mjs";
+
+test("built-ins and the example pass and render both tones", () => {
+  for (const [name, entry] of Object.entries({ ...catalog, ...example })) {
+    assert.deepEqual(inspect(entry), [], name);
+    for (const muted of [false, true]) {
+      const markup = svg(entry, 16, muted);
+      assert.match(markup, /viewBox="0 0 16 16"/);
+      assert.doesNotMatch(markup, /NaN|Infinity|undefined|stroke-dasharray/);
+    }
+  }
+});
+test("the original mountain crosses the right corner", () => {
+  const entry = catalog.image;
+  const icon = () => {
+    const parts = entry.icon();
+    parts[2].shape[0].segs.at(-1).p = [13.37, 11.99];
+    return parts;
+  };
+  const rules = inspect({ ...entry, icon }).map((issue) => issue.rule);
+  assert.ok(rules.includes("contain"));
+  assert.ok(rules.includes("join"));
+});
+test("a detached mountain also fails", () => {
+  const entry = catalog.image;
+  const icon = () => {
+    const parts = entry.icon();
+    parts[2].shape[0].segs.at(-1).p = [12, 10.62];
+    return parts;
+  };
+  assert.ok(inspect({ ...entry, icon }).some((issue) => issue.rule === "join"));
+});
+test("opening uses the distance between round caps", () => {
+  const issues = inspect({ icon: (k) => [k.arc(8, 8, 6, -30, 315)], opening: 0 });
+  assert.ok(issues.some((issue) => issue.rule === "opening"));
+});
+test("hands stay prominent when the clock is muted", () => {
+  const clock = svg(catalog.clock, 16, true);
+  assert.match(clock, /<path [^>]*stroke-opacity="0.8"\/><path d="M7.5 4.5/);
+  assert.equal(clock.match(/stroke-opacity/g).length, 1);
+});
+
+test("the UI family keeps its silhouettes and has no ornamental highlights", () => {
+  for (const [name, entry] of Object.entries(catalog)) {
+    assert.match(svg(entry), /stroke-width="1.25"/, name);
+    assert.ok(!entry.icon().some((p) => p.glint), name);
+  }
+  for (const name of ["search", "message", "folder", "image"]) {
+    assert.equal(catalog[name].icon()[0].closed, true, name);
+  }
+  const broken = inspect({ icon: (k) => [k.arc(7, 7, 4.5, -28, 298)], outline: 0 });
+  assert.ok(broken.some((f) => f.rule === "outline"));
+});
+
+test("supporting layers adapt to their context without changing geometry", () => {
+  for (const name of ["folder", "image", "message", "copy", "clock", "layers"]) {
+    const normal = svg(catalog[name]);
+    assert.match(normal, /stroke-opacity="0.58"/, name);
+    assert.equal(
+      normal.replaceAll('stroke-opacity="0.58"', 'stroke-opacity="0.8"'),
+      svg(catalog[name], 16, true),
+      name,
+    );
+  }
+});
+
+test("custom highlights must stay clear of their rim", () => {
+  for (const x of [8, 12.5, 14]) {
+    const icon = (k) => [
+      k.circle(8, 8, 5),
+      k.glint([["M", x, 7], ["L", x + 0.5, 8], ["L", x, 9], ["Z"]]),
+    ];
+    assert.equal(
+      inspect({ icon, outline: 0 }).some((f) => f.rule === "glint"),
+      x !== 8,
+    );
+  }
+});
+
+test("each built-in has a motion and the CSS separates results from hover", () => {
+  assert.deepEqual([...motionNames].sort(), Object.keys(catalog).sort());
+  const css = motionCSS();
+  assert.match(css, /prefers-reduced-motion: no-preference/);
+  for (const phase of ["complete", "error", "pending"])
+    assert.ok(css.includes('data-state="' + phase + '"'));
+  assert.doesNotMatch(css, /sb-tick|NaN|undefined/);
+});
+
+test("checks follow one path from the short arm through the turn", () => {
+  for (const name of ["check", "circle-check"]) {
+    const parts = catalog[name].icon();
+    assert.deepEqual(strokes[name], [[parts.length, 390, 0]]);
+    const [path] = parts.at(-1).shape;
+    const [x, y] = path.start;
+    const [u, v] = path.segs[0].p;
+    const [endX, endY] = path.segs.at(-1).p;
+    assert.ok(x < u && u < endX && y < v && endY < y);
+  }
+});
+
+test("crosses put the pen down twice, leaving their rings stationary", () => {
+  for (const name of ["x", "circle-x"]) {
+    const parts = catalog[name].icon();
+    const [first, second] = strokes[name];
+    assert.deepEqual(first, [parts.length - 1, 185, 0]);
+    assert.deepEqual(second, [parts.length, 185, 230]);
+    for (const [i, p] of parts.slice(-2).entries()) {
+      const [line] = p.shape;
+      const [x, y] = line.start;
+      const [u, v] = line.segs[0].p;
+      assert.equal(line.segs.length, 1);
+      assert.ok(y < v && (i === 0 ? x < u : x > u));
+    }
+  }
+  assert.deepEqual(catalog["circle-check"].icon()[0], catalog["circle-x"].icon()[0]);
+});
+
+test("folder tab ends inside the front lip throughout opening and closing", () => {
+  const [front, back] = catalog.folder.icon().map((part) => part.shape[0]);
+  const [x, y] = back.segs.at(-1).p;
+  const [left, lip] = front.segs[0].p;
+  const [right] = front.segs[1].p;
+  const radius = style.stroke / 2;
+  assert.ok(x - radius >= left && x + radius <= right);
+  // Under a shared interpolation, the clearance is linear in progress.
+  // Include the round cap, not just the stroke's centerline.
+  for (const progress of [0, 1]) {
+    const [face, tab] = folderMotion.map(
+      ({ pivot, scale }) =>
+        (value) =>
+          value + (value - pivot) * (scale - 1) * progress,
+    );
+    const tip = tab(y + radius);
+    assert.ok(tip < face(lip + radius) - 0.1, "back stroke leaks inside pocket");
+    assert.ok(tip > face(lip - radius) + 0.1, "tab detached from pocket");
+  }
+});
+
+test("search moves the whole lens and handle in two turns without spinning", () => {
+  const css = motionCSS();
+  const frames = css.split("@keyframes sb-search {")[1].split("@keyframes")[0];
+  const steps = [
+    ...frames.matchAll(
+      /rotate\(([\d.]+)deg\) translateX\(([\d.]+)px\) rotate\(([-\d.]+)deg\)/g,
+    ),
+  ];
+  assert.ok(steps.length >= 4);
+  for (const [, a, , b] of steps) assert.equal(Number(a) + Number(b), 0);
+  assert.equal(Number(steps[0][1]), 0);
+  assert.equal(Number(steps.at(-1)[1]), 720);
+  assert.equal(Number(steps[0][2]) + Number(steps.at(-1)[2]), 0);
+  assert.ok(steps.some((step) => Number(step[2]) > 1));
+  assert.match(
+    css,
+    /\[data-sunbeam="search"\].*:hover > svg > path\{animation:sb-search /,
+  );
+});
+
+test("globe meridians travel east, swap only when hidden and loop seamlessly", () => {
+  const start = globeFrame(0);
+  const end = globeFrame(1).reverse();
+  let last = start;
+  for (let i = 1; i <= 100; i++) {
+    const next = globeFrame(i / 100);
+    for (const [j, part] of next.entries()) {
+      assert.ok(Math.abs(part.dx) <= globe.radius);
+      if (part.opacity || last[j].opacity) assert.ok(part.dx > last[j].dx);
+    }
+    last = next;
+  }
+  for (const [i, part] of start.entries()) {
+    assert.ok(Math.abs(part.dx - end[i].dx) < 1e-6);
+    assert.equal(part.opacity, end[i].opacity);
+    assert.ok(Math.abs(Math.abs(part.dx) - globe.halfWidth) < 1e-6);
+  }
+  const css = motionCSS();
+  assert.match(css, /nth-of-type\(3\)\{animation:sb-longitude 650ms linear 2/);
+  assert.match(css, /nth-of-type\(4\)\{animation:sb-horizon 650ms linear 2/);
+});
+
+test("link separates visibly and then redraws its bridge", () => {
+  const css = motionCSS();
+  assert.match(css, /sb-link-left \{\s*30%, 38% \{transform:translate\(-1.38px,0.72px\)/);
+  assert.match(
+    css,
+    /sb-link-right \{\s*30%, 38% \{transform:translate\(1.38px,-0.72px\)/,
+  );
+  assert.match(
+    css,
+    /sb-link-bridge \{[^]*?23%,38% \{[^}]*opacity:0\}[^]*?63% \{[^}]*stroke-dashoffset:0\}/,
+  );
+});
+
+test("globe caps stay inside the rim, including every longitude keyframe", () => {
+  const entry = catalog.globe;
+  const { radius, center } = globe;
+  const k = kit(style);
+  const old = () => {
+    const parts = entry.icon();
+    parts[2].shape[0].start[1] = center - radius;
+    return parts;
+  };
+  assert.ok(inspect({ ...entry, icon: old }).some((f) => f.rule === "join"));
+  // Consecutive cubic paths have matching commands. CSS interpolates them
+  // inside the same convex disk. Test the whole curve, not just the poles.
+  for (let step = 0; step <= 100; step++) {
+    for (const { dx } of globeFrame(step / 100)) {
+      const [line] = sample(meridian(k, dx).shape, 0.03);
+      for (const [x, y] of line)
+        assert.ok(Math.hypot(x - center, y - center) <= radius - 0.39);
+      for (const [x, y] of [line[0], line.at(-1)])
+        assert.ok(Math.hypot(x - center, y - center) >= radius - 0.45);
+    }
+  }
+});

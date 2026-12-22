@@ -1,0 +1,57 @@
+---
+name: sunbeam-icons
+description: 为 AstraFoundry 的 Sunbeam 设计系统绘制、修订、检查和导出 SVG 功能图标和可选 CSS 动效。用于新增工具栏、侧栏、菜单和状态图标，设计 hover、状态切换、任务完成反馈和勾叉笔顺，调整连续圆角、实心焦点、前后层次，排查描边越界、接缝或小尺寸识别问题。Use for Sunbeam icon design, SVG export and icon review.
+---
+
+# Sunbeam Icons
+
+先看图标在界面里表示什么。用 16 px 画出能认清含义的最少笔画，再选择哪里留白、哪里加重、哪里退后。整套图标共享一套规则。
+
+## 先找可复用的图标
+
+以下命令从本文件所在目录运行，使用 Node.js 24，无需安装依赖。输出路径相对当前目录。实际项目用绝对路径指定源文件和产物，保留用户已有文件。
+
+```sh
+node scripts/icons.mjs list
+node scripts/icons.mjs demo --out motion.html
+node scripts/icons.mjs motion --out sunbeam-motion.css
+node scripts/icons.mjs preview search image camera clock copy --out review.html
+node scripts/icons.mjs export image camera --size 16 --out svg
+```
+
+- **已有合适图标**　复用同名图形。按控件所在环境选择普通或 `--muted`。单独导出时显式列出名字。
+- **新增图标**　阅读[绘制与检查](references/drawing.md)和[窗口示例](examples/window.mjs)。在项目里写独立的 `.mjs` 文件，交给 `--source`。只加载自己编写或已审阅的模块，它会在 Node 中执行。
+- **修复现有图标**　先用原图复现问题。维护这套 skill 时修改 `scripts/catalog.mjs` 中的对应画法或角色。项目侧试验可以另取名字并排比较。原有对比稿共用 `scripts/lib/set.mjs`，修改它会影响多种候选。
+- **接入产品**　沿用项目已有的组件或资源流程。内联 SVG 继承文字颜色。仅有图标的按钮由按钮提供可访问名称。独立传意的图形移除 `aria-hidden` 并提供可访问名称。
+
+## 先确定交互
+
+需要动画时阅读[动效与状态](references/motion.md)。悬停提示操作，切换后保持选择，任务等待真实返回值后再写出完成或失败标记。所有勾一笔折向右上，叉先左上到右下，再右上到左下，圆框保持静止。检查中间帧与减少动态效果。静态 SVG 和动效 CSS 分开交付。
+
+## 画之前做三个判断
+
+| 判断 | 做法 | 对照 |
+| --- | --- | --- |
+| 哪里需要留白？ | 镜片、气泡和相框保持闭合。用物体内部的空处和前后遮挡留白。 | `search`、`message` 对照 `folder`、`image` |
+| 哪一小块最能说明物体？ | 自然焦点可以实心。箭头和加号直接用线。 | `camera` 的镜头、`image` 的太阳 |
+| 哪些笔画可以退后？ | 让背景或承托结构退后，保留动作、指针和勾。 | `clock` 的表盘、`copy` 的后页、`layers` 的底层 |
+
+保留 16 × 16 网格、1.25 格线宽、圆头和连续圆角。必要笔画用完整的 `currentColor`。次要笔画默认 58%，图标已处于次要文字色时升至 80%。两档都沿用同一份路径。整枚最多一个实心焦点。16–20 px 功能图标省去装饰性高光和切口。只有对象的实际结构或动作需要时才断开轮廓。
+
+## 每次交付前
+
+1. 运行检查。新增图标带上 `--source`。先处理越界、断笔和错位，再看视觉重量。
+2. 生成预览，选择相同使用场景的邻居并排比较。用浏览器实际渲染，查看浅色和深色、正文色和次要色。先在 16 px 辨认含义，再看 18、20、48 px 和 160 px 的连接细节。若无法渲染，说明哪些检查尚未进行。
+3. 放回目标菜单或工具栏，检查它与文字的比例、选中态和禁用态。把次要笔画暂时调成全深，确认没有叠线和误读。遇到线头冒出，按[山线案例](references/drawing.md#山线越界)复查。修正后重新检查、预览并导出。
+4. 交付所需 SVG、可编辑的新增图形定义和预览。说明实际验证的范围。独立 SVG 默认用作装饰图形，使用 `<img>` 时由外层提供替代文本，宿主文字色不会自动传入文件内部。
+
+用附带示例演练新增流程，替换文件路径和名称即可用于项目。
+
+```sh
+node scripts/icons.mjs check --source examples/window.mjs
+node scripts/icons.mjs preview browser-window image terminal --source examples/window.mjs --out review.html
+node scripts/icons.mjs export browser-window --source examples/window.mjs --out svg
+node scripts/icons.mjs export browser-window --source examples/window.mjs --muted --out svg-muted
+```
+
+省略名字会选择全部图标。预览和导出会先检查所选图标，失败时退出并指出图标名和规则。输出到新路径，重复运行会覆盖同名文件。

@@ -131,7 +131,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter taste-example typecheck",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build",
     "lint": "eslint . --max-warnings=0",
-    "test": "node scripts/tokens.mjs --check && vitest run",
+    "test": "node scripts/tokens.mjs --check && node --test skills/sunbeam-icons/scripts/regression.test.mjs && vitest run",
     "tokens:build": "node scripts/tokens.mjs",
     "assets:build": "node scripts/build-backdrops.mjs --update-data"
   },

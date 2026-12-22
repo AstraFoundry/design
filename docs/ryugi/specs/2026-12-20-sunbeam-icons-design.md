@@ -1,8 +1,22 @@
-# Sunbeam 图标体系：候选稿
+# Sunbeam 图标体系
 
-这一版只做一件事：给出七种画法，让你选一种。骨架（网格、线宽、圆角、自检规则）七种共用，已经写成代码并通过检查；风格只是骨架上的一层参数。标着「我的判断」的地方是我替你做的决定。选定之后，我再把它做成完整的图标包。
+## 当前方案
 
-渲染图不进仓库，附在这次 PR 里。本地重新生成：
+[Sunbeam Icons](../../../packages/web/skills/sunbeam-icons/SKILL.md) 收录 49 枚功能图标。16 格画布上使用 1.25 格主线和连续圆角，留白来自内部空间和遮挡。次要线条用 58% 的当前色，周围文字已经弱化时提高到 80%。组件仍使用 Lucide。
+
+从仓库根目录生成可离线打开的动效预览。预览涵盖悬停、持续选择、任务等待与结果，以及勾叉的笔顺。详见[动效规范](../../../packages/web/skills/sunbeam-icons/references/motion.md)。
+
+```sh
+node packages/web/skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html
+```
+
+![文件夹、搜索、地球和链接的动效](../../images/sunbeam-icon-motion.gif)
+
+![勾和叉的笔顺，慢速回放](../../images/sunbeam-icon-strokes.gif)
+
+## 早期候选稿
+
+以下保留最初的 48 枚图标和七种画法的比较记录。线宽、排序和下一步设想仅适用于早期探索。本地重新生成对比图需要 Playwright 和 Chromium。
 
 ```sh
 pnpm icons:candidates            # 需要 Playwright 和 Chromium
