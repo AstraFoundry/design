@@ -49,5 +49,8 @@ import "./lists.mjs";
 import "./mail.mjs";
 import "./map.mjs";
 import "./messages.mjs";
+import "./monitors.mjs";
+import "./moves.mjs";
+import "./notebooks.mjs";
 
 export { play, scores, cues } from "./score.mjs";

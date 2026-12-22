@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 798);
+  const demos = JSON.parse(browserData()).slice(0, 840);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1445,4 +1445,72 @@ test("both map creases share the fold coordinates of the paper", () => {
         assert.ok(coords.some(([, u, v]) => x === u && Math.abs(v - y) < 0.03));
     }
   });
+});
+
+test("arrowheads remain on the two moving shaft ends", () => {
+  for (const name of ["horizontal", "vertical", "diagonal", "diagonal-2"]) {
+    const frames = [
+      ...cues["act-move-" + name + "-1"].keys.matchAll(/d:path\("([^"]+)"\)/g),
+    ];
+    assert.equal(frames.length, 7);
+    for (const [, d] of frames) {
+      const points = d.slice(1).split(/[ML]/);
+      assert.equal(points[0], points[6]);
+      assert.equal(points[1], points[3]);
+    }
+  }
+});
+
+test("music alternates beats without detaching the two heads", () => {
+  const frames = [
+    ...cues["act-music-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M8 ([\d.]+)L[^"]+L20 ([\d.]+)"\)/g,
+    ),
+  ];
+  assert.equal(frames.length, 7);
+  for (const [i, y] of [
+    [2, 18],
+    [3, 16],
+  ]) {
+    const heads = [
+      ...cues["act-music-" + i].keys.matchAll(
+        /(\d+)%\{transform:translateY\(([-.\d]+)px\)/g,
+      ),
+    ];
+    assert.equal(heads.length, frames.length);
+    heads.forEach(([, t, dy], k) => {
+      assert.equal(t, frames[k][1]);
+      assert.equal(y + Number(dy), Number(frames[k][i]));
+    });
+  }
+});
+
+test("notebook ink follows the nib and clears before the next stroke", () => {
+  const html = render(library["notebook-pen"]);
+  assert.ok(html.split("</defs>")[0].includes('data-step="act-notebook-pen-1"'));
+  const poses = new Map(
+    [
+      ...cues["act-notebook-pen-1"].keys.matchAll(
+        /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+      ),
+    ].map(([, t, x, y]) => [+t, [12.456 + +x, 12.644 + +y]]),
+  );
+  const marks = [
+    ...html.matchAll(/<path d="M([\d.]+) ([\d.]+)h([\d.]+)"[^>]*data-step="([^"]+)"/g),
+  ];
+  assert.equal(marks.length, 2);
+  let clear = 0;
+  for (const [, x, y, len, id] of marks) {
+    const keys = cues[id].keys;
+    const times = [
+      ...keys.matchAll(/(\d+)%\{opacity:(?:0|1);stroke-dashoffset:([.\d]+)/g),
+    ].map((m) => m.slice(1).map(Number));
+    const [[t, length], [u], [v]] = times;
+    assert.ok(clear < t);
+    assert.equal(length, +len);
+    assert.ok(Math.abs(poses.get(t)[0] - x) < 0.001);
+    assert.ok(Math.abs(poses.get(u)[0] - x - length) < 0.001);
+    for (const time of [t, u]) assert.ok(Math.abs(poses.get(time)[1] - y) < 0.001);
+    clear = v;
+  }
 });
