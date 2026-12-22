@@ -87,5 +87,8 @@ import "./table.mjs";
 import "./traffic.mjs";
 import "./trees.mjs";
 import "./toaster.mjs";
+import "./undo.mjs";
+import "./users.mjs";
+import "./video.mjs";
 
 export { play, scores, cues } from "./score.mjs";

@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1302);
+  const demos = JSON.parse(browserData()).slice(0, 1344);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2187,5 +2187,58 @@ test("the trend heads stay registered to the endpoint of the graph", () => {
       assert.equal(t, tick);
       assert.equal(d.split("L").at(-1), head.split("L")[1]);
     }
+  }
+});
+
+test("a dragged vector handle follows the corresponding corner at every keyframe", () => {
+  for (const name of ["vector-square", "vector-polygon"]) {
+    const edges = [
+      ...cues["act-" + name + "-1"].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+    ].map(([, t, d]) => [
+      t,
+      [...d.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((m) => m.slice(1).map(Number)),
+    ]);
+    assert.equal(edges.length, 6);
+    const base = edges[0][1];
+    assert.equal(base.length, name === "vector-square" ? 4 : 5);
+    for (const [i, [x, y]] of base.entries()) {
+      const frames = [
+        ...cues["act-" + name + "-" + (i + 2)].keys.matchAll(
+          /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+        ),
+      ];
+      assert.equal(frames.length, edges.length);
+      for (const [j, [, t, dx, dy]] of frames.entries()) {
+        assert.equal(t, edges[j][0]);
+        assert.deepEqual([x + Number(dx), y + Number(dy)], edges[j][1][i]);
+      }
+    }
+  }
+});
+test("the uncovered fork retains a continuous bowl and the knife masks move together", () => {
+  const [defs, art] = render(library["utensils-crossed"]).split("</defs>");
+  assert.match(art, /L9.751 8.252A[^M"]+14.998 13.499L20.619 7.878/);
+  for (const layer of [defs, art])
+    assert.equal(layer.split("act-utensils-crossed-2").length - 1, 2);
+});
+test("the upload arrow tip coincides with its shaft as it accelerates", () => {
+  const frames = (i) => [
+    ...cues["act-upload-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ];
+  const shaft = frames(1),
+    head = frames(2);
+  assert.equal(shaft.length, 7);
+  assert.equal(head.length, shaft.length);
+  for (const [i, [, t, d]] of shaft.entries()) {
+    assert.equal(t, head[i][1]);
+    assert.equal(d.split("L")[1], head[i][2].split("L")[1]);
+  }
+});
+test("the recorder indicators are hidden at rest and appear inside a camera", () => {
+  for (const name of ["video", "video-call"]) {
+    const id = "act-" + name + "-1";
+    const art = render(library[name]).split("</defs>").at(-1);
+    assert.ok(art.includes('data-step="' + id + '" opacity="0"'));
+    assert.ok(cues[id].keys.includes("opacity:1"));
   }
 });
