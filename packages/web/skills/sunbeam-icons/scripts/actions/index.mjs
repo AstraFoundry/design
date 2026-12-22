@@ -102,5 +102,7 @@ import "./zoom.mjs";
 import "./apps.mjs";
 import "./autofit.mjs";
 import "./arrow-stops.mjs";
+import "./arrow-rails.mjs";
+import "./arrow-turns.mjs";
 
 export { play, scores, cues } from "./score.mjs";

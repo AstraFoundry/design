@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1470);
+  const demos = JSON.parse(browserData()).slice(0, 1512);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2390,6 +2390,75 @@ test("fitting content preserves the connection between each head and its shaft",
       for (const [i, [, t, d]] of shaft.entries()) {
         assert.equal(head[i][1], t);
         assert.equal(head[i][2].split("L")[1], d.split("L")[1]);
+      }
+    }
+  }
+});
+
+test("a route uses a single guide and the pen tracks its dash on every bend", () => {
+  const names = [
+    "bounce",
+    "guide",
+    "capsule",
+    "curve-left",
+    "curve-right",
+    "bear-left",
+    "bear-right",
+    "elbow-left",
+    "elbow-right",
+  ];
+  for (const name of names) {
+    const cue = (i) => cues[`act-arrow-${name}-${i}`].keys;
+    const trace = [
+      ...cue(1).matchAll(
+        /(\d+)%\{stroke-dashoffset:([-.\d]+);opacity:1;animation-timing-function:([^}]+)/g,
+      ),
+    ];
+    const dot = [
+      ...cue(2).matchAll(
+        /(\d+)%\{offset-distance:([\d.]+)%;opacity:1;animation-timing-function:([^}]+)/g,
+      ),
+    ];
+    assert.ok(trace.length >= 3);
+    assert.equal(dot.length, trace.length);
+    const reverse = Number(trace[0][2]) < 0;
+    for (const [i, [, t, d, ease]] of trace.entries()) {
+      assert.equal(t, dot[i][1]);
+      assert.equal(ease, dot[i][3]);
+      assert.ok(Math.abs(Number(dot[i][2]) / 100 - (reverse ? -d : 1 - d)) < 0.0001);
+    }
+    const svg = render(library["arrow-" + name]);
+    const model = svg.match(/<path d="([^"]+)" opacity="0"/)[1];
+    assert.equal(model.split("M").length, 3);
+    assert.ok(model.startsWith(cue(2).match(/offset-path:path\("([^"]+)"/)[1]));
+  }
+  assert.match(cues["act-arrow-bounce-2"].keys, /43%\{offset-distance:50\.95%/);
+  assert.match(cues["act-arrow-bounce-5"].keys, /43%\{transform:scaleX/);
+});
+test("fork tips share the shaft endpoint and leave clearance around the stem", () => {
+  for (const triple of [false, true]) {
+    const frames = (i) => [
+      ...cues[`act-arrow-fork${triple ? "-triple" : ""}-${i}`].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g,
+      ),
+    ];
+    for (const [shaft, head] of triple
+      ? [
+          [3, 4],
+          [5, 6],
+        ]
+      : [
+          [1, 2],
+          [3, 4],
+        ]) {
+      const branch = frames(shaft),
+        chevron = frames(head);
+      assert.ok(branch.length >= 7);
+      assert.equal(branch.length, chevron.length);
+      for (const [i, [, t, x, y]] of branch.entries()) {
+        const [, tick, end, , u, v] = chevron[i];
+        assert.deepEqual([t, x, y], [tick, u, v]);
+        assert.ok(Math.abs(12 - end) > 1.9);
       }
     }
   }

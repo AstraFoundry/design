@@ -16,49 +16,66 @@ import { score } from "./score.mjs";
       1.5,
     );
 }
-for (const double of [true, false]) {
-  const { move } = score(double ? "arrow-back-up-double" : "arrow-back", 2090);
-  const poses = double
-    ? [
-        [0, 9],
-        [22, 11.8],
-        [34, 11.4],
-        [49, 7.6],
-        [58, 9.45],
-        [72, 8.16],
-        [89, 9],
-      ]
-    : [
-        [0, 5],
-        [23, 10.4],
-        [35, 9.8],
-        [51, 2.5],
-        [62, 5.6],
-        [78, 4.1],
-        [95, 5],
-      ];
-  const y = double ? 10 : 15;
-  move(
-    double ? 3 : 2,
-    poses
-      .map(
-        ([t, x]) =>
-          `${t}%{d:path("M${x} ${y}H16A4 4 0 1 ${double ? 1 : 0} 16 ${double ? 18 : 7}H15")}`,
-      )
-      .join(""),
-  );
-  move(
-    1,
-    poses
-      .map(([t, x]) => `${t}%{transform:translateX(${+(x - poses[0][1]).toFixed(2)}px)}`)
-      .join(""),
-  );
-  if (double)
-    move(
-      2,
-      "17%{transform:translateX(1px)}33%{transform:translateX(2.62px)}49%{transform:translateX(-2px)}61%{transform:translateX(.04px)}75%{transform:translateX(-1.55px)}",
+for (const forward of [true, false])
+  for (const double of [true, false]) {
+    const { move } = score(
+      "arrow-" + (forward ? "forward" : "back") + (double ? "-up-double" : ""),
+      2090,
     );
-}
+    const xPos = (x) => (forward ? +(24 - x).toFixed(2) : x);
+    const sign = forward ? -1 : 1;
+    const poses = double
+      ? [
+          [0, 9],
+          [22, 11.8],
+          [34, 11.4],
+          [49, 7.6],
+          [58, 9.45],
+          [72, 8.16],
+          [89, 9],
+        ]
+      : [
+          [0, 5],
+          [23, 10.4],
+          [35, 9.8],
+          [51, 2.5],
+          [62, 5.6],
+          [78, 4.1],
+          [95, 5],
+        ];
+    const y = double ? 10 : 15;
+    move(
+      double ? 3 : 2,
+      poses
+        .map(
+          ([t, x]) =>
+            `${t}%{d:path("M${xPos(x)} ${y}H${xPos(16)}A4 4 0 1 ${double !== forward ? 1 : 0} ${xPos(16)} ${double ? 18 : 7}H${xPos(15)}")}`,
+        )
+        .join(""),
+    );
+    move(
+      1,
+      poses
+        .map(
+          ([t, x]) =>
+            `${t}%{transform:translateX(${+(sign * (x - poses[0][1])).toFixed(2)}px)}`,
+        )
+        .join(""),
+    );
+    if (double)
+      move(
+        2,
+        [
+          [17, 1],
+          [33, 2.62],
+          [49, -2],
+          [61, 0.04],
+          [75, -1.55],
+        ]
+          .map(([t, d]) => `${t}%{transform:translateX(${d * sign}px)}`)
+          .join(""),
+      );
+  }
 for (const [direction, dx, dy] of [
   ["down", 0, 1],
   ["left", -1, 0],
@@ -96,10 +113,9 @@ for (const [direction, dx, dy] of [
       1.75,
     );
   }
-  if (direction === "up") continue;
   // Bar arrows launch from a rail. Arrows pointing to a bar stop
   // with the round cap just touching the surface before rebounding.
-  for (const stop of direction === "right" ? ["from"] : ["from", "to", "dashed"]) {
+  for (const stop of ["from", "to", "dashed"]) {
     const toward = stop !== "from";
     const { move } = score(
       "arrow-bar-" +
