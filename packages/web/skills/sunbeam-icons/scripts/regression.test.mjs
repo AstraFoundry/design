@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2226);
+  const demos = JSON.parse(browserData()).slice(0, 2268);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3305,7 +3305,7 @@ test("badged droplet caps travel on the same open contour and settle exactly on 
 });
 test("curve tracers use elapsed horizontal time, including a nearly vertical middle section", () => {
   const list = JSON.parse(browserData())
-    .slice(2100, 2226)
+    .slice(2100, 2142)
     .filter(({ name }) => name.startsWith("ease-"));
   assert.equal(list.length, 6);
   for (const { name } of list) {
@@ -3428,4 +3428,49 @@ test("file clock hands advance and rewind in a twelve to one ratio", () => {
     minute.map((v) => v / 12),
     hour,
   );
+});
+
+test("flag hems travel as one wave with both corners fixed to the mast", () => {
+  const list = JSON.parse(browserData())
+    .slice(2226, 2268)
+    .filter((e) => e.name.startsWith("flag-"));
+  assert.equal(list.length, 18);
+  for (const { name, svg } of list) {
+    const paths = [...cues["act-" + name + "-1"].keys.matchAll(/d:path\("([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    assert.equal(paths.length, 16, name);
+    assert.equal(paths[0], paths.at(-1), name);
+    assert.ok(svg.includes('d="' + paths[0] + '"'), name);
+    assert.ok(svg.includes('d="M5 21v-7"'), name);
+    for (const d of paths) {
+      assert.equal(d.replace(/[^A-Za-z]/g, ""), "MCCCVCCCCV");
+      assert.ok(d.includes(" 5 14V5C"));
+    }
+  }
+});
+test("the ladder and both moving ribs keep their bearings", () => {
+  const pivot = cues["act-firetruck-1"].origin;
+  assert.equal(pivot, "6px 6.5px");
+  const truck = render(library.firetruck);
+  assert.match(truck, /M6 12V6.5/);
+  const [a, b, c, d] = truck
+    .match(/M3 7.45L21 1.75/)[0]
+    .match(/[0-9.]+/g)
+    .map(Number);
+  assert.equal(b + ((6 - a) * (d - b)) / (c - a), 6.5);
+  const spine = [...cues["act-fish-bone-1"].keys.matchAll(/d:path\("([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  for (const [i, x] of [
+    [3, 7],
+    [4, 11],
+  ]) {
+    const heights = [
+      ...cues["act-fish-bone-" + i].keys.matchAll(/translateY\(([-\d.]+)px/g),
+    ].map((m) => 12 + Number(m[1]));
+    assert.equal(heights.length, spine.length);
+    for (const [j, y] of heights.entries())
+      assert.ok(spine[j].includes(" " + x + " " + y + "S"));
+  }
 });

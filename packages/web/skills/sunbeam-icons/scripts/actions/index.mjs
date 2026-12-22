@@ -159,5 +159,8 @@ import "./vision.mjs";
 import "./documents.mjs";
 import "./file-types.mjs";
 import "./office.mjs";
+import "./banners.mjs";
+import "./rescue.mjs";
+import "./arrange.mjs";
 
 export { play, scores, cues } from "./score.mjs";
