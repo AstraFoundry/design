@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { catalog, globe, meridian, replyStep, style, svg } from "./catalog.mjs";
+import {
+  catalog,
+  globe,
+  meridian,
+  openFolder,
+  replyStep,
+  style,
+  svg,
+} from "./catalog.mjs";
 import {
   replyKeyframes,
   replyTimes,
@@ -137,7 +145,43 @@ test("crosses put the pen down twice, leaving their rings stationary", () => {
   assert.deepEqual(catalog["circle-check"].icon()[0], catalog["circle-x"].icon()[0]);
 });
 
-test("folder tab ends inside the front lip throughout opening and closing", () => {
+test("folder retracts toward the bottom right with both joins covered", () => {
+  const closed = catalog.folder.icon().map((part) => part.shape[0]);
+  const open = openFolder(kit(style)).map((part) => part.shape[0]);
+  const commands = (path) => path.segs.map((s) => s.t);
+  assert.deepEqual(open.map(commands), closed.map(commands));
+  const [front, back] = open;
+  assert.ok(front.start[0] > closed[0].start[0]);
+  assert.ok(front.segs[0].p[1] > closed[0].segs[0].p[1]);
+  assert.deepEqual(back.segs[1].p, closed[1].segs[1].p);
+  // CSS interpolates matching control points with the same easing. These
+  // bounds on the two straight edges therefore hold between the poses.
+  for (const [face, tab] of [closed, open]) {
+    const [left, top] = face.start;
+    const [, lip] = face.segs[0].p;
+    const [x, y] = tab.start;
+    const [u, v] = tab.segs.at(-1).p;
+    assert.equal(face.segs[2].p[0], 13.5);
+    assert.equal(face.segs[4].p[1], 13.5);
+    assert.ok(y >= top && y <= face.segs.at(-1).p[1]);
+    assert.ok(left - x >= 0 && left - x < style.stroke / 2);
+    assert.ok(u >= face.segs[0].p[0] && u <= face.segs[2].p[0]);
+    assert.ok(lip - v > 0 && lip - v < style.stroke / 2);
+  }
+  const css = motionCSS();
+  for (const trigger of [":hover", '[aria-pressed="true"]']) {
+    const rule = css
+      .split("\n")
+      .find(
+        (line) =>
+          line.startsWith('[data-sunbeam="folder"]') &&
+          line.includes(trigger + " > svg > path:nth-of-type(1){"),
+      );
+    assert.match(rule, /d:path\("M4\.85 9\.15/);
+  }
+});
+
+test("folder transform fallback keeps the tab inside the front lip", () => {
   const [front, back] = catalog.folder.icon().map((part) => part.shape[0]);
   const [x, y] = back.segs.at(-1).p;
   const [left, lip] = front.segs[0].p;

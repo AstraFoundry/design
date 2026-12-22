@@ -1,4 +1,12 @@
-import { catalog, globe, meridian, mutedStyle, replyStep, style } from "./catalog.mjs";
+import {
+  catalog,
+  globe,
+  meridian,
+  mutedStyle,
+  openFolder,
+  replyStep,
+  style,
+} from "./catalog.mjs";
 import { sample, lengthOf, kit, toD } from "./lib/kit.mjs";
 
 // Path numbers here are one-based CSS indices. Geometry lives in catalog.mjs.
@@ -41,14 +49,25 @@ move("settings", 1, turn(60), undefined, 530);
 move("calendar", 5, shift(3.8, 0), undefined, 370);
 move("bot", "n+3", "@blink", "8px 9px", 570);
 move("bot", 2, turn(14), "7.5px 5.5px", 290);
-// These layers share the same easing and duration, including on reversal.
+// Interpolate both outlines together to keep the stroke weight constant.
+// Browsers without CSS paths use the same horizontal scale on both layers.
 export const folderMotion = [
   { pivot: 13.5, scale: 0.81 },
   { pivot: 1.5, scale: 1.38 },
 ];
-folderMotion.forEach(({ pivot, scale }, i) =>
-  move("folder", i + 1, "scaleY(" + scale + ")", "8px " + pivot + "px", 350),
-);
+openFolder(kit(style)).forEach(({ shape }, i) => {
+  const { pivot, scale } = folderMotion[i];
+  const origin = `13.5px ${pivot}px`;
+  const timing = "350ms cubic-bezier(.22,.85,.25,1)";
+  rules.push({
+    name: "folder",
+    sel: '[data-sunbeam="folder"]',
+    target: ` > svg > path:nth-of-type(${i + 1})`,
+    origin,
+    rest: `transform-origin:${origin};transition:d ${timing},transform ${timing};`,
+    active: `d:path("${toD(shape)}");transform:var(--sb-folder-fit,scale(0.82,${scale}));`,
+  });
+});
 move("image", 2, shift(0.75, -0.86) + " scale(1.11)", "6.25px 6.25px", 420);
 move("layers", 1, shift(0, -0.96));
 move("layers", 3, shift(0, 0.94));
@@ -191,6 +210,7 @@ function replies(right) {
 }
 const frames = `/* Sunbeam Icons • Apply data-sunbeam="bell" to a button containing its inline SVG. */
 @supports (d:path("M0 0L1 1")) {
+[data-sunbeam="folder"] > svg {--sb-folder-fit:none}
 @keyframes sb-longitude {
 ${spin(0)}
 }

@@ -80,6 +80,30 @@ function bubble(k, right) {
     ["Z"],
   ]);
 }
+// The pocket retracts toward its fixed bottom right. Both ends of the
+// exposed back stop 0.37 units short of the pocket's stroke centerline.
+export function openFolder(k) {
+  return [
+    k.path([
+      ["M", 4.85, 9.15],
+      ["C", 4.85, 7.58, 5.41, 7.15, 7.85, 7.15],
+      ["L", 10.5, 7.15],
+      ["C", 13, 7.15, 13.5, 7.8, 13.5, 10.15],
+      ["L", 13.5, 10.5],
+      ["C", 13.5, 12.8, 12.8, 13.5, 10.5, 13.5],
+      ["L", 7.85, 13.5],
+      ["C", 5.55, 13.5, 4.85, 12.8, 4.85, 10.5],
+      ["Z"],
+    ]),
+    k.path([
+      ["M", 4.48, 10.5],
+      ["C", 2.7, 10.5, 2.5, 9.7, 2.5, 7],
+      ["C", 2.5, 3.2, 3.12, 2.5, 5.35, 2.5],
+      ["C", 7.6, 2.5, 7.4, 4.65, 8.85, 4.65],
+      ["C", 10.6, 4.65, 11.3, 4.88, 11.3, 6.78],
+    ]),
+  ];
+}
 const drawings = {
   messages: (k) => [bubble(k, false), bubble(k, true)],
   "circle-x": (k) => [
@@ -278,11 +302,11 @@ const drawings = {
     ]),
     k.path([
       ["M", 2.5, 7.5],
-      ["L", 2.5, 6],
+      // Match the open back's four curves, even along the straight left edge.
+      ["C", 2.5, 7, 2.5, 6.5, 2.5, 6],
       ["C", 2.5, 3.2, 3.12, 2.5, 5.35, 2.5],
-      // Stop above the lip. The back stroke grows thicker while the front
-      // stroke gets thinner as the pocket opens (see motion.mjs).
-      ["C", 7.5, 2.5, 7.55, 3.26, 8.54, 5.13],
+      ["C", 6.963, 2.5, 7.394, 2.928, 7.926, 3.93],
+      ["C", 8.104, 4.264, 8.293, 4.663, 8.54, 5.13],
     ]),
   ],
   message: (k) => [
