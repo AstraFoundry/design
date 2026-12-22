@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5670);
+  const demos = JSON.parse(browserData()).slice(0, 5712);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6919,5 +6919,19 @@ test("a moving tag keeps the pin stationary as the price turns", () => {
     const name = "tag-" + mark;
     assert.equal(cues["act-" + name + "-1"].origin, "7.5px 7.5px");
     assert.ok(!render(library[name]).match(/<path d="M6.5 7.5[^>]+data-step=/));
+  }
+});
+test("both timeline dividers track their moving marker without overshooting", () => {
+  for (const mark of ["plus", "minus", "exclamation"]) {
+    const name = "timeline-event-" + mark;
+    const ring = pathPoses(name, 1),
+      left = pathPoses(name, 2),
+      right = pathPoses(name, 3);
+    assert.equal(ring.length, 7);
+    for (const [i, [t, x, y]] of ring.entries()) {
+      assert.deepEqual(left[i], [t, x, y, 4]);
+      assert.ok(Math.abs(right[i][1] - x - 4) < 1e-7);
+      assert.equal(right[i][2], y);
+    }
   }
 });
