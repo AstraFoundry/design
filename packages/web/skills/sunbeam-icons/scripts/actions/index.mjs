@@ -260,6 +260,7 @@ import "./manuscripts.mjs";
 import "./reels.mjs";
 import "./apparatus.mjs";
 import "./pockets.mjs";
+import "./cupboards.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

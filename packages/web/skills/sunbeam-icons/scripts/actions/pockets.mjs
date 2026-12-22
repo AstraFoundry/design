@@ -71,7 +71,7 @@ for (const dir of [1, -1]) {
 
 // Draw the badge variants from the same coordinates as their animated poses.
 // Every attachment shares the easing of its supporting edge.
-function hinged(base, marks, frames, draw) {
+export function hinged(base, marks, frames, draw) {
   const poses = frames.map(([t, ...params]) => [t, draw(...params)]);
   const drawing = poses[0][1].map((d) => `<path d="${d}"/>`).join("");
   const { move } = family(base, marks, { drawing });

@@ -505,7 +505,12 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-subject-folder-2",
     "act-symbol-lock-1",
   ]);
-  assert.deepEqual(steps("folder-search"), ["orbit"]);
+  assert.deepEqual(steps("folder-search"), [
+    "act-subject-folder-1",
+    "act-subject-folder-2",
+    "act-symbol-search-1",
+    "act-symbol-search-1",
+  ]);
   assert.deepEqual(steps("mail"), ["act-mail-1", "act-mail-2"]);
   assert.deepEqual(steps("printer"), ["act-printer-1", "act-printer-2"]);
   assert.deepEqual(steps("washing-machine"), [
@@ -576,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4326);
+  const demos = JSON.parse(browserData()).slice(0, 4368);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6052,5 +6057,42 @@ test("the open cover pivots at the lower seam and stops on the rear edge", () =>
     const [at, left, start, ...tail] = back[i];
     assert.deepEqual([t, x, y], [at, left, start]);
     assert.deepEqual(end.slice(-2), [tail.at(-3), tail.at(-1)]);
+  }
+});
+test("the rear folder stops on the straight section of the tab below", () => {
+  const back = pathPoses("subject-folders", 1),
+    front = pathPoses("subject-folders", 2);
+  assert.equal(back.length, 7);
+  for (const [i, [t, x, y]] of back.entries()) {
+    const [at, , , , , , , , , , , left, rim, right] = front[i];
+    assert.deepEqual([t, y], [at, rim]);
+    assert.ok(x > left && x < right);
+  }
+});
+test("the freezer handle moves with the door and clears the frame", () => {
+  const door = pathPoses("subject-fridge", 1);
+  const handle = [
+    ...cues["act-subject-fridge-2"].keys.matchAll(
+      /(\d+)%\{transform:translateX\(([-.\d]+)px\)/g,
+    ),
+  ];
+  assert.equal(handle.length, 7);
+  for (const [i, [t, x, bottom]] of door.entries()) {
+    const [, at, delta] = handle[i];
+    assert.equal(t, +at);
+    assert.equal(bottom, 7.42);
+    assert.ok(Math.abs(x - 2.58 - Number(delta)) < 1e-6);
+    assert.ok(4.97 + Number(delta) < 11.8);
+  }
+});
+test("the frustum lid follows the post and the base stays grounded", () => {
+  const top = pathPoses("frustum-plus", 2),
+    post = pathPoses("frustum-plus", 3);
+  assert.equal(top.length, 7);
+  for (const [i, [t, , y]] of top.entries()) {
+    const [at, x, start, height] = post[i];
+    assert.deepEqual([t, x], [at, 12]);
+    assert.ok(Math.abs(start - y - 2.5) < 1e-6);
+    assert.ok(Math.abs(start + height - 21.5) < 1e-6);
   }
 });
