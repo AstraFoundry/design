@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2142);
+  const demos = JSON.parse(browserData()).slice(0, 2184);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3305,7 +3305,7 @@ test("badged droplet caps travel on the same open contour and settle exactly on 
 });
 test("curve tracers use elapsed horizontal time, including a nearly vertical middle section", () => {
   const list = JSON.parse(browserData())
-    .slice(2100, 2142)
+    .slice(2100, 2184)
     .filter(({ name }) => name.startsWith("ease-"));
   assert.equal(list.length, 6);
   for (const { name } of list) {
@@ -3329,4 +3329,55 @@ test("curve tracers use elapsed horizontal time, including a nearly vertical mid
       last = +at;
     }
   }
+});
+
+test("file cube shares its projected corners across all three faces", () => {
+  const faces = [1, 2, 3].map((i) =>
+    [...cues["act-file-3d-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)].map(
+      ([, t, d]) => [+t, ...d.match(/[\d.]+/g).map(Number)],
+    ),
+  );
+  assert.equal(faces[0].length, 6);
+  for (const [i, [t, x, y, r, v]] of faces[0].entries()) {
+    const [k, l, h, u, w, b, right, , height, back, , end, z] = faces[1][i];
+    const [j, left, top, , a, base] = faces[2][i];
+    assert.deepEqual(
+      [k, l, h, u, w, b, right, height, end, z],
+      [t, 8, top, x, y, base, r, v, left, top],
+    );
+    assert.deepEqual([j, left, a, back + x], [t, 8, x, 24]);
+  }
+});
+test("file transfers maintain round page caps and a clear gap at every arrow position", () => {
+  for (const name of ["file-import", "file-export"]) {
+    const incoming = name === "file-import";
+    const svg = render(library[name]);
+    assert.doesNotMatch(svg, /<mask/);
+    const prefix = "act-" + name + "-";
+    const starts = [
+      ...cues[prefix + 1].keys.matchAll(/(\d+)%\{transform:translateX\(([-.\d]+)px\)/g),
+    ];
+    const frame = [
+      ...cues[prefix + 2].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)[^"]+[VH]([\d.]+)"/g,
+      ),
+    ];
+    assert.equal(starts.length, frame.length);
+    assert.ok(frame.length >= 6);
+    for (const [i, [, at, x, y, end]] of frame.entries()) {
+      const [, t, offset] = starts[i];
+      assert.equal(t, at);
+      assert.ok(
+        incoming ? +end - (9 + Number(offset)) > 2.5 : 14 + Number(offset) - x > 2.2,
+      );
+      assert.ok((incoming ? +y : +end) <= 16);
+    }
+  }
+});
+test("spreadsheet diagonals write in order and ISR draws its fold only once", () => {
+  const sheet = render(library["file-excel"]);
+  assert.match(sheet, /M10 12L14 17.*M14 12L10 17/);
+  assert.match(cues["act-file-excel-1"].keys, /41%\{stroke-dashoffset:0\}/);
+  assert.match(cues["act-file-excel-2"].keys, /14%,48%\{opacity:0;/);
+  assert.equal(render(library["file-isr"]).split("M15 3v4").length, 2);
 });

@@ -155,5 +155,7 @@ import "./droplets.mjs";
 import "./bezier.mjs";
 import "./edits.mjs";
 import "./breakfast.mjs";
+import "./vision.mjs";
+import "./documents.mjs";
 
 export { play, scores, cues } from "./score.mjs";
