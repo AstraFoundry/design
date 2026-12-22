@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5586);
+  const demos = JSON.parse(browserData()).slice(0, 5628);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6875,4 +6875,21 @@ test("the moving solar panel divider terminates on the crossbar", () => {
     assert.deepEqual(foot[i].slice(0, 3), [t, x, b]);
     assert.equal(cells[i].at(-1), y);
   }
+});
+test("the stylus tip and the drawn end coincide throughout the writing pass", () => {
+  const tip = pathPoses("subject-stylus", 1),
+    line = pathPoses("subject-stylus", 3);
+  assert.equal(tip.length, 7);
+  for (const [i, [t, x, y]] of tip.entries()) {
+    const [time, left, base, right] = line[i];
+    assert.equal(time, t);
+    assert.ok(right >= left);
+    if (t >= 15 && t <= 47) assert.deepEqual([x, y], [right, base]);
+    else assert.ok(y < base);
+  }
+});
+test("the star behind the slash has no open seam as the mask withdraws", () => {
+  assert.ok(
+    render(library["star-off"]).includes(lineData.star.match(/<path d="([^"]+)"/)[1]),
+  );
 });
