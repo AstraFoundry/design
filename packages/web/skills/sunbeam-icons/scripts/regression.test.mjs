@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 882);
+  const demos = JSON.parse(browserData()).slice(0, 924);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1583,5 +1583,74 @@ test("pigments combine in one layer, including when they share a mixing spot", (
       }
     }
     assert.deepEqual(steps, ["act-palette-1", "act-palette-2", "act-palette-3"]);
+  }
+});
+
+test("shoulders and hips stay attached across alternating footfalls", () => {
+  for (const [name, count] of [
+    ["walking", 4],
+    ["running", 6],
+  ]) {
+    const track = cues["act-person-" + name + "-2"].keys;
+    const poses = [...track.matchAll(/([\d.]+)%\{d:path\("([^"]+)"\)/g)];
+    assert.equal(poses.length, 4 * count + 1);
+    for (const [, time, d] of poses) {
+      const [arms, spine, legs] = d
+        .split("M")
+        .slice(1)
+        .map((s) => s.split("L"));
+      assert.equal(arms[2], spine[0], name + " shoulder at " + time);
+      assert.equal(legs[2], spine[1], name + " hip at " + time);
+      assert.ok(parseFloat(arms[3]) - parseFloat(arms[1]) > 4);
+    }
+    assert.equal(poses[0][2], poses.at(-1)[2]);
+    const feet = (i) => poses[i][2].split("M").at(-1).split("L");
+    assert.deepEqual(feet(0), feet(4).reverse());
+  }
+});
+
+test("the pen tool reveals only the part of the curve under the nib", () => {
+  const transforms = [
+    ...cues["act-pen-tool-1"].keys.matchAll(
+      /([\d.]+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+    ),
+  ];
+  const lines = [
+    ...cues["act-pen-tool-2"].keys.matchAll(
+      /([\d.]+)%\{opacity:1;d:path\("M2.32 21.68Q([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"\)/g,
+    ),
+  ];
+  assert.equal(lines.length, 12);
+  for (const [, t, a, b, x, y] of lines) {
+    const [, , dx, dy] = transforms.find((row) => row[1] === t);
+    assert.ok(Math.abs(x - 2.32 - dx) < 0.001);
+    assert.ok(Math.abs(y - 21.68 - dy) < 0.001);
+    const p = dx / 9.84;
+    assert.ok(Math.abs(a - 2.32 - 4.92 * p) < 0.001);
+    assert.ok(Math.abs(b - 21.68 + 5.5 * p) < 0.001);
+  }
+});
+
+test("parachute suspension follows the canopy and load separately", () => {
+  const html = render(library.parachute);
+  assert.match(html.split("</defs>")[0], /data-step="act-parachute-1"/);
+  const cords = [
+    ...cues["act-parachute-3"].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ];
+  const loads = [
+    ...cues["act-parachute-2"].keys.matchAll(
+      /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+    ),
+  ];
+  assert.equal(cords.length, 6);
+  for (const [i, [, t, d]] of cords.entries()) {
+    const [, tick, x, y] = loads[i];
+    assert.equal(t, tick);
+    const ends = [...d.matchAll(/L([\d.]+) ([\d.]+)/g)];
+    assert.equal(ends.length, 3);
+    ends.forEach(([, u, v], j) => {
+      assert.ok(Math.abs(u - x - 10.5 - 1.5 * j) < 0.001);
+      assert.ok(Math.abs(v - y - 20) < 0.001);
+    });
   }
 });

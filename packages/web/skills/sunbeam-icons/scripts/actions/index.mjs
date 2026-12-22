@@ -55,5 +55,9 @@ import "./notebooks.mjs";
 import "./orbit.mjs";
 import "./panels.mjs";
 import "./paint.mjs";
+import "./paper.mjs";
+import "./pens.mjs";
+import "./people.mjs";
+import "./phone.mjs";
 
 export { play, scores, cues } from "./score.mjs";
