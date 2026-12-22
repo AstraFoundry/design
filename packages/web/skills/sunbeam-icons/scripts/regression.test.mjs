@@ -565,7 +565,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3234);
+  const demos = JSON.parse(browserData()).slice(0, 3276);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4934,5 +4934,89 @@ test("the wrecking ball hangs exactly one radius below the last link", () => {
     assert.ok(Math.abs(x + 2 - chain[i][1]) < 1e-6);
     assert.equal(y, chain[i][2] + 2);
     assert.ok(Math.abs(Math.hypot(x + 2 - 19, y - 6) - 7) < 1e-6);
+  }
+});
+
+test("the archive lid stays on both walls and neither wall runs under the mark", () => {
+  for (const name of ["archive-x", "subject-archive"]) {
+    const walls = pathPoses(name, 2);
+    const top = [
+      ...cues[`act-${name}-1`].keys.matchAll(
+        /([\d.]+)%\{transform:translateY\(([-.\d]+)px\)/g,
+      ),
+    ];
+    assert.equal(walls.length, 7);
+    assert.equal(top.length, 7);
+    for (const [i, row] of walls.entries()) {
+      assert.equal(row[0], Number(top[i][1]));
+      assert.ok(Math.abs(row[2] - 7 - Number(top[i][2])) < 1e-6);
+      assert.equal(row.at(-1), row[2]);
+      assert.equal(row.at(-4), row.at(-2));
+      assert.ok(row.at(-2) < 12 && row.at(-2) - row[2] > 2.5);
+    }
+  }
+});
+test("both halves of a turning arrow meet the shaft through the bend", () => {
+  for (const dir of ["arrow-back-up", "arrow-forward-up"]) {
+    const stem = pathPoses(dir, 2);
+    assert.equal(stem.length, 7);
+    for (const [i, [t, , , x, y]] of pathPoses(dir, 1).entries()) {
+      assert.deepEqual(stem[i].slice(0, 3), [t, x, y]);
+      assert.ok(Math.abs(y + stem[i].at(-2) - 18) < 1e-6);
+    }
+  }
+});
+test("diagonal vanes share a single point with the travelling shaft", () => {
+  for (const dir of ["down-left", "down-right", "up-left"]) {
+    const rows = pathPoses("arrow-" + dir, 1);
+    assert.equal(rows.length, 7);
+    for (const [, , , x, y, , , a, b] of rows) assert.deepEqual([x, y], [a, b]);
+  }
+});
+test("opposite flows keep each tip on its own shaft at every keyframe", () => {
+  for (const [dir, pairs] of [
+    [
+      "down-up",
+      [
+        [1, 4],
+        [3, 2],
+      ],
+    ],
+    [
+      "left-right",
+      [
+        [1, 4],
+        [3, 2],
+      ],
+    ],
+    [
+      "right-left",
+      [
+        [1, 2],
+        [4, 3],
+      ],
+    ],
+  ]) {
+    for (const [shaft, head] of pairs) {
+      const id = "arrows-" + dir;
+      const stems = pathPoses(id, shaft);
+      assert.equal(stems.length, 8);
+      for (const [j, [t, , , x, y]] of pathPoses(id, head).entries()) {
+        assert.equal(stems[j][0], t);
+        assert.deepEqual(stems[j].slice(3), [x, y]);
+      }
+    }
+  }
+});
+test("merging branches feed into the vertical line behind its point", () => {
+  for (const dir of ["left", "right"]) {
+    const id = "arrow-merge-" + dir;
+    const stem = pathPoses(id, 2);
+    assert.equal(stem.length, 7);
+    for (const [j, [t, , , , , , , x, y]] of pathPoses(id, 3).entries()) {
+      assert.equal(t, stem[j][0]);
+      assert.equal(stem[j][1], x);
+      assert.ok(y > stem[j][3] && y < stem[j][2]);
+    }
   }
 });

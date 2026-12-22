@@ -232,6 +232,8 @@ import "./latitudes.mjs";
 import "./airflow.mjs";
 import "./sessions.mjs";
 import "./handwriting.mjs";
-export { badgeLayers, badgeParts } from "./badges.mjs";
+import "./filing.mjs";
+import "./junctions.mjs";
 
+export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
