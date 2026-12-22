@@ -565,7 +565,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3276);
+  const demos = JSON.parse(browserData()).slice(0, 3318);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4976,6 +4976,13 @@ test("diagonal vanes share a single point with the travelling shaft", () => {
 test("opposite flows keep each tip on its own shaft at every keyframe", () => {
   for (const [dir, pairs] of [
     [
+      "up-down",
+      [
+        [1, 2],
+        [4, 3],
+      ],
+    ],
+    [
       "down-up",
       [
         [1, 4],
@@ -5017,6 +5024,46 @@ test("merging branches feed into the vertical line behind its point", () => {
       assert.equal(t, stem[j][0]);
       assert.equal(stem[j][1], x);
       assert.ok(y > stem[j][3] && y < stem[j][2]);
+    }
+  }
+});
+test("the barber pole projects every stripe within both walls and rims", () => {
+  const rows = pathPoses("subject-barber-pole", 1);
+  assert.equal(rows.length, 33);
+  for (const [, ...points] of rows) {
+    for (let i = 0; i < points.length; i += 4) {
+      const [x, y, u, v] = points.slice(i, i + 4);
+      assert.ok(5.35 <= x && x <= u && u <= 10.35);
+      assert.ok(4.3 <= v && v <= y && y <= 13.7);
+      assert.ok(Math.abs(2 * (y - v) - (u - x)) < 1e-6);
+    }
+  }
+});
+test("corner marks leave both percent dots and only the left registration dot on a banknote", () => {
+  for (const e of Object.values(library)) {
+    if (e.source !== "badge") continue;
+    if (e.base === "badge-percent")
+      assert.equal(
+        render(e)
+          .split("<g data-mark")[0]
+          .match(/<circle /g)?.length,
+        2,
+      );
+    if (e.base === "banknote") assert.ok(!render(e).includes("ZM17 12A1"));
+  }
+});
+test("both tips of a bent arrow follow the same moving elbow", () => {
+  for (const dir of ["left-down", "right-down", "up-left", "up-right"]) {
+    const key = "arrows-" + dir;
+    const rows = pathPoses(key, 2);
+    assert.equal(rows.length, 7);
+    const h = ["left-down", "up-right"].includes(dir) ? 1 : 3;
+    const a = pathPoses(key, h),
+      b = pathPoses(key, 4 - h);
+    for (const [i, [t, x, y, u, , , , , , dx, , v]] of rows.entries()) {
+      assert.deepEqual([t, x, y], [a[i][0], a[i][3], a[i][4]]);
+      assert.deepEqual([t, v], [b[i][0], b[i][4]]);
+      assert.ok(Math.abs(u + dx - b[i][3]) < 1e-6);
     }
   }
 });

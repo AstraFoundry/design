@@ -21,7 +21,9 @@ export function family(base, marks, options = {}) {
   const cues = score(id, 2740, { ...config, registry });
   if (drawing) {
     const paint = registry.get(id);
-    registry.set(id, () => paint(drawing));
+    registry.set(id, (body) =>
+      paint(typeof drawing === "function" ? drawing(body) : drawing),
+    );
   }
   return cues;
 }

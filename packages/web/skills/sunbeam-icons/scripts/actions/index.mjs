@@ -234,6 +234,8 @@ import "./sessions.mjs";
 import "./handwriting.mjs";
 import "./filing.mjs";
 import "./junctions.mjs";
+import "./banking.mjs";
+import "./shopping.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

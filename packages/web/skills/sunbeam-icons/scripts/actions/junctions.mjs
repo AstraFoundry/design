@@ -81,6 +81,7 @@ for (const dir of [
   "arrow-left-right",
   "arrow-up-down",
   "arrows-down-up",
+  "arrows-up-down",
   "arrows-left-right",
   "arrows-right-left",
 ]) {
@@ -114,30 +115,39 @@ for (const dir of [
       const [p, q] = flow(7, first, a, b),
         [u, v] = flow(17, -first, c, d);
       if (wide) return [p + q, u + v];
+      if (dir === "arrows-up-down") return [p, q, v, u];
       if (vertical || dir === "arrows-left-right") return [u, q, p, v];
       return [p, q, v, u];
     },
   );
 }
-for (const right of [false, true]) {
-  const at = (x) => (right ? 24 - x : x);
-  pose(
-    right ? "arrows-right-down" : "arrows-left-down",
-    2780,
-    [
-      [0, 3, 21, 3],
-      [14, 8.46, 18.43, 3.7],
-      [32, 2.35, 15.44, 2.6],
-      [49, 6.48, 21.3, 4.7],
-      [65, 2.73, 16.83, 3],
-      [81, 4.31, 21.81, 3.94],
-      [100, 3, 21, 3],
-    ],
-    (x, y, r) => {
-      const h = `M${at(x + 4)} 3L${at(x)} 7L${at(x + 4)} 11`;
-      const bend = `M${at(x)} 7H${at(17 - r)}a${r} ${r} 0 0 ${right ? 0 : 1} ${right ? -r : r} ${r}V${y}`;
-      const v = `M${at(13)} ${y - 4}L${at(17)} ${y}L${at(21)} ${y - 4}`;
-      return right ? [v, bend, h] : [h, bend, v];
-    },
-  );
-}
+for (const up of [false, true])
+  for (const right of [false, true]) {
+    const level = (y) => (up ? 24 - y : y);
+    const at = (x) => (right ? 24 - x : x);
+    pose(
+      up
+        ? right
+          ? "arrows-up-right"
+          : "arrows-up-left"
+        : right
+          ? "arrows-right-down"
+          : "arrows-left-down",
+      2780,
+      [
+        [0, 3, 21, 3],
+        [14, 8.46, 18.43, 3.7],
+        [32, 2.35, 15.44, 2.6],
+        [49, 6.48, 21.3, 4.7],
+        [65, 2.73, 16.83, 3],
+        [81, 4.31, 21.81, 3.94],
+        [100, 3, 21, 3],
+      ],
+      (x, y, r) => {
+        const h = `M${at(x + 4)} ${level(3)}L${at(x)} ${level(7)}L${at(x + 4)} ${level(11)}`;
+        const bend = `M${at(x)} ${level(7)}H${at(17 - r)}a${r} ${r} 0 0 ${right === up ? 1 : 0} ${right ? -r : r} ${up ? -r : r}V${level(y)}`;
+        const v = `M${at(13)} ${level(y - 4)}L${at(17)} ${level(y)}L${at(21)} ${level(y - 4)}`;
+        return right !== up ? [v, bend, h] : [h, bend, v];
+      },
+    );
+  }
