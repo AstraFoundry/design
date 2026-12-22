@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4452);
+  const demos = JSON.parse(browserData()).slice(0, 4494);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6146,4 +6146,25 @@ test("the tossed coins clear each other and the palm without losing their edge",
   const right = tracks[0].map(([, x, , r]) => x + 2 * r);
   const left = tracks[1].map(([, x]) => x);
   assert.ok(Math.max(...right) + 1.58 < Math.min(...left));
+});
+test("both headphone drawings follow the bridge and clear the slash when it retracts", () => {
+  for (let i = 1; i <= 3; i++)
+    assert.equal(cues["act-headphones-off-" + i].keys, cues["act-headphones-" + i].keys);
+  const svg = render(library["headphones-off"]);
+  assert.equal(svg.split('data-step="act-headphones-off-4"').length - 1, 4);
+  assert.equal(svg.split('d="M4.307 4.307L19.693 19.693"').length - 1, 4);
+  assert.doesNotMatch(svg, /M12 12"|M15 12.5L19.7/);
+  assert.equal(render(library["headset-off"]).split('rx="1.55"').length - 1, 2);
+  assert.equal(render(library["headset-check"]).split('rx="1.55"').length - 1, 1);
+});
+test("the prism telescopes without moving its base or crossing the addition mark", () => {
+  const left = pathPoses("hexagonal-prism-plus", 2),
+    right = pathPoses("hexagonal-prism-plus", 3);
+  assert.equal(left.length, 7);
+  for (const [i, [t, x, y, h]] of left.entries()) {
+    const [at, u, v, k] = right[i];
+    assert.deepEqual([at, u, v], [t, 16, y]);
+    assert.equal(x, 8);
+    assert.ok(Math.abs(y + h - 21) < 1e-6 && Math.abs(v + k - 13.5) < 1e-6 && k > 1);
+  }
 });

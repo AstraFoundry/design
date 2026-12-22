@@ -11,7 +11,7 @@ export function badgeParts({ name, base, mark }) {
   const symbol = registry.get("symbol-" + mark);
   if (!subject || (!symbol && mark !== "check" && mark !== "x"))
     throw Error("Missing layer for " + name);
-  return { subject, symbol };
+  return { subject: (body) => subject(body, mark), symbol };
 }
 export function family(base, marks, options = {}) {
   for (const mark of marks.split(" ")) badgeLayers.add(base + "-" + mark);
@@ -21,8 +21,8 @@ export function family(base, marks, options = {}) {
   const cues = score(id, 2740, { ...config, registry });
   if (drawing) {
     const paint = registry.get(id);
-    registry.set(id, (body) =>
-      paint(typeof drawing === "function" ? drawing(body) : drawing),
+    registry.set(id, (body, mark) =>
+      paint(typeof drawing === "function" ? drawing(body, mark) : drawing),
     );
   }
   return cues;

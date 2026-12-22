@@ -160,8 +160,7 @@ for (let level = 1; level <= 6; level++) {
       12,
     );
 }
-{
-  const { move, ink } = score("headphones", 2090);
+export function flexBand(move) {
   const poses = [
     [0, 0, 0],
     [15, -0.44, 0],
@@ -187,6 +186,10 @@ for (let level = 1; level <= 6; level++) {
         .map(([t, x, y]) => `${t}%{transform:translate(${sign * x}px,${y}px)}`)
         .join(""),
     );
+}
+{
+  const { move, ink } = score("headphones", 2090);
+  flexBand(move);
   for (const sign of [1, -1])
     ink(
       `M${12 + 9 * sign} 14q${2.37 * sign} 2.25 0 5`,
