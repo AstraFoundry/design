@@ -495,8 +495,16 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-wifi-4",
   ]);
   assert.deepEqual(steps("key"), ["act-key-1", "act-key-2"]);
-  assert.deepEqual(steps("folder-clock"), ["hand"]);
-  assert.deepEqual(steps("folder-lock"), ["shackle"]);
+  assert.deepEqual(steps("folder-clock"), [
+    "act-subject-folder-1",
+    "act-subject-folder-2",
+    "act-symbol-clock-1",
+  ]);
+  assert.deepEqual(steps("folder-lock"), [
+    "act-subject-folder-1",
+    "act-subject-folder-2",
+    "act-symbol-lock-1",
+  ]);
   assert.deepEqual(steps("folder-search"), ["orbit"]);
   assert.deepEqual(steps("mail"), ["act-mail-1", "act-mail-2"]);
   assert.deepEqual(steps("printer"), ["act-printer-1", "act-printer-2"]);
@@ -568,7 +576,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4284);
+  const demos = JSON.parse(browserData()).slice(0, 4326);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6021,5 +6029,28 @@ test("the clamshell keeps the hinge and a clear screen opening at full tilt", ()
     assert.ok(top < bend && bend < y && y - top > 1.65);
     assert.equal(u, top);
     assert.equal(b, bend);
+  }
+});
+test("the folder shrinks towards its lower right and the tab stays on the rim", () => {
+  const front = pathPoses("subject-folder", 1),
+    tab = pathPoses("subject-folder", 2);
+  assert.equal(front.length, 7);
+  for (const [i, [t, base, bottom, , x, , seam, , y, , rim]] of front.entries()) {
+    const [at, left, start, ...back] = tab[i];
+    assert.deepEqual([base, bottom], [7.24, 13.68]);
+    assert.deepEqual([at, left, start, back.at(-1)], [t, x, y, rim]);
+    assert.equal(seam, left);
+    assert.ok(back.at(-2) > left + 2.14 && back.at(-2) < 12.38);
+  }
+  assert.ok(front[2][4] > front[0][4] + 1.9 && front[2][10] > front[0][10] + 1.25);
+});
+test("the open cover pivots at the lower seam and stops on the rear edge", () => {
+  const back = pathPoses("subject-folder-open", 1);
+  const front = pathPoses("subject-folder-open", 2);
+  assert.equal(front.length, 7);
+  for (const [i, [t, , , , , , x, y, ...end]] of front.entries()) {
+    const [at, left, start, ...tail] = back[i];
+    assert.deepEqual([t, x, y], [at, left, start]);
+    assert.deepEqual(end.slice(-2), [tail.at(-3), tail.at(-1)]);
   }
 });
