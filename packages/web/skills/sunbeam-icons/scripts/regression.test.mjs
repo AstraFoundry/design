@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2898);
+  const demos = JSON.parse(browserData()).slice(0, 2940);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4382,5 +4382,70 @@ test("route and turn guides keep the line and arrowhead in one paint operation",
     assert.ok(guide, name);
     assert.equal(guide[1].split("M").length, 3);
     assert.match(cues[`act-${name}-1`].keys, /opacity:\.36/);
+  }
+});
+test("the seedling grows both leaves from the moving stalk", () => {
+  const first = pathPoses("seedling", 1),
+    second = pathPoses("seedling", 2),
+    stalk = pathPoses("seedling", 3);
+  assert.equal(first.length, 7);
+  for (const [i, [t, x, y, size]] of first.entries()) {
+    assert.ok(size > 0);
+    assert.deepEqual(stalk[i], [t, 12, 20, y]);
+    assert.equal(x, 12);
+    assert.equal(first[i].at(-1), x);
+    assert.equal(second[i][1], 12);
+    assert.equal(second[i].at(-1), 12);
+    assert.ok(Math.abs(second[i][2] - (y + size / 3 + 2)) < 1e-6);
+  }
+});
+test("moving resize handles stay hollow and joined on all four sides", () => {
+  const rows = Array.from({ length: 8 }, (_, i) => pathPoses("shape", i + 1));
+  assert.equal(rows[0].length, 7);
+  for (const [i, [t, l, y]] of rows[0].entries()) {
+    const [, , base, far, left, top, bottom, right] = rows.map((series) => series[i]);
+    const r = far[1] + 2,
+      b = base[2];
+    assert.deepEqual(left, [t, l + 2, y + 2, b - 2]);
+    assert.deepEqual(top, [t, l + 4, y, r - 2]);
+    assert.deepEqual(bottom, [t, l + 4, b, r - 2]);
+    assert.deepEqual(right, [t, r, y + 2, b - 2]);
+  }
+});
+test("the supporting foot stays planted and both ski boots pivot at the end of a leg", () => {
+  for (const [name, idx, foot] of [
+    ["snowboarding", 3, [16, 21]],
+    ["skateboarding", 2, [14, 19]],
+  ]) {
+    const body = pathPoses(name, idx);
+    assert.equal(body.length, name === "skateboarding" ? 8 : 7);
+    for (const frame of body) assert.deepEqual(frame.slice(1, 3), foot);
+  }
+  const legs = pathPoses("ski-jumping", 1),
+    other = pathPoses("ski-jumping", 2);
+  for (const [j, [t, x, y, u, v]] of legs.entries()) {
+    assert.deepEqual([x, y], [17, 17.5]);
+    assert.deepEqual(other[j], [t, 7, 17.5, u, v]);
+  }
+  for (const [j, x] of [
+    [7, 17],
+    [6, 7],
+  ])
+    assert.equal(cues[`act-ski-jumping-${j}`].origin, `${x}px 17.5px`);
+});
+test("lettering and sketch guides stay a single compound path under the moving strokes", () => {
+  for (const [name, count] of [
+    ["sdk", 5],
+    ["seo", 4],
+    ["sort-a-z", 4],
+    ["section-sign", 3],
+    ["sketching", 1],
+  ]) {
+    const paths = [...render(library[name]).matchAll(/<path d="([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    const guide = paths.pop();
+    assert.equal(paths.length, count);
+    assert.equal(paths.join(""), guide);
   }
 });

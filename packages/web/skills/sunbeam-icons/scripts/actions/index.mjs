@@ -208,5 +208,9 @@ import "./automata.mjs";
 import "./detours.mjs";
 import "./stride.mjs";
 import "./impressions.mjs";
+import "./surface.mjs";
+import "./powder.mjs";
+import "./sketchbook.mjs";
+import "./hearth.mjs";
 
 export { play, scores, cues } from "./score.mjs";
