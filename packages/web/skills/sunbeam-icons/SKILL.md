@@ -1,6 +1,6 @@
 ---
 name: sunbeam-icons
-description: 为 AstraFoundry 的 Sunbeam 设计系统按中英文关键词、分类和状态查找图标，绘制、修订、检查和导出 SVG 功能图标和可选 CSS 动效。用于新增工具栏、侧栏、菜单和状态图标，设计 hover、状态切换、任务完成反馈和勾叉笔顺，调整连续圆角、实心焦点、前后层次，排查描边越界、接缝或小尺寸识别问题。Use for Sunbeam icon design, SVG export and icon review.
+description: 为 AstraFoundry 的 Sunbeam 设计系统按中英文关键词、分类和状态查找图标，绘制、修订、检查和导出 SVG 功能图标和可选 CSS 动效。用于新增工具栏、侧栏、菜单和状态图标，设计 hover、状态切换、任务完成反馈和勾叉笔顺，调整连续圆角、实心焦点、前后层次，排查浅色线条相交叠亮、描边越界、接缝或小尺寸识别问题。Use for Sunbeam icon design, SVG export and icon review.
 ---
 
 # Sunbeam Icons
@@ -44,6 +44,14 @@ node scripts/icons.mjs export image camera --size 16 --out svg
 | 哪些笔画可以退后？ | 让背景或承托结构退后，保留动作、指针和勾。 | `clock` 的表盘、`copy` 的后页、`layers` 的底层 |
 
 保留 16 × 16 网格、1.25 格线宽、圆头和连续圆角。必要笔画用完整的 `currentColor`。次要笔画默认 58%，图标已处于次要文字色时升至 80%。两档都沿用同一份路径。整枚最多一个实心焦点。16–20 px 功能图标省去装饰性高光和切口。只有对象的实际结构或动作需要时才断开轮廓。
+
+## 全库规则 · 浅色交点保持同色
+
+同一浅色层只合成一次。交点、圆头接缝和重叠区域要与相邻笔画同色，深底不能冒亮点，浅底不能结深块。这条规则覆盖核心图标、导入线稿、组合角标、自定义图标和所有动画帧。
+
+- 同步运动的笔画可以合成一条复合路径。需要独立运动、遮罩或笔顺时，在同一个 `<g opacity="0.58">` 内保留独立部件，次要文字色用 `0.8`。组内使用不透明的 `currentColor`。主轮廓留在组外。
+- 不要逐笔设置半透明度，也不要在父组上用 `stroke-opacity` 或 `fill-opacity`。同一笔画的多个部分一起淡入淡出。运动中可能相遇的附加线也要纳入同一层。
+- 用 [AD 交点案例](references/drawing.md#浅色交点)复核两档颜色、黑白底和动画中间帧。运行 `node scripts/icons.mjs check`，处理所有 `tone` 报错。
 
 ## 每次交付前
 

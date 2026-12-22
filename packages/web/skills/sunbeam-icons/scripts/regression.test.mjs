@@ -1,3 +1,4 @@
+import { compositeTone, checkTone } from "./lib/tone.mjs";
 import { scores as actions, cues } from "./actions/index.mjs";
 import { browserData } from "./browser.mjs";
 import { animate } from "./animate.mjs";
@@ -9,6 +10,7 @@ import {
   catalog,
   globe,
   meridian,
+  mutedStyle,
   openFolder,
   replyStep,
   style,
@@ -355,6 +357,8 @@ test("each searchable icon has distinct, self-contained geometry and motion", ()
     assert.deepEqual(inspectAsset(e), [], e.name);
     const normal = render(e);
     const muted = render(e, 16, true);
+    checkTone(normal, style.duo);
+    checkTone(muted, mutedStyle.duo);
     assert.equal(normal.replaceAll('opacity="0.58"', 'opacity="0.8"'), muted, e.name);
     assert.match(normal, /viewBox="0 0 16 16"/);
     if (e.source === "core") assert.equal(normal, svg(catalog[e.name]));
@@ -604,5 +608,66 @@ test("battery cells discharge right to left and recharge left to right", () => {
       assert.ok(key.startsWith(8 * (count - 1 - i) + "%{transform:none"));
       assert.ok(key.includes(37 + i * 16 + "%{transform:scaleY(.14)"));
     }
+  }
+});
+
+test("AD composites both arms, the crossbar and D once, with the frame outside", () => {
+  for (const [muted, tone] of [
+    [false, style.duo],
+    [true, mutedStyle.duo],
+  ]) {
+    const svg = render(library.ad, 64, muted);
+    const group = svg.split('<g opacity="' + tone + '">')[1];
+    assert.ok(group);
+    const [letters, frame] = group.split('</g><path d="M2 9.85');
+    assert.ok(frame);
+    assert.equal((letters.match(/<path /g) || []).length, 3);
+    assert.equal((letters.match(/data-step="act-ad-1"/g) || []).length, 2);
+    assert.match(letters, /data-step="act-ad-2"/);
+    assert.doesNotMatch(letters, /opacity=/);
+    assert.doesNotMatch(cues["act-ad-1"].keys, /opacity/);
+  }
+});
+
+test("shared secondary ink preserves moving masks and rejects per-path alpha", () => {
+  const defs = '<defs><mask id="clip"><path d="M0 0H1" opacity="0.58"/></mask></defs>';
+  const parts =
+    '<g mask="url(#clip)"><path d="M0 1H2" stroke-opacity="0.58"/></g><g data-step="move"><circle cx="1" cy="1" r="1" fill-opacity="0.58"/></g>';
+  const main = '<path d="M0 0H4"/>';
+  assert.throws(() => checkTone(defs + parts, 0.58), /tone/);
+  assert.throws(
+    () => checkTone('<g stroke-opacity="0.58">' + main + main + "</g>", 0.58),
+    /tone/,
+  );
+  const grouped = compositeTone(defs + parts + main, 0.58);
+  assert.equal(
+    grouped,
+    defs +
+      '<g opacity="0.58">' +
+      parts.replaceAll(/ (stroke|fill)-opacity="0.58"/g, "") +
+      "</g>" +
+      main,
+  );
+  assert.equal(compositeTone(grouped, 0.58), grouped);
+  checkTone(grouped, 0.58);
+});
+
+test("custom crossing lines use the same compositing rule as the catalog", () => {
+  const example = {
+    icon: (k) => [
+      k.det(k.line(4, 8, 12, 8)),
+      k.circle(8, 8, 6),
+      k.det(k.line(8, 4, 8, 12)),
+    ],
+  };
+  for (const muted of [true, false]) {
+    const html = svg(example, 16, muted);
+    const tone = muted ? mutedStyle.duo : style.duo;
+    checkTone(html, tone);
+    assert.ok(
+      html.includes(
+        '<g opacity="' + tone + '"><path d="M4 8L12 8"/><path d="M8 4L8 12"/></g>',
+      ),
+    );
   }
 });

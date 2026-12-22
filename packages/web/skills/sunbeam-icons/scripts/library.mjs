@@ -1,3 +1,4 @@
+import { compositeTone } from "./lib/tone.mjs";
 import { animate, markArt, still } from "./animate.mjs";
 import { catalog, svg, style, mutedStyle } from "./catalog.mjs";
 import categories from "./data/categories.json" with { type: "json" };
@@ -161,7 +162,7 @@ function art(e, tone, id, active = true) {
       .replaceAll('opacity="' + tone + '"', 'opacity="1"');
     return `<defs><clipPath id="${id}"><path d="${cut}"/></clipPath></defs><g clip-path="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
   }
-  const prepare = (body) => (active ? animate(e, body) : body);
+  const prepare = (body) => (active ? compositeTone(animate(e, body), tone) : body);
   if (e.source === "original") return prepare(original[e.name].replaceAll("TONE", tone));
   const body = (line[e.name] ?? outline[e.name])
     .replaceAll("TONE", tone)

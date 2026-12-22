@@ -99,26 +99,20 @@ for (const smaller of [true, false]) {
   );
 }
 {
-  const { move, ink } = score("ad", 1410);
-  move(
-    [1, 2],
-    "17%{transform:translateY(-1.8px) scaleY(.1);opacity:0}18%{transform:translateY(2px) scaleY(.1);opacity:0}48%{transform:scaleY(1.08);opacity:1}61%{transform:none}",
-    9,
-    12,
-  );
-  move(
-    3,
-    "10%{transform:none}27%{transform:translateY(-1.8px) scaleY(.1);opacity:0}28%{transform:translateY(2px) scaleY(.1);opacity:0}58%{transform:scaleY(1.08);opacity:1}72%{transform:none}",
-    15,
-    12,
-  );
-  ink(
-    "M5 12H19",
-    "7%,41%{opacity:0;transform:scaleX(.1)}22%{opacity:.72;transform:scaleX(1)}",
-    12,
-    12,
-    1.2,
-  );
+  // The two letters flip like split-flap display cells. Keep the A
+  // opaque inside its tone group so the crossbar cannot flash on fades.
+  const { move } = score("ad", 1260);
+  for (const [parts, x, t] of [
+    [[1, 2], 9, 0],
+    [3, 15, 12],
+  ]) {
+    move(
+      parts,
+      `${t}%{transform:none}${t + 14}%{transform:translateY(-.72px) scaleY(.43)}${t + 22}%{transform:scaleY(0)}${t + 34}%{transform:translateY(.6px) scaleY(.56)}${t + 48}%{transform:scaleY(1.09)}${t + 61}%{transform:scaleY(.975)}${t + 74}%{transform:none}`,
+      x,
+      12,
+    );
+  }
 }
 {
   const { move, ink } = score("adult-content", 1250);

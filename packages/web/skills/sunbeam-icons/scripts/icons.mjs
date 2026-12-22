@@ -1,9 +1,10 @@
+import { checkTone } from "./lib/tone.mjs";
 import process from "node:process";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { URL, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { catalog } from "./catalog.mjs";
+import { catalog, style, mutedStyle } from "./catalog.mjs";
 import { categories, library, render, filterIcons, inspectAsset } from "./library.mjs";
 import { inspect } from "./inspect.mjs";
 
@@ -184,6 +185,8 @@ async function run() {
   const problems = [];
   for (const [name, entry] of pairs) {
     try {
+      checkTone(render(entry), style.duo);
+      checkTone(render(entry, 16, true), mutedStyle.duo);
       for (const { rule, message } of entry.source === "core"
         ? inspect(catalog[name])
         : entry.source

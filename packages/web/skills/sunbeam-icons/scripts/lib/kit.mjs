@@ -1,3 +1,5 @@
+import { compositeTone } from "./tone.mjs";
+
 /**
  * Geometry and rendering for Sunbeam icons.
  *
@@ -528,5 +530,5 @@ export function render(parts, style, { size = GRID, stroke, label } = {}) {
     role: label ? "img" : undefined,
     "aria-label": label,
     "aria-hidden": label ? undefined : "true",
-  })}>${body.join("")}</svg>`;
+  })}>${compositeTone(body.join(""), style.duo)}</svg>`;
 }

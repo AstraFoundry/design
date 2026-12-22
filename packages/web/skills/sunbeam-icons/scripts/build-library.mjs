@@ -84,6 +84,14 @@ const geometry = {};
 for (const i of line) {
   const e = list[i.name];
   if (e.source || (pairs[i.name] && (catalog[pairs[i.name].base] || !i.base))) continue;
+  // Leave a visible counter above the A crossbar at Sunbeam's stroke weight.
+  // The bar ends on the legs' centrelines so the grouped ink is continuous.
+  if (i.name === "ad") {
+    for (const part of i.w[2].o) {
+      if (part.key === "a1") part.d = "M6 15.6L8.7 8.4L11.4 15.6";
+      if (part.key === "a2") part.d = "M6.825 13.4H10.575";
+    }
+  }
   const marks = [];
   const cross =
     /-x$|^(x-small|delete|git-pull-request-closed|git-merge-conflict|phone-missed|remove-formatting|screen-share-off|function|variable|subscript|superscript)$/.test(
