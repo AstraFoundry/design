@@ -179,9 +179,11 @@ pose(
     );
   }
 }
-for (const down of [false, true]) {
+for (const name of ["ripple", "ripple-down", "ripple-up"]) {
+  const down = name === "ripple-down";
+  const up = name === "ripple-up";
   const { move } = pose(
-    down ? "ripple-down" : "ripple",
+    name,
     2820,
     Array.from({ length: 17 }, (_, k) => {
       const t = k / 16,
@@ -192,7 +194,7 @@ for (const down of [false, true]) {
       [7, 17, 12].map((y, i) => {
         // A sine and cosine moving a quarter-cycle apart give the wave its
         // direction. Split at each crest, then trim the final span at the arrow.
-        const end = down ? [18, 9.427, 13.012][i] : 18;
+        const end = down ? [18, 9.427, 13.012][i] : up ? [18, 9.434, 12.882][i] : 18;
         const heights = [b, -a / 2, -b, a / 2, b],
           controls = [b - a / 2, -b - a / 2, -b + a / 2, b + a / 2];
         let path = `M3 ${y + b}`;
@@ -208,6 +210,13 @@ for (const down of [false, true]) {
     [],
     "linear",
   );
+  if (up)
+    move(
+      [4, 5],
+      "13%{transform:translateY(.41px) scale(.94)}31%{transform:translate(.32px,-1.86px) scale(.78)}47%{transform:translateY(.57px)}64%{transform:translate(.23px,-1.31px) scale(.86)}79%{transform:scale(.94)}",
+      19,
+      19,
+    );
   if (down)
     move(
       [4, 5],

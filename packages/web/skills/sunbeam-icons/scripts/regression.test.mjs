@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2856);
+  const demos = JSON.parse(browserData()).slice(0, 2898);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4325,4 +4325,62 @@ test("all three ripples travel together at a steady rate between phase samples",
     cues["act-ripple-1"].keys.match(/animation-timing-function:linear/g).length,
     17,
   );
+});
+test("the moving ruler and its end stops share both endpoints", () => {
+  const left = pathPoses("ruler-measure", 1),
+    right = pathPoses("ruler-measure", 3);
+  const span = pathPoses("ruler-measure", 2);
+  assert.equal(span.length, 7);
+  span.forEach(([t, x, y, u], i) => {
+    assert.equal(y, 5);
+    assert.ok(u - x >= 8);
+    assert.deepEqual(left[i], [t, x, 3, 7]);
+    assert.deepEqual(right[i], [t, u, 3, 7]);
+  });
+});
+test("running arm and torso share a shoulder and keep the head the same distance away", () => {
+  for (const name of ["run", "run-sprint"]) {
+    const torso = pathPoses(name, 3),
+      arm = pathPoses(name, 4),
+      head = pathPoses(name, 1);
+    assert.equal(torso.length, 15);
+    for (const [i, v] of torso.entries()) {
+      const [t, x, y] = head[i];
+      assert.equal(t, v[0]);
+      assert.deepEqual(v.slice(-2), arm[i].slice(5, 7));
+      assert.ok(Math.abs(v.at(-2) - x - 0.993) < 1e-6);
+      assert.equal(v.at(-1), y + 3);
+    }
+  }
+});
+test("schema branches end at the moving walls of all four nodes", () => {
+  const nodes = Array.from({ length: 7 }, (_, k) => pathPoses("schema", k + 1));
+  assert.equal(nodes[0].length, 6);
+  nodes[3].forEach(([t, x, y], i) => {
+    const [top, right, base, , across, upper, lower] = nodes.map((a) => a[i]);
+    assert.equal(x, top[1]);
+    assert.equal(x, base[1]);
+    assert.equal(y, right[2]);
+    assert.deepEqual(across, [t, x + 5, y + 2, right[1]]);
+    assert.deepEqual(upper, [t, x + 2.5, 6, y]);
+    assert.deepEqual(lower, [t, x + 2.5, y + 4, 18]);
+  });
+});
+test("route and turn guides keep the line and arrowhead in one paint operation", () => {
+  for (const name of [
+    "route-alt-left",
+    "route-alt-right",
+    "s-turn-up",
+    "s-turn-down",
+    "s-turn-left",
+    "s-turn-right",
+  ]) {
+    const body = render(library[name]);
+    const guide = body.match(
+      /<path d="([^"]+)" opacity="0"[^>]* data-step="act-[^"]+-1"/,
+    );
+    assert.ok(guide, name);
+    assert.equal(guide[1].split("M").length, 3);
+    assert.match(cues[`act-${name}-1`].keys, /opacity:\.36/);
+  }
 });

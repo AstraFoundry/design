@@ -204,5 +204,9 @@ import "./prisms.mjs";
 import "./radius.mjs";
 import "./receipts.mjs";
 import "./ripples.mjs";
+import "./automata.mjs";
+import "./detours.mjs";
+import "./stride.mjs";
+import "./impressions.mjs";
 
 export { play, scores, cues } from "./score.mjs";
