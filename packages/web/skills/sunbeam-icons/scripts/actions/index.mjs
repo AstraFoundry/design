@@ -99,5 +99,8 @@ import "./airlift.mjs";
 import "./align-box.mjs";
 import "./letters.mjs";
 import "./zoom.mjs";
+import "./apps.mjs";
+import "./autofit.mjs";
+import "./arrow-stops.mjs";
 
 export { play, scores, cues } from "./score.mjs";

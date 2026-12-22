@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1428);
+  const demos = JSON.parse(browserData()).slice(0, 1470);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2348,6 +2348,49 @@ test("all alignment variants keep the outer frame still and the lanes apart", ()
     for (let j = 0; j < lanes[0].length; j++) {
       for (let i = 1; i < 3; i++)
         assert.ok(Math.abs(lanes[i][j] - lanes[i - 1][j]) >= 2.5, name);
+    }
+  }
+});
+
+test("letter guides are one paint pass and waiting strokes have no exposed caps", () => {
+  const names = Object.values(library).filter(
+    (e) => e.source === "tabler" && (e.name === "abc" || e.name.startsWith("alphabet-")),
+  );
+  assert.equal(names.length, 16);
+  for (const entry of names) {
+    const paths = [...render(entry).matchAll(/<path d="([^"]+)"([^>]+)\/>/g)];
+    const [, model, attrs] = paths.pop();
+    assert.match(attrs, /opacity="0"/);
+    assert.equal(model, paths.map((p) => p[1]).join(""), entry.name);
+    for (const [, , attrs] of paths) {
+      const { keys } = cues[attrs.match(/data-step="([^"]+)"/)[1]];
+      const offset = Number(keys.match(/10%,\d+%\{stroke-dashoffset:([-.\d]+)/)[1]);
+      // The entire normalized interval must be inside the unpainted half.
+      const phase = (offset + 2.52) % 2.52;
+      assert.ok(phase > 1.26 && phase + 1 < 2.52, entry.name);
+    }
+  }
+  const starts = [3, 4, 5, 6].map((i) =>
+    Number(cues["act-alphabet-chinese-" + i].keys.match(/10%,(\d+)%/)[1]),
+  );
+  assert.deepEqual(starts, [13, 25, 50, 66]);
+});
+test("fitting content preserves the connection between each head and its shaft", () => {
+  for (const side of ["up", "down", "left", "right", "width", "height", "content"]) {
+    const frames = (i) => [
+      ...cues[`act-arrow-autofit-${side}-${i}`].keys.matchAll(
+        /(\d+)%\{d:path\("([^"]+)"/g,
+      ),
+    ];
+    for (const index of ["height", "width", "content"].includes(side) ? [2, 4] : [2]) {
+      const shaft = frames(index),
+        head = frames(index + 1);
+      assert.equal(shaft.length, 8);
+      assert.equal(head.length, shaft.length);
+      for (const [i, [, t, d]] of shaft.entries()) {
+        assert.equal(head[i][1], t);
+        assert.equal(head[i][2].split("L")[1], d.split("L")[1]);
+      }
     }
   }
 });
