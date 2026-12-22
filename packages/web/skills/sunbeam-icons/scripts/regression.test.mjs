@@ -481,7 +481,7 @@ test("mechanisms move independently and sequences follow their objects", () => {
   assert.deepEqual(steps("folder-lock"), ["shackle"]);
   assert.deepEqual(steps("folder-search"), ["orbit"]);
   assert.deepEqual(steps("mail"), ["act-mail-1", "act-mail-2"]);
-  assert.deepEqual(steps("printer"), ["compress", "feed+2"]);
+  assert.deepEqual(steps("printer"), ["act-printer-1", "act-printer-2"]);
   assert.deepEqual(steps("washing-machine"), ["suds"]);
   assert.deepEqual(steps("car-fan"), Array(4).fill("windmill"));
   assert.deepEqual(steps("car-front"), [
@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 924);
+  const demos = JSON.parse(browserData()).slice(0, 966);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1669,5 +1669,63 @@ test("no animated fade overwrites the secondary paint opacity", () => {
     const path = svg.split('<g opacity="' + tone + '">')[1].split("</g>")[0];
     assert.match(path, /<path [^>]*data-step="act-pencil-line-2"/);
     assert.doesNotMatch(path, /opacity=/);
+  }
+});
+
+test("mask morphs reach path geometry and preserve the outside contour", () => {
+  for (const [name, n] of [
+    ["package", 2],
+    ["podium", 2],
+    ["pointer", 2],
+    ["projector-screen", 4],
+  ]) {
+    const defs = render(library[name]).split("</defs>")[0];
+    const shapes = [...defs.matchAll(/<path data-step="([^"]+)" d="([^"]+)"/g)];
+    assert.equal(shapes.length, n, name);
+    for (const [, id, d] of shapes) {
+      const frames = [...cues[id].keys.matchAll(/d:path\("([^"]+)"\)/g)];
+      assert.equal(frames[0][1], d, name);
+      for (const [, path] of frames)
+        assert.equal(path.startsWith("M-12"), d.startsWith("M-12"));
+    }
+  }
+  const outside = "M-12 -12H36V36H-12Z";
+  assert.equal(
+    cues["act-projector-screen-2"].keys.replaceAll(outside, ""),
+    cues["act-projector-screen-1"].keys,
+  );
+  for (const { name, svg } of JSON.parse(browserData())) {
+    if (!svg.includes("</defs>")) continue;
+    for (const [, step] of svg.split("</defs>")[0].matchAll(/<g data-step="([^"]+)"/g)) {
+      if (cues[step]) assert.doesNotMatch(cues[step].keys, /d:path\(/, name);
+    }
+  }
+});
+test("pin strikes a fixed point while the stem follows the cap", () => {
+  const cap = [
+    ...cues["act-pin-1"].keys.matchAll(/(\d+)%\{transform:translateY\(([-.\d]+)px\)/g),
+  ];
+  const stem = [
+    ...cues["act-pin-2"].keys.matchAll(/(\d+)%\{d:path\("M12 ([.\d]+)L12 22"\)/g),
+  ];
+  assert.equal(cap.length, 7);
+  assert.equal(stem.length, cap.length);
+  for (const [i, [, t, y]] of cap.entries()) {
+    assert.equal(t, stem[i][1]);
+    assert.equal(17 + Number(y), Number(stem[i][2]));
+    assert.ok(+stem[i][2] < 21);
+  }
+});
+test("air travel and card handling never hide the whole subject", () => {
+  for (const name of [
+    "plane",
+    "plane-landing",
+    "plane-takeoff",
+    "playing-cards",
+    "pill",
+  ]) {
+    const keys = cues["act-" + name + "-1"].keys;
+    assert.doesNotMatch(keys, /opacity:|rotateY|rotateX/);
+    assert.ok(keys.includes("transform:"), name);
   }
 });

@@ -39,9 +39,23 @@ export function score(name, ms, { separateStrokes = false } = {}) {
   }
   // Mask strokes have their own geometry and pathLength. Bind the named
   // copies to the same timing without counting them as visible parts.
-  function mask(key, index) {
+  function mask(key, index, outside = "") {
     if (!parts.has(index)) throw Error("Missing mask target in " + name);
-    masks.set(key, { attrs: parts.get(index), normalize: normalized.has(index) });
+    const attrs = parts.get(index);
+    const morph = morphs.has(index);
+    // d is not inherited. Morph each path, including the silhouette
+    // subtracted from an outside mask, and retain its enclosing rectangle.
+    let inverse;
+    if (outside && morph) {
+      const { keys } = cues[attrs.split('"')[1]];
+      inverse = cue(keys.replaceAll('d:path("', 'd:path("' + outside));
+    }
+    masks.set(key, { attrs, morph, inverse, outside, normalize: normalized.has(index) });
+  }
+  function bindOutline(path, binding) {
+    const { attrs, inverse, outside } = binding;
+    const attr = inverse && path.includes(' d="' + outside) ? inverse : attrs;
+    return path.replace("<path ", "<path " + attr + " ");
   }
   function ink(d, keys, x, y, width = 1.25) {
     extra.push(`<path d="${d}" opacity="0" stroke-width="${width}" ${cue(keys, x, y)}/>`);
@@ -61,6 +75,7 @@ export function score(name, ms, { separateStrokes = false } = {}) {
         if (!binding) return path;
         if (binding.normalize && path && !path.includes("pathLength="))
           path = path.replace("/>", ' pathLength="1"/>');
+        if (binding.morph && path) return bindOutline(path, binding);
         return " " + binding.attrs + path;
       });
     // The static exporter labels each clipping mask with the index of
@@ -73,6 +88,8 @@ export function score(name, ms, { separateStrokes = false } = {}) {
       defs = defs.replaceAll(/<mask [^>]*>.*?<\/mask>/g, (mask) => {
         if (!mask.split(">")[0].includes(needle)) return mask;
         count++;
+        if (binding.morph)
+          return mask.replaceAll(/<path [^>]+\/>/g, (path) => bindOutline(path, binding));
         return mask
           .replace(/<path /, "<g " + binding.attrs + "><path ")
           .replace("</mask>", "</g></mask>");

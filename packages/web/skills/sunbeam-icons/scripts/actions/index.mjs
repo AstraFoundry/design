@@ -59,5 +59,9 @@ import "./paper.mjs";
 import "./pens.mjs";
 import "./people.mjs";
 import "./phone.mjs";
+import "./flight.mjs";
+import "./picnic.mjs";
+import "./power.mjs";
+import "./projectors.mjs";
 
 export { play, scores, cues } from "./score.mjs";
