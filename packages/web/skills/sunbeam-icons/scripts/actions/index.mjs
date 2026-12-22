@@ -43,5 +43,8 @@ import "./head.mjs";
 import "./heart.mjs";
 import "./images.mjs";
 import "./keys.mjs";
+import "./layout.mjs";
+import "./light.mjs";
+import "./lists.mjs";
 
 export { play, scores, cues } from "./score.mjs";

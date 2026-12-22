@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 714);
+  const demos = JSON.parse(browserData()).slice(0, 756);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1309,5 +1309,76 @@ test("a key turns around its shaft while teeth change sides together", () => {
     assert.ok(Math.min(...offsets) < -1.6);
     assert.ok(Math.max(...offsets) > 1.6);
     assert.equal(offsets.at(-1), offsets[0]);
+  }
+});
+
+test("laugh changes the eyes and mouth without flattening the face", () => {
+  const paths = [...render(library.laugh).matchAll(/<path [^>]+\/>/g)].map((m) => m[0]);
+  assert.equal(paths.length, 3);
+  assert.ok(render(library.laugh).includes('data-step="act-laugh-1">' + paths[0]));
+  assert.match(paths[1], /act-laugh-2/);
+  assert.doesNotMatch(paths[2], /data-step=/);
+  assert.equal(
+    (cues["act-laugh-1"].keys.match(/scale\(1\.\d+,\.[23]\d\)/g) || []).length,
+    2,
+  );
+  assert.equal(library["list-todo"].ink, "check");
+  assert.match(
+    render(library["list-todo"]),
+    /M3 18.4L4.8 20.2L7.5 16.2" [^>]*data-ink="check0"/,
+  );
+});
+test("the dashboard shelves meet both sides of the moving divider", () => {
+  const tracks = [1, 2, 3].map((i) => [
+    ...cues["act-layout-dashboard-" + i].keys.matchAll(
+      /(\d+)%\{d:path\("M([.\d]+) ([.\d]+)L([.\d]+) ([.\d]+)"\)/g,
+    ),
+  ]);
+  assert.ok(tracks[0].length >= 5);
+  for (const [k, [, t, x, , u]] of tracks[0].entries()) {
+    assert.equal(x, u);
+    for (const i of [1, 2]) {
+      const [, time, a, y, b, v] = tracks[i][k];
+      assert.equal(t, time);
+      assert.equal(y, v);
+      assert.equal(i === 1 ? b : a, x);
+    }
+  }
+});
+test("swapping layout rows stay apart even between the authored poses", () => {
+  const bounds = Array.from({ length: 6 }, (_, i) =>
+    [
+      ...cues["act-layout-list-" + (i + 1)].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+    ].map(([, time, d]) => {
+      const coords = [...d.matchAll(/([.\d]+) ([.\d]+)/g)].map((m) =>
+        m.slice(1).map(Number),
+      );
+      return [
+        +time,
+        ...[0, 1].flatMap((axis) => [
+          Math.min(...coords.map((p) => p[axis])),
+          Math.max(...coords.map((p) => p[axis])),
+        ]),
+      ];
+    }),
+  );
+  for (const [k, [time]] of bounds[0].entries()) {
+    if (k === 0) continue;
+    for (let j = 0; j <= 20; j++) {
+      const [top, a, b, bottom, c, d] = bounds.map((track) => {
+        assert.equal(track[k][0], time);
+        return track[k]
+          .slice(1)
+          .map((n, i) => (n * j) / 20 + (track[k - 1][i + 1] * (20 - j)) / 20);
+      });
+      for (const [thumb, p, q] of [
+        [top, a, b],
+        [bottom, c, d],
+      ]) {
+        assert.ok(thumb[1] + 2 < p[0] && p[0] === q[0]);
+        assert.ok(thumb[2] < p[2] && thumb[3] > q[3]);
+      }
+      assert.ok(a[1] + 2 < bottom[0] || top[3] + 2 < bottom[2] || bottom[3] + 2 < top[2]);
+    }
   }
 });

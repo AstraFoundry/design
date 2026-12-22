@@ -3308,7 +3308,7 @@
   "list-ordered": {"category":"text","zh":"编号列表","tags":"list numbered ordered steps sequence 有序列表 lines wide flat numbered list order ranking procedure structure number items reorder list steps 编号列表 序号 步骤 排序列表","source":"line"},
   "list-plus": {"category":"text","zh":"添加到列表","tags":"text.badge.plus","source":"line","family":"list"},
   "list-search": {"source":"tabler","category":"text","tags":"list search filter find lookup query items","family":"list"},
-  "list-todo": {"category":"text","zh":"待办清单","tags":"checklist","source":"line"},
+  "list-todo": {"category":"text","zh":"待办清单","tags":"checklist","source":"line","ink":"check"},
   "list-tree": {"category":"text","zh":"层级列表","tags":"list.bullet.indent","source":"line"},
   "list-video": {"category":"media","zh":"视频列表","tags":"list.and.film","source":"line"},
   "list-view": {"category":"layout","zh":"列表视图","tags":"list rows items bullets view 列表 lines dots wide index outline sequence scroll browse entries 列表视图 条目 清单 项目符号","source":"line"},
