@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1554);
+  const demos = JSON.parse(browserData()).slice(0, 1596);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2515,6 +2515,71 @@ test("the moving circle retains an air gap through acceleration and braking", ()
       const cx = side === "right" ? 5 : side === "left" ? 19 : 12;
       const cy = side === "down" ? 5 : side === "up" ? 19 : 12;
       assert.ok(Math.hypot(x - dx - cx, y - dy - cy) >= 5.5, side);
+    }
+  }
+});
+
+test("both arms of a join or split terminate at the same moving junction", () => {
+  for (const kind of ["join", "split"]) {
+    const frames = (i) => [
+      ...cues[`act-arrows-${kind}-${i}`].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)H[\d.]+L([\d.]+) 12/g,
+      ),
+    ];
+    const primary = frames(1),
+      secondary = frames(2);
+    assert.equal(primary.length, 6);
+    assert.equal(secondary.length, primary.length);
+    for (const [i, [, t, , y, u]] of primary.entries()) {
+      const [, tick, , v, x] = secondary[i];
+      assert.deepEqual([t, u], [tick, x]);
+      assert.ok(Math.abs(+y + +v - 24) < 0.001);
+      if (kind === "split") assert.ok(Math.abs(y - v) - 6 > 3.5);
+    }
+  }
+});
+test("opposing arrows pass with space between the inner vanes", () => {
+  const positions = (i) =>
+    [
+      ...cues[`act-arrows-diff-${i}`].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)H/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+  const bottom = positions(1),
+    top = positions(3);
+  assert.equal(bottom.length, 8);
+  assert.equal(top.length, 8);
+  for (let i = 1; i < 8; i++) {
+    assert.equal(bottom[i][0], top[i][0]);
+    for (let k = 0; k <= 32; k++) {
+      const lerp = (pts, j) => pts[i - 1][j] + ((pts[i][j] - pts[i - 1][j]) * k) / 32;
+      const dx = lerp(bottom, 1) - lerp(top, 1);
+      const dy = lerp(bottom, 2) - lerp(top, 2);
+      // Points on the two inner vanes differ by (dx+t,dy-t) for t in [0,8].
+      const t = Math.max(0, Math.min(8, (dy - dx) / 2));
+      assert.ok(Math.hypot(dx + t, dy - t) > 2.5);
+    }
+  }
+});
+
+test("sort folds both vanes before passing the opposite arrow", () => {
+  const wing = (i) =>
+    [
+      ...cues["act-arrows-sort-" + i].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L[\d.]+ [\d.]+L([\d.]+) ([\d.]+)M/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+  const left = wing(1),
+    right = wing(2);
+  assert.equal(left.length, 7);
+  assert.equal(right.length, left.length);
+  for (let i = 1; i < left.length; i++) {
+    assert.equal(left[i][0], right[i][0]);
+    for (let k = 0; k <= 32; k++) {
+      const lerp = (a, j) => a[i - 1][j] + ((a[i][j] - a[i - 1][j]) * k) / 32;
+      const dx = lerp(right, 1) - lerp(left, 3);
+      const dy = lerp(right, 2) - lerp(left, 4);
+      assert.ok(Math.hypot(dx, dy) > 3.5);
     }
   }
 });

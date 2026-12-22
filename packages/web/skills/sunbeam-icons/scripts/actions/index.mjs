@@ -106,5 +106,8 @@ import "./arrow-rails.mjs";
 import "./arrow-turns.mjs";
 import "./rotary.mjs";
 import "./merging.mjs";
+import "./resize.mjs";
+import "./parallel.mjs";
+import "./crossing.mjs";
 
 export { play, scores, cues } from "./score.mjs";
