@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2058);
+  const demos = JSON.parse(browserData()).slice(0, 2100);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3227,4 +3227,63 @@ test("both facets of the tilted gem share their side vertices", () => {
     ].map((m) => m.slice(1));
   assert.ok(read(1).length >= 6);
   assert.deepEqual(read(1), read(2));
+});
+
+test("rotors share the drone body transform and alternate direction inside the guards", () => {
+  const assembly = render(library.drone).match(
+    /<g data-step="act-drone-1">(.+?)<\/g>/,
+  )[1];
+  const rotors = [
+    ...assembly.matchAll(
+      /<path d="M([\d.]+) ([\d.]+)h([\d.]+)" opacity="0" stroke-width="([\d.]+)" data-step="(act-drone-\d+)"/g,
+    ),
+  ];
+  assert.equal(rotors.length, 4);
+  for (const [, x, y, w, stroke, key] of rotors) {
+    const cx = +x + w / 2;
+    assert.equal(cues[key].origin, `${cx}px ${y}px`);
+    assert.ok(+w / 2 + stroke / 2 < 3.5 - 2.0833 / 2);
+    assert.equal(
+      Math.sign(+cues[key].keys.match(/rotate\((-?\d+)deg\)/)[1]),
+      cx === +y ? 1 : -1,
+    );
+  }
+});
+test("scissor tips meet twice on a fixed hinge without crossing the finger holes", () => {
+  const tips = (i) =>
+    [
+      ...cues["act-cut-" + i].keys.matchAll(
+        /(\d+)%\{d:path\("M[\d.]+ [\d.]+L12 11.36L([\d.]+) ([\d.]+)"/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+  const a = tips(2),
+    b = tips(4);
+  assert.equal(a.length, 8);
+  assert.deepEqual(
+    a.filter(([, x]) => x === 12).map(([t]) => t),
+    [27, 58],
+  );
+  for (const [i, [t, x, y]] of a.entries()) {
+    assert.equal(x + b[i][1], 24);
+    assert.equal(b[i][0], t);
+    assert.equal(b[i][2], y);
+  }
+  for (const [, degrees] of cues["act-cut-3"].keys.matchAll(/rotate\((-?\d+)deg\)/g)) {
+    const angle = (degrees * Math.PI) / 180;
+    assert.ok(2 * (5 * Math.cos(angle) - 5.64 * Math.sin(angle)) > 8.0833);
+  }
+});
+test("database, door and selection masks travel with the foreground", () => {
+  for (const [name, id] of [
+    ["database-import", 1],
+    ["database-export", 1],
+    ["door-enter", 1],
+    ["door-exit", 1],
+    ["drag-drop", 2],
+  ]) {
+    const [defs, art] = render(library[name]).split("</defs>");
+    const key = `data-step="act-${name}-${id}"`;
+    assert.ok(defs.includes(key) && art.includes(key), name);
+    assert.doesNotMatch(cues["act-" + name + "-" + id].keys, /opacity:/);
+  }
 });

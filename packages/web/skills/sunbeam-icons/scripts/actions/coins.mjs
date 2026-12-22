@@ -54,8 +54,8 @@ for (const [name, axis, turn, tilt] of [
     1.54,
   );
 }
-{
-  const { move, ink } = score("clubs", 2360);
+for (const suit of ["clubs", "diamonds"]) {
+  const { move, ink } = score(suit, 2360);
   // Deal a card, with its suit settling onto the face.
   move(
     1,

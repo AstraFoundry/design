@@ -222,3 +222,73 @@ write("renminbi", 2220, -3, 19, -2, 19, 4, 15, 1, 21);
 write("nano", 2230, -4, 22, -1, 21, 2, 16, 3, 16);
 write("litecoin", 2060, -1, 49, -2, 25);
 write("dogecoin", 2180, 2, 19, -3, 38, 1, 18);
+
+write("som", 2390, -1, 32, 2, 15, 3, 16, 4, 12);
+write("taka", 2090, 2, 50, 1, 10, 3, 17);
+write("tenge", 1950, 1, 21, 2, 21, 3, 26);
+write("tugrik", 2150, 1, 19, 2, 21, -4, 16, 3, 16);
+write("yen", 2150, 1, 18, 2, 26, 4, 14, 3, 14);
+write("zcash", 2050, 1, 52, 2, 11, 3, 11);
+write("zloty", 2160, -1, 36, -2, 22, 3, 17);
+{
+  const { move } = score("currency-solana", 2260);
+  // Spread the layers along their opposing diagonals.
+  for (const [i, x, y, t] of [
+    [3, 2, -3.7, 8],
+    [2, -2.32, 0, 16],
+    [1, 2, 3.7, 24],
+  ]) {
+    move(
+      i,
+      `${t}%{transform:none}${t + 14}%{transform:translate(${x}px,${y}px)}${t + 35}%{transform:translate(${-x * 0.89}px,${y * 0.81}px)}${t + 51}%{transform:translate(${x * 0.48}px,${y * 0.64}px)}${t + 69}%{transform:none}`,
+    );
+  }
+}
+{
+  const { move } = score("currency-tether", 2420);
+  const stops = [
+    [0, 8, 2, 11],
+    [17, 5.87, 3.4, 15],
+    [36, 9.88, 1.57, 8.41],
+    [58, 7.2, 3.67, 14.84],
+    [76, 8.67, 2.23, 10.25],
+    [100, 8, 2, 11],
+  ];
+  move(
+    1,
+    stops
+      .map(
+        ([t, w, h, y]) =>
+          `${t}%{d:path("M${12 - w} ${y}a${w} ${h} 0 1 0 ${w * 2} 0a${w} ${h} 0 1 0 -${w * 2} 0")}`,
+      )
+      .join(""),
+  );
+  move(
+    3,
+    "17%{transform:scaleX(.72)}36%{transform:scaleX(1.19)}58%{transform:scaleX(.83)}",
+    12,
+    4,
+  );
+}
+{
+  const { move } = score("currency-xrp", 2260);
+  for (const s of [-1, 1]) {
+    const poses = [
+      [0, 0, 1],
+      [13, 1.69, 0.86],
+      [34, -2.42, 1.29],
+      [49, 0.84, 1.04],
+      [65, -1.84, 0.71],
+      [82, 0.41, 1.06],
+      [100, 0, 1],
+    ];
+    move(
+      s < 0 ? 1 : 2,
+      poses
+        .map(([t, d, k]) => `${t}%{transform:translateY(${s * d}px) scaleX(${k})}`)
+        .join(""),
+      12,
+      12,
+    );
+  }
+}

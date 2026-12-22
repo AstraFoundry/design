@@ -17,9 +17,11 @@ export function score(name, ms, { separateStrokes = false } = {}) {
   const sharedFades = new Set();
   let id = 0;
   let assembly;
+  let carryExtras = false;
   // Move the physical assembly in its own local coordinate system. Nested
-  // occlusion masks travel with it. Temporary scenery stays on the ground.
-  function carry(keys, x, y) {
+  // occlusion masks travel with it. Temporary scenery stays on the ground unless explicitly attached.
+  function carry(keys, x, y, { includeExtras = false } = {}) {
+    carryExtras = includeExtras;
     if (assembly) throw Error("Duplicate assembly for " + name);
     assembly = cue(keys, x, y);
   }
@@ -190,8 +192,9 @@ export function score(name, ms, { separateStrokes = false } = {}) {
         return nodes.join("");
       });
     }
+    if (carryExtras) art += extra.join("");
     const subject = assembly ? `<g ${assembly}>${art}</g>` : art;
-    return defs + subject + extra.join("");
+    return defs + subject + (carryExtras ? "" : extra.join(""));
   }
   scores.set(name, paint);
   return { move, ink, dot, mask, carry, reveal };
