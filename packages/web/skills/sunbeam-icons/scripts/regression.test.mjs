@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5754);
+  const demos = JSON.parse(browserData()).slice(0, 5796);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6953,5 +6953,27 @@ test("the tv antenna hinges stay on the screen even behind a slash", () => {
     const rows = pathPoses(k, i);
     assert.equal(rows.length, 6);
     for (const row of rows) assert.deepEqual(row.slice(3, 5), [x, y]);
+  }
+});
+test("the umbrella canopy hinges on the shaft throughout the fold", () => {
+  const rim = pathPoses("umbrella-off", 1),
+    shaft = pathPoses("umbrella-off", 2);
+  assert.equal(rim.length, 7);
+  for (const [i, [t, l, y, r, h]] of rim.entries()) {
+    assert.deepEqual(shaft[i].slice(0, 3), [t, 12, y]);
+    assert.equal(l + r, 12);
+    assert.equal(y - h, 4);
+  }
+});
+test("the unplug badge restores both prongs before striking through", () => {
+  const rows = pathPoses("unplug", 1);
+  assert.equal(rows.length, 7);
+  for (const [, x, y, v, b, h, k] of rows)
+    assert.deepEqual([x, v, b, h, k], [9, 9, 15, y, 9]);
+});
+test("the lock portrait stays closed as the head nods", () => {
+  for (const key of ["user-lock"]) {
+    const head = lineData[key].match(/<path d="([^"]+)"/g)[1];
+    assert.ok(head.endsWith('Z"'));
   }
 });
