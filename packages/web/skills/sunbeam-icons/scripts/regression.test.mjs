@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5628);
+  const demos = JSON.parse(browserData()).slice(0, 5670);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6892,4 +6892,32 @@ test("the star behind the slash has no open seam as the mask withdraws", () => {
   assert.ok(
     render(library["star-off"]).includes(lineData.star.match(/<path d="([^"]+)"/)[1]),
   );
+});
+test("both tablet window bars stay attached as the front phone slides", () => {
+  const back = pathPoses("subject-tablet-smartphone", 1),
+    front = pathPoses("subject-tablet-smartphone", 2);
+  assert.equal(back.length, 6);
+  for (const [i, [t, x]] of back.entries()) {
+    assert.equal(front[i][0], t);
+    assert.equal(front[i][5], x);
+    assert.equal(back[i].at(-1), front[i].at(-6));
+  }
+});
+test("a moving tag keeps the pin stationary as the price turns", () => {
+  for (const mark of [
+    "bolt",
+    "code",
+    "cog",
+    "dollar",
+    "down",
+    "exclamation",
+    "pause",
+    "pin",
+    "question",
+    "share",
+  ]) {
+    const name = "tag-" + mark;
+    assert.equal(cues["act-" + name + "-1"].origin, "7.5px 7.5px");
+    assert.ok(!render(library[name]).match(/<path d="M6.5 7.5[^>]+data-step=/));
+  }
 });
