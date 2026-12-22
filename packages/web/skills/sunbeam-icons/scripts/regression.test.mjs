@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3612);
+  const demos = JSON.parse(browserData()).slice(0, 3654);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5256,7 +5256,8 @@ test("reviewed off badges remove the diagonal cut with the slash", () => {
   const names = [...badgeLayers].filter((n) => library[n].mark === "off");
   assert.ok(names.includes("calendar-off"));
   for (const name of names) {
-    const [defs, art] = render(library[name]).split("</defs>");
+    const [defs, ...layers] = render(library[name]).split("</defs>");
+    const art = layers.join("</defs>");
     assert.doesNotMatch(defs, /<clipPath/);
     const stroke = art.match(/<path [^>]*data-step="act-symbol-off-1"[^>]*\/>/)[0];
     assert.ok(defs.includes(stroke), name);
@@ -5390,4 +5391,44 @@ test("the signature grows exactly to the bill editor's pencil tip", () => {
     const [, , x, y] = pen.find(([, t]) => Number(t) === row[0]);
     assert.deepEqual(row.slice(-2), [15 + Number(x), 22 + Number(y)]);
   }
+});
+test("the till feeds paper from the same slot on every beat", () => {
+  const sheet = pathPoses("subject-cash-register", 1);
+  assert.equal(sheet.length, 8);
+  for (const row of sheet) {
+    assert.deepEqual(row.slice(1, 3), [4.59, 6.49]);
+    assert.equal(row.at(-1), 6.49);
+    assert.equal(row[5], row[7]);
+    assert.ok(row[5] > 1 && row[5] < 4.3);
+  }
+});
+test("the chair back stays on the joint and both feet stay on the floor", () => {
+  const back = [
+    ...cues["act-subject-chair-1"].keys.matchAll(
+      /([\d.]+)%\{transform:translateX\(([-.\d]+)px\)/g,
+    ),
+  ];
+  assert.equal(back.length, 7);
+  for (const [i, [, time, x]] of back.entries()) {
+    assert.deepEqual(pathPoses("subject-chair", 2)[i], [
+      +time,
+      4.94 + Number(x),
+      6.35,
+      4.94,
+      9.7,
+      1.68,
+      9.7,
+      8.39,
+    ]);
+    const feet = pathPoses("subject-chair", 3)[i];
+    assert.equal(feet[4], 14.02);
+    assert.equal(feet[8], 14.02);
+  }
+});
+test("both CCTV lens edges turn with the housing and its knockout", () => {
+  const body = render(library["cctv-off"]);
+  const step = 'data-step="act-subject-cctv-1"';
+  assert.equal(body.split(step).length - 1, 3);
+  assert.match(body, /<mask [^>]*c1-0[^>]*>.*?act-subject-cctv-1.*?<\/mask>/);
+  assert.equal(cues["act-subject-cctv-1"].origin, "12px 10.36px");
 });

@@ -280,7 +280,7 @@ function payment(mark, stacked = false) {
       move(
         4,
         "13%{transform:scale(.61)}26%{transform:scale(1.04)}36%{transform:scale(.8)}46%{transform:scale(1.07)}62%{transform:scale(.65)}74%{transform:scale(1.02)}85%{transform:scale(.86)}",
-        18,
+        stacked ? 18.6 : 18,
         18.6,
       );
       break;
@@ -341,8 +341,8 @@ function payment(mark, stacked = false) {
       move(
         4,
         "13%{transform:rotate(-22deg) scale(.57)}34%{transform:rotate(97deg) scale(.86)}51%{transform:rotate(167deg) scale(.65)}73%{transform:rotate(329deg) scale(.91)}100%{transform:rotate(360deg)}",
-        18,
-        18.25,
+        stacked ? 18.51 : 18,
+        stacked ? 18.75 : 18.25,
       );
       break;
     default:
@@ -351,6 +351,7 @@ function payment(mark, stacked = false) {
 }
 for (const mark of "bolt code cog dollar down edit exclamation heart minus pause pin plus question search share star up".split(
   " ",
-))
+)) {
   payment(mark);
-for (const mark of "bolt code cog dollar".split(" ")) payment(mark, true);
+  payment(mark, true);
+}
