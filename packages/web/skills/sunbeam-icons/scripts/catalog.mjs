@@ -1,3 +1,4 @@
+import { play, scores } from "./actions/index.mjs";
 import { draw, render } from "./lib/kit.mjs";
 import { ICONS, ALLOW } from "./lib/set.mjs";
 
@@ -437,7 +438,14 @@ export const catalog = Object.fromEntries(
   }),
 );
 
-export function svg(entry, size = 16, muted = false) {
+const names = new WeakMap(Object.entries(catalog).map(([name, entry]) => [entry, name]));
+export function svg(entry, size = 16, muted = false, active = true) {
   const ink = muted ? mutedStyle : style;
-  return render(draw(entry.icon, ink), ink, { size });
+  const result = render(draw(entry.icon, ink), ink, { size });
+  const name = names.get(entry);
+  if (!active || !scores.has(name)) return result;
+  return result.replace(
+    /^(<svg[^>]+)>(.*)<\/svg>$/,
+    (_, root, body) => root + ' data-motion="parts">' + play(name, body) + "</svg>",
+  );
 }

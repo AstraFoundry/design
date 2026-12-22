@@ -1,3 +1,4 @@
+import { cues } from "./actions/index.mjs";
 import imported from "./data/tracks.json" with { type: "json" };
 
 // A track moves a named component in its local SVG space. Nothing here
@@ -459,6 +460,7 @@ export function collectionMotion(preview) {
   for (const [id, { keys, ms, origin, draw }] of Object.entries({
     ...imported,
     ...tracks,
+    ...cues,
   })) {
     const local = !origin.endsWith("px");
     const pivot =

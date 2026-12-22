@@ -53,7 +53,7 @@ export function demo(notices = "") {
 <div class="group"><button id="slow" aria-pressed="false">0.35×</button><button id="replay">${icon("rotate")}Replay</button></div></div>
 <div id="writing">${marks.map((n) => button(n, 57)).join("")}</div></section>
 <section id="catalog"><div class="line"><div><h2>${Object.keys(library).length.toLocaleString("en")} icons · ${categories.length} categories</h2><p id="hint">Hover, tap or use Tab to play.</p></div>
-<div class="group"><div id="sizes">${[16, 24, 40, 56].map((s) => '<button aria-pressed="' + (s === 40) + '" data-size="' + s + '">' + s + "</button>").join("")}</div><button id="play">${icon("rotate")}Play page</button></div></div>
+<div class="group"><div id="sizes">${[16, 24, 40, 56].map((s) => '<button aria-pressed="' + (s === 40) + '" data-size="' + s + '">' + s + "</button>").join("")}</div><button id="page-slow" aria-pressed="false" aria-label="Slow catalog animations">0.35×</button><button id="play">${icon("rotate")}Play page</button></div></div>
 ${browserControls()}</section>
 </main>`;
   const pageCSS = `
@@ -64,6 +64,7 @@ body{background:var(--background);color:var(--foreground);font-family:"IBM Plex 
 button{border:0;font-family:inherit;color:inherit}
 
 main{max-width:1060px;margin:auto;padding:28px clamp(16px,4vw,46px) 80px}header,.group,.line,#sizes,button,h1,i{display:flex;align-items:center;gap:10px}
+#catalog .group{flex-wrap:wrap}
 header,.line{justify-content:space-between;flex-wrap:wrap;gap:16px}
 h1,h2{font:500 26px/1.1 Fraunces,serif;letter-spacing:-.04em}
 h2{font-size:27px}
@@ -120,7 +121,8 @@ const tiles=[...get('#writing').children]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const featured=[...get('.quad').children],again=get('#again')
 const timers=new Map(),play=get('#play'),slow=get('#slow')
-let queue=[]
+let queue=[],pageRate=1
+const pageSlow=get("#page-slow")
 function stop(){queue.forEach(clearTimeout);queue=[]}
 function pulse(b){
  if(reduced.matches)return
@@ -128,19 +130,27 @@ function pulse(b){
  b.setAttribute('data-active','')
  let duration=1400
  for(const anim of b.getAnimations({subtree:true})){
-  if(anim instanceof CSSAnimation){anim.currentTime=0;anim.playbackRate=tiles.includes(b)?rate:1;anim.play();duration=Math.max(duration,anim.effect.getComputedTiming().endTime/anim.playbackRate)}
+  if(anim instanceof CSSAnimation){anim.currentTime=0;anim.playbackRate=tiles.includes(b)?rate:b.closest("article")?pageRate:1;anim.play();duration=Math.max(duration,anim.effect.getComputedTiming().endTime/anim.playbackRate)}
  }
  timers.set(b,setTimeout(()=>b.removeAttribute('data-active'),duration))
 }
 function reset(){
  stop()
- for(const el of [again,play,get('#replay'),slow])el.disabled=reduced.matches
+ for(const el of [again,play,pageSlow,get('#replay'),slow])el.disabled=reduced.matches
  get('#hint').textContent=reduced.matches?'Reduced motion is on. State changes are instant.':'Hover, tap or use Tab to play.'
 }
 ${browserJS}
 reset()
 reduced.addEventListener('change',reset)
 again.onclick=()=>{stop();featured.forEach(pulse)}
+pageSlow.onclick=()=>{
+ pageRate=pageRate===1 ? .35 : 1
+ pageSlow.setAttribute('aria-pressed',pageRate!==1)
+ play.click()
+}
+get('article').addEventListener('animationstart',ev=>{
+ for(const a of ev.target.getAnimations())if(a instanceof CSSAnimation)a.updatePlaybackRate(pageRate)
+})
 play.onclick=()=>{stop();buttons.forEach((b,i)=>queue.push(setTimeout(()=>pulse(b),i*80)))}
 for(const b of [get('#conversation'),...featured,...tiles]){
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stop()})

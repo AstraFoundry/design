@@ -1,3 +1,5 @@
+import { scores as actions, cues } from "./actions/index.mjs";
+import { browserData } from "./browser.mjs";
 import { animate } from "./animate.mjs";
 import { categories, library, filterIcons, render, inspectAsset } from "./library.mjs";
 import reference from "./data/reference.json" with { type: "json" };
@@ -457,7 +459,11 @@ test("mechanisms move independently and sequences follow their objects", () => {
         .matchAll(/data-part="([^"]+)"/g),
     ].map((m) => m[1]);
   assert.deepEqual(steps("eye"), ["pupil", "eyelids"]);
-  assert.deepEqual(steps("alarm-clock"), ["minute", "ring+3"]);
+  assert.deepEqual(steps("alarm-clock"), [
+    "act-alarm-clock-1",
+    "act-alarm-clock-2",
+    "act-alarm-clock-3",
+  ]);
   assert.deepEqual(steps("coffee"), ["vapor-rise", "vapor-rise+2"]);
   assert.deepEqual(steps("battery"), ["charge", "charge+2", "charge+4"]);
   assert.deepEqual(steps("wifi"), ["signal", "signal+2", "signal+4", "signal+6"]);
@@ -498,4 +504,65 @@ test("a new subject requires a motion decision even in a populated category", ()
       ),
     /Missing motion for unknown-widget/,
   );
+});
+
+test("reviewed pages use the intended part animations and preserve the idle silhouette", () => {
+  const dedicated = new Set([
+    "search",
+    "globe",
+    "messages",
+    "pencil",
+    "bell",
+    "folder",
+    "link",
+    "x",
+    "check",
+    "circle-x",
+    "circle-check",
+  ]);
+  const demos = JSON.parse(browserData()).slice(0, 126);
+  for (const { name, svg } of demos) {
+    if (dedicated.has(name)) continue;
+    assert.ok(actions.has(name), name);
+    const tracks = [...svg.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(tracks.length, name);
+    for (const step of tracks) {
+      assert.ok(cues[step], step);
+      assert.ok(step.startsWith("act-" + name + "-"), step);
+    }
+  }
+  const html = (name) => demos.find((d) => d.name === name).svg;
+  assert.equal((html("message").match(/<circle [^>]*opacity="0"/g) || []).length, 3);
+  assert.equal(cues["act-alarm-clock-1"].origin, "12px 13px");
+  assert.match(cues["act-alarm-clock-1"].keys, /rotate\(360deg\)/);
+  assert.match(cues["act-alarm-clock-2"].keys, /36%\{transform:none\}/);
+  assert.match(cues["act-lock-2"].keys, /M5.5 6.5L5.5 4.3C/);
+  assert.equal((cues["act-activity-2"].keys.match(/linear/g) || []).length, 6);
+});
+
+test("aperture blades meet their neighbours and remain under the rim", () => {
+  const frames = [...cues["act-aperture-1"].keys.matchAll(/d:path\("([^"]+)"\)/g)].map(
+    (m) =>
+      [...m[1].matchAll(/M([.\d]+) ([.\d]+)L([.\d]+) ([.\d]+)/g)].map((p) =>
+        p.slice(1).map(Number),
+      ),
+  );
+  assert.equal(frames.length, 5);
+  for (const [i, frame] of frames.entries()) {
+    assert.equal(frame.length, 6);
+    for (let tick = 0; tick <= 20; tick++) {
+      const pose = frame.map((p, k) =>
+        p.map((n, j) => n + (((frames[i + 1] || frame)[k][j] - n) * tick) / 20),
+      );
+      for (const [k, [x, y, a, b]] of pose.entries()) {
+        const radius = Math.hypot(a - 12, b - 12);
+        assert.ok(radius >= 9.5 && radius <= 10.01);
+        const [u, v] = pose[(k + 1) % 6];
+        const cross = (a - x) * (v - y) - (b - y) * (u - x);
+        assert.ok(Math.abs(cross) / Math.hypot(a - x, b - y) < 0.003);
+        const t = ((u - x) * (a - x) + (v - y) * (b - y)) / ((a - x) ** 2 + (b - y) ** 2);
+        assert.ok(t > 0 && t < 1);
+      }
+    }
+  }
 });

@@ -30,7 +30,7 @@ export function browserControls() {
  <select id="category" aria-label="Category">${groups.map((c) => `<option value="${c.id}">${c.en} · ${c.zh} (${c.count})</option>`).join("")}</select>
  <select id="kind" aria-label="Icon type"><option value="">All types</option><option value="base">Base icons</option><option value="variants">Variants</option></select>
 </div>
-<div class="line summary"><strong id="matches" role="status"></strong><button id="clear" hidden>Reset filters</button></div>
+<div class="line summary"><strong id="matches" role="status"></strong><label>Page <input id="jump" type="number" min="1" step="1" aria-label="Go to page"></label><button id="clear" hidden>Reset filters</button></div>
 <article aria-label="Icon results"></article>
 <p id="empty" hidden>Try a shorter keyword or reset the filters.</p>
 <div class="line pager"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
@@ -50,6 +50,7 @@ aside small{display:block;margin:0;font-size:11px;color:inherit;opacity:.74}
 .find input{flex:1 1 190px}
 #category{display:none}
 .summary,.pager{color:var(--muted-foreground);font-size:13px;min-height:36px;margin-top:12px}
+.summary input{width:68px;border:1px solid var(--art-ring);padding:4px 6px;background:var(--card);color:inherit;font:inherit;border-radius:9px}
 .summary strong{font-weight:500}
 #clear{background:transparent;text-decoration:underline;padding:0;height:28px;font-size:13px}
 .results{min-width:0}
@@ -77,6 +78,7 @@ const filterIcons=${filterIcons.toString()}
 const items=JSON.parse(get("#icons-data").textContent)
 const perPage=42,counts=new Map()
 const query=get('#search'),category=get('#category'),kind=get('#kind')
+const jump=get('#jump')
 let page=0,family="",size=40,buttons=[]
 for(const e of items)if(e.base)counts.set(e.base,(counts.get(e.base)||0)+1)
 function show(){
@@ -130,6 +132,9 @@ function show(){
  }))
  buttons=[...document.querySelectorAll('article [data-sunbeam]')]
  get('#matches').textContent=(family?family+' · ':category.value?category.selectedOptions[0].textContent.split(' (')[0]+' · ':'')+rows.length.toLocaleString('en')+' results'
+ jump.value=page+1
+ jump.max=total
+ jump.parentElement.hidden=total===1
  get('#page').textContent=(page+1)+' / '+total
  get('#empty').hidden=!!rows.length
  get('#clear').hidden=!(query.value||category.value||kind.value||family)
@@ -146,5 +151,11 @@ get('#clear').onclick=()=>{query.value=category.value=kind.value="";change();que
 function turn(by){page+=by;show();get('.find').scrollIntoView({block:'start'});buttons[0]?.focus({preventScroll:true})}
 get('#next').onclick=()=>turn(1)
 get('#prev').onclick=()=>turn(-1)
+jump.onchange=()=>{
+ if(!jump.checkValidity()||!jump.value){jump.value=page+1;return}
+ page=jump.valueAsNumber-1
+ show()
+}
+jump.onkeydown=e=>{if(e.key==='Enter')jump.blur()}
 show()
 `;

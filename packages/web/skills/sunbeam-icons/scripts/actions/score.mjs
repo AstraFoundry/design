@@ -1,0 +1,58 @@
+// A score runs once on the shared hover / focus / tap clock. Number the
+// painted shapes from 1, excluding mask definitions. Temporary strokes are
+// hidden presentation attributes, so exporting without CSS is safe.
+export const scores = new Map();
+export const cues = {};
+const shapes = /<(?:path|rect|ellipse|circle)\b[^>]*\/>/g;
+
+export function score(name, ms) {
+  if (scores.has(name)) throw Error("Duplicate score for " + name);
+  const parts = new Map(),
+    extra = [],
+    morphs = new Set();
+  let id = 0;
+  function cue(keys, x, y) {
+    const step = "act-" + name + "-" + ++id;
+    const origin = x === undefined ? "center" : x + "px " + y + "px";
+    cues[step] = { ms, keys, origin };
+    return `data-step="${step}"`;
+  }
+  function move(indices, keys, x, y) {
+    const attrs = cue(keys, x, y);
+    for (const i of [indices].flat()) {
+      if (parts.has(i)) throw Error("Overlapping cues for " + name);
+      parts.set(i, attrs);
+      if (keys.includes("d:path(")) morphs.add(i);
+    }
+  }
+  function ink(d, keys, x, y, width = 1.25) {
+    extra.push(`<path d="${d}" opacity="0" stroke-width="${width}" ${cue(keys, x, y)}/>`);
+  }
+  function dot(x, y, r, keys) {
+    extra.push(
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none" opacity="0" ${cue(keys, x, y)}/>`,
+    );
+  }
+  function paint(body) {
+    const split = body.lastIndexOf("</defs>"),
+      start = split < 0 ? 0 : split + 7;
+    let i = 0;
+    const art = body.slice(start).replace(shapes, (s) => {
+      const attrs = parts.get(++i);
+      if (!attrs) return s;
+      // A wrapper protects existing SVG transforms and stroke opacity.
+      return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
+        ? `<g ${attrs}>${s}</g>`
+        : s.replace("/>", ` ${attrs}/>`);
+    });
+    if (Math.max(...parts.keys()) > i) throw Error("Missing moving part in " + name);
+    return body.slice(0, start) + art + extra.join("");
+  }
+  scores.set(name, paint);
+  return { move, ink, dot };
+}
+export function play(name, body) {
+  const paint = scores.get(name);
+  if (!paint) return;
+  return paint(body.replaceAll(/ data-(?:part|step|beat)="[^"]+"/g, ""));
+}

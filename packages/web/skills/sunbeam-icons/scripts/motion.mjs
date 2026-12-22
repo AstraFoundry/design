@@ -1,3 +1,4 @@
+import { scores } from "./actions/index.mjs";
 import {
   catalog,
   globe,
@@ -42,15 +43,9 @@ const move = (name, part, transform, origin = "8px 8px", time = 320, lag = 0) =>
       : "transform:" + transform + ";",
   });
 };
-const turn = (d) => "rotate(" + d + "deg)",
-  shift = (x, y) => "translate(" + x + "px," + y + "px)",
-  scale = (n) => "scale(" + n + ")";
+const shift = (x, y) => "translate(" + x + "px," + y + "px)";
 move("bell", 1, "@ring", "8px 2.5px", 670);
 move("bell", 2, "@chime", "8px 7px", 650, 35);
-move("settings", 1, turn(60), undefined, 530);
-move("calendar", 5, shift(3.8, 0), undefined, 370);
-move("bot", "n+3", "@blink", "8px 9px", 570);
-move("bot", 2, turn(14), "7.5px 5.5px", 290);
 // Interpolate both outlines together to keep the stroke weight constant.
 // Browsers without CSS paths use the same horizontal scale on both layers.
 export const folderMotion = [
@@ -70,70 +65,18 @@ openFolder(kit(style)).forEach(({ shape }, i) => {
     active: `d:path("${toD(shape)}");transform:var(--sb-folder-fit,scale(0.82,${scale}));`,
   });
 });
-move("image", 2, shift(0.75, -0.86) + " scale(1.11)", "6.25px 6.25px", 420);
-move("layers", 1, shift(0, -0.96));
-move("layers", 3, shift(0, 0.94));
-move("sun", 1, scale(1.15));
-move("sun", "n+2", "rotate(45deg) scale(1.05)", undefined, 550);
-move("camera", 2, "@shutter", "8px 8.75px", 475);
-move("clock", 2, turn(90), "7.5px 7.5px", 520);
-move("copy", 1, shift(0.78, 0.78));
-move("copy", 2, shift(-0.65, -0.65));
 export const replyTimes = [0, 580, 980, 1320, 2000];
 const conversationMs = replyTimes.at(-1);
 move("messages", 1, "@reply-left", "5.85px 11.19px", conversationMs);
 move("messages", 2, "@reply-right", "10.15px 4.09px", conversationMs);
-move("message", 2, "scaleX(1.46)", "8px 7.5px");
-move("message", 1, turn(-5), "4px 12px");
-move("home", 1, "scaleY(1.085)", "8px 13.5px");
 // Equal and opposite rotations move both paths in a circle without turning the handle.
 move("search", "*", "@search", "8px 8px", 1200);
-move("inbox", 2, shift(0, -1.12));
-move("file-text", 3, "scaleX(1.75)", "6.25px 10.5px", 300, 75);
-move("file-text", 2, "scaleX(.75)", "6.25px 7.5px");
-move("trash", "-n+2", turn(10), "12.5px 4.5px");
-move("users", 3, shift(0.7, -0.48));
-move("users", 4, shift(0.72, 0));
-move("lock", 2, "@tug", "8px 6.5px", 500);
-move("more", 1, "@hop", undefined, 390);
-move("more", 2, "@hop", undefined, 390, 65);
-move("more", 3, "@hop", undefined, 390, 130);
-move("download", "-n+2", shift(0, 1.85));
-move("share", "-n+2", shift(0, -1.15));
-move("external-link", "n+2", shift(0.99, -0.99));
 move("link", 1, "@link-left", "5.5px 7.5px", 760);
 move("link", 2, "@link-right", "10.5px 7.5px", 760);
 move("link", 3, "@link-bridge", "8px 7.5px", 760);
 move("pencil", "*", "@write", "3px 13px", 610);
-move("megaphone", "*", turn(-10), "5.5px 10.5px");
-move("workflow", 1, scale(1.17), "4.5px 4.5px");
-move("workflow", 2, scale(1.17), "11.5px 11.5px", 320, 105);
 move("globe", 3, "@longitude", undefined, 650);
 move("globe", 4, "@horizon", undefined, 650);
-move("moon", 1, turn(-24));
-move("monitor", 1, "scale(1.088,1.095)", "8px 10.5px");
-move("scan", "*", scale(0.82));
-move("maximize", "-n+2", shift(0.95, -0.95));
-move("maximize", "n+3", shift(-0.95, 0.95));
-move("sparkles", 1, "rotate(90deg)", "7px 8.5px", 550);
-move("sparkles", "n+2", "rotate(-90deg) scale(1.28)", "12.5px 3.5px", 520, 85);
-move("contrast", 2, turn(180), "7.5px 8px", 470);
-move("code", 1, shift(-0.95, 0));
-move("code", 2, shift(0.95, 0));
-move("terminal", 3, "@type", undefined, 615);
-move("terminal", 2, shift(0.54, 0));
-move("rotate", "*", turn(-52), "8px 8px", 450);
-move("plus", "*", turn(90), "7.5px 7.5px");
-move("minus", 1, "scaleX(.73)", "7.5px 7.5px");
-move("chevron-down", 1, shift(0, 1.55));
-move("chevron-right", 1, shift(1.55, 0));
-move("chevrons-up-down", 1, shift(0, -1));
-move("chevrons-up-down", 2, shift(0, 1));
-move("arrow-right", "*", shift(1.55, 0));
-move("arrow-up", "*", shift(0, -1.32));
-move("menu", 1, shift(0.97, 0));
-move("menu", 2, shift(-0.97, 0));
-move("menu", 3, shift(0.97, 0));
 // The middle meridian visibly sweeps left to right. Its neighbor disappears
 // behind the rim, then emerges on the opposite side. At the end of a pass
 // the two strokes trade places, with no visual reset between passes.
@@ -242,12 +185,7 @@ ${replies(true)}
 }
 @keyframes sb-ring{18%{transform:rotate(16deg)}41%{transform:rotate(-12deg)}62%{transform:rotate(7deg)}83%{transform:rotate(-3deg)}}
 @keyframes sb-chime{19%{transform:rotate(-12deg)}41%{transform:rotate(10deg)}62%{transform:rotate(-6deg)}83%{transform:rotate(3deg)}}
-@keyframes sb-blink{19%{transform:scaleY(1)}35%,43%{transform:scaleY(.18)}62%{transform:scaleY(1)}85%{transform:translateX(.46px)}}
-@keyframes sb-shutter{31%{transform:scale(.38)}67%{transform:scale(1.13)}}
-@keyframes sb-tug{32%{transform:scaleY(1.21)}62%{transform:scaleY(.94)}}
-@keyframes sb-hop{42%{transform:translateY(-1.77px)}}
 @keyframes sb-write{22%{transform:translate(-1px,-.5px) rotate(-8deg)}44%{transform:translate(.2px,-1.38px) rotate(1deg)}67%{transform:translate(.8px,-.2px) rotate(-5deg)}85%{transform:translate(1.19px,-.8px)}}
-@keyframes sb-type{25%,65%{opacity:0}45%,85%{opacity:1}}
 @keyframes sb-ink {
   from { stroke-dasharray:var(--sb-run) var(--sb-run); stroke-dashoffset:var(--sb-run); opacity:0 }
   3% { opacity:1 }
@@ -283,15 +221,20 @@ for (const [name, plan] of Object.entries(strokes)) {
       active:
         "--sb-run:" +
         run.toFixed(2) +
-        ";stroke-dasharray:var(--sb-run) var(--sb-run);animation:sb-ink " +
+        ";animation:sb-ink " +
         duration +
         "ms cubic-bezier(.32,.1,.55,1) " +
         delay +
-        "ms both;",
+        "ms backwards;",
     });
   }
 }
-export const motionNames = [...new Set(rules.map((r) => r.name))];
+export const motionNames = [
+  ...new Set([
+    ...rules.map((r) => r.name),
+    ...Object.keys(catalog).filter((n) => scores.has(n)),
+  ]),
+];
 
 const available = ':not(:disabled,[aria-disabled="true"],[data-still])';
 const preview = available + ':not([aria-pressed],[data-state]:not([data-state="idle"]))';

@@ -1,3 +1,4 @@
+import { play, scores as actions } from "./actions/index.mjs";
 import { subject, scores } from "./subjects.mjs";
 import { tracks } from "./collection-motion.mjs";
 
@@ -126,6 +127,7 @@ function corner(name, items) {
 
 export function animate(e, body) {
   if (e.ink) return body;
+  if (actions.has(e.name)) return play(e.name, body);
   const name = e.name;
   if (e.source === "line" && body.includes("data-step=")) return body;
   const role = scores[name] ? "score" : subject(name);

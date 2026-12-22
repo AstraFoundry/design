@@ -143,7 +143,7 @@ export function filterIcons(
 
 function art(e, tone, id, active = true) {
   if (e.source === "core")
-    return svg(catalog[e.name], 16, tone === mutedStyle.duo).replace(
+    return svg(catalog[e.name], 16, tone === mutedStyle.duo, false).replace(
       /^<svg[^>]*>|<\/svg>$/g,
       "",
     );
