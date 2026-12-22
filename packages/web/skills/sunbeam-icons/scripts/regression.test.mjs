@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4200);
+  const demos = JSON.parse(browserData()).slice(0, 4242);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5972,4 +5972,34 @@ test("the document caret clears both lines and is hidden for the return", () => 
     assert.ok(Math.abs(Number(x) - end - 1.48) < 1e-6);
     if (row) assert.ok(Number(x) < 7.5);
   }
+});
+
+test("the play triangle opens into two matching pause bars around its centre line", () => {
+  const [left, right] = [1, 2].map((i) => pathPoses("subject-file-video", i));
+  assert.equal(left.length, 7);
+  for (const [i, [t, , y, a, b, c, , d]] of left.entries()) {
+    const [at, x, v, u, m, n, , h] = right[i];
+    assert.equal(at, t);
+    for (const sum of [y + d, b + c, v + h, m + n])
+      assert.ok(Math.abs(sum - 13.36) < 1e-6);
+    if (t >= 32 && t <= 58) {
+      assert.ok(x - a > 1.75);
+      assert.equal(m, b);
+      assert.ok(Math.abs(a - 5.27 - u + x) < 1e-6);
+    } else assert.deepEqual([x, v], [a, b]);
+  }
+});
+test("the film passes its perforations to the next bar without a blank frame", () => {
+  const tracks = [1, 2, 3, 6, 8].map((i) => [
+    ...cues[`act-subject-film-${i}`].keys.matchAll(
+      /(\d+)%\{transform:translateY\(([-.\d]+)px\);opacity:([\d.]+)/g,
+    ),
+  ]);
+  for (const seq of tracks) assert.equal(seq.length, 8);
+  for (let i = 0; i < 8; i++) {
+    const alphas = tracks.map((seq) => Number(seq[i][3]));
+    assert.ok(alphas.reduce((s, x) => s + x, 0) >= 2);
+    for (const seq of tracks) assert.equal(seq[i][2], tracks[0][i][2]);
+  }
+  for (const seq of tracks) assert.ok(Math.abs(Number(seq.at(-1)[2]) - 5.94) < 1e-6);
 });
