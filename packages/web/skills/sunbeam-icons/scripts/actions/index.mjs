@@ -222,5 +222,7 @@ import "./sliding.mjs";
 import "./ledger.mjs";
 import "./readings.mjs";
 import "./typesetting.mjs";
+import "./gestures.mjs";
+import "./networks.mjs";
 
 export { play, scores, cues } from "./score.mjs";

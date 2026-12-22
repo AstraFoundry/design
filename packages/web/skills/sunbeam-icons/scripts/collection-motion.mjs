@@ -485,6 +485,8 @@ svg[data-motion] [data-step="${id}"]{--sb-sequence:sb-motion-${id} ${ms}ms ${imp
 ${Array.from({ length: 13 }, (_, i) => `svg[data-motion="parts"] [data-beat="${i}"]{--sb-delay:${i * 75}ms}`).join("\n")}
 svg[data-motion] [data-ink^="x"]{--sb-time:185ms}
 svg[data-motion] [data-ink="x1"]{--sb-delay:230ms}
+[data-sunbeam="tic-tac"] [data-ink="x1"] + [data-ink="x0"]{--sb-delay:1120ms}
+[data-sunbeam="tic-tac"] [data-ink="x1"] + [data-ink="x0"] + [data-ink="x1"]{--sb-delay:1350ms}
 svg[data-motion] [data-ink="check1"]{--sb-delay:210ms}
 ${trigger(active, true)}${use}
 ${trigger(active, false)},

@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3066);
+  const demos = JSON.parse(browserData()).slice(0, 3108);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4627,5 +4627,90 @@ test("grammar and TeX retain their dedicated pen clocks while the letters draw",
     );
     assert.equal(guide.length, 1);
     assert.ok(guide[0].match(/M/g).length >= 2);
+  }
+});
+
+test("scan bar and recognized stem share their moving intersection", () => {
+  const bar = pathPoses("text-recognition", 2);
+  assert.equal(bar.length, 6);
+  for (const [j, [t, x, , y]] of pathPoses("text-recognition", 3).entries()) {
+    assert.equal(t, bar[j][0]);
+    assert.equal(y, bar[j][2]);
+    assert.ok(Math.abs(x * 2 - bar[j][1] - bar[j][3]) < 1e-6);
+  }
+});
+test("resize handles track all four edges of the bounding box", () => {
+  const rows = Array.from({ length: 8 }, (_, i) => pathPoses("text-resize", i + 1));
+  assert.equal(rows[0].length, 7);
+  for (const j of rows[0].keys()) {
+    const [a, b, c, d, l, t, u, r] = rows.map((line) => line[j]);
+    assert.deepEqual(l.slice(1), [a[1] + 2, a[2] + 2, c[2] - 2]);
+    assert.deepEqual(r.slice(1), [b[1] + 2, b[2] + 2, d[2] - 2]);
+    assert.deepEqual(t.slice(1), [a[1] + 4, a[2], b[1]]);
+    assert.deepEqual(u.slice(1), [c[1] + 4, c[2], d[1]]);
+  }
+});
+test("the two hooks of the wrapping arrow meet between the column rules", () => {
+  const bend = pathPoses("text-wrap-column", 1);
+  assert.equal(bend.length, 6);
+  for (const [j, [t, x, y]] of pathPoses("text-wrap-column", 2).entries()) {
+    assert.equal(t, bend[j][0]);
+    assert.equal(x, bend[j].at(-3) + 2);
+    assert.equal(y, 17);
+    assert.ok(x - 2 > pathPoses("text-wrap-column", 3)[j][1] + 3);
+    assert.ok(bend[j][3] + 6 < pathPoses("text-wrap-column", 4)[j][1]);
+  }
+});
+test("tic tac toe gives each X two strokes and leaves a turn for each O", () => {
+  const css = motionCSS();
+  assert.match(css, /tic-tac".+x0"\]\{--sb-delay:1120ms/);
+  assert.match(css, /tic-tac".+x1"\]\{--sb-delay:1350ms/);
+  assert.match(
+    render(library["tic-tac"]),
+    /data-ink="x0".*data-ink="x1".*data-ink="x0".*data-ink="x1"/,
+  );
+  assert.match(cues["act-tic-tac-1"].keys, /21%\{opacity:0/);
+  assert.match(cues["act-tic-tac-2"].keys, /71%\{opacity:0/);
+});
+test("both necks touch the tilting coin jar rim at every keyframe", () => {
+  for (const name of ["tip-jar", "tip-jar-pound", "tip-jar-euro"]) {
+    const n = name === "tip-jar" ? 5 : 4;
+    const wall = pathPoses(name, n),
+      rim = pathPoses(name, n + 1);
+    assert.equal(wall.length, 7);
+    for (const [j, [t, x, y, u, v]] of rim.entries()) {
+      const f = (a) => y + ((a - x) * (v - y)) / (u - x);
+      assert.equal(t, wall[j][0]);
+      assert.ok(Math.abs(wall[j].at(-1) - f(7)) < 1e-6);
+      assert.ok(Math.abs(wall[j][2] - f(17)) < 1e-6);
+    }
+  }
+});
+test("topology connections start and end on a port, including diagonal spokes", () => {
+  for (const [kind, n, m] of [
+    ["complex", 5, 5],
+    ["full", 4, 6],
+    ["full-hierarchy", 5, 8],
+    ["ring", 4, 4],
+    ["star", 5, 4],
+    ["star-ring", 5, 8],
+  ]) {
+    const all = Array.from({ length: n + m }, (_, i) =>
+      pathPoses("topology-" + kind, i + 1),
+    );
+    assert.equal(all[0].length, 7);
+    for (const j of all[0].keys()) {
+      const ports = all.slice(0, n).map((rows) => [rows[j][1] - 2, rows[j][2]]);
+      for (const line of all.slice(n)) {
+        const [, x, y, u, v] = line[j];
+        for (const [a, b] of [
+          [x, y],
+          [u, v],
+        ]) {
+          const d = Math.min(...ports.map(([p, q]) => Math.hypot(p - a, q - b)));
+          assert.ok(d >= 1.999 && d <= 2.13, kind);
+        }
+      }
+    }
   }
 });
