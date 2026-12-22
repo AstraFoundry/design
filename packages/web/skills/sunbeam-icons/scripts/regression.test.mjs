@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1134);
+  const demos = JSON.parse(browserData()).slice(0, 1176);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1938,4 +1938,83 @@ test("the smart lock turns the masks for all five cutouts about the hub", () => 
   const defs = render(library["smart-lock"]).split("</defs>")[0];
   assert.equal(defs.split('data-step="act-smart-lock-5"').length - 1, 5);
   assert.equal(cues["act-smart-lock-5"].origin, "13.5px 16px");
+});
+
+test("square pen marks follow the nib up to the lift", () => {
+  const [defs, art] = render(library["square-pen"]).split("</defs>");
+  assert.equal(defs.split("act-square-pen-1").length - 1, 2);
+  assert.equal(art.split("act-square-pen-1").length - 1, 2);
+  const pencil = cues["act-square-pen-1"];
+  assert.equal(pencil.origin, "8.891px 15.109px");
+  const nib = [
+    ...pencil.keys.matchAll(/(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g),
+  ];
+  const trace = [
+    ...cues["act-square-pen-2"].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ];
+  assert.equal(nib.length, 9);
+  assert.equal(trace.length, nib.length);
+  for (const [i, [, t, x, y]] of nib.entries()) {
+    const [, tick, d] = trace[i];
+    assert.equal(t, tick);
+    if (+t >= 24 && +t <= 58) {
+      const [, u, v] = d.match(/L([\d.]+) ([\d.]+)$/);
+      assert.ok(Math.abs(u - 8.891 - x) < 0.001 && Math.abs(v - 15.109 - y) < 0.001);
+    }
+  }
+});
+test("both split arrows retain their line weight at full contraction", () => {
+  for (const j of [1, 3]) {
+    const read = (i) =>
+      [
+        ...cues["act-split-" + i].keys.matchAll(
+          /(\d+)%\{d:path\("M[\d.]+ [\d.]+L([\d.]+) ([\d.]+)/g,
+        ),
+      ].map((m) => m.slice(1).map(Number));
+    const shafts = read(j);
+    assert.equal(shafts.length, 6);
+    assert.deepEqual(read(j + 1), shafts);
+  }
+});
+test("the boolean cutout meets its rim and union keeps a closed outline", () => {
+  const frames = (id) => [
+    ...cues["act-squares-" + id].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ];
+  const outer = frames("exclude-1"),
+    inner = frames("exclude-2");
+  assert.equal(inner.length, 6);
+  for (const [i, [, t, d]] of inner.entries()) {
+    const [, tick, rim] = outer[i];
+    assert.equal(t, tick);
+    const [, x, y] = d.match(/^M([\d.]+) ([\d.]+)/);
+    assert.ok(rim.includes("L" + x + " " + y + "L"));
+    assert.ok(rim.includes("L" + y + " " + x + "L"));
+  }
+  const union = frames("unite-1");
+  assert.equal(union.length, 6);
+  for (const [, , d] of union) {
+    assert.ok(d.endsWith("Z"));
+    assert.deepEqual(d.match(/[A-Z]/g), union[0][2].match(/[A-Z]/g));
+  }
+});
+test("a spline dragged by the pointer passes through its tip", () => {
+  const curve = [
+    ...cues["act-spline-pointer-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M3 21C([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) 21 3/g,
+    ),
+  ];
+  const drag = [
+    ...cues["act-spline-pointer-2"].keys.matchAll(
+      /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+    ),
+  ];
+  assert.equal(curve.length, 6);
+  assert.equal(drag.length, 6);
+  for (const [i, [, t, x, y]] of drag.entries()) {
+    if (t === "0" || t === "100") continue;
+    const [, tick, a, b, c, d] = curve[i];
+    assert.equal(t, tick);
+    assert.ok(Math.abs((24 + 3 * a + 3 * c) / 8 - 13.647 - x) < 0.001);
+    assert.ok(Math.abs((24 + 3 * b + 3 * d) / 8 - 13.647 - y) < 0.001);
+  }
 });

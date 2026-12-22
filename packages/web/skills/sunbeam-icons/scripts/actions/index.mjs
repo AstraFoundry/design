@@ -75,5 +75,8 @@ import "./shipping.mjs";
 import "./signals.mjs";
 import "./slopes.mjs";
 import "./smart.mjs";
+import "./squares.mjs";
+import "./solar.mjs";
+import "./stamps.mjs";
 
 export { play, scores, cues } from "./score.mjs";
