@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4620);
+  const demos = JSON.parse(browserData()).slice(0, 4662);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6247,4 +6247,20 @@ test("the pediment lifts both columns without moving the steps", () => {
     assert.deepEqual([at, a, c], [t, y, y]);
     assert.deepEqual([b, d, e], [13.87, 13.87, 13.87]);
   }
+});
+test("the dashboard dividers land on the same moving rail", () => {
+  const frames = pathPoses("subject-layout-dashboard", 2);
+  assert.equal(frames.length, 7);
+  for (const [, x, y, b, l, a, p, q, c, r] of frames) {
+    assert.deepEqual([y, b, l, r], [2.36, 13.64, 1.64, 14.36]);
+    assert.deepEqual([p, q], [x, x]);
+    assert.ok(x >= 4 && x < 7.4 && c < 7.2 && a < 10.94);
+  }
+});
+test("the bulb knockout retracts with the slash before the filament lights", () => {
+  const svg = render(library["lightbulb-off"]);
+  assert.equal(svg.split('d="M4.207 4.207L19.793 19.793"').length - 1, 3);
+  assert.equal(svg.split('data-step="act-lightbulb-off-2"').length - 1, 3);
+  assert.ok(cues["act-lightbulb-off-1"].keys.includes("63%{opacity:0"));
+  assert.ok(cues["act-lightbulb-off-2"].keys.includes("64%{stroke-dasharray:"));
 });
