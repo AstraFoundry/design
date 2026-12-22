@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2562);
+  const demos = JSON.parse(browserData()).slice(0, 2604);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3850,5 +3850,46 @@ test("the math and route crosses stay on the two-stroke pen clock", () => {
     assert.match(art, /data-ink="x0".*data-ink="x1"/);
     assert.ok(art.includes("act-" + name + "-1"));
     assert.doesNotMatch(art, /<path [^>]*data-ink="x[01]"[^>]*data-step=/);
+  }
+});
+test("typing dots fit between the old text and the reply on every message badge", () => {
+  const names = Object.keys(library).filter(
+    (n) => n.startsWith("message-2-") && actions.has(n),
+  );
+  assert.equal(names.length, 21);
+  for (const name of names) {
+    const key = (i) => cues[`act-${name}-${i}`].keys;
+    assert.match(key(2), /14%,53%\{opacity:0/);
+    assert.match(key(3), /13%,63%\{opacity:0/);
+    for (let i = 0; i < 3; i++) {
+      const frames = [...key(4 + i).matchAll(/(\d+)%\{opacity:0/g)].map((m) =>
+        Number(m[1]),
+      );
+      assert.deepEqual(frames, [16 + 4 * i, 43 + 4 * i], name);
+    }
+  }
+});
+test("algebra keeps both diagonals on the pen clock and paints the Y guide once", () => {
+  for (const suffix of [
+    "x-divide-y",
+    "x-floor-divide-y",
+    "x-minus-y",
+    "x-plus-y",
+    "xy",
+    "y-minus-y",
+    "y-plus-y",
+  ]) {
+    const name = "math-" + suffix,
+      art = render(library[name]);
+    if (suffix.startsWith("x")) {
+      assert.match(art, /data-ink="x0".*data-ink="x1"/);
+      assert.doesNotMatch(art, /<path [^>]*data-ink="x[01]"[^>]*data-step=/);
+    }
+    const guide = art.match(/<path d="([^"]+)" opacity="0" stroke-width=/);
+    assert.equal(
+      guide[1].split("M").length - 1,
+      suffix.startsWith("y") || suffix.includes("floor") ? 4 : 2,
+      name,
+    );
   }
 });

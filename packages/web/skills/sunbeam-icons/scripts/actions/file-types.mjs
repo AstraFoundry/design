@@ -28,6 +28,9 @@ const letters = {
   z: [13],
 };
 const languageLabels = {
+  "math-sec": [[-17], [12, 3], [13]],
+  "math-sin": [[-17], [8], [24]],
+  "math-tg": [[4, 8], [15]],
   "math-cos": [[13], [16], [-17]],
   "math-ctg": [[13], [4, 8], [15]],
   "math-integral": [[-25]],

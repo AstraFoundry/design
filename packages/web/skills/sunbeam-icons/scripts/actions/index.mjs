@@ -182,6 +182,9 @@ import "./dispatch.mjs";
 import "./post.mjs";
 import "./atlas.mjs";
 import "./notations.mjs";
+import "./operands.mjs";
+import "./message-badges.mjs";
+import "./remedies.mjs";
 import "./solids.mjs";
 import "./weekend.mjs";
 
