@@ -492,7 +492,7 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-washing-machine-2",
     "act-washing-machine-3",
   ]);
-  assert.deepEqual(steps("car-fan"), Array(4).fill("windmill"));
+  assert.deepEqual(steps("car-fan"), Array(4).fill("act-car-fan-1"));
   assert.deepEqual(steps("car-front"), [
     "act-car-front-1",
     "act-car-front-2",
@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1764);
+  const demos = JSON.parse(browserData()).slice(0, 1806);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2822,4 +2822,73 @@ test("radio waves keep a clear gutter even while one front resets", () => {
     });
     assert.ok(u === 0 || v === 0 || Math.abs(a - b) > 3.99);
   }
+});
+
+test("the lift shoes slide without changing the arm length or leaving the platform", () => {
+  const arms = (i) =>
+    [
+      ...cues["act-car-lifter-" + i].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) 21L([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+  const rail = [
+    ...cues["act-car-lifter-3"].keys.matchAll(
+      /(\d+)%\{transform:translateY\(([-.\d]+)px/g,
+    ),
+  ];
+  assert.equal(rail.length, 10);
+  for (const i of [1, 2]) {
+    const poses = arms(i);
+    assert.equal(poses.length, rail.length);
+    for (const [j, [t, x, u, v, b, y]] of poses.entries()) {
+      assert.equal(t, +rail[j][1]);
+      assert.equal(x, b);
+      assert.ok(Math.abs(7 + Number(rail[j][2]) - y) < 0.001);
+      assert.ok(Math.abs(2 * v - 21 - y) < 0.001);
+      assert.ok(Math.abs(Math.hypot(x - u, 21 - v) - Math.sqrt(149)) < 0.002);
+    }
+  }
+});
+test("the bulldozer blade stays pinned to the arm", () => {
+  const pins = [
+    ...cues["act-bulldozer-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L16 17/g,
+    ),
+  ];
+  const { keys, origin } = cues["act-bulldozer-2"];
+  const blade = [
+    ...keys.matchAll(/(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\) rotate/g),
+  ];
+  assert.equal(origin, "19px 17px");
+  assert.equal(pins.length, 11);
+  assert.equal(blade.length, pins.length);
+  for (const [j, [, t, x, y]] of pins.entries()) {
+    const [, tick, dx, dy] = blade[j];
+    assert.equal(t, tick);
+    assert.ok(Math.hypot(x - 19 - dx, y - 17 - dy) < 0.001);
+    assert.ok(Math.abs(Math.hypot(x - 16, y - 17) - 3) < 0.001);
+  }
+});
+test("the folding fan blade shares rotor motion while the auto mark stays upright", () => {
+  const rotor = cues["act-car-fan-auto-1"];
+  const blade = cues["act-car-fan-auto-2"];
+  assert.equal(rotor.origin, "12px 12px");
+  assert.equal(blade.origin, rotor.origin);
+  assert.ok(blade.keys.startsWith(rotor.keys));
+  assert.match(blade.keys, /22%,81%\{d:path\("M12 12H21/);
+  // Bound the complete rotor, including round caps, against the A's
+  // upper arch at its largest scale throughout the unfolded interval.
+  const frames = [
+    ...rotor.keys.matchAll(
+      /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\) rotate\([-.\d]+deg\) scale\(([.\d]+)\)/g,
+    ),
+  ]
+    .map((m) => m.slice(1).map(Number))
+    .filter(([t]) => t >= 22 && t <= 81);
+  assert.equal(frames.length, 7);
+  for (const [, dx, dy, scale] of frames) {
+    const envelope = (9 + 1.05) * scale;
+    assert.ok(Math.hypot(7 - dx, 5 - dy) - 3.3 - envelope > 0.8);
+  }
+  assert.doesNotMatch(cues["act-car-fan-auto-3"].keys, /rotate/);
 });

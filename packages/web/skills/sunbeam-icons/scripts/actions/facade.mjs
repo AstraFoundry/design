@@ -189,3 +189,118 @@ function facade(kind, reverse = false, ms = 2240) {
       .join(""),
   );
 }
+
+{
+  const { badge } = facade("up", true);
+  const poses = [
+    [0, 16, 22],
+    [16, 17.39, 22.4],
+    [36, 12.86, 21.21],
+    [51, 12.53, 16.67],
+    [65, 15.7, 21.01],
+    [75, 16.73, 22.14],
+    [88, 15.53, 21.93],
+    [100, 16, 22],
+  ];
+  badge(0, poses.map(([t, y, b]) => `${t}%{d:path("M19 ${b}V${y}")}`).join(""));
+  badge(1, poses.map(([t, y]) => `${t}%{transform:translateY(${y - 16}px)}`).join(""));
+}
+{
+  const { badge } = facade("star", true, 2370);
+  badge(
+    0,
+    "13%{transform:translateY(-.36px) rotate(-18deg) scale(.76)}33%{transform:translate(-1.21px,-2.28px) rotate(106deg) scale(.98)}51%{transform:translate(-.47px,-2.31px) rotate(263deg) scale(1.09)}66%{transform:translateY(-.54px) rotate(373deg) scale(.96)}83%{transform:rotate(349deg)}100%{transform:rotate(360deg)}",
+    17.8,
+    18.42,
+  );
+}
+{
+  const { move } = score("building-store", 2270);
+  const poses = [
+    [0, 3, 3, 3],
+    [18, 1.36, 2.62, 3.28],
+    [32, 3.25, 1.34, 2.73],
+    [49, 3.46, 3.41, 1.29],
+    [66, 1.84, 2.26, 3.55],
+    [81, 3.21, 3.41, 2.29],
+    [100, 3, 3, 3],
+  ];
+  move(
+    2,
+    poses
+      .map(
+        ([t, a, b, c]) =>
+          `${t}%{d:path("M3 7V8a3 ${a} 0 0 0 6 0v-1m0 1a3 ${b} 0 0 0 6 0v-1m0 1a3 ${c} 0 0 0 6 0v-1h-18l2 -4h14l2 4")}`,
+      )
+      .join(""),
+  );
+  for (const i of [3, 4])
+    move(
+      i,
+      poses
+        .map(
+          ([t, a, , c]) =>
+            `${t}%{d:path("M${i === 3 ? 5 : 19} 21V${8 + 0.943 * (i === 3 ? a : c)}")}`,
+        )
+        .join(""),
+    );
+  move(
+    5,
+    "21%{transform:scaleX(.62)}48%,61%{transform:scaleX(1.34)}78%{transform:scaleX(.84)}",
+    12,
+    21,
+  );
+}
+{
+  const { move, ink } = score("building-tunnel", 2290);
+  for (const [j, i] of [3, 6, 8, 7, 9, 5, 4].entries()) {
+    const t = 5 + j * 7;
+    move(i, `${t}%{opacity:1}${t + 11}%{opacity:.28}${t + 23}%{opacity:1}`);
+  }
+  for (const t of [9, 42]) {
+    ink(
+      "M12 14V18",
+      `${t}%{opacity:0;transform:translateY(-2.8px) scale(.28)}${t + 11}%{opacity:1;transform:translateY(-1px) scale(.69)}${t + 22}%{transform:translateY(1.15px) scale(1.09)}${t + 30}%{opacity:0;transform:translateY(3.19px) scale(1.12,.51)}`,
+      12,
+      16,
+      1.81,
+    );
+  }
+}
+{
+  const { move } = score("building-warehouse", 2340);
+  const poses = [
+    [0, 15, 13],
+    [14, 16, 14.2],
+    [33, 12.1, 10],
+    [51, 12.26, 10.72],
+    [66, 15.63, 13.86],
+    [80, 14.16, 12.37],
+    [100, 15, 13],
+  ];
+  move(2, poses.map(([t, y, z]) => `${t}%{d:path("M13 ${z}H17V21H7V${y}H13")}`).join(""));
+  move(
+    3,
+    poses
+      .map(
+        ([t, y]) =>
+          `${t}%{d:path("M13 21V${y - 3}a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1V${y}")}`,
+      )
+      .join(""),
+  );
+}
+{
+  const { move } = score("buildings", 2390);
+  move(
+    [1, 4, 5, 6, 7, 8, 9],
+    "19%{transform:scaleY(.68)}41%{transform:scaleY(1.08)}61%{transform:scaleY(.91)}77%{transform:scaleY(1.04)}",
+    12,
+    21,
+  );
+  move(
+    [2, 10, 11],
+    "13%{transform:scaleY(1.23)}37%{transform:scaleY(.67)}55%{transform:scaleY(1.37)}76%{transform:scaleY(.86)}",
+    12,
+    21,
+  );
+}
