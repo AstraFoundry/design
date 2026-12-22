@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5838);
+  const demos = JSON.parse(browserData()).slice(0, 5880);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6976,4 +6976,25 @@ test("both lock portraits stay closed as the head nods", () => {
     const head = lineData[key].match(/<path d="([^"]+)"/g)[1];
     assert.ok(head.endsWith('Z"'));
   }
+});
+test("vacuum hinges keep the nozzle centered and both reels tangent to the tape", () => {
+  const rows = pathPoses("subject-vacuum", 2);
+  assert.equal(rows.length, 7);
+  for (const [, x, y, , a, , b, , c, , d, e, f, w] of rows) {
+    assert.equal(x, 4.54);
+    assert.equal(y, 8.33);
+    assert.equal(a, x);
+    assert.equal(b, c);
+    assert.equal(d, f);
+    assert.ok(Math.abs(e + w / 2 - c) < 0.0001);
+  }
+  const left = pathPoses("subject-voicemail", 1),
+    right = pathPoses("subject-voicemail", 2);
+  for (const [i, [, x, y, r]] of left.entries()) {
+    assert.equal(x, 4.27);
+    assert.equal(y, 7.21);
+    assert.equal(right[i][2], y);
+    assert.ok(Math.abs(r + right[i][3] - 4.52) < 0.001);
+  }
+  assert.doesNotMatch(lineData["video-off"], /M8 3L16.3|M12 12"/);
 });
