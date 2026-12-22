@@ -235,7 +235,7 @@ hinged(
   for (let i = 0; i < 2; i++)
     move(
       i + 2,
-      `${16 + 8 * i}%,${51 + 8 * i}%{opacity:.39;transform:scale(.84)}${32 + 8 * i}%,${66 + 8 * i}%{opacity:1;transform:none}`,
+      `${16 + 8 * i}%,${51 + 8 * i}%{opacity:.62;transform:scale(.84)}${32 + 8 * i}%,${66 + 8 * i}%{opacity:1;transform:none}`,
       2.11,
       8.05,
     );

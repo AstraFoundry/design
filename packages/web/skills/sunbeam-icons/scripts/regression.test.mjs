@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5334);
+  const demos = JSON.parse(browserData()).slice(0, 5376);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6720,4 +6720,43 @@ test("the light ring has a full hoop and two feet when the disabled mark withdra
   const body = render(library["ring-light-off"]);
   assert.ok(body.includes("A4.44 4.44 0 0 1 6.72 10.99"));
   assert.ok(body.includes("M6.72 13.09L9.12 14.33"));
+});
+test("both sails stay tied to the mast as the hull rocks", () => {
+  const mast = pathPoses("subject-sailboat", 1),
+    main = pathPoses("subject-sailboat", 2),
+    jib = pathPoses("subject-sailboat", 3);
+  assert.equal(mast.length, 7);
+  for (const [i, [t, x, y, u, v, a, b]] of mast.entries()) {
+    assert.deepEqual([u, v], [a, b]);
+    const along = (f) => [x + f * (u - x), y + f * (v - y)];
+    assert.deepEqual(main[i].slice(0, 3), [t, x, y]);
+    assert.deepEqual(main[i].slice(-2), along(0.65));
+    assert.deepEqual(jib[i].slice(1, 3), along(0.32));
+    assert.deepEqual(jib[i].slice(-2), along(0.77));
+  }
+});
+test("a scan bar shortens before reaching the rounded corner of the badge", () => {
+  for (const suffix of ["", "-barcode", "-text", "-qr"]) {
+    const rows = pathPoses("subject-scan" + suffix, 2);
+    assert.equal(rows.length, 9);
+    for (const [i, [, x, y, r]] of rows.entries()) {
+      assert.ok(x < r && r <= 13);
+      const [, , v, b] = rows[Math.max(i - 1, 0)];
+      for (let k = 0; k <= 20; k++) {
+        const right = b + ((r - b) * k) / 20,
+          bottom = v + ((y - v) * k) / 20;
+        assert.ok(Math.hypot(Math.max(0, 12 - right), Math.max(0, 12 - bottom)) > 4.625);
+      }
+    }
+  }
+});
+test("the scooter deck joins both hubs through the lift and landing", () => {
+  const wheel = pathPoses("subject-scooter", 2),
+    body = pathPoses("subject-scooter", 3);
+  assert.equal(wheel.length, 8);
+  for (const [i, [t, left, height, r]] of wheel.entries()) {
+    assert.deepEqual(body[i].slice(0, 3), [t, 3.44, 10.11]);
+    assert.equal(body[i][6], height);
+    assert.ok(Math.abs(body[i][5] - left - r) < 1e-6);
+  }
 });
