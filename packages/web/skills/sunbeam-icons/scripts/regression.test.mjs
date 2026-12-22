@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5418);
+  const demos = JSON.parse(browserData()).slice(0, 5460);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6783,4 +6783,28 @@ test("a moving search rim clears the stationary pen strokes throughout the sweep
     assert.equal(offsets.length, 5);
     for (const [, x, y] of offsets) assert.ok(8.5 - Math.hypot(+x, +y) - radius > 2.65);
   }
+});
+test("the address panel and both dividers follow the label fold", () => {
+  const box = pathPoses("subject-shipping-label", 1),
+    seam = pathPoses("subject-shipping-label", 2),
+    address = pathPoses("subject-shipping-label", 3);
+  assert.equal(box.length, 6);
+  for (const [i, [t, , y, , x, v]] of seam.entries()) {
+    assert.deepEqual(
+      [box[i][0], box[i].at(-1), v, address[i][2]],
+      [t, y, y, (y + 2.58) / 2],
+    );
+    assert.ok(x < 8.3);
+  }
+});
+test("the handle keeps its feet on the bag as the opening flexes", () => {
+  const bag = pathPoses("subject-shopping-bag", 1),
+    handle = pathPoses("subject-shopping-bag", 2);
+  assert.equal(bag.length, 7);
+  for (const [i, [t, , y]] of handle.entries()) {
+    assert.deepEqual([bag[i][0], bag[i][10], handle[i].at(-1)], [t, y, y]);
+  }
+});
+test("a complete shield sits behind the retracting slash", () => {
+  assert.ok(render(library["shield-off"]).includes("A10.25 10.25 0 0 1 4 12Z"));
 });
