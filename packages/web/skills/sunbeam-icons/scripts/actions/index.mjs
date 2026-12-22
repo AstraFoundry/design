@@ -109,5 +109,9 @@ import "./merging.mjs";
 import "./resize.mjs";
 import "./parallel.mjs";
 import "./crossing.mjs";
+import "./artboard.mjs";
+import "./balls.mjs";
+import "./beach.mjs";
+import "./gearbox.mjs";
 
 export { play, scores, cues } from "./score.mjs";

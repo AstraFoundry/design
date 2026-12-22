@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1596);
+  const demos = JSON.parse(browserData()).slice(0, 1638);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2581,5 +2581,57 @@ test("sort folds both vanes before passing the opposite arrow", () => {
       const dy = lerp(right, 2) - lerp(left, 4);
       assert.ok(Math.hypot(dx, dy) > 3.5);
     }
+  }
+});
+
+test("the ball seams share their shell's spin and no bounce sinks through the floor", () => {
+  for (const kind of [
+    "basketball",
+    "football",
+    "tennis",
+    "volleyball",
+    "baseball",
+    "bowling",
+  ]) {
+    const name = "ball-" + kind;
+    const poses = [
+      ...cues["act-" + name + (kind === "bowling" ? "-2" : "-1")].keys.matchAll(
+        /translate\(([-.\d]+)px,([-.\d]+)px\) scale\(([\d.]+)(?:,([\d.]+))?\)/g,
+      ),
+    ];
+    assert.ok(poses.length >= 7);
+    for (const [, x, y, w, k = w] of poses) {
+      assert.ok(Math.abs(x) + 10.042 * w <= 12, name);
+      assert.ok(12 + Number(y) + 9 * k <= 21.001, name);
+      assert.ok(12 + Number(y) - 10.042 * k >= 0, name);
+    }
+    if (kind !== "bowling") {
+      const paths = [...render(library[name]).matchAll(/<path [^>]+/g)];
+      for (const [path] of paths)
+        assert.ok(path.includes('data-step="act-' + name + '-2"'));
+    }
+  }
+});
+test("the gear lever masks the track throughout its travel", () => {
+  const [defs, body] = render(library["automatic-gearbox"]).split("</defs>");
+  assert.match(defs, /data-step="act-automatic-gearbox-1"><circle cx="5" cy="5" r="2"/);
+  assert.match(body, /data-step="act-automatic-gearbox-1"/);
+  assert.match(body, /mask="url\(#sb-automatic-gearbox-lever\)"/);
+});
+test("the scoop's rotating pin never leaves the backhoe arm", () => {
+  const frames = [
+    ...cues["act-backhoe-2"].keys.matchAll(/(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L/g),
+  ];
+  const { keys, origin } = cues["act-backhoe-3"];
+  assert.equal(origin, "21.12px 9.88px");
+  const pin = [
+    ...keys.matchAll(/(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\) rotate/g),
+  ];
+  assert.equal(pin.length, frames.length);
+  assert.equal(pin.length, 8);
+  for (const [i, [, t, x, y]] of frames.entries()) {
+    const [, tick, dx, dy] = pin[i];
+    assert.equal(t, tick);
+    assert.ok(Math.hypot(x - dx - 21.12, y - dy - 9.88) < 0.001);
   }
 });
