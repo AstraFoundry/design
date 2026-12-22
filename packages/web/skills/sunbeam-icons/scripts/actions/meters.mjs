@@ -5,6 +5,8 @@ const r = (x) => +x.toFixed(3);
 for (const [name, levels] of [
   ["ammeter", [-61, 51, 19, 28, 26, -61]],
   ["ohmmeter", [61, -44, -19, -32, -30, 61]],
+  ["voltmeter", [-54, 60, 32, 54, 46, -54]],
+  ["wattmeter", [-59, 25, -19, 55, 37, -59]],
 ]) {
   const { move, ink } = score("circuit-" + name, 2580);
   move(

@@ -109,3 +109,52 @@ const r = (x) => +x.toFixed(3);
       .join(""),
   );
 }
+
+{
+  const { move } = score("circuit-resistor-variable", 2310);
+  // Sweep the adjustment arrow in parallel across the windings.
+  move(
+    [2, 3],
+    "19%{transform:translate(-2px,-2px)}39%{transform:translate(2px,2px)}59%{transform:translate(-1px,-1px)}76%{transform:translate(1.5px,1.5px)}",
+  );
+  const stops = [
+    [0, 4],
+    [19, 2],
+    [39, 6.16],
+    [59, 3],
+    [76, 5.48],
+    [100, 4],
+  ];
+  move(
+    1,
+    stops
+      .map(
+        ([t, h]) =>
+          `${t}%{d:path("M2 12H4L6 ${r(12 - h)}L9 ${r(12 + h)}L12 ${r(12 - h)}L15 ${r(12 + h)}L18 ${r(12 - h)}L19.5 12H22")}`,
+      )
+      .join(""),
+  );
+}
+{
+  const { move, ink } = score("circuit-thermistor", 2360);
+  move(
+    2,
+    "15%{transform:translateY(.88px)}38%,53%{transform:translateY(-3.54px)}74%{transform:translateY(1.46px)}",
+  );
+  move(
+    1,
+    "16%{transform:none}41%,54%{transform:scaleY(.66)}75%{transform:scaleY(1.23)}",
+    12,
+    12,
+  );
+  for (const j of [0, 1]) {
+    const t = 9 + j * 8;
+    ink(
+      `M${5 + 4 * j} 6Q${6.5 + 4 * j} 5 ${5 + 4 * j} 3`,
+      `${t}%{opacity:0;transform:translateY(1px) scaleY(.43)}${t + 14}%{opacity:1;transform:none}${t + 26}%{opacity:1;transform:skewX(14deg)}${t + 42}%{opacity:0;transform:translateY(-.77px) scaleY(.7)}`,
+      5 + 4 * j,
+      4,
+      1.55,
+    );
+  }
+}

@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1932);
+  const demos = JSON.parse(browserData()).slice(0, 1974);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3082,6 +3082,52 @@ test("capacitor plates and leads have the same endpoint at every spacing", () =>
       );
       assert.ok(tips.length >= 6);
       assert.deepEqual(tips, plates, name);
+    }
+  }
+});
+
+test("the overpass always cuts the vertical wire and leaves both ends visible", () => {
+  const name = "circuit-wire-crossing";
+  const key = "act-" + name + "-1";
+  const art = render(library[name]);
+  assert.equal(art.split('data-step="' + key + '"').length, 3);
+  assert.match(
+    art,
+    /<mask [^>]*>.*<path data-step="act-circuit-wire-crossing-1"[^>]*stroke-width="5.4".*<\/mask>/,
+  );
+  assert.match(art, /<g mask="url\([^)]+\)"><path d="M12 2v20"\/><\/g>/);
+  const frames = [
+    ...cues[key].keys.matchAll(/H([\d.]+)A([\d.]+) ([\d.]+) 0 0 1 ([\d.]+) 12/g),
+  ];
+  assert.ok(frames.length >= 6);
+  for (const [, a, w, h, b] of frames) {
+    assert.ok(Math.abs(+a + +w - 12) < 0.001);
+    assert.ok(Math.abs(+b - +w - 12) < 0.001);
+    assert.ok(12 - h - 5.4 / 2 > 3.5);
+  }
+});
+test("both poles share a moving linkage exactly halfway along each blade", () => {
+  const poses = (i) => [
+    ...cues["act-circuit-switch-dpst-" + i].keys.matchAll(
+      /(\d+)%\{d:path\("M2 (\d+)H7L([\d.]+) ([\d.]+)"/g,
+    ),
+  ];
+  const top = poses(1),
+    bottom = poses(2);
+  const link = [
+    ...cues["act-circuit-switch-dpst-3"].keys.matchAll(
+      /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)V([\d.]+)"/g,
+    ),
+  ];
+  assert.ok(link.length >= 6);
+  for (const [j, [, t, x, a, b]] of link.entries()) {
+    for (const [p, y] of [
+      [top[j], a],
+      [bottom[j], b],
+    ]) {
+      assert.equal(p[1], t);
+      assert.equal(+x, (7 + +p[3]) / 2);
+      assert.ok(Math.abs(+y - (+p[2] + +p[4]) / 2) < 0.001);
     }
   }
 });

@@ -136,5 +136,12 @@ import "./meters.mjs";
 import "./passive.mjs";
 import "./signal.mjs";
 import "./resistor.mjs";
+import "./switch.mjs";
+import "./transistor.mjs";
+import "./clef.mjs";
+import "./clipboard.mjs";
+import "./cloud.mjs";
+import "./coins.mjs";
+import "./program.mjs";
 
 export { play, scores, cues } from "./score.mjs";
