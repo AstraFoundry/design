@@ -219,5 +219,8 @@ import "./insets.mjs";
 import "./piles.mjs";
 import "./summer.mjs";
 import "./sliding.mjs";
+import "./ledger.mjs";
+import "./readings.mjs";
+import "./typesetting.mjs";
 
 export { play, scores, cues } from "./score.mjs";

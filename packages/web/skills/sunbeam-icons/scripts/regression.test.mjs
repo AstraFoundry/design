@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3024);
+  const demos = JSON.parse(browserData()).slice(0, 3066);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4550,5 +4550,82 @@ test("sticker smile and fold return to their resting curves", () => {
     const rows = pathPoses("sticker-smile", j);
     assert.equal(rows.length, 7);
     assert.deepEqual(rows[0].slice(1), rows.at(-1).slice(1));
+  }
+});
+
+test("badge tables retain a continuous divider clear of the open corner", () => {
+  for (const suffix of [
+    "dollar",
+    "down",
+    "exclamation",
+    "export",
+    "heart",
+    "import",
+    "options",
+    "pause",
+    "pin",
+    "question",
+    "share",
+    "shortcut",
+    "spark",
+    "star",
+    "up",
+  ]) {
+    const rows = pathPoses("table-" + suffix, 2);
+    assert.equal(rows.length, 7);
+    for (const [, x, y, end] of rows) {
+      assert.ok(x >= 7 && x <= 11);
+      assert.equal(y, 3);
+      assert.equal(end, suffix === "shortcut" ? 14 : 21);
+    }
+  }
+});
+test("the hatches on the table row land exactly on the horizontal rule", () => {
+  const rows = pathPoses("table-row", 5);
+  assert.equal(rows.length, 7);
+  for (const k of [2, 3, 4, 6])
+    for (const [j, [t, , y]] of rows.entries()) {
+      const p = pathPoses("table-row", k)[j];
+      assert.equal(p[0], t);
+      assert.equal(k === 6 ? p[2] : p.at(-1), y);
+    }
+});
+test("the liquid stays horizontal and meets both tube walls", () => {
+  const rows = pathPoses("test-pipe", 1);
+  assert.equal(rows.length, 7);
+  for (const [, x, y, u] of rows) {
+    assert.equal(x + y, 20);
+    assert.equal(u + y, 28);
+  }
+});
+test("the direction arrow follows its moving endpoint for both writing systems", () => {
+  for (const side of ["ltr", "rtl"]) {
+    const id = "text-direction-" + side;
+    const shaft = pathPoses(id, 1);
+    assert.equal(shaft.length, 6);
+    for (const [i, [t, , , x, y]] of pathPoses(id, 2).entries()) {
+      assert.equal(t, shaft[i][0]);
+      assert.equal(y, shaft[i][2]);
+      assert.equal(x, shaft[i][side === "rtl" ? 1 : 3]);
+    }
+  }
+});
+test("grammar and TeX retain their dedicated pen clocks while the letters draw", () => {
+  assert.equal(library["text-grammar"].ink, "check");
+  assert.equal(library.tex.ink, "x");
+  for (const name of [
+    "text-grammar",
+    "tex",
+    "tallymarks",
+    "taiwan-dollar",
+    "tax",
+    "tax-euro",
+    "tax-pound",
+  ]) {
+    const guide = render(library[name]).match(
+      /<path [^>]*opacity="0" [^>]*data-step="[^"]+-1"[^>]*\/>/g,
+    );
+    assert.equal(guide.length, 1);
+    assert.ok(guide[0].match(/M/g).length >= 2);
   }
 });
