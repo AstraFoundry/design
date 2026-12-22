@@ -462,7 +462,7 @@ test("mechanisms move independently and sequences follow their objects", () => {
         .at(-1)
         .matchAll(/data-part="([^"]+)"/g),
     ].map((m) => m[1]);
-  assert.deepEqual(steps("eye"), ["pupil", "eyelids"]);
+  assert.deepEqual(steps("eye"), ["act-eye-1", "act-eye-2"]);
   assert.deepEqual(steps("alarm-clock"), [
     "act-alarm-clock-1",
     "act-alarm-clock-2",
@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 462);
+  const demos = JSON.parse(browserData()).slice(0, 504);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -951,4 +951,55 @@ test("separate strokes still share a single secondary layer", () => {
     );
     assert.match(body, /<g opacity="0.58"><path [^>]+data-step="act-/);
   }
+});
+
+test("the eraser and charging plug stay attached across reversals", () => {
+  for (const [name, axis, offset, pattern] of [
+    ["eraser", "X", 7.711, /(\d+)%\{d:path\("M([.\d]+) 21L21 21/g],
+    ["ev-charger", "Y", 9.5, /(\d+)%\{d:path\("M15 16H18A2 2 0 0 0 20 14V([.\d]+)/g],
+  ]) {
+    const n = axis === "X" ? 1 : 2;
+    const key = (i) => cues["act-" + name + "-" + i].keys;
+    const frames = [
+      ...key(n).matchAll(/(\d+)%\{transform:translate([XY])\(([-.\d]+)px/g),
+    ];
+    const endpoints = [...key(3 - n).matchAll(pattern)];
+    assert.ok(frames.length >= 6);
+    assert.equal(frames.length, endpoints.length);
+    frames.forEach(([, time, dir, delta], i) => {
+      assert.equal(axis, dir);
+      assert.equal(time, endpoints[i][1]);
+      assert.ok(Math.abs(+endpoints[i][2] - offset - Number(delta)) < 0.001);
+    });
+  }
+});
+
+test("both ends of the eclipse arc track the rim during interpolation", () => {
+  const frames = [
+    ...cues["act-eclipse-1"].keys.matchAll(
+      /M([.\d]+) ([.\d]+)A[.\d]+ [.\d]+ 0 0 1 ([.\d]+) ([.\d]+)/g,
+    ),
+  ].map((m) => m.slice(1).map(Number));
+  assert.ok(frames.length > 20);
+  for (let i = 1; i < frames.length; i++) {
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const [x, y, u, v] = frames[i].map((n, j) => n * t + frames[i - 1][j] * (1 - t));
+      for (const r of [Math.hypot(x - 12, y - 12), Math.hypot(u - 12, v - 12)])
+        assert.ok(Math.abs(10 - r) < 0.014);
+    }
+  }
+});
+
+test("the drawing tablet's stroke ends at the pen tip through every turn", () => {
+  const pen = cues["act-drawing-tablet-1"].keys;
+  const ink = [
+    ...cues["act-drawing-tablet-2"].keys.matchAll(
+      /(\d+)%\{opacity:\d;d:path\("([^"]+)"/g,
+    ),
+  ];
+  assert.equal(ink.length, 5);
+  const fade = ink.pop();
+  assert.equal(fade[2], ink.at(-1)[2]);
+  for (const [, t, d] of ink)
+    assert.ok(pen.includes(t + '%{d:path("M' + d.split("L").at(-1) + "L"));
 });

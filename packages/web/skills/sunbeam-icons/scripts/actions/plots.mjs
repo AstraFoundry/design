@@ -41,9 +41,10 @@ for (const type of [
   "spline",
   "step",
   "contract",
+  "file-chart",
 ]) {
   const signing = type === "contract";
-  const name = signing ? type : "chart-" + type;
+  const name = signing || type === "file-chart" ? type : "chart-" + type;
   const { move, dot } = score(name, type === "step" ? 2010 : 1820);
   const combined = type === "combined",
     markers = type === "line-dots";

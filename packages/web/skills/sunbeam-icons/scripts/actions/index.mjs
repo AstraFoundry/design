@@ -26,5 +26,9 @@ import "./tools.mjs";
 import "./currency.mjs";
 import "./devices.mjs";
 import "./d.mjs";
+import "./instruments.mjs";
+import "./fluid.mjs";
+import "./faces.mjs";
+import "./files.mjs";
 
 export { play, scores, cues } from "./score.mjs";
