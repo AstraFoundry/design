@@ -298,6 +298,7 @@ import "./profiles.mjs";
 import "./viewers.mjs";
 import "./transmissions.mjs";
 import "./utility.mjs";
+import "./orbits.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

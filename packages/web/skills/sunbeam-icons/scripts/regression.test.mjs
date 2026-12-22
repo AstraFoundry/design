@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5922);
+  const demos = JSON.parse(browserData()).slice(0, 5964);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4819,7 +4819,16 @@ test("the trailer load and bed pitch around the same axle", () => {
 });
 
 test("every rotating longitude meets the poles and crosses the seam out of sight", () => {
-  for (const name of ["world", "world-longitude", "world-download"]) {
+  for (const name of [
+    "world",
+    "world-longitude",
+    "world-download",
+    "world-upload",
+    ...JSON.parse(browserData())
+      .slice(-42)
+      .map((e) => e.name)
+      .filter((name) => name.startsWith("world-")),
+  ]) {
     const n = name === "world-longitude" ? 5 : 4;
     const lit = Array(33).fill(0);
     for (let i = 1; i <= n; i++) {
@@ -6997,4 +7006,45 @@ test("vacuum hinges keep the nozzle centered and both reels tangent to the tape"
     assert.ok(Math.abs(r + right[i][3] - 4.52) < 0.001);
   }
   assert.doesNotMatch(lineData["video-off"], /M8 3L16.3|M12 12"/);
+});
+test("all twenty corner signs keep their own stroke clock outside the rotating world", () => {
+  const names = JSON.parse(browserData())
+    .slice(-42)
+    .map((e) => e.name)
+    .filter((n) => n.startsWith("world-"));
+  assert.equal(names.length, 20);
+  for (const n of names) {
+    const s = render(library[n]);
+    assert.ok(s.includes("clip-path="));
+    assert.ok(s.indexOf("act-" + n + "-5") > s.indexOf("act-" + n + "-4"));
+  }
+});
+test("the bolt stays closed when its strike lifts and the wallet snap stays between the seams", () => {
+  assert.match(lineData["zap-off"], /M13\.388 5\.509[^"]+Z"/);
+  const flap = pathPoses("subject-wallet", 2);
+  for (const [i, [, , top, , , bottom]] of flap.entries()) {
+    const [, , y] = pathPoses("subject-wallet", 3)[i];
+    assert.ok(Math.abs(y - (top + bottom) / 2) < 0.001);
+    assert.ok(y - top > 1.5);
+  }
+});
+test("wristwatch hands stay anchored and keep their ratio during the return", () => {
+  const times = (part) =>
+    [
+      ...cues["act-subject-wristwatch-" + part].keys.matchAll(
+        /([\d.]+)%\{transform:rotate\((-?[\d.]+)deg/g,
+      ),
+    ].map(([, t, a]) => [Number(t), Number(a)]);
+  const minute = times(1),
+    hour = times(2);
+  assert.equal(minute.length, 6);
+  assert.deepEqual(
+    minute,
+    hour.map(([t, a]) => [t, a * 12]),
+  );
+  assert.deepEqual(minute.at(-1), [100, 0]);
+  assert.equal(
+    cues["act-subject-wristwatch-1"].origin,
+    cues["act-subject-wristwatch-2"].origin,
+  );
 });
