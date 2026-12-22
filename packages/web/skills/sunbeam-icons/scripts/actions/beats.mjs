@@ -18,6 +18,9 @@ const clearance = {
   question: [13.69, 0.55],
   search: [11.74, 0.62],
   share: [12.94, 1],
+  spark: [11.54, 0.71],
+  star: [9.73, 0.52],
+  up: [12, 0.8],
 };
 const round = (x) => +x.toFixed(3);
 function contour(name, k) {
@@ -283,4 +286,82 @@ function heart(name, ms) {
       )
       .join(""),
   );
+}
+{
+  const { move } = heart("spark", 2300);
+  move(
+    2,
+    "13%{transform:rotate(-19deg) scale(.71)}26%{transform:rotate(49deg) scale(1.32,.67)}37%{transform:rotate(82deg) scale(.67)}53%{transform:rotate(121deg) scale(.84,1.31)}68%{transform:rotate(189deg)}83%{transform:rotate(174deg)}100%{transform:rotate(180deg)}",
+    19,
+    19,
+  );
+}
+{
+  const { move } = heart("star", 2490);
+  move(
+    2,
+    "14%{transform:rotate(-21deg) scale(.71)}32%{transform:rotate(98deg) scale(1.08)}48%{transform:rotate(243deg) scale(.81)}66%{transform:rotate(378deg) scale(1.13)}79%{transform:rotate(352deg)}100%{transform:rotate(360deg)}",
+    18,
+    18.5,
+  );
+}
+{
+  const { move } = heart("up", 2320);
+  const lift = [
+    [0, 16, 22],
+    [16, 18.12, 22.49],
+    [32, 14.41, 22.56],
+    [48, 14.16, 18.62],
+    [65, 16.63, 21.64],
+    [78, 15.37, 22.43],
+    [100, 16, 22],
+  ];
+  move(2, lift.map(([t, a, b]) => `${t}%{d:path("M19 ${b}V${a}")}`).join(""));
+  move(3, lift.map(([t, a]) => `${t}%{transform:translateY(${a - 16}px)}`).join(""));
+}
+{
+  const { move } = score("heartbeat", 2420);
+  move(
+    1,
+    "14%{transform:translate(1.54px,-.44px) scale(.87)}27%{transform:translate(.76px,-.68px) scale(1.09)}43%{transform:translate(1.31px,-.37px) scale(.91)}55%{transform:translate(.76px,-.68px) scale(1.08)}75%{transform:translate(.52px,-.19px) scale(.96)}",
+    12,
+    13,
+  );
+  const pulse = [
+    [0, 0, 1],
+    [14, 3, 0],
+    [19, -1.68, 0],
+    [28, 0.46, 1.19],
+    [39, 3, 0],
+    [46, -1.64, 0],
+    [57, 0.47, 1.21],
+    [72, 3, 0],
+    [81, -1.6, 0],
+    [100, 0, 1],
+  ];
+  move(
+    2,
+    pulse
+      .map(
+        ([t, x, v]) =>
+          `${t}%{d:path("M3 13H${5 + x}L${7 + x} ${13 + v * 2.4}L${9 + x} ${13 - 2.55 * v}L${10 + x} 13H14")}`,
+      )
+      .join(""),
+  );
+}
+{
+  const { move, mask } = score("hearts", 2580);
+  move(
+    1,
+    "15%{transform:translate(-.61px,-.64px) scale(1.07)}34%{transform:translate(-.84px,-.9px) scale(.81)}48%{transform:translate(-.64px,-.72px) scale(1.04)}64%{transform:translate(-.41px,-.68px) scale(.91)}",
+    12,
+    12,
+  );
+  move(
+    2,
+    "14%{transform:translate(.91px,1px) scale(.82)}36%{transform:translate(-1.98px,-1.68px) scale(1.4)}49%{transform:translate(.76px,.64px) scale(.84)}62%{transform:translate(-1.15px,-1.24px) scale(1.26)}81%{transform:translate(.47px,.36px) scale(.91)}",
+    16,
+    15.5,
+  );
+  mask("front", 2);
 }

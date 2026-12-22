@@ -168,6 +168,8 @@ import "./revisions.mjs";
 import "./drinks.mjs";
 import "./fingers.mjs";
 import "./beats.mjs";
+import "./houses.mjs";
+import "./solids.mjs";
 import "./weekend.mjs";
 
 export { play, scores, cues } from "./score.mjs";

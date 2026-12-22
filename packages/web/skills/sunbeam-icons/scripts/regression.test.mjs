@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2352);
+  const demos = JSON.parse(browserData()).slice(0, 2394);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3541,13 +3541,13 @@ test("finger seams start at the higher joint through every intermediate pose", (
 });
 test("heart badges trim both ends on one continuous round-ended contour", () => {
   const entries = JSON.parse(browserData())
-    .slice(2310, 2352)
+    .slice(2310, 2355)
     .filter(
       (e) =>
         e.name.startsWith("heart-") &&
         !["heart-broken", "heart-handshake", "heart-rate-monitor"].includes(e.name),
     );
-  assert.equal(entries.length, 15);
+  assert.equal(entries.length, 18);
   for (const { name, svg } of entries) {
     const paths = [...cues[`act-${name}-1`].keys.matchAll(/d:path\("([^"]+)"/g)].map(
       (m) => m[1],
@@ -3576,5 +3576,50 @@ test("both grid axes keep clear of parallel neighbours", () => {
       assert.equal(tracks[2][j][0], t);
       assert.ok(y - tracks[0][j][1] > 3 && tracks[2][j][1] - y > 3);
     }
+  }
+});
+
+test("every house keeps its doorway on the foundation while the eaves move", () => {
+  const entries = JSON.parse(browserData()).slice(2367, 2391);
+  assert.equal(entries.length, 24);
+  for (const { name, svg } of entries) {
+    assert.ok(name.startsWith("home-"));
+    for (const part of [1, 2]) {
+      const paths = [
+        ...cues[`act-${name}-${part}`].keys.matchAll(/d:path\("([^"]+)"/g),
+      ].map((m) => m[1]);
+      assert.equal(paths.length, 7);
+      assert.equal(paths[0], paths.at(-1));
+      assert.ok(svg.includes('d="' + paths[0] + '"'), name);
+      for (const d of paths) {
+        if (part === 1) assert.ok(Number(d.split("Q5 21 7 21H")[1]) >= 9, name);
+        else assert.match(d, /^M9 21V/);
+      }
+    }
+  }
+});
+test("the visor travels on the radius of the helmet", () => {
+  const frames = [...cues["act-helmet-2"].keys.matchAll(/d:path\("([^"]+)"/g)];
+  assert.equal(frames.length, 7);
+  for (const [, d] of frames) {
+    const values = d.match(/[\d.]+/g).map(Number);
+    for (const [x, y] of [values.slice(0, 2), values.slice(-2)])
+      assert.ok(Math.abs(Math.hypot(x - 12, y - 13) - 9) < 0.001);
+  }
+});
+test("each ridge of the hexagonal prism follows both faces", () => {
+  const paths = [1, 2].map((i) =>
+    [...cues[`act-hexagonal-prism-${i}`].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) =>
+      m[1].match(/[\d.]+/g).map(Number),
+    ),
+  );
+  assert.equal(paths[0].length, 6);
+  for (const [i, p] of paths[0].entries()) {
+    const [, y, , , , , , end, r, b, l, , z] = p;
+    const q = paths[1][i];
+    assert.equal(end, z);
+    assert.equal(q[1], y);
+    assert.equal(q[6], y);
+    assert.deepEqual(q.slice(7), [l, q[3], b, r, q[3], b]);
   }
 });
