@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4872);
+  const demos = JSON.parse(browserData()).slice(0, 4914);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6401,4 +6401,37 @@ test("the typing dots and the left balloon keep one common transform in badge mo
     cues["act-subject-message-circle-1"].ms,
     cues["act-subject-message-circle-2"].ms,
   );
+});
+test("muting retracts the entire cut before the message or microphone is heard", () => {
+  for (const [name, count] of [
+    ["message-square-off", 2],
+    ["mic-off", 6],
+  ]) {
+    const svg = render(library[name]);
+    const line = "M4.207 4.207L19.793 19.793";
+    assert.equal(svg.split(line).length - 1, count);
+    const cuts = svg.match(/<path [^>]*d="M4\.207 4\.207L19\.793 19\.793"[^>]*\/>/g);
+    for (const path of cuts) assert.ok(path.includes('pathLength="1"'));
+  }
+  const frame = render(library["message-square-off"]).split("</defs>").at(-1);
+  assert.match(frame, /<path d="M2 11\.2[^M"]+Z"/);
+});
+test("round and square conversations alternate the incoming side twice", () => {
+  for (const id of ["subject-messages", "subject-messages-square"]) {
+    const a = cues["act-" + id + "-1"],
+      b = cues["act-" + id + "-2"];
+    assert.equal(a.ms, b.ms);
+    const beats = [a, b].flatMap((c, i) =>
+      [...c.keys.matchAll(/(\d+)%,(\d+)%\{[^}]+opacity:\.[0-9]+\}/g)].flatMap((m) =>
+        m
+          .slice(1)
+          .map(Number)
+          .map((t) => [t, i]),
+      ),
+    );
+    assert.deepEqual(
+      beats.sort(([a], [b]) => a - b).map(([, i]) => i),
+      [1, 0, 1, 0],
+    );
+  }
 });
