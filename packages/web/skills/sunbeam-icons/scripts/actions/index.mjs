@@ -30,5 +30,6 @@ import "./instruments.mjs";
 import "./fluid.mjs";
 import "./faces.mjs";
 import "./files.mjs";
+import "./f.mjs";
 
 export { play, scores, cues } from "./score.mjs";

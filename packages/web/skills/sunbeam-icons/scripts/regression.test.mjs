@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 504);
+  const demos = JSON.parse(browserData()).slice(0, 546);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1002,4 +1002,54 @@ test("the drawing tablet's stroke ends at the pen tip through every turn", () =>
   assert.equal(fade[2], ink.at(-1)[2]);
   for (const [, t, d] of ink)
     assert.ok(pen.includes(t + '%{d:path("M' + d.split("L").at(-1) + "L"));
+});
+
+test("the scan and transfer cutouts follow their markers across a closed file", () => {
+  for (const [name, count] of [
+    ["file-input", 1],
+    ["file-output", 2],
+    ["file-scan", 3],
+  ]) {
+    const [defs, art] = render(library[name]).split("</defs>");
+    const attr = 'data-step="act-' + name + '-1"';
+    assert.equal(defs.split(attr).length - 1, count);
+    assert.equal(art.split(attr).length - 1, 1);
+    const outline = [...art.matchAll(/<path d="([^"]+)"/g)]
+      .map((m) => m[1])
+      .sort((a, b) => b.length - a.length)[0];
+    assert.ok(outline.endsWith("Z"), name);
+    assert.equal(outline.match(/M/g).length, 1);
+  }
+});
+
+test("the film strip only wraps one pair of holes at a time and always while hidden", () => {
+  const body = render(library.film).split("</defs>").at(-1);
+  let last = 0;
+  for (const i of [1, 2, 3]) {
+    const step = "act-film-" + i;
+    assert.equal(body.split('data-step="' + step + '"').length - 1, 2);
+    const hidden = [
+      ...cues[step].keys.matchAll(/(\d+)%\{opacity:0;transform:translateY\(([-.\d]+)px/g),
+    ];
+    assert.equal(hidden.length, 2);
+    assert.ok(+hidden[0][1] > last);
+    last = +hidden[1][1];
+    assert.ok(+hidden[1][2] - Number(hidden[0][2]) > 12);
+  }
+});
+
+test("moving spreadsheet dividers always start on the header rule", () => {
+  const rows = [
+    ...cues["act-file-spreadsheet-1"].keys.matchAll(/(\d+)%\{d:path\("M4 ([.\d]+)L20/g),
+  ];
+  const column = [
+    ...cues["act-file-spreadsheet-2"].keys.matchAll(
+      /(\d+)%\{d:path\("M[.\d]+ ([.\d]+)L/g,
+    ),
+  ];
+  assert.ok(rows.length > 4);
+  assert.deepEqual(
+    column.map((m) => m.slice(1)),
+    rows.map((m) => m.slice(1)),
+  );
 });
