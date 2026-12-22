@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4662);
+  const demos = JSON.parse(browserData()).slice(0, 4704);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6263,4 +6263,32 @@ test("the bulb knockout retracts with the slash before the filament lights", () 
   assert.equal(svg.split('data-step="act-lightbulb-off-2"').length - 1, 3);
   assert.ok(cues["act-lightbulb-off-1"].keys.includes("63%{opacity:0"));
   assert.ok(cues["act-lightbulb-off-2"].keys.includes("64%{stroke-dasharray:"));
+});
+test("the bevel retracts inside the lipstick collar without moving the walls", () => {
+  const frames = pathPoses("subject-lipstick", 1);
+  assert.equal(frames.length, 7);
+  for (const [, left, base, edge, , , , , , , , , right, top, end] of frames) {
+    assert.deepEqual([left, base, right, end], [3.31, 9.73, 8.19, 9.73]);
+    assert.ok(top > 1.25 && edge > top && edge < base);
+  }
+});
+test("every location variant flies with a closed pointer and a separate destination", () => {
+  const pointers = new Set();
+  const variants = Object.values(library).filter((e) => e.family === "location");
+  assert.equal(variants.length, 19);
+  for (const e of variants) {
+    assert.ok(cues["act-" + e.name + "-3"], e.name);
+    const svg = render(e);
+    const pointer = svg.match(
+      /<path d="([^"]+)"[^>]+data-step="act-location-[a-z]+-1"/,
+    )?.[1];
+    assert.match(pointer, /Z$/, e.name);
+    pointers.add(pointer);
+  }
+  assert.equal(pointers.size, 1);
+});
+test("the locate slash follows the exact centerline of both knockouts", () => {
+  const svg = render(library["locate-off"]);
+  assert.equal(svg.split('d="M4.307 4.307L19.693 19.693"').length - 1, 3);
+  assert.equal(svg.split('data-step="act-locate-off-3"').length - 1, 3);
 });
