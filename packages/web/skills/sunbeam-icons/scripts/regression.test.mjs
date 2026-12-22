@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2100);
+  const demos = JSON.parse(browserData()).slice(0, 2142);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3285,5 +3285,48 @@ test("database, door and selection masks travel with the foreground", () => {
     const key = `data-step="act-${name}-${id}"`;
     assert.ok(defs.includes(key) && art.includes(key), name);
     assert.doesNotMatch(cues["act-" + name + "-" + id].keys, /opacity:/);
+  }
+});
+
+test("badged droplet caps travel on the same open contour and settle exactly on the static shape", () => {
+  const list = JSON.parse(browserData())
+    .slice(2100, 2118)
+    .filter(({ name }) => name !== "droplet-half");
+  assert.equal(list.length, 17);
+  for (const { name, svg } of list) {
+    const { keys } = cues[`act-${name}-1`];
+    const shapes = [...keys.matchAll(/d:path\("([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(shapes.length >= 4, name);
+    assert.equal(shapes[0], shapes.at(-1), name);
+    assert.ok(svg.includes(`d="${shapes[0]}"`), name);
+    assert.match(svg, /stroke-linecap="round"/);
+    for (const d of shapes) assert.equal(d.replace(/[^a-zA-Z]/g, ""), "MQLcalcC", name);
+  }
+});
+test("curve tracers use elapsed horizontal time, including a nearly vertical middle section", () => {
+  const list = JSON.parse(browserData())
+    .slice(2100, 2142)
+    .filter(({ name }) => name.startsWith("ease-"));
+  assert.equal(list.length, 6);
+  for (const { name } of list) {
+    const controls = name.includes("control");
+    const key = `act-${name}-${!controls ? 1 : name.endsWith("points") ? 6 : 4}`;
+    const frames = [
+      ...cues[key].keys.matchAll(
+        /([\d.]+)%\{transform:translate\(([\d.]+)px,([-\d.]+)px\);animation-timing-function:linear/g,
+      ),
+    ];
+    assert.equal(frames.length, 33, name);
+    let last = -1;
+    for (const [i, [, at, x, y]] of frames.entries()) {
+      const t = i / 32;
+      assert.ok(+at > last, name);
+      assert.ok(
+        Math.abs((+at - (controls ? 29 : 11)) / (controls ? 49 : 76) - x / 18) < 0.00001,
+        name,
+      );
+      assert.ok(Math.abs(+y + 16 * t * t * (3 - 2 * t)) < 0.0001, name);
+      last = +at;
+    }
   }
 });

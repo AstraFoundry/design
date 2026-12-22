@@ -151,5 +151,9 @@ import "./denominations.mjs";
 import "./access.mjs";
 import "./care.mjs";
 import "./outdoors.mjs";
+import "./droplets.mjs";
+import "./bezier.mjs";
+import "./edits.mjs";
+import "./breakfast.mjs";
 
 export { play, scores, cues } from "./score.mjs";
