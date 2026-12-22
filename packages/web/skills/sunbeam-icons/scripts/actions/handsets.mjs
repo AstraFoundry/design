@@ -180,8 +180,10 @@ hinged(
 );
 {
   const { move } = family("socket", "bolt", {
-    drawing:
-      '<path d="M7.21 13.96H6.49Q2.04 13.96 2.04 9.51V6.49Q2.04 2.04 6.49 2.04H9.51Q13.96 2.04 13.96 6.49V7.21"/><path d="M5.44 5.11V7.74"/><path d="M9.58 5.11V7.74"/><circle cx="6.34" cy="10.84" r=".72" fill="currentColor" stroke="none"/>',
+    drawing: (_, mark) =>
+      mark === "off"
+        ? '<rect x="2.04" y="2.04" width="11.92" height="11.92" rx="4.45"/><path d="M5.93 5.11V7.74"/><path d="M10.07 5.11V7.74"/><circle cx="8" cy="10.84" r=".72" fill="currentColor" stroke="none"/>'
+        : '<path d="M7.21 13.96H6.49Q2.04 13.96 2.04 9.51V6.49Q2.04 2.04 6.49 2.04H9.51Q13.96 2.04 13.96 6.49V7.21"/><path d="M5.44 5.11V7.74"/><path d="M9.58 5.11V7.74"/><circle cx="6.34" cy="10.84" r=".72" fill="currentColor" stroke="none"/>',
   });
   for (let j = 0; j < 2; j++)
     move(

@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5544);
+  const demos = JSON.parse(browserData()).slice(0, 5586);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6855,5 +6855,24 @@ test("the sock toe seam attaches at both ends through the ankle flex", () => {
   for (const [i, row] of body.entries()) {
     assert.deepEqual(seam[i].slice(4, 6), row.slice(-4, -2));
     assert.deepEqual(seam[i].slice(-2), row.slice(9, 11));
+  }
+});
+test("the stadium rim carries its mast and both side walls", () => {
+  const rim = pathPoses("subject-stadium", 1),
+    wall = pathPoses("subject-stadium", 2);
+  assert.equal(rim.length, 7);
+  for (const [i, [t, x, y, , , , , r, v]] of rim.entries()) {
+    assert.deepEqual(wall[i].slice(0, 3), [t, x, y]);
+    assert.deepEqual(wall[i].slice(9, 11), [r, v]);
+    assert.equal(wall[i].at(-2), y - 1.9575);
+  }
+});
+test("the moving solar panel divider terminates on the crossbar", () => {
+  const cells = pathPoses("subject-solar-panel", 2),
+    foot = pathPoses("subject-solar-panel", 3);
+  assert.equal(cells.length, 7);
+  for (const [i, [t, , y, , x, , b]] of cells.entries()) {
+    assert.deepEqual(foot[i].slice(0, 3), [t, x, b]);
+    assert.equal(cells[i].at(-1), y);
   }
 });

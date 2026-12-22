@@ -289,6 +289,7 @@ import "./queries.mjs";
 import "./parcels.mjs";
 import "./trolleys.mjs";
 import "./handsets.mjs";
+import "./arena.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
