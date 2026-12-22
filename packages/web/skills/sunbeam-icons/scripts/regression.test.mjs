@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5376);
+  const demos = JSON.parse(browserData()).slice(0, 5418);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6758,5 +6758,29 @@ test("the scooter deck joins both hubs through the lift and landing", () => {
     assert.deepEqual(body[i].slice(0, 3), [t, 3.44, 10.11]);
     assert.equal(body[i][6], height);
     assert.ok(Math.abs(body[i][5] - left - r) < 1e-6);
+  }
+});
+test("the roller stays on the scroll and the text stays centered on the sheet", () => {
+  const page = pathPoses("subject-scroll", 2),
+    roller = pathPoses("subject-scroll", 3),
+    text = pathPoses("subject-scroll", 4);
+  assert.equal(page.length, 6);
+  for (const [i, [t, , top, y]] of page.entries()) {
+    assert.deepEqual([roller[i][0], roller[i][2]], [t, y]);
+    assert.deepEqual([text[i][0], text[i][2]], [t, (top + y) / 2]);
+  }
+});
+test("a moving search rim clears the stationary pen strokes throughout the sweep", () => {
+  for (const [mark, radius] of [
+    ["x", Math.hypot(3.182, 3.182)],
+    ["check", Math.hypot(3.779, 2.272)],
+  ]) {
+    const cue = cues[`act-search-${mark}-1`];
+    assert.equal(cue.origin, "11px 11px");
+    const offsets = [
+      ...cue.keys.matchAll(/translate\(([-.\d]+)px,([-.\d]+)px\) rotate\(/g),
+    ];
+    assert.equal(offsets.length, 5);
+    for (const [, x, y] of offsets) assert.ok(8.5 - Math.hypot(+x, +y) - radius > 2.65);
   }
 });
