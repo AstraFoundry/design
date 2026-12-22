@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4956);
+  const demos = JSON.parse(browserData()).slice(0, 4998);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6470,4 +6470,37 @@ test("every imported stroke knockout follows the visible slash, including revers
     checked++;
   }
   assert.ok(checked >= 42);
+});
+test("every music beam follows both stems and its notehead remains tangent", () => {
+  for (const name of [
+    "subject-music",
+    "music-ai",
+    "music-key",
+    "music-search",
+    "music-spark",
+  ]) {
+    const heads = pathPoses(name, 1),
+      stems = pathPoses(name, 2),
+      beams = pathPoses(name, 3);
+    assert.equal(heads.length, 9);
+    for (const [i, [t, x, y, l, r, h, end]] of stems.entries()) {
+      assert.deepEqual(beams[i], [t, x, l + 4, r, h + 4]);
+      assert.deepEqual(heads[i].slice(8, 10), [x, y]);
+      assert.ok(y > l + 4 && end > h + 4);
+    }
+  }
+});
+test("the two muted notes stay on their stems until the slash returns", () => {
+  const left = pathPoses("music-off", 2),
+    right = pathPoses("music-off", 3);
+  const frames = pathPoses("music-off", 1);
+  assert.equal(frames.length, 7);
+  for (const [i, f] of frames.entries()) {
+    assert.deepEqual(f.slice(1, 3), left[i].slice(8, 10));
+    assert.deepEqual(f.slice(-2), right[i].slice(8, 10));
+  }
+  assert.equal(
+    render(library["music-off"]).split("M3.207 3.207L20.793 20.793").length - 1,
+    4,
+  );
 });

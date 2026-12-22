@@ -275,6 +275,7 @@ import "./circuitry.mjs";
 import "./dialogue.mjs";
 import "./conversations.mjs";
 import "./appliances.mjs";
+import "./turntable.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
