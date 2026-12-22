@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3990);
+  const demos = JSON.parse(browserData()).slice(0, 4032);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5793,4 +5793,64 @@ test("all four DNA rungs are written separately behind a single synchronized sla
     assert.equal(layer.split('data-step="act-dna-off-5"').length, count + 1);
   }
   for (const i of [1, 2, 3, 4]) assert.ok(art.includes(`data-step="act-dna-off-${i}"`));
+});
+
+test("a retracting slash exposes a complete drop, ear or charging station", () => {
+  for (const [name, count, step] of [
+    ["droplet", 1, 2],
+    ["ear", 2, 1],
+    ["ev-charger", 4, 4],
+  ]) {
+    const [defs, body] = render(library[name + "-off"]).split("</defs>");
+    const paths = (s) => [...s.matchAll(/<path [^>]*?\bd="([^"]+)"/g)].map((m) => m[1]);
+    const original = paths(render(library[name])).slice(0, count);
+    const visible = paths(body);
+    if (name === "ear") {
+      for (const i of [0, 1]) {
+        const keys = cues[`act-ear-off-${i + 2}`].keys;
+        assert.ok(keys.includes(visible[i]));
+        // Both sweep choices describe the same semicircle at full extension.
+        assert.ok(
+          keys.includes(original[i].replace("7.25 7.25 0 1 1", "7.25 7.25 0 0 1")),
+        );
+      }
+    } else assert.deepEqual(visible.slice(0, count), original);
+    assert.equal(defs.split(visible[count]).length, count + 1);
+    assert.equal(defs.split('stroke-width="4.75"').length, count + 1);
+    const cue = `act-${name}-off-${step}`;
+    assert.equal(defs.split(cue + '"').length, count + 1);
+    assert.ok(body.includes(cue + '"'));
+  }
+});
+test("the equalizer knobs always meet the two ends of their respective rails", () => {
+  for (let i = 0; i < 3; i++) {
+    const rail = pathPoses("subject-equalizer", 1 + 2 * i);
+    const offsets = [
+      ...cues["act-subject-equalizer-" + (2 + 2 * i)].keys.matchAll(
+        /(\d+)%\{transform:translateY\(([-.\d]+)px\)/g,
+      ),
+    ];
+    assert.equal(rail.length, 6);
+    const y = [9.84, 5.58, 5.64][i];
+    for (const [j, [t, x, , top, u, bottom]] of rail.entries()) {
+      const [, at, d] = offsets[j];
+      assert.equal(+at, t);
+      assert.equal(x, u);
+      assert.ok(Math.abs(bottom - top - 2.34) < 1e-6);
+      assert.ok(Math.abs((top + bottom) / 2 - y - Number(d)) < 1e-6);
+    }
+  }
+});
+test("the charging plug pulls the cable along with it", () => {
+  const cable = pathPoses("ev-charger-off", 2);
+  const plug = [
+    ...cues["act-ev-charger-off-3"].keys.matchAll(
+      /(\d+)%\{transform:translateY\(([-.\d]+)px\)/g,
+    ),
+  ];
+  assert.equal(cable.length, 7);
+  for (const [i, [, t, dy]] of plug.entries()) {
+    assert.equal(+t, cable[i][0]);
+    assert.equal(9.5 + Number(dy), cable[i].at(-1));
+  }
 });
