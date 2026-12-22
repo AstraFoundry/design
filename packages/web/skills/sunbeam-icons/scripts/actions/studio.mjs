@@ -244,10 +244,10 @@ for (const heart of [true, false]) {
       .join(""),
   );
 }
-export function cloudMark(mark) {
+export function cloudMark(mark, parts = 1) {
   const motion = score("cloud-" + mark, 2750);
   motion.move(
-    1,
+    parts,
     "14%{transform:translate(-.48px,.67px) scale(.91,.77)}34%{transform:translate(.55px,-1.19px) scale(.99,1.13)}51%{transform:translate(-.54px,.35px) scale(.95,.88)}69%{transform:translate(.61px,-.73px) scale(1,1.06)}84%{transform:scale(.98,.93)}",
     10,
     13,

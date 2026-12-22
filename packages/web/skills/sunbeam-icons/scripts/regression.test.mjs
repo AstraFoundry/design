@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3780);
+  const demos = JSON.parse(browserData()).slice(0, 3822);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5620,4 +5620,35 @@ test("the clock hands share one pivot and clear the reserved corner", () => {
           4.625,
       );
     }
+});
+test("the liquid line meets both slopes of the cocktail glass", () => {
+  const liquid = pathPoses("subject-cocktail", 1);
+  assert.equal(liquid.length, 7);
+  for (const [, x, l, u, r] of liquid) {
+    assert.ok(Math.abs((x - 1.34) * 7.12 - (l - 2.42) * 4.81) < 1e-6);
+    assert.ok(Math.abs((10.96 - u) * 7.12 - (r - 2.42) * 4.81) < 1e-6);
+    assert.ok(r > 4 && l > 4 && x < u);
+  }
+});
+test("the coffee wave starts on the left wall, clear of the rim and pin", () => {
+  const waves = pathPoses("coffee-pin", 1);
+  assert.equal(waves.length, 6);
+  for (const [, x, y, u, v, end, h] of waves) {
+    assert.equal(x, 6.64);
+    assert.ok(u > x && u < end);
+    assert.ok(Math.min(y, v, h) > 12.3);
+    assert.ok(y < 15.9 && end < 12.6);
+  }
+  assert.deepEqual(waves[0].slice(1), waves.at(-1).slice(1));
+});
+test("a cloud keeps its base attached and the off mask tracks the slash", () => {
+  for (const name of ["flame", "key", "spark"]) {
+    const art = render(library["cloud-" + name]);
+    assert.equal(art.split('data-step="act-cloud-' + name + '-1"').length, 3);
+  }
+  const [defs, art] = render(library["cloud-off"]).split("</defs>");
+  for (const part of [defs, art]) {
+    assert.match(part, /M4.207 4.207L19.793 19.793/);
+    assert.ok(part.includes('data-step="act-cloud-off-2"'));
+  }
 });

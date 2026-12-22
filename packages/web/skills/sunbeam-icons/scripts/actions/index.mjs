@@ -247,6 +247,7 @@ import "./showroom.mjs";
 import "./market.mjs";
 import "./directions.mjs";
 import "./studio.mjs";
+import "./cafe.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
