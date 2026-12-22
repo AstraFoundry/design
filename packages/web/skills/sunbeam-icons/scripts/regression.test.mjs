@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2016);
+  const demos = JSON.parse(browserData()).slice(0, 2058);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3179,4 +3179,52 @@ test("the comet keeps an opaque nucleus and its tail follows the flight", () => 
   assert.doesNotMatch(cues["act-comet-1"].keys, /opacity/);
   assert.ok(offsets(1).length >= 6);
   for (const i of [2, 3, 4]) assert.deepEqual(offsets(i), offsets(1));
+});
+
+test("currency glyphs never mirror and each wordmark has one guide with distinct pen lifts", () => {
+  const entries = JSON.parse(browserData()).slice(2014, 2058);
+  assert.equal(entries.length, 44);
+  let written = 0;
+  for (const { name, svg } of entries) {
+    const paths = [...svg.matchAll(/<path d="([^"]+)"([^>]*)\/>/g)];
+    const keys = paths.map(
+      ([, , attrs]) => cues[attrs.match(/data-step="([^"]+)"/)[1]].keys,
+    );
+    for (const k of keys) assert.doesNotMatch(k, /rotate[XY]|scale[XY]?\(-/, name);
+    if (!keys.some((k) => k.includes("stroke-dashoffset:"))) continue;
+    written++;
+    const model = paths.pop();
+    assert.equal(model[1], paths.map((p) => p[1]).join(""), name);
+    assert.match(model[2], /opacity="0"/);
+    const order = keys
+      .slice(0, -1)
+      .map((k, i) => {
+        const [, t, offset, end] = k.match(
+          /10%,(\d+)%\{stroke-dashoffset:([-.\d]+);[^}]+\}(\d+)%\{stroke-dashoffset:0\}/,
+        );
+        return { i: i + 1, start: +t, end: +end, offset: +offset };
+      })
+      .sort((a, b) => a.start - b.start);
+    let last = 12;
+    for (const { start, end, offset } of order) {
+      assert.ok(start >= last && end > start && end <= 97, name);
+      const phase = (offset + 2.52) % 2.52;
+      assert.ok(phase > 1.26 && phase + 1 < 2.52, name);
+      last = end;
+    }
+    const signed = order.map((p) => p.i * Math.sign(p.offset));
+    if (name === "currency-renminbi") assert.deepEqual(signed, [-3, -2, 4, 1]);
+    if (name === "currency-dinar") assert.deepEqual(signed, [-4, 1, -3, -2]);
+  }
+  assert.equal(written, 39);
+});
+test("both facets of the tilted gem share their side vertices", () => {
+  const read = (i) =>
+    [
+      ...cues["act-currency-ethereum-" + i].keys.matchAll(
+        /(\d+)%\{d:path\("M([^L]+)L[^L]+L([^L]+)L/g,
+      ),
+    ].map((m) => m.slice(1));
+  assert.ok(read(1).length >= 6);
+  assert.deepEqual(read(1), read(2));
 });

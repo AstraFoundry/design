@@ -147,5 +147,6 @@ import "./double.mjs";
 import "./palette.mjs";
 import "./festival.mjs";
 import "./daily.mjs";
+import "./denominations.mjs";
 
 export { play, scores, cues } from "./score.mjs";
