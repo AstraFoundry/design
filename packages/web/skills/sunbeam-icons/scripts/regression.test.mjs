@@ -533,7 +533,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 294);
+  const demos = JSON.parse(browserData()).slice(0, 336);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -775,4 +775,25 @@ test("stacked bars keep the original gutter as the first series shrinks", () => 
       assert.ok(Math.abs((1 - scale) * len - sign * shift) < 1e-6);
     });
   }
+});
+
+test("the clock for a pen stroke always runs in units of one path", () => {
+  for (const name of actions.keys()) {
+    const art = render(library[name]).split("</defs>").at(-1);
+    for (const [tag, step] of art.matchAll(/<[^>]* data-step="([^"]+)"[^>]*>/g)) {
+      if (!/stroke-dasharray:1\./.test(cues[step]?.keys)) continue;
+      const target = tag.startsWith("<g ")
+        ? art.split(tag)[1].match(/<(?:path|circle|rect|ellipse) [^>]*>/)?.[0]
+        : tag;
+      assert.match(target, /pathLength="1"/, step);
+    }
+  }
+  for (const name of ["circle", "circle-help"])
+    assert.match(render(library[name]), /<path [^>]*pathLength="1"/);
+});
+
+test("both halves of the clapper move with the cutouts in the stripes", () => {
+  const [defs, body] = render(library.clapperboard).split("</defs>");
+  assert.equal((defs.match(/data-step="act-clapperboard-2"/g) || []).length, 2);
+  assert.equal((body.match(/data-step="act-clapperboard-2"/g) || []).length, 2);
 });

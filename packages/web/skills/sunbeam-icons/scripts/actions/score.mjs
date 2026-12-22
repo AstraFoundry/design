@@ -10,7 +10,8 @@ export function score(name, ms) {
   const parts = new Map(),
     masks = new Map(),
     extra = [],
-    morphs = new Set();
+    morphs = new Set(),
+    normalized = new Set();
   let id = 0;
   let assembly;
   // Move the physical assembly in its own local coordinate system. Nested
@@ -31,6 +32,7 @@ export function score(name, ms) {
       if (parts.has(i)) throw Error("Overlapping cues for " + name);
       parts.set(i, attrs);
       if (keys.includes("d:path(")) morphs.add(i);
+      if (keys.includes("stroke-dashoffset:")) normalized.add(i);
     }
   }
   // Mask strokes have their own geometry and pathLength. Bind the named
@@ -62,6 +64,10 @@ export function score(name, ms) {
       .replace(shapes, (s) => {
         const attrs = parts.get(++i);
         if (!attrs) return s;
+        // A reveal uses fractions of the path even when the original SVG
+        // had no pen animation. Temporary ink uses its own local units.
+        if (normalized.has(i) && !s.includes("pathLength="))
+          s = s.replace("/>", ' pathLength="1"/>');
         // A wrapper protects existing SVG transforms and stroke opacity.
         return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
           ? `<g ${attrs}>${s}</g>`

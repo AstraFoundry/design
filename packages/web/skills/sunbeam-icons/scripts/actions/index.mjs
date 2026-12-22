@@ -15,5 +15,7 @@ import "./camp.mjs";
 import "./cases.mjs";
 import "./charts.mjs";
 import "./plots.mjs";
+import "./counter.mjs";
+import "./circles.mjs";
 
 export { play, scores, cues } from "./score.mjs";

@@ -146,7 +146,7 @@ for (const pyramid of [true, false]) {
     dot(
       12 + side * 3,
       pyramid ? 18.31 : 7,
-      .83,
+      0.83,
       `0%{opacity:0}11%{opacity:1}36%{transform:translate(${-side * 1.25}px,${pyramid ? -5 : 6}px)}65%{opacity:.93;transform:translate(${-side * 1.78}px,${pyramid ? -10 : 11}px)}74%{opacity:0;transform:translate(${-side * 1.78}px,${pyramid ? -10 : 11}px)}`,
     );
 }
@@ -263,7 +263,7 @@ for (const pyramid of [true, false]) {
   ]) {
     move(
       i,
-      `12%,${delay + 13}%{transform:scaleY(.03)}${delay + 32}%{transform:scaleY(1.02)}${delay + 44}%{transform:none}`,
+      `12%,${delay + 13}%{transform:scaleY(.2)}${delay + 32}%{transform:scaleY(1.02)}${delay + 44}%{transform:none}`,
       12,
       base,
     );
