@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4998);
+  const demos = JSON.parse(browserData()).slice(0, 5040);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6503,4 +6503,30 @@ test("the two muted notes stay on their stems until the slash returns", () => {
     render(library["music-off"]).split("M3.207 3.207L20.793 20.793").length - 1,
     4,
   );
+});
+test("the swinging pendant remains attached at both upper facets", () => {
+  const chain = pathPoses("subject-necklace", 1),
+    stone = pathPoses("subject-necklace", 2);
+  assert.equal(stone.length, 7);
+  for (const [i, [t, x, y, dx, dy]] of stone.entries()) {
+    const link = chain[i];
+    assert.equal(link[0], t);
+    assert.ok(Math.abs(link[5] - x + dx / 2) < 1e-6);
+    assert.ok(Math.abs(link[11] - x - dx / 2) < 1e-6);
+    for (const j of [6, 12]) assert.ok(Math.abs(link[j] - y - dy / 2) < 1e-6);
+  }
+});
+test("a rolled newspaper keeps its gutter as both headlines reflow", () => {
+  const roll = pathPoses("subject-newspaper", 1),
+    lines = pathPoses("subject-newspaper", 2);
+  assert.equal(roll.length, 7);
+  for (const [i, [t, x, , w, u, , v]] of lines.entries()) {
+    const fold = roll[i];
+    assert.equal(fold[0], t);
+    assert.equal(fold[3], fold[10]);
+    assert.equal(fold[9], fold[14]);
+    assert.equal(x, fold[9] + 2.52);
+    assert.equal(x, u);
+    assert.ok(x + w < 12.38 && u + v < 10.13);
+  }
 });
