@@ -17,5 +17,7 @@ import "./charts.mjs";
 import "./plots.mjs";
 import "./counter.mjs";
 import "./circles.mjs";
+import "./weather.mjs";
+import "./desk.mjs";
 
 export { play, scores, cues } from "./score.mjs";

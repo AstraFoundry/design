@@ -468,7 +468,12 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-alarm-clock-2",
     "act-alarm-clock-3",
   ]);
-  assert.deepEqual(steps("coffee"), ["vapor-rise", "vapor-rise+2"]);
+  assert.deepEqual(steps("coffee"), [
+    "act-coffee-1",
+    "act-coffee-2",
+    "act-coffee-3",
+    "act-coffee-3",
+  ]);
   assert.deepEqual(steps("battery"), ["act-battery-1", "act-battery-2", "act-battery-3"]);
   assert.deepEqual(steps("wifi"), ["signal", "signal+2", "signal+4", "signal+6"]);
   assert.deepEqual(steps("key"), ["turn-key"]);
@@ -484,7 +489,12 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-car-front-2",
     "act-car-front-3",
   ]);
-  assert.deepEqual(parts("cloud-rain"), ["r0", "r1", "r2"]);
+  assert.deepEqual(steps("cloud-rain"), [
+    "act-cloud-rain-1",
+    "act-cloud-rain-2",
+    "act-cloud-rain-3",
+    "act-cloud-rain-4",
+  ]);
   assert.deepEqual(steps("chart-bar"), [
     "act-chart-bar-1",
     "act-chart-bar-2",
@@ -533,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 336);
+  const demos = JSON.parse(browserData()).slice(0, 378);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -796,4 +806,35 @@ test("both halves of the clapper move with the cutouts in the stripes", () => {
   const [defs, body] = render(library.clapperboard).split("</defs>");
   assert.equal((defs.match(/data-step="act-clapperboard-2"/g) || []).length, 2);
   assert.equal((body.match(/data-step="act-clapperboard-2"/g) || []).length, 2);
+});
+
+test("a moving bolt and the stroke cut out of its cloud have matching lengths", () => {
+  for (const name of ["cloud-lightning", "cloud-lightning-rain"]) {
+    const sides = render(library[name]).split("</defs>");
+    assert.equal(sides.length, 2);
+    const [mask, bolt] = sides.map(
+      (s) =>
+        s
+          .split('data-step="act-' + name + '-1"')[1]
+          .match(/<path d="([^"]+)"[^>]*pathLength="1"/)[1],
+    );
+    assert.equal(mask, bolt);
+  }
+});
+test("wind-driven rain follows the drawn slant and never wraps while visible", () => {
+  for (const i of [1, 2, 3]) {
+    const { keys } = cues["act-cloud-rain-wind-" + i];
+    const frames = [
+      ...keys.matchAll(/M([.\d]+) ([.\d]+)L([.\d]+) ([.\d]+)"\);opacity:(\d)/g),
+    ];
+    assert.equal(frames.length, 13);
+    let last = -1,
+      alpha = 0;
+    for (const [, x, y, u, v, a] of frames) {
+      assert.ok(Math.abs(u - x + 0.8 * (v - y)) < 0.002);
+      if (+y < last) assert.equal(alpha + Number(a), 0);
+      last = +y;
+      alpha = +a;
+    }
+  }
 });

@@ -39,7 +39,7 @@ export function score(name, ms) {
   // copies to the same timing without counting them as visible parts.
   function mask(key, index) {
     if (!parts.has(index)) throw Error("Missing mask target in " + name);
-    masks.set(key, parts.get(index));
+    masks.set(key, { attrs: parts.get(index), normalize: normalized.has(index) });
   }
   function ink(d, keys, x, y, width = 1.25) {
     extra.push(`<path d="${d}" opacity="0" stroke-width="${width}" ${cue(keys, x, y)}/>`);
@@ -54,9 +54,13 @@ export function score(name, ms) {
       start = split < 0 ? 0 : split + 7;
     const defs = body
       .slice(0, start)
-      .replaceAll(/ data-part="([^"]+)"/g, (_, key) =>
-        masks.has(key) ? " " + masks.get(key) : "",
-      );
+      .replaceAll(/ data-part="([^"]+)"(><path [^>]*\/>)?/g, (_, key, path = "") => {
+        const binding = masks.get(key);
+        if (!binding) return path;
+        if (binding.normalize && path && !path.includes("pathLength="))
+          path = path.replace("/>", ' pathLength="1"/>');
+        return " " + binding.attrs + path;
+      });
     let i = 0;
     const art = body
       .slice(start)
