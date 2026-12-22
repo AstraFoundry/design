@@ -84,5 +84,8 @@ import "./subway.mjs";
 import "./temperature.mjs";
 import "./text.mjs";
 import "./table.mjs";
+import "./traffic.mjs";
+import "./trees.mjs";
+import "./toaster.mjs";
 
 export { play, scores, cues } from "./score.mjs";

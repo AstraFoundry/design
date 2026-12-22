@@ -142,8 +142,8 @@ track(
 );
 track(
   "drive",
-  960,
-  "15%{transform:translateX(-.7px)}55%{transform:translateX(2.1px) scale(.87);opacity:0}56%{transform:translateX(-2.1px) scale(.87);opacity:0}90%{opacity:1}",
+  1640,
+  "18%{transform:translateX(-1.25px) scale(.79)}46%{transform:translate(1.44px,-.57px) scale(.77)}62%{transform:translateX(1.55px) scale(.76)}83%{transform:translateX(-.36px) scale(.95)}",
 );
 track(
   "toss",

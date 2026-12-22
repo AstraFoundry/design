@@ -180,38 +180,61 @@ for (const horizontal of [false, true]) {
   trace(move, 2, 38, 14);
   trace(move, 3, 56, 25);
 }
-{
-  const { move, mask } = score("subway", 2530);
-  // Keep the near ends of the rails fixed. The far ends follow the
-  // two contact points on the carriage under the same perspective.
-  const poses = [
-    [0, 0],
-    [16, 0.044],
-    [39, -0.36],
-    [52, -0.43],
-    [76, 0.078],
-    [88, -0.046],
-    [100, 0],
-  ];
+// Project each wheel contact with the same translation and scale
+// as the carriage. The rail ends nearest the viewer stay fixed.
+function railJourney(name, ms, poses) {
+  const tram = name === "tram";
+  const { move, mask } = score(name, ms);
   move(
-    [1, 2, 3, 5],
+    tram ? [1, 2, 3, 5, 6] : [1, 2, 3, 5],
     poses
-      .map(([t, q]) => `${t}%{transform:translateY(${q * 14}px) scale(${1 + q})}`)
+      .map(([t, q, x = 0]) => {
+        const shift = x ? `translateX(${x}px) ` : "";
+        return `${t}%{transform:${shift}translateY(${q * 14}px) scale(${1 + q})}`;
+      })
       .join(""),
     12,
     19,
   );
-  mask("body", 5);
+  mask("body", tram ? 6 : 5);
   move(
     4,
     poses
       .map(
-        ([t, q]) =>
-          `${t}%{d:path("M${8 - 4 * q} ${19 + 14 * q}L6 22M${16 + 4 * q} ${19 + 14 * q}L18 22")}`,
+        ([t, q, x = 0]) =>
+          `${t}%{d:path("M${8 - 4 * q + x} ${19 + 14 * q}L6 22M${16 + 4 * q + x} ${19 + 14 * q}L18 22")}`,
       )
       .join(""),
   );
 }
+railJourney("subway", 2530, [
+  [0, 0],
+  [16, 0.044],
+  [39, -0.36],
+  [52, -0.43],
+  [76, 0.078],
+  [88, -0.046],
+  [100, 0],
+]);
+railJourney("train", 2440, [
+  [0, 0],
+  [18, -0.11],
+  [36, -0.38],
+  [48, -0.46],
+  [69, 0.084],
+  [82, -0.061],
+  [91, 0.024],
+  [100, 0],
+]);
+railJourney("tram", 2580, [
+  [0, 0],
+  [17, -0.12, -1],
+  [36, -0.29, 2.8],
+  [53, -0.34, 3.3],
+  [71, -0.16, -1.82],
+  [87, 0.046, 0.3],
+  [100, 0],
+]);
 {
   const { move, carry } = score("suitcase-rolling", 2470);
   // Lower the handle into the case. Pull it out to roll about the right wheel.

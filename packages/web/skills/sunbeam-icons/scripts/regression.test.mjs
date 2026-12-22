@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1260);
+  const demos = JSON.parse(browserData()).slice(0, 1302);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2045,28 +2045,32 @@ test("sunrise and sunset keep both arc endpoints on the horizon", () => {
   }
 });
 test("the rails and the train window mask follow the two wheel positions", () => {
-  const [defs] = render(library.subway).split("</defs>");
-  assert.equal(defs.split('data-step="act-subway-1"').length - 1, 2);
-  const train = [
-    ...cues["act-subway-1"].keys.matchAll(
-      /(\d+)%\{transform:translateY\(([-.\d]+)px\) scale\(([\d.]+)\)/g,
-    ),
-  ];
-  const rails = [
-    ...cues["act-subway-2"].keys.matchAll(
-      /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L6 22M([\d.]+) ([\d.]+)L18 22/g,
-    ),
-  ];
-  assert.equal(train.length, 7);
-  assert.equal(train.length, rails.length);
-  for (const [i, [, t, y, k]] of train.entries()) {
-    const [, tick, left, a, right, b] = rails[i];
-    assert.equal(t, tick);
-    assert.equal(a, b);
-    assert.ok(Math.abs(a - 19 - y) < 0.001);
-    assert.ok(
-      Math.abs(12 - left - 4 * k) < 0.001 && Math.abs(right - 12 - 4 * k) < 0.001,
-    );
+  for (const name of ["subway", "train", "tram"]) {
+    const key = "act-" + name + "-";
+    const [defs] = render(library[name]).split("</defs>");
+    assert.equal(defs.split('data-step="' + key + '1"').length - 1, 2);
+    const train = [
+      ...cues[key + "1"].keys.matchAll(
+        /(\d+)%\{transform:(?:translateX\(([-.\d]+)px\) )?translateY\(([-.\d]+)px\) scale\(([\d.]+)\)/g,
+      ),
+    ];
+    const rails = [
+      ...cues[key + "2"].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L6 22M([\d.]+) ([\d.]+)L18 22/g,
+      ),
+    ];
+    assert.equal(train.length, name === "train" ? 8 : 7);
+    assert.equal(train.length, rails.length);
+    for (const [i, [, t, x = "0", y, k]] of train.entries()) {
+      const [, tick, left, a, right, b] = rails[i];
+      assert.equal(t, tick);
+      assert.equal(a, b);
+      assert.ok(Math.abs(a - 19 - y) < 0.001);
+      assert.ok(
+        Math.abs(12 + Number(x) - left - 4 * k) < 0.001 &&
+          Math.abs(right - 12 - x - 4 * k) < 0.001,
+      );
+    }
   }
 });
 test("the stethoscope bell remains connected throughout the heartbeat", () => {
@@ -2136,6 +2140,52 @@ test("crossing dividers and snowflake tips share their ink through motion", () =
       assert.equal(art.split('opacity="' + (muted ? "0.8" : "0.58") + '"').length - 1, 1);
       assert.ok(art.includes('<g opacity="' + (muted ? "0.8" : "0.58") + '">'));
       assert.doesNotMatch(art, /stroke-opacity=|fill-opacity=/);
+    }
+  }
+});
+
+test("driving keeps the vehicle in view for the whole journey", () => {
+  const fallback = motionCSS().match(/@keyframes sb-motion-drive\{[^\n]+/)[0];
+  assert.doesNotMatch(fallback, /opacity/);
+  for (const name of ["tractor", "trailer", "truck", "truck-front"]) {
+    const first = cues["act-" + name + "-" + (name === "trailer" ? 2 : 1)];
+    assert.match(first.keys, /translate/);
+    assert.doesNotMatch(first.keys, /opacity/);
+  }
+});
+test("a sleeper only wraps when hidden and stays seven units from its neighbours", () => {
+  const rows = [1, 2, 3].map((i) =>
+    [
+      ...cues["act-train-track-" + i].keys.matchAll(
+        /(\d+)%\{opacity:(\d);transform:translateY\(([-.\d]+)px\)/g,
+      ),
+    ].map(([, t, a, y]) => ({ t, alpha: +a, y: +y + 5 + 7 * (i - 1) })),
+  );
+  assert.ok(rows[0].length > 10);
+  for (const [j, frame] of rows[0].entries()) {
+    const group = rows.map((r) => r[j]);
+    assert.ok(group.every((r) => r.t === frame.t));
+    const [a, b, c] = group.map((r) => r.y).sort((x, y) => x - y);
+    assert.equal(b - a, 7);
+    assert.equal(c - b, 7);
+    if (j)
+      for (const row of rows)
+        if (row[j - 1].y > row[j].y) assert.equal(row[j - 1].alpha + row[j].alpha, 0);
+  }
+});
+test("the trend heads stay registered to the endpoint of the graph", () => {
+  for (const name of ["trending-up", "trending-down"]) {
+    const frames = (i) => [
+      ...cues["act-" + name + "-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g),
+    ];
+    const shafts = frames(1),
+      heads = frames(2);
+    assert.equal(shafts.length, 6);
+    assert.equal(shafts.length, heads.length);
+    for (const [j, [, t, d]] of shafts.entries()) {
+      const [, tick, head] = heads[j];
+      assert.equal(t, tick);
+      assert.equal(d.split("L").at(-1), head.split("L")[1]);
     }
   }
 });
