@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3696);
+  const demos = JSON.parse(browserData()).slice(0, 3738);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5497,4 +5497,68 @@ test("each candlestick wick stops at its own body", () => {
       assert.equal(base, bottom);
     }
   }
+});
+test("diagonal chevrons take turns without exchanging their positions", () => {
+  for (const x of ["left", "right"])
+    for (const y of ["down", "up"]) {
+      const name = "chevrons-" + y + "-" + x;
+      const a = pathPoses(name, 1),
+        b = pathPoses(name, 2);
+      assert.equal(a.length, 8);
+      const sx = x === "right" ? 1 : -1;
+      for (const [i, [t, , , u, v]] of a.entries()) {
+        assert.equal(b[i][0], t);
+        assert.ok((u - b[i][3]) * sx > 3.2);
+        assert.ok((v - b[i][4]) * (y === "up" ? -1 : 1) > 3.2);
+      }
+    }
+  assert.deepEqual(
+    [...render(library["check-check"]).matchAll(/data-ink="(check\d)"/g)].map(
+      (m) => m[1],
+    ),
+    ["check0", "check1"],
+  );
+});
+test("each swinging cherry stays on its own stem and away from the corner cut", () => {
+  const stems = pathPoses("subject-cherry", 1);
+  assert.equal(stems.length, 7);
+  for (const [cue, x, y, r, j] of [
+    [2, 4.37, 11.46, 2.24, 1],
+    [3, 9.17, 5.98, 1.78, 9],
+  ]) {
+    const motion = [
+      ...cues["act-subject-cherry-" + cue].keys.matchAll(
+        /([\d.]+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+      ),
+    ];
+    assert.equal(motion.length, stems.length);
+    for (const [i, [, t, dx, dy]] of motion.entries()) {
+      const a = x + Number(dx),
+        b = y + Number(dy);
+      assert.equal(+t, stems[i][0]);
+      assert.ok(Math.abs(a - stems[i][j]) < 1e-6);
+      assert.ok(Math.abs(b - r - stems[i][j + 1]) < 1e-6);
+      assert.ok(Math.hypot(a - 12, b - 12) > 4.625 + r);
+    }
+  }
+});
+test("the chocolate seams follow the edge of the wrapper", () => {
+  const top = pathPoses("subject-chocolate-bar", 1),
+    fold = pathPoses("subject-chocolate-bar", 2);
+  assert.equal(top.length, 7);
+  for (const [i, row] of top.entries()) {
+    assert.equal(row[0], fold[i][0]);
+    assert.equal(row[2], row.at(-1));
+    assert.equal(row[2], fold[i].at(-2));
+  }
+});
+test("the second check starts after the first check has lifted", () => {
+  const css = motionCSS();
+  assert.match(css, /--sb-time,390ms/);
+  assert.match(css, /data-ink="check1"\]\{--sb-delay:430ms\}/);
+  const marks = [...render(library["check-check"]).matchAll(/<path d="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  assert.equal(marks.length, 3);
+  assert.equal(marks[2], marks[0] + marks[1]);
 });

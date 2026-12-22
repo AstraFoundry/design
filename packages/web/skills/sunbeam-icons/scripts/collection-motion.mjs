@@ -487,7 +487,7 @@ svg[data-motion] [data-ink^="x"]{--sb-time:185ms}
 svg[data-motion] [data-ink="x1"]{--sb-delay:230ms}
 [data-sunbeam="tic-tac"] [data-ink="x1"] + [data-ink="x0"]{--sb-delay:1120ms}
 [data-sunbeam="tic-tac"] [data-ink="x1"] + [data-ink="x0"] + [data-ink="x1"]{--sb-delay:1350ms}
-svg[data-motion] [data-ink="check1"]{--sb-delay:210ms}
+svg[data-motion] [data-ink="check1"]{--sb-delay:430ms}
 ${trigger(active, true)}${use}
 ${trigger(active, false)},
 ${trigger('[data-state="complete"]:not([data-still])', false)}[data-ink^="check"],
