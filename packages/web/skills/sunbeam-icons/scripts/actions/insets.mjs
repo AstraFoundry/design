@@ -93,8 +93,8 @@ for (const rotated of [false, true]) {
     trace(move, 2, 16, 43, rotated);
   }
 }
-{
-  const { move } = score("square-percentage", 2710);
+for (const name of ["square-percentage", "square-rounded-percentage"]) {
+  const { move } = score(name, 2710);
   trace(move, 2, 28, 41);
   for (const [j, i] of [3, 4].entries()) {
     const t = j * 21;

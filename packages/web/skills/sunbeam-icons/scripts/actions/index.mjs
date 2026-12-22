@@ -216,5 +216,8 @@ import "./ordering.mjs";
 import "./inside-arrows.mjs";
 import "./equator.mjs";
 import "./insets.mjs";
+import "./piles.mjs";
+import "./summer.mjs";
+import "./sliding.mjs";
 
 export { play, scores, cues } from "./score.mjs";

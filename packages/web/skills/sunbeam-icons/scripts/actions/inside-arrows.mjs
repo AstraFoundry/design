@@ -40,7 +40,6 @@ for (const [i, side] of ["down", "left", "up", "right"].entries()) {
     (b, d, w) => [chevron(b, d, w)],
   );
   for (const round of [false, true]) {
-    if (round && i >= 2) continue;
     const start = round ? 12 : 11;
     pose(
       "square-" + (round ? "rounded-" : "") + "chevrons-" + side,

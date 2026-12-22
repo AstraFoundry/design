@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2982);
+  const demos = JSON.parse(browserData()).slice(0, 3024);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4501,4 +4501,54 @@ test("square hatching stays between the moving divider and right edge", () => {
       assert.equal(t, time);
       assert.ok(x <= u && u < v && v <= 20);
     }
+});
+test("every swipe joins the fingertip, tail and arrowhead at the same two points", () => {
+  for (const dir of ["up", "down", "left", "right"]) {
+    const name = "swipe-" + dir;
+    const [finger, line, head] = [1, 2, 3].map((j) => pathPoses(name, j));
+    assert.equal(finger.length, 7);
+    for (const [i, [t, x, y, u, v]] of line.entries()) {
+      assert.equal(t, finger[i][0]);
+      assert.deepEqual(finger[i].slice(8, 10), [x, y]);
+      assert.deepEqual(head[i].slice(3, 5), [u, v]);
+    }
+  }
+});
+test("overlapping tiles hide the rear outline up to the front edges", () => {
+  for (const name of ["squares", "squares-diagonal", "squares-selected"]) {
+    const back = pathPoses(name, name === "squares-selected" ? 5 : 2),
+      front = pathPoses(name, 1);
+    assert.equal(back.length, 7);
+    for (const [i, [t, x, y]] of front.entries()) {
+      assert.equal(back[i][0], t);
+      assert.equal(back[i].at(-1), x);
+      assert.ok(Math.abs(back[i][2] - y + 2) < 1e-6);
+      assert.ok(back[i][3] < back[i][2]);
+    }
+  }
+});
+test("sun rays share one rotation so the diagonal spokes cannot overtake the axial ones", () => {
+  for (const name of ["sun-high", "sun-low"]) {
+    const svg = render(library[name]);
+    assert.equal(svg.match(new RegExp(`data-step="act-${name}-2"`, "g")).length, 8);
+  }
+});
+test("table column hatches stay pinned to the divider as it moves", () => {
+  const edges = Array.from({ length: 6 }, (_, i) => pathPoses("table-column", i + 1));
+  assert.equal(edges[1].length, 7);
+  for (const [j, [t, x]] of edges[1].entries()) {
+    const [top, , first, second, third, last] = edges.map((rows) => rows[j]);
+    assert.equal(top[1], x);
+    assert.equal(first[0], t);
+    assert.ok(first[1] < x);
+    assert.ok(last[3] < x);
+    for (const line of [second, third, last]) assert.equal(line[1], x);
+  }
+});
+test("sticker smile and fold return to their resting curves", () => {
+  for (const j of [1, 2]) {
+    const rows = pathPoses("sticker-smile", j);
+    assert.equal(rows.length, 7);
+    assert.deepEqual(rows[0].slice(1), rows.at(-1).slice(1));
+  }
 });
