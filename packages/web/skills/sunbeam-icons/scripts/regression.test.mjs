@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2646);
+  const demos = JSON.parse(browserData()).slice(0, 2688);
   for (const { name, svg } of demos) {
     if (name === "mickey" || name === "michelin-bib-gourmand") continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -3948,4 +3948,51 @@ test("the bridge, lenses and temples ride together while the mouth moves separat
     [...excited.matchAll(/data-ink="(x.)"/g)].map((m) => m[1]),
     ["x0", "x1", "x0", "x1"],
   );
+});
+
+test("crossed eyes and multipliers retain separate pen strokes during playback", () => {
+  for (const name of [
+    "mood-xd",
+    "mood-sad-dizzy",
+    "mood-smile-dizzy",
+    "multiplier-0-5x",
+    "multiplier-1-5x",
+    "multiplier-1x",
+    "multiplier-2x",
+  ]) {
+    const art = render(library[name]);
+    const pair = ["x0", "x1"];
+    assert.deepEqual(
+      [...art.matchAll(/data-ink="(x.)"/g)].map((m) => m[1]),
+      name.endsWith("dizzy") ? pair.concat(pair) : pair,
+      name,
+    );
+    assert.doesNotMatch(art, /<path [^>]*data-ink="x[01]"[^>]*data-step=/);
+  }
+  const wink = render(library["mood-tongue-wink"]);
+  assert.equal((wink.match(/a9 9/g) || []).length, 2);
+});
+test("the crescent and pole track the changing height of the dome", () => {
+  const heights = [
+    ...cues["act-mosque-1"].keys.matchAll(/(\d+)%\{transform:scaleY\(([\d.]+)/g),
+  ];
+  const shifts = [
+    ...cues["act-mosque-2"].keys.matchAll(/(\d+)%\{transform:translateY\(([-\d.]+)/g),
+  ];
+  assert.equal(heights.length, 6);
+  for (const [i, [, t, scale]] of heights.entries()) {
+    const [, time, delta] = shifts[i];
+    assert.equal(t, time);
+    assert.ok(Math.abs(21 - 12 * scale - (9 + Number(delta))) < 1e-6);
+  }
+  assert.equal(cues["act-mosque-1"].origin, "12px 21px");
+});
+test("both curves of the flexing arm close at the elbow throughout the lift", () => {
+  const poses = [...cues["act-muscle-bicep-1"].keys.matchAll(/d:path\("([^"]+)"/g)];
+  assert.equal(poses.length, 8);
+  for (const [, d] of poses) {
+    const points = d.match(/-?[\d.]+/g).map(Number);
+    assert.deepEqual(points.slice(0, 2), points.slice(-2));
+  }
+  assert.equal(poses[0][1], poses.at(-1)[1]);
 });

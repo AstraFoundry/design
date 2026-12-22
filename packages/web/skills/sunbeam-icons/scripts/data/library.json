@@ -3813,7 +3813,7 @@
   "mood-up": {"source":"tabler","category":"people","tags":"upload arrow-up increase improve better emoji smiley face emotion feeling reaction mood up"},
   "mood-wink": {"source":"tabler","category":"people","tags":"wink playful flirt joke smile emoji smiley face emotion feeling reaction mood"},
   "mood-wrrr": {"source":"tabler","category":"people","tags":"disgusted grumpy angry annoyed grr emoji smiley face emotion feeling reaction mood wrrr"},
-  "mood-xd": {"source":"tabler","category":"people","tags":"laughing lol funny joke xd laugh emoji smiley face emotion feeling reaction mood"},
+  "mood-xd": {"source":"tabler","category":"people","tags":"laughing lol funny joke xd laugh emoji smiley face emotion feeling reaction mood","ink":"x"},
   "moon": {"category":"weather","zh":"月亮","tags":"night dark mode sleep crescent 夜间 深色模式 curve round crescent moon lunar evening dim screen switch theme 月亮 月牙 夜晚","source":"core"},
   "moon-clock": {"category":"weather","source":"badge","base":"moon","mark":"clock"},
   "moon-star": {"category":"weather","zh":"星月","tags":"night clear night sleep dream bedtime 夜晚 crescent star curve night sky moon and star go to bed wind down 星月 睡眠 晚安 星星","source":"line","family":"moon"},
