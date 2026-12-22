@@ -158,7 +158,7 @@ function cap(move, x, y, r, h) {
   );
 }
 {
-  const { move } = family("database", "alert cog lock", {
+  const { move } = family("database", "alert cog lock search sync", {
     drawing:
       '<path d="M1.87 4.01a5.97 2.33 0 1 0 11.94 0a5.97 2.33 0 1 0 -11.94 0Z"/><path d="M1.87 4.01V11.89Q1.87 14.18 7.27 14.18M13.81 4.01V7.26"/><path d="M1.87 8Q1.87 10.29 7.27 10.29"/>',
   });
@@ -171,8 +171,8 @@ function cap(move, x, y, r, h) {
 
 // A pulse travels through the stack. The front ellipse narrows at the
 // same pivot as its side walls. Keep the result mark on its own clock.
-for (const mark of ["backup", "check"]) {
-  const { move } = score("database-" + mark, 2630);
+for (const mark of ["backup", "check", "minus", "plus", "x", "zap"]) {
+  const { move } = score("database-" + mark, 2630, { separateStrokes: mark === "plus" });
   move(
     1,
     [
@@ -190,6 +190,12 @@ for (const mark of ["backup", "check"]) {
     2,
     "14%{transform:translateY(1.37px)}29%{transform:translateY(-1.98px)}48%{transform:translateY(1.17px)}68%{transform:translateY(-1.39px)}",
   );
+  if (mark === "minus") trace(move, 4, 23, 38);
+  if (mark === "plus") {
+    trace(move, 5, 19, 21);
+    trace(move, 4, 41, 24);
+  }
+  if (mark === "zap") trace(move, 4, 23, 37);
   if (mark === "backup")
     move(
       4,
@@ -207,16 +213,68 @@ for (const mark of [
   "edit",
   "exclamation",
   "heart",
+  "pin",
+  "pause",
+  "question",
+  "share",
+  "star",
+  "up",
 ]) {
   const { move } = score("database-" + mark, 2640);
   cap(move, 4, 6, 8, 3);
   // Anchor every tier to y=6 as the body contracts under the cap.
   move(
-    mark === "exclamation" ? [2, 3] : [2, 3, 4],
+    mark === "exclamation" ? [2, 3] : mark === "pause" ? [2, 3, 4, 5] : [2, 3, 4],
     "15%{transform:scaleY(.87)}32%{transform:scaleY(1.04)}50%{transform:scaleY(.89)}70%{transform:scaleY(1.03)}",
     12,
     6,
   );
+  if (mark === "pin")
+    move(
+      [5, 6],
+      "17%{transform:translateY(-1.34px) scale(.73)}34%{transform:scale(1.06,.77)}52%{transform:translateY(-.87px) scale(.84,1)}69%{transform:scale(1.04,.86)}",
+      19,
+      22,
+    );
+  if (mark === "pause")
+    for (const [i, t] of [
+      [6, 0],
+      [7, 10],
+    ])
+      move(
+        i,
+        `${t + 11}%{transform:scaleY(.46)}${t + 29}%{transform:scaleY(1.19)}${t + 45}%{transform:scaleY(.66)}${t + 64}%{transform:scaleY(1.09)}`,
+        i === 6 ? 17 : 21,
+        22,
+      );
+  if (mark === "question") {
+    trace(move, 6, 18, 37, true);
+    move(
+      5,
+      "14%,47%{transform:translateY(-.39px) scale(.48)}62%{transform:scale(1.22)}72%{transform:scale(.83)}",
+    );
+  }
+  if (mark === "share")
+    move(
+      [5, 6],
+      "15%{transform:translate(-.96px,.04px) scale(.76)}35%{transform:translate(1px,-.86px)}52%{transform:translate(-.53px,.32px) scale(.74)}71%{transform:translate(.62px,-.46px)}",
+      18.5,
+      19.5,
+    );
+  if (mark === "star")
+    move(
+      5,
+      "14%{transform:rotate(-13deg) scale(.76)}37%{transform:rotate(129deg) scale(.87)}54%{transform:rotate(178deg) scale(.58)}76%{transform:rotate(371deg) scale(.89)}100%{transform:rotate(360deg)}",
+      18,
+      18.5,
+    );
+  if (mark === "up")
+    move(
+      [5, 6],
+      "13%{transform:translateY(.65px) scale(.78)}31%{transform:translateY(-1.36px) scale(.9)}51%{transform:translateY(.42px) scale(.75)}73%{transform:translateY(-.82px)}",
+      19,
+      19,
+    );
   if (mark === "ai") {
     trace(move, 5, 16, 27);
     trace(move, 6, 45, 13);

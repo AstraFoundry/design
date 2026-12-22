@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3948);
+  const demos = JSON.parse(browserData()).slice(0, 3990);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5752,4 +5752,45 @@ test("the cylinder cap travels with both walls and clears the plus", () => {
     assert.equal(body[i].at(-1), y);
     assert.ok(y + 3 < 12);
   }
+});
+
+test("the desk lamp hinge travels with the shade, while its foot is fixed", () => {
+  const arm = pathPoses("subject-desk-lamp", 1);
+  const shade = cues["act-subject-desk-lamp-2"];
+  assert.equal(shade.origin, "10.58px 6.73px");
+  const turns = [
+    ...shade.keys.matchAll(/(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g),
+  ];
+  assert.equal(turns.length, 6);
+  for (const [i, [, time, x, y]] of turns.entries()) {
+    const [t, u, v, , , end, bottom] = arm[i];
+    assert.deepEqual([t, u, v], [+time, 8, 21]);
+    assert.equal(end, 10.58 + Number(x));
+    assert.equal(bottom, 6.73 + Number(y));
+  }
+});
+test("the door frame never extends through the moving panel and the knob stays inside it", () => {
+  for (const base of ["subject-door", "subject-door-open"]) {
+    const frame = pathPoses(base, 1);
+    const panel = pathPoses(base, 2);
+    const knob = pathPoses(base, 3);
+    assert.equal(panel.length, 6);
+    for (const [i, [t, x, y, w, h, v, a, b]] of panel.entries()) {
+      assert.deepEqual([t, w], frame[i].slice(0, 2));
+      assert.equal(h + v, 16);
+      assert.deepEqual([x, y, a, b], [2.26, 2.83, 2.26, 13.17]);
+      assert.ok(knob[i][1] < w - 1.5 && knob[i][1] > x + 1.5);
+    }
+  }
+});
+test("all four DNA rungs are written separately behind a single synchronized slash", () => {
+  const [defs, art] = render(library["dna-off"]).split("</defs>");
+  for (const [layer, count] of [
+    [defs, 3],
+    [art, 1],
+  ]) {
+    assert.equal(layer.split("M2.207 2.207L21.793 21.793").length, count + 1);
+    assert.equal(layer.split('data-step="act-dna-off-5"').length, count + 1);
+  }
+  for (const i of [1, 2, 3, 4]) assert.ok(art.includes(`data-step="act-dna-off-${i}"`));
 });
