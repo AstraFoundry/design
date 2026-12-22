@@ -63,7 +63,7 @@ node scripts/icons.mjs demo --out motion.html
 
 分类、基准名字、标签和中文检索词来自 Kubai 的 MIT 图标目录。另见 [Kubai 的许可边界](https://github.com/kubai087/kubai-icons/blob/2cf01336e6e0abf3b69fe451627fae6aa4757a5c/LICENSING.md)。只使用 MIT 范围内的图标定义、线稿、词表和包。网页和 Skill 引擎未打包。分发 Skill 时保留 [LICENSE](../LICENSE) 与 [licenses](../licenses)。命令行导出会在输出目录附上 LICENSE.txt。预览中的单枚下载将许可写入 SVG 元数据。
 
-日常使用只需 Node.js 24。维护者重建数据时，准备可信的上述 Kubai 仓库快照、`@tabler/icons@3.60.0`、`@iconify-json/lucide@1.2.168` 和 `@iconify-json/lucide-lab@1.2.3` 解包目录。重建会执行 Kubai 包的图标定义，并更新生成的 JSON 文件。手绘的 original.json 单独维护。
+日常使用只需 Node.js 24。维护者重建数据时，准备可信的上述 Kubai 仓库快照、`@tabler/icons@3.60.0`、`@iconify-json/lucide@1.2.168` 和 `@iconify-json/lucide-lab@1.2.3` 解包目录。重建时，[线稿导入脚本](../scripts/line-tracks.mjs) 调用 Kubai MIT 包的 [line-motion.js](https://github.com/kubai087/kubai-icons/blob/2cf01336e6e0abf3b69fe451627fae6aa4757a5c/packages/core/src/line-motion.js)，采样部件轨迹并为遮罩和对应笔画绑定相同的关键帧。重复轨迹在 `tracks.json` 中只保存一次。日常导出使用离线数据，无需运行上游包。手绘的 original.json 单独维护。
 
 ```sh
 node scripts/build-library.mjs /path/kubai-icons /path/tabler /path/lucide /path/lucide-lab
@@ -71,4 +71,4 @@ node --test scripts/regression.test.mjs
 node scripts/icons.mjs check
 ```
 
-检查时区分几何定义和已展开的 SVG。核心图标和外部新增模块使用网格检查器。扩展图标检查分类、图标族、局部引用、笔顺及两档渲染。浏览器里另行检查可见墨迹、边缘留白和动效中间帧。
+检查时区分几何定义和已展开的 SVG。核心图标和外部新增模块使用网格检查器。扩展图标检查分类、图标族、局部引用、部件动作、笔顺及两档渲染。浏览器里另行检查可见墨迹、边缘留白和动效中间帧。

@@ -25,7 +25,23 @@ node scripts/icons.mjs motion --out sunbeam-motion.css
 
 ## 扩展目录
 
-原有 50 枚沿用各自的动画。扩展图标把动效标识写在 SVG 上，保留 `data-motion`、`data-mark`、`data-ink`、`pathLength`、遮罩和裁剪引用。按物体或方向分配平移、轻摆、缩放等共用反馈。带状态的图标优先动角标，避免主轮廓跟着跳。勾与叉支持悬停、键盘聚焦及显式的 `complete` 和 `error` 反馈。每一笔用独立路径，叉号两笔之间留 45 ms。插入多次时为重复的 SVG 分配不同的局部 ID，同时更新对应的 `url(#…)`。
+原有 50 枚沿用各自的动画。为扩展图标写一句能观察到的动作，指出哪些部件保持不动、哪里先动、哪里跟上。先看静态轮廓是否能支持这个动作，再定时间和旋转中心。同一操作可以跨图标族复用，同一分类里的不同物体要分别判断。
+
+| 图标 | 动作 | 固定或约束 |
+| --- | --- | --- |
+| `eye` | 瞳孔左右扫视，最后闭眼再睁开 | 眼睑闭合时瞳孔同步压扁 |
+| `battery`、`wifi` | 电量从左往右逐格点亮，信号由点向外传播 | 电池壳和接点不动，信号弧不偏移 |
+| `coffee`、`cloud-rain` | 蒸汽交错上升，雨滴错时下落 | 杯碟和云保持完整 |
+| `book-open`、`mail` | 书页绕书脊翻过，封口沿折痕掀起 | 书封和信封本体固定 |
+| `alarm-clock`、`wind-turbine` | 分针先走，铃铛随后响。叶片绕轴旋转 | 表盘和支架固定，轴心按局部坐标设置 |
+| `folder-clock`、`folder-lock` | 指针转动，锁梁抬起再扣回 | 角标外壳、文件夹和裁剪区固定 |
+
+### 添加或修订动作
+
+1. 从 [subjects.mjs](../scripts/subjects.mjs) 查找具体部件或动作。为轮廓图明确选择动作，避免按所属分类分配整体位移。图标本身确实需要滚动、抛起或飞行时才整体运动。对线稿优先保留已有部件。要替换已有动作时，把名字加入 `redraw` 或 `scores` 并重建数据。
+2. 在 [animate.mjs](../scripts/animate.mjs) 选定部件，在 [collection-motion.mjs](../scripts/collection-motion.mjs) 定义轨迹。索引从 0 开始，跳过定义区内的蒙版。时间差用 `data-beat` 表示，一拍 75 ms。动画专用的细节在静态 SVG 中保持透明。检查首帧、转折、结束、重复触发和中途移开。
+3. 保留 `data-motion`、`data-step`、`data-part`、`data-beat`、`data-mark`、`data-ink`、`pathLength`、遮罩和裁剪引用。一个页面插入同名图标多次时，为每个副本分配不同的本地 ID，同时更新对应的 `url(#…)`。用当前版本同时导出 SVG 和 CSS。
+4. 角标版本移除底图的动作。勾与叉支持悬停、键盘聚焦及显式的 `complete` 和 `error` 反馈。每一笔用独立路径，叉号两笔之间留 45 ms。新增部件时给 [回归测试](../scripts/regression.test.mjs) 补上静止部件与动作顺序的断言。
 
 ## 动画中的接缝和轨迹
 

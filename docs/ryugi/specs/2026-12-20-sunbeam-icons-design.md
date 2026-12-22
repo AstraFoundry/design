@@ -12,6 +12,10 @@ node packages/web/skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html
 
 ![图标分类和筛选](../../images/sunbeam-icon-browser.png)
 
+扩展的 5,914 枚图标按物体和操作设计动作。信封绕折痕打开，打印机一边收纸一边出纸，算盘珠沿横杆错开滑动。共享同一含义的角标可以复用动作，底图保持不动。导出时保留部件标记，配套加载同版本的 CSS。
+
+![眼睛、信封、翻书、充电和打印等十五个动作](../../images/sunbeam-meaning.gif)
+
 ![文件夹、搜索、地球和链接的动效](../../images/sunbeam-icon-motion.gif)
 
 ![勾和叉的笔顺，慢速回放](../../images/sunbeam-icon-strokes.gif)
@@ -40,7 +44,7 @@ Sunbeam 现在用 Lucide。Lucide 本身没有问题，但它不是为这套系�
 
 ## 从 kubai-icons 学什么
 
-早期 48 枚候选稿只参考方法。扩展目录使用了另行开放的 MIT 图形和分类数据。它的 skill（规则文档和引擎代码）是 source-available 许可，不能复制或改写，所以这里的网格、规则、代码全部从 Sunbeam 自己的设计语言重新推出来。
+早期 48 枚候选稿只参考方法。扩展目录使用了另行开放的 MIT 图形、分类和部件动效数据。它的 skill（规则文档和引擎代码）是 source-available 许可，不能复制或改写，所以这里的网格、规则、代码全部从 Sunbeam 自己的设计语言重新推出来。
 
 学到的方法有四条：
 

@@ -83,7 +83,7 @@
   "necklace": "<path d=\"M2 3Q3 9 6.5 10M14 3Q13 9 9.5 10 M8 9L10.5 11.5L8 14L5.5 11.5Z\"/><g opacity=\"TONE\"><path d=\"M5 4Q8 10 11 4\"/></g>",
   "nightstand": "<rect x=\"2.5\" y=\"2.5\" width=\"11\" height=\"10\" rx=\"2\"/><path d=\"M3 7.5H13M4 12.5V14M12 12.5V14\"/><g opacity=\"TONE\"><path d=\"M7 5H9M7 10H9\"/></g>",
   "office-chair": "<rect x=\"4\" y=\"1.8\" width=\"8\" height=\"6\" rx=\"2.3\"/><path d=\"M2 7V9.5H14V7M8 9.5V13M4 14Q8 12 12 14\"/>",
-  "oven-mitt": "<path d=\"M5 14V12L2.5 8Q1 5 4.6 6L5 6.5V4.5Q5 2 8.5 2Q12 2 12 5V14ZM5 11H12\"/><g opacity=\"TONE\"><path d=\"M7.5 5L9.5 7M9.5 5L7.5 7\"/></g>",
+  "oven-mitt": "<path d=\"M5 14V12L2.5 8Q1 5 4.6 6L5 6.5V4.5Q5 2 8.5 2Q12 2 12 5V14ZM5 11H12\"/><g opacity=\"TONE\"><path d=\"M7.5 5L9.5 7\" pathLength=\"1\" data-ink=\"x0\"/><path d=\"M9.5 5L7.5 7\" pathLength=\"1\" data-ink=\"x1\"/></g>",
   "pager": "<rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"2.4\"/><rect x=\"4.5\" y=\"5.5\" width=\"7\" height=\"3\" rx=\"1\"/><g opacity=\"TONE\"><path d=\"M5 10.8H5.1M8 10.8H8.1\"/></g>",
   "pagoda": "<path d=\"M2 6Q6 5 8 2Q10 5 14 6ZM4 6Q4 9 2 10H14Q12 9 12 6M4 10V14H12V10\"/><g opacity=\"TONE\"><path d=\"M8 12V14\"/></g>",
   "pancake": "<ellipse cx=\"8\" cy=\"5\" rx=\"6\" ry=\"2.5\"/><path d=\"M2 5V10.5C2 14.5 14 14.5 14 10.5V5\"/><g opacity=\"TONE\"><path d=\"M2 8C2 11 14 11 14 8M7 5H9\"/></g>",

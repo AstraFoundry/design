@@ -1,3 +1,5 @@
+import { useLineLayers } from "./subjects.mjs";
+import { collectTracks } from "./line-tracks.mjs";
 import console from "node:console";
 // Maintainer-only import. Normal use reads the checked-in snapshots offline.
 // See references/coverage.md for the four pinned, trusted source directories.
@@ -10,6 +12,8 @@ import { catalog } from "./catalog.mjs";
 const [kubai, tabler, lucide, lab] = process.argv.slice(2);
 if (!lab) throw Error("Expected Kubai, Tabler, Lucide and Lucide Lab directories");
 const load = (path) => import(pathToFileURL(resolve(kubai, path)).href);
+const { EFFECTS } = await load("packages/core/src/line-motion.js");
+const tracks = {};
 const { lineMarkup } = await load("packages/core/src/line.js");
 const json = (dir, file) => JSON.parse(fs.readFileSync(resolve(dir, file), "utf8"));
 const dir = new URL("./data/", import.meta.url);
@@ -81,7 +85,10 @@ for (const i of line) {
   const e = list[i.name];
   if (e.source || (pairs[i.name] && (catalog[pairs[i.name].base] || !i.base))) continue;
   const marks = [];
-  const cross = /-x$|^x-small$|^delete$|^git-pull-request-closed$/.test(i.name);
+  const cross =
+    /-x$|^(x-small|delete|git-pull-request-closed|git-merge-conflict|phone-missed|remove-formatting|screen-share-off|function|variable|subscript|superscript)$/.test(
+      i.name,
+    );
   const check = /check|^badge-verified$|^vote$/.test(i.name);
   if (cross || check) {
     for (const l of i.w[2].o) {
@@ -90,19 +97,26 @@ for (const i of line) {
       l.lit = false;
     }
   }
+  const sampled = marks.length ? {} : collectTracks(i, EFFECTS, tracks);
+  const bindings = useLineLayers(i.name, sampled) ? sampled : {};
   let art = lineMarkup(i, {
     variant: "line-duo",
     colors: { dark: "currentColor", light: "SECONDARY", badge: "currentColor" },
   })
     .replaceAll(
-      / data-(?:l|vc)="[^"]*"| pathLength="1"| stroke-linejoin="round"| stroke-linecap="round"| fill="none" stroke="currentColor"| stroke-width="2"(?=[ />])/g,
+      / data-vc="[^"]*"| stroke-linejoin="round"| stroke-linecap="round"| fill="none" stroke="currentColor"| stroke-width="2"(?=[ />])/g,
       "",
+    )
+    .replaceAll(/ data-l="([^"]+)"/g, (_, key) =>
+      bindings[key] ? ` data-step="${bindings[key]}" data-part="${key}"` : "",
     )
     .replaceAll('fill="none" stroke="SECONDARY"', 'opacity="TONE"')
     .replaceAll('fill="SECONDARY"', 'fill="currentColor" stroke="none" opacity="TONE"')
     .replaceAll('fill="currentColor"', 'fill="currentColor" stroke="none"')
     .replaceAll('stroke="none" stroke="none"', 'stroke="none"')
     .replaceAll(/<g>(<path [^>]+\/>)<\/g>/g, "$1");
+  if (!Object.values(bindings).some((id) => tracks[id].draw))
+    art = art.replaceAll(' pathLength="1"', "");
   // Split each X into two independently timed strokes. Do not animate masks.
   if (marks.length) {
     let j = 0;
@@ -125,9 +139,6 @@ for (const i of line) {
   geometry[i.name] = art;
   e.source = "line";
   if (marks.length) e.ink = cross ? "x" : "check";
-  const fx = [i.fx].flat().map((f) => f.t);
-  if (fx.some((t) => ["beat", "wiggle", "shake", "rotate"].includes(t)))
-    e.motion = fx.find((t) => ["beat", "wiggle", "shake", "rotate"].includes(t));
   if (i.base) {
     e.family = i.base;
     e.zh = i.zh;
@@ -257,6 +268,90 @@ drawing["text-spellcheck"] = drawing["text-spellcheck"].replace(
   'data-ink="check0" pathLength="1" d="M10 18l3',
 );
 list["text-spellcheck"].ink = "check";
+drawing["phone-done"] = drawing["phone-done"].replace(
+  'd="M15 5l2',
+  'data-ink="check0" pathLength="1" d="M15 5l2',
+);
+list["phone-done"].ink = "check";
+// A number of outline symbols contain an X without an "-x" suffix. Match
+// only these symbols, never spokes, blades, seams or Bluetooth strokes.
+// Normalize relative diagonals (some run upwards) to two top-down strokes.
+const crosses = [
+  "phone-end",
+  "backspace",
+  "circuit-breaker",
+  "circuit-bulb",
+  "clear-formatting",
+  "column-remove",
+  "deaf",
+  "git-branch-deleted",
+  "git-pull-request-closed-ai",
+  "git-pull-request-conflict",
+  "icons",
+  "location-broken",
+  "map-route",
+  "math",
+  "math-function",
+  "math-symbols",
+  "math-x-divide-y",
+  "math-x-floor-divide-y",
+  "math-x-minus-y",
+  "math-x-plus-y",
+  "math-xy",
+  "mood-crazy-happy",
+  "mood-sad-dizzy",
+  "mood-smile-dizzy",
+  "multiplier-0-5x",
+  "multiplier-1-5x",
+  "multiplier-1x",
+  "multiplier-2x",
+  "row-remove",
+  "tic-tac",
+];
+for (const name of crosses) {
+  let count = 0;
+  // Backspace and clear-formatting join both strokes with a relative move.
+  const source = drawing[name].replace(
+    /M([\d.]+) ([\d.]+)l4 4m0 -4l-4 4/g,
+    (_, x, y) => `M${x} ${y}l4 4"/><path d="M${+x + 4} ${y}l-4 4`,
+  );
+  const paths = source.match(/<path [^>]*\/>/g);
+  if (paths.join("") !== source) throw Error("Unexpected markup for " + name);
+  function diagonal(s) {
+    const m = s.match(/^<path d="M([\d.]+) ([\d.]+)l(-?[\d.]+) (-?[\d.]+)"\/>$/);
+    if (!m) return;
+    const [x, y, dx, dy] = m.slice(1).map(Number);
+    if (Math.abs(dx) === Math.abs(dy)) return [x, y, dx, dy];
+  }
+  for (let i = 1; i < paths.length; i++) {
+    const first = diagonal(paths[i - 1]),
+      second = diagonal(paths[i]);
+    if (!first || !second) continue;
+    const [x, y, dx, dy] = first,
+      [u, v, du, dv] = second;
+    if (
+      Math.abs(dx) !== Math.abs(du) ||
+      dx * dy * du * dv >= 0 ||
+      2 * x + dx !== 2 * u + du ||
+      2 * y + dy !== 2 * v + dv
+    )
+      continue;
+    const left = Math.min(x, x + dx),
+      right = Math.max(x, x + dx),
+      top = Math.min(y, y + dy),
+      bottom = Math.max(y, y + dy);
+    count++;
+    paths[i - 1] =
+      `<path d="M${left} ${top}L${right} ${bottom}" data-ink="x0" pathLength="1"/>`;
+    paths[i] =
+      `<path d="M${right} ${top}L${left} ${bottom}" data-ink="x1" pathLength="1"/>`;
+  }
+  drawing[name] = paths.join("");
+  if (count !== (/^(mood-|tic-tac)/.test(name) ? 2 : 1))
+    throw Error("Unexpected X geometry for " + name);
+  list[name].ink = "x";
+}
+list["oven-mitt"].ink = "x";
 for (const [n, e] of Object.entries(list)) {
   if (e.source === "badge" || e.family || e.source === "core") continue;
   const root = n.slice(0, n.lastIndexOf("-"));
@@ -324,3 +419,10 @@ console.log(
 save("library", list);
 save("line", geometry);
 save("outline", drawing);
+
+const usedTracks = new Set(
+  Object.values(geometry).flatMap((s) =>
+    Array.from(s.matchAll(/data-step="([^"]+)"/g), (m) => m[1]),
+  ),
+);
+save("tracks", Object.fromEntries([...usedTracks].map((id) => [id, tracks[id]])));

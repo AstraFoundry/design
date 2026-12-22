@@ -249,9 +249,9 @@ ${replies(true)}
 @keyframes sb-write{22%{transform:translate(-1px,-.5px) rotate(-8deg)}44%{transform:translate(.2px,-1.38px) rotate(1deg)}67%{transform:translate(.8px,-.2px) rotate(-5deg)}85%{transform:translate(1.19px,-.8px)}}
 @keyframes sb-type{25%,65%{opacity:0}45%,85%{opacity:1}}
 @keyframes sb-ink {
-  from { stroke-dashoffset:var(--sb-run); opacity:0 }
+  from { stroke-dasharray:var(--sb-run) var(--sb-run); stroke-dashoffset:var(--sb-run); opacity:0 }
   3% { opacity:1 }
-  to { stroke-dashoffset:0; opacity:1 }
+  to { stroke-dasharray:var(--sb-run) var(--sb-run); stroke-dashoffset:0; opacity:1 }
 }
 @keyframes sb-progress { to { transform:rotate(360deg) } }
 `;

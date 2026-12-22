@@ -1,3 +1,4 @@
+import { animate } from "./animate.mjs";
 import { categories, library, filterIcons, render, inspectAsset } from "./library.mjs";
 import reference from "./data/reference.json" with { type: "json" };
 import assert from "node:assert/strict";
@@ -141,7 +142,7 @@ test("crosses put the pen down twice, leaving their rings stationary", () => {
       const [x, y] = line.start;
       const [u, v] = line.segs[0].p;
       assert.equal(line.segs.length, 1);
-      assert.ok(y < v && (i === 0 ? x < u : x > u));
+      assert.ok(y < v && (i % 2 === 0 ? x < u : x > u));
     }
   }
   assert.deepEqual(catalog["circle-check"].icon()[0], catalog["circle-x"].icon()[0]);
@@ -400,15 +401,101 @@ test("extension checks and crosses use ordered strokes, including result feedbac
     const paths = [...render(e).matchAll(/<path [^>]*data-ink="([^"]+)"[^>]*\/>/g)];
     assert.ok(paths.length, e.name);
     for (const [i, [path, key]] of paths.entries()) {
-      assert.equal(key, mark + i);
+      assert.equal(key, mark + (i % 2));
       assert.match(path, /pathLength="1"/);
       if (mark === "x") {
         const [x, y, u, v] = path
           .match(/ d="([^"]+)"/)[1]
           .match(/[\d.]+/g)
           .map(Number);
-        assert.ok(y < v && (i === 0 ? x < u : x > u), e.name);
+        assert.ok(y < v && (i % 2 === 0 ? x < u : x > u), e.name);
       }
     }
   }
+});
+
+test("extended motion targets real parts without replacing a core keyframe", () => {
+  const css = motionCSS();
+  const names = [...css.matchAll(/@keyframes ([^ {]+)/g)].map((m) => m[1]);
+  const rules = new Set(names);
+  assert.equal(rules.size, names.length);
+  for (const e of Object.values(library)) {
+    if (e.source === "core") continue;
+    const svg = render(e);
+    assert.doesNotMatch(
+      svg,
+      /data-part="all"|data-motion="(lift|wiggle|press|beat|badge)"/,
+      e.name,
+    );
+    const visible = svg.split("</defs>").at(-1);
+    if (e.source === "badge")
+      assert.doesNotMatch(svg.split("data-mark=")[0], /data-(step|ink)=/, e.name);
+    if (svg.includes('data-motion="ink"')) {
+      assert.match(visible, /data-ink=/, e.name);
+      assert.doesNotMatch(svg, /data-step=/, e.name);
+    } else {
+      assert.match(visible, /data-step=/, e.name);
+      for (const [, step] of svg.matchAll(/data-step="([^"]+)"/g))
+        assert.ok(rules.has("sb-motion-" + step), e.name + " " + step);
+    }
+  }
+});
+
+test("mechanisms move independently and sequences follow their objects", () => {
+  const steps = (n) =>
+    [
+      ...render(library[n])
+        .split("</defs>")
+        .at(-1)
+        .matchAll(/data-step="([^"]+)"(?: data-beat="(\d+)")?/g),
+    ].map(([, s, b]) => (b ? s + "+" + b : s));
+  const parts = (n) =>
+    [
+      ...render(library[n])
+        .split("</defs>")
+        .at(-1)
+        .matchAll(/data-part="([^"]+)"/g),
+    ].map((m) => m[1]);
+  assert.deepEqual(steps("eye"), ["pupil", "eyelids"]);
+  assert.deepEqual(steps("alarm-clock"), ["minute", "ring+3"]);
+  assert.deepEqual(steps("coffee"), ["vapor-rise", "vapor-rise+2"]);
+  assert.deepEqual(steps("battery"), ["charge", "charge+2", "charge+4"]);
+  assert.deepEqual(steps("wifi"), ["signal", "signal+2", "signal+4", "signal+6"]);
+  assert.deepEqual(steps("key"), ["turn-key"]);
+  assert.deepEqual(steps("folder-clock"), ["hand"]);
+  assert.deepEqual(steps("folder-lock"), ["shackle"]);
+  assert.deepEqual(steps("folder-search"), ["orbit"]);
+  assert.deepEqual(steps("mail"), ["flap"]);
+  assert.deepEqual(steps("printer"), ["compress", "feed+2"]);
+  assert.deepEqual(steps("washing-machine"), ["suds"]);
+  assert.deepEqual(steps("car-fan"), Array(4).fill("windmill"));
+  assert.deepEqual(steps("car-front"), ["traffic", "traffic"]);
+  assert.deepEqual(parts("cloud-rain"), ["r0", "r1", "r2"]);
+  assert.deepEqual(parts("chart-bar"), ["b0", "b1", "b2"]);
+  assert.deepEqual(parts("keyboard"), ["k0", "k1", "k2", "k3", "space"]);
+  assert.deepEqual([...new Set(parts("book-open"))], ["leaf1", "leaf2"]);
+  assert.equal(library["phone-done"].ink, "check");
+  for (const name of [
+    "phone-end",
+    "phone-missed",
+    "backspace",
+    "git-merge-conflict",
+    "screen-share-off",
+    "row-remove",
+    "clear-formatting",
+    "mood-crazy-happy",
+    "tic-tac",
+  ])
+    assert.equal(library[name].ink, "x", name);
+});
+
+test("a new subject requires a motion decision even in a populated category", () => {
+  assert.throws(
+    () =>
+      animate(
+        { name: "unknown-widget", category: "weather", source: "tabler" },
+        '<path d="M1 1H2"/>',
+      ),
+    /Missing motion for unknown-widget/,
+  );
 });

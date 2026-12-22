@@ -1,3 +1,4 @@
+import { animate, markArt, still } from "./animate.mjs";
 import { catalog, svg, style, mutedStyle } from "./catalog.mjs";
 import categories from "./data/categories.json" with { type: "json" };
 import index from "./data/library.json" with { type: "json" };
@@ -140,35 +141,7 @@ export function filterIcons(
   return matches;
 }
 
-function motion(e) {
-  if (e.mark || e.ink)
-    return e.mark === "check" || e.mark === "x" || e.ink ? "ink" : "badge";
-  const dir = e.name.match(/(?:arrow|chevron)s?-(up|down|right|left)$/)?.[1];
-  if (dir) return dir;
-  if (e.motion) return e.motion;
-  if (/heart|pulse|activity/.test(e.name)) return "beat";
-  if (/refresh|loader|compass|spinner|rotate/.test(e.name)) return "rotate";
-  return (
-    {
-      arrows: "right",
-      transport: "right",
-      communication: "wiggle",
-      people: "beat",
-      weather: "lift",
-      health: "beat",
-      food: "wiggle",
-      media: "beat",
-      tools: "wiggle",
-      security: "shake",
-      sports: "lift",
-      nature: "wiggle",
-      layout: "press",
-      text: "press",
-    }[e.category] || "lift"
-  );
-}
-
-function art(e, tone, id) {
+function art(e, tone, id, active = true) {
   if (e.source === "core")
     return svg(catalog[e.name], 16, tone === mutedStyle.duo).replace(
       /^<svg[^>]*>|<\/svg>$/g,
@@ -182,20 +155,14 @@ function art(e, tone, id) {
       ? "M0 2.7L13.3 16H0ZM2.7 0H16V13.3Z"
       : "M0 0H16V8H12A4 4 0 0 0 8 12V16H0Z";
     const offset = off ? "" : "translate(-.3 -.3)";
-    const paths = marks[e.mark]
-      .slice(1)
-      .map(
-        (d, i) =>
-          `<path d="${d}"${["check", "x"].includes(e.mark) ? ` pathLength="1" data-ink="${e.mark}${i}"` : ""}/>`,
-      )
-      .join("");
-    const parent = art(library[e.base], tone, id + "p")
+    const paths = markArt(e.mark, marks[e.mark].slice(1));
+    const parent = still(art(library[e.base], tone, id + "p", false))
       .replaceAll('stroke-opacity="' + tone + '"', 'stroke-opacity="1"')
-      .replaceAll('opacity="' + tone + '"', 'opacity="1"')
-      .replaceAll(/ data-ink="[^"]+"/g, "");
+      .replaceAll('opacity="' + tone + '"', 'opacity="1"');
     return `<defs><clipPath id="${id}"><path d="${cut}"/></clipPath></defs><g clip-path="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
   }
-  if (e.source === "original") return original[e.name].replaceAll("TONE", tone);
+  const prepare = (body) => (active ? animate(e, body) : body);
+  if (e.source === "original") return prepare(original[e.name].replaceAll("TONE", tone));
   const body = (line[e.name] ?? outline[e.name])
     .replaceAll("TONE", tone)
     .replaceAll("__K__", id)
@@ -205,7 +172,7 @@ function art(e, tone, id) {
   const wide = e.name === "fidget-spinner" || e.name === "math-x-floor-divide-y";
   const ratio = e.source === "tabler" ? (wide ? 0.57 : 0.6) : 0.625;
   const inset = +(8 - 12 * ratio).toFixed(3);
-  return `<g transform="translate(${inset} ${inset}) scale(${ratio})" stroke-width="${+(style.stroke / ratio).toFixed(4)}">${body}</g>`;
+  return `<g transform="translate(${inset} ${inset}) scale(${ratio})" stroke-width="${+(style.stroke / ratio).toFixed(4)}">${prepare(body)}</g>`;
 }
 
 export function render(entry, size = 16, muted = false, suffix = "") {
@@ -213,7 +180,7 @@ export function render(entry, size = 16, muted = false, suffix = "") {
   if (entry.source === "core") return svg(catalog[entry.name], size, muted);
   const tone = muted ? mutedStyle.duo : style.duo;
   const body = art(entry, tone, "sb-" + entry.name + suffix);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-motion="${motion(entry)}">${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-motion="${entry.ink || ["check", "x"].includes(entry.mark) ? "ink" : "parts"}">${body}</svg>`;
 }
 
 // Keep this independent of DOM APIs. The same validation runs for list builds,
@@ -246,8 +213,9 @@ export function inspectAsset(e) {
   if (ink === "x" || ink === "check") {
     const order = [...text.matchAll(/data-ink="([^"]+)"/g)].map((m) => m[1]);
     if (
-      order.join() !== (ink === "x" ? "x0,x1" : "check0") &&
-      !(ink === "check" && order.join() === "check0,check1")
+      ink === "x"
+        ? !/^x0,x1(,x0,x1)*$/.test(order.join())
+        : !/^check0(,check1)?$/.test(order.join())
     )
       fail("stroke", "incorrect pen order");
   }
