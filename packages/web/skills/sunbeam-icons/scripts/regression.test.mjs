@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4788);
+  const demos = JSON.parse(browserData()).slice(0, 4830);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6348,5 +6348,21 @@ test("the pin eye and outer contour lift together and land above the temporary s
     assert.equal(svg.split('data-step="act-' + id + '-1"').length - 1, 2);
     assert.ok(svg.includes("13.98 12.67Z"));
     assert.match(cues["act-" + id + "-2"].keys, /46%\{opacity:0/);
+  }
+});
+test("the megaphone horn stays attached to its driver and opens about the centerline", () => {
+  const poses = pathPoses("subject-megaphone", 1);
+  assert.equal(poses.length, 8);
+  for (const [, l, a, x, y, z, r, b] of poses) {
+    assert.deepEqual([l, a, r, b], [5.14, 6.25, 5.14, 9.75]);
+    assert.ok(x > 8 && Math.abs(y + z - 16) < 0.001);
+  }
+});
+test("the stick contacts retract in parallel from the bottom edge", () => {
+  const pins = pathPoses("subject-memory-stick", 3);
+  assert.equal(pins.length, 8);
+  for (const [, x, a, y, u, b, v] of pins) {
+    assert.deepEqual([x, a, u, b], [4.32, 10.13, 6.76, 10.13]);
+    assert.ok(y === v && y > 10.9 && y <= 13.5);
   }
 });
