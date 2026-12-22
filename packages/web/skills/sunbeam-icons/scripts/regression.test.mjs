@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2394);
+  const demos = JSON.parse(browserData()).slice(0, 2436);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3382,15 +3382,27 @@ test("spreadsheet diagonals write in order and ISR draws its fold only once", ()
   assert.equal(render(library["file-isr"]).split("M15 3v4").length, 2);
 });
 
-test("file labels share a single guide, clear every resting cap and take one pen lift per stroke", () => {
-  const files = Object.values(library).filter((e) => e.name.startsWith("file-type-"));
-  assert.equal(files.length, 22);
+test("file and HTTP labels share a single guide, clear every resting cap and take one pen lift per stroke", () => {
+  const files = Object.values(library).filter(
+    (e) => e.name.startsWith("file-type-") || e.name.startsWith("http-"),
+  );
+  assert.equal(files.length, 32);
   for (const file of files) {
     const paths = [...render(file).matchAll(/<path d="([^"]+)"([^>]*)\/>/g)];
     const [, model, props] = paths.pop();
     assert.match(props, /opacity="0"/);
-    assert.equal(paths.filter((p) => p[1].startsWith("M14 3v4")).length, 1, file.name);
-    const letters = paths.slice(2);
+    const method = file.name.startsWith("http-");
+    assert.equal(
+      paths.filter((p) => p[1].startsWith("M14 3v4")).length,
+      method ? 0 : 1,
+      file.name,
+    );
+    const letters = paths.slice(method ? 0 : 2);
+    if (method) {
+      const columns = letters.map((p) => Math.floor((parseFloat(p[1].slice(1)) - 3) / 7));
+      assert.deepEqual([...new Set(columns)], [0, 1, 2], file.name);
+      assert.deepEqual(columns, [...columns].sort(), file.name);
+    }
     assert.equal(model, letters.map((p) => p[1]).join(""), file.name);
     let prev = 11;
     for (const [j, [, d, attrs]] of letters.entries()) {
@@ -3622,4 +3634,46 @@ test("each ridge of the hexagonal prism follows both faces", () => {
     assert.equal(q[6], y);
     assert.deepEqual(q.slice(7), [l, q[3], b, r, q[3], b]);
   }
+});
+
+test("the jacket slider and both sides of the collar share a single point", () => {
+  const [neck, zip] = [1, 2].map((i) => [
+    ...cues[`act-jacket-${i}`].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g),
+  ]);
+  assert.equal(neck.length, 7);
+  assert.equal(zip.length, neck.length);
+  for (const [i, [, t, d]] of neck.entries()) {
+    const [, val] = d.match(/^M16 3L12 ([\d.]+)L8 3$/);
+    assert.equal(zip[i][1], t);
+    assert.equal(zip[i][2], "M12 19V" + val);
+    assert.ok(+val >= 6 && +val <= 16);
+  }
+});
+test("the jester's center panel meets the two swinging curves between poses", () => {
+  const [left, right, center] = [2, 3, 4].map((i) =>
+    [...cues[`act-joker-${i}`].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) =>
+      m[1].match(/[\d.]+/g).map(Number),
+    ),
+  );
+  assert.equal(center.length, 7);
+  for (const [i, p] of center.entries()) {
+    for (const [arr, start] of [
+      [left, 0],
+      [right, 4],
+    ]) {
+      const q = arr[i],
+        t = 0.54;
+      for (const k of [0, 1]) {
+        const contact =
+          (1 - t) ** 2 * q[k] + 2 * (1 - t) * t * q[k + 2] + t * t * q[k + 4];
+        assert.ok(Math.abs(contact - p[start + k]) < 1e-5);
+      }
+    }
+  }
+});
+test("the outer cross keeps pen order while the other three symbols move", () => {
+  const art = render(library.icons);
+  assert.match(art, /data-ink="x0".*data-ink="x1"/);
+  assert.equal((art.match(/data-step="act-icons-/g) || []).length, 3);
+  assert.doesNotMatch(art, /<path [^>]*data-ink="x[01]"[^>]*data-step=/);
 });

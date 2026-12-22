@@ -4,6 +4,7 @@ import { score } from "./score.mjs";
 // The numbers describe relative pen travel. A short pause separates
 // strokes within a letter, and a longer lift separates letters.
 const letters = {
+  a: [14, 3],
   b: [6, 8, 8],
   c: [13],
   d: [18],
@@ -26,8 +27,12 @@ const letters = {
   x: [7, 7],
   z: [13],
 };
-for (const name of Object.keys(outline).filter((key) => key.startsWith("file-type-"))) {
-  const suffix = name.slice(10);
+for (const name of Object.keys(outline).filter(
+  (key) => key.startsWith("file-type-") || key.startsWith("http-"),
+)) {
+  const method = name.startsWith("http-");
+  const skip = method ? 0 : 2;
+  const suffix = method ? name.slice(5, 8) : name.slice(10);
   const order = [];
   let time = 0;
   for (const c of suffix) {
@@ -39,17 +44,17 @@ for (const name of Object.keys(outline).filter((key) => key.startsWith("file-typ
     time += 1.65;
   }
   const model = [...outline[name].matchAll(/<path d="([^"]+)"/g)]
-    .slice(2)
+    .slice(skip)
     .map(([, d]) => d);
   if (order.length !== model.length) throw Error("Missing letter stroke in " + name);
   const { move, ink } = score(name, Math.round(1780 + time * 14));
-  // Keep the paper fully visible. Union all the guide strokes before
+  // Keep the label legible. Union all the guide strokes before
   // fading them so that crossing diagonals never produce bright spots.
   ink(model.join(""), "0%{opacity:0}13%,86%{opacity:.36}97%{opacity:0}", 12, 12, 2.0833);
   const at = (t) => Math.round(120 + (765 * t) / time) / 10;
   for (const [j, [start, end, reverse]] of order.entries()) {
     move(
-      j + 3,
+      j + 1 + skip,
       `0%,100%{stroke-dasharray:2.2 2.2;stroke-dashoffset:0}11%,${at(start)}%{stroke-dashoffset:${reverse ? -1.6 : 2.8};animation-timing-function:cubic-bezier(.27,.12,.38,.96)}${at(end)}%{stroke-dashoffset:0}`,
     );
   }

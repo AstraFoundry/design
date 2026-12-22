@@ -169,6 +169,9 @@ import "./drinks.mjs";
 import "./fingers.mjs";
 import "./beats.mjs";
 import "./houses.mjs";
+import "./hospitality.mjs";
+import "./winter.mjs";
+import "./precision.mjs";
 import "./solids.mjs";
 import "./weekend.mjs";
 

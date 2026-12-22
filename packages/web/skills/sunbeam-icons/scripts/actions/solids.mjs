@@ -1,16 +1,6 @@
-import { score } from "./score.mjs";
+import { score, pose } from "./score.mjs";
 const round = (x) => +x.toFixed(3);
 
-// Compute all incident edges from the same projected vertices. Linear
-// interpolation between poses then preserves the joints on every frame.
-function pose(name, ms, frames, draw) {
-  const a = score(name, ms);
-  const states = frames.map(([t, ...v]) => [t, draw(...v)]);
-  states[0][1].forEach((_, j) =>
-    a.move(j + 1, states.map(([t, row]) => `${t}%{d:path("${row[j]}")}`).join("")),
-  );
-  return a;
-}
 {
   const { ink } = pose(
     "helicopter-landing",
