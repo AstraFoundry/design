@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1512);
+  const demos = JSON.parse(browserData()).slice(0, 1554);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2460,6 +2460,61 @@ test("fork tips share the shaft endpoint and leave clearance around the stem", (
         assert.deepEqual([t, x, y], [tick, u, v]);
         assert.ok(Math.abs(12 - end) > 1.9);
       }
+    }
+  }
+});
+
+test("all seven rotary paths enter on the rim and track the correct exit", () => {
+  for (const kind of [
+    "first-left",
+    "first-right",
+    "left",
+    "right",
+    "last-left",
+    "last-right",
+    "straight",
+  ]) {
+    const name = "arrow-rotary-" + kind;
+    const svg = render(library[name]);
+    const [, route] = cues[`act-${name}-4`].keys.match(/offset-path:path\("([^"]+)"/);
+    const [, cx, , y, sweep, x, v, ex, ey] = route
+      .match(
+        /^M([\d.]+) ([\d.]+)V([\d.]+)A3 3 0 0 (\d) ([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)$/,
+      )
+      .map(Number);
+    assert.ok(Math.abs(Math.hypot(x - cx, v - (y - 3)) - 3) < 0.001);
+    assert.equal(sweep, kind.endsWith("right") ? 0 : 1);
+    assert.ok(svg.includes('d="' + route + '" opacity="0"'));
+    assert.equal(cues[`act-${name}-2`].origin, `${ex}px ${ey}px`);
+    const line = cues[`act-${name}-3`].keys;
+    const length = Number(line.match(/stroke-dasharray:([\d.]+)/)[1]);
+    const positions = [
+      ...cues[`act-${name}-4`].keys.matchAll(
+        /(\d+)%\{offset-distance:([\d.]+)%;opacity:1;/g,
+      ),
+    ];
+    assert.equal(positions.length, 4);
+    for (const [, t, p] of positions) {
+      const dash = Number(line.split(t + "%{stroke-dashoffset:")[1].split(";")[0]);
+      assert.ok(Math.abs(length * (1 - p / 100) - dash) < 0.001);
+    }
+  }
+});
+test("the moving circle retains an air gap through acceleration and braking", () => {
+  for (const side of ["down", "up", "left", "right"]) {
+    const cue = (i) => cues[`act-arrow-move-${side}-${i}`].keys;
+    const shaft = [...cue(1).matchAll(/(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L/g)];
+    const marker = [
+      ...cue(3).matchAll(/(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g),
+    ];
+    assert.equal(marker.length, 8);
+    assert.equal(shaft.length, marker.length);
+    for (const [i, [, t, x, y]] of shaft.entries()) {
+      const [, tick, dx, dy] = marker[i];
+      assert.equal(t, tick);
+      const cx = side === "right" ? 5 : side === "left" ? 19 : 12;
+      const cy = side === "down" ? 5 : side === "up" ? 19 : 12;
+      assert.ok(Math.hypot(x - dx - cx, y - dy - cy) >= 5.5, side);
     }
   }
 });

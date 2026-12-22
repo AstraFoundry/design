@@ -104,5 +104,7 @@ import "./autofit.mjs";
 import "./arrow-stops.mjs";
 import "./arrow-rails.mjs";
 import "./arrow-turns.mjs";
+import "./rotary.mjs";
+import "./merging.mjs";
 
 export { play, scores, cues } from "./score.mjs";
