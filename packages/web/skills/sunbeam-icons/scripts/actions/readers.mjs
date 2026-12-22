@@ -1,6 +1,6 @@
 import { family } from "./badges.mjs";
 import { hinged } from "./pockets.mjs";
-import { score, pose, trace } from "./score.mjs";
+import { pose, trace } from "./score.mjs";
 import { destination } from "./destinations.mjs";
 
 family("rss", "off plus");

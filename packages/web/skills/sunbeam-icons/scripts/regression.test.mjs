@@ -6708,7 +6708,7 @@ test("both robot arm supports and the wrist stay attached to the same elbow", ()
     claw = pathPoses("subject-robot-arm", 4);
   assert.equal(arm.length, 7);
   for (const [i, [t, a, b, u, v]] of arm.entries()) {
-    const [_, left, y] = joint[i],
+    const [, left, y] = joint[i],
       x = left + 1.56;
     assert.equal(t, claw[i][0]);
     assert.deepEqual(claw[i].slice(5, 7), [u, v]);

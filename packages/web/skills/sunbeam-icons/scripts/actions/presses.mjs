@@ -1,6 +1,6 @@
 import { family } from "./badges.mjs";
 import { hinged } from "./pockets.mjs";
-import { score, pose, trace } from "./score.mjs";
+import { score, pose } from "./score.mjs";
 import { destination } from "./destinations.mjs";
 
 family("printer-3d", "clock cog x");
