@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1092);
+  const demos = JSON.parse(browserData()).slice(0, 1134);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1881,4 +1881,61 @@ test("shield deflection closes both sides and keeps a vertical tangent at the sh
     assert.ok(Math.abs((8 * r) / 10.25 - (24 - x - tip)) < 0.001);
     assert.ok(Math.abs((8 * l) / 10.25 - (tip - x)) < 0.001);
   }
+});
+
+test("the nib follows the signed curve at the same speed as its stroke", () => {
+  const svg = render(library.signature);
+  const curve = svg.match(/<path d="(M3.2 15.3[^"]+)"/)[1];
+  const nib = cues["act-signature-2"].keys;
+  assert.ok(nib.includes('offset-path:path("' + curve + '")'));
+  const pen = cues["act-signature-1"].keys;
+  const ease = pen.match(/animation-timing-function:([^}]+)/)[1];
+  assert.ok(nib.includes("animation-timing-function:" + ease));
+  assert.match(
+    nib,
+    /16%\{opacity:1;offset-distance:0%.*73%\{opacity:1;offset-distance:100%/,
+  );
+  assert.match(pen, /16%\{opacity:1;stroke-dashoffset:1;.*73%\{stroke-dashoffset:0/);
+});
+test("slider rails terminate inside the moving knobs in both orientations", () => {
+  for (const vertical of [true, false]) {
+    const name = vertical ? "sliders-vertical" : "sliders";
+    const defs = render(library[name]).split("</defs>")[0];
+    for (const j of [0, 1]) {
+      const id = "act-" + name + "-" + (2 * j + 1);
+      const knobs = [
+        ...cues[id].keys.matchAll(/(\d+)%\{transform:translate[XY]\(([-.\d]+)px\)/g),
+      ];
+      const rails = [
+        ...cues["act-" + name + "-" + (2 * j + 2)].keys.matchAll(
+          /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g,
+        ),
+      ];
+      assert.equal(knobs.length, 7);
+      assert.equal(rails.length, knobs.length);
+      assert.ok(defs.includes('data-step="' + id + '"'));
+      const low = (j === 0) === vertical;
+      for (const [k, [, t, v]] of knobs.entries()) {
+        const [, tick, x, y, u, w] = rails[k];
+        const [a, b] = vertical ? [+y, +w] : [+x, +u];
+        assert.equal(t, tick);
+        assert.equal(low ? a : b, (low ? 7.5 : 16.5) + Number(v));
+        assert.equal(low ? b : a, low ? 21 : 3);
+        assert.ok(b - a >= 8);
+      }
+    }
+  }
+});
+test("shuffle reveals the crossing using the length of the shaft alone", () => {
+  const [defs, art] = render(library.shuffle).split("</defs>");
+  const path = art.match(/<path d="(M2.5 18[^"]+)"/)[1];
+  assert.ok(defs.includes('d="' + path + '"'));
+  assert.doesNotMatch(defs, /M17.5 3L20.5/);
+  assert.equal(defs.split('data-step="act-shuffle-3"').length, 2);
+  assert.match(defs, /pathLength="1"/);
+});
+test("the smart lock turns the masks for all five cutouts about the hub", () => {
+  const defs = render(library["smart-lock"]).split("</defs>")[0];
+  assert.equal(defs.split('data-step="act-smart-lock-5"').length - 1, 5);
+  assert.equal(cues["act-smart-lock-5"].origin, "13.5px 16px");
 });
