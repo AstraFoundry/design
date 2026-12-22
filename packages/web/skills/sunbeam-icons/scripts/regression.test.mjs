@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3738);
+  const demos = JSON.parse(browserData()).slice(0, 3780);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5561,4 +5561,63 @@ test("the second check starts after the first check has lifted", () => {
   );
   assert.equal(marks.length, 3);
   assert.equal(marks[2], marks[0] + marks[1]);
+});
+test("a circle can never vanish while its slash is retracted", () => {
+  const [mask, art] = render(library["circle-off"]).split("</defs>");
+  for (const layer of [mask, art]) assert.match(layer, /M4.307 4.307L19.693 19.693/);
+  assert.match(mask, /stroke-width="5.1"/);
+  assert.doesNotMatch(cues["act-circle-off-1"].keys, /opacity|stroke-dash/);
+  assert.doesNotMatch(cues["act-circle-off-2"].keys, /opacity/);
+  for (const name of ["circle-fast-forward", "circle-rewind"]) {
+    const svg = render(library[name]);
+    assert.doesNotMatch(svg, /<mask/);
+    assert.equal(svg.match(/opacity="0.58"/g).length, 1);
+    assert.equal(svg.match(/<path d="[^"]+Z"/g).length, 3);
+  }
+});
+test("both cell terminals stay attached and centered on their leads", () => {
+  const paths = [1, 2, 3, 4].map((n) => pathPoses("circuit-cell-plus", n));
+  assert.equal(paths[0].length, 7);
+  for (const [i, [t, , , x]] of paths[0].entries()) {
+    const right = paths[1][i][1];
+    assert.ok(right - x >= 3);
+    for (const [n, u] of [
+      [2, x],
+      [3, right],
+    ]) {
+      const [time, a, y, b] = paths[n][i];
+      assert.equal(time, t);
+      assert.equal(a, u);
+      assert.equal(y + b, 24);
+    }
+  }
+});
+test("the claw closes symmetrically without crossing the shelf or the corner cut", () => {
+  const jaw = pathPoses("subject-claw-machine", 1);
+  assert.equal(jaw.length, 7);
+  for (const [, x, , y, l, a, u, b, c, d, r, e, v, f] of jaw) {
+    assert.deepEqual([c, d], [x, y]);
+    assert.equal(a, e);
+    assert.equal(b, f);
+    assert.ok(Math.abs(l + r - 2 * x) < 1e-6 && Math.abs(u + v - 2 * x) < 1e-6);
+    assert.ok(b < 11.37 - 1.25 && Math.hypot(v - 12, f - 12) > 4.625 && v - u > 1.25);
+  }
+});
+test("the clock hands share one pivot and clear the reserved corner", () => {
+  const long = cues["act-subject-clock-1"],
+    short = cues["act-subject-clock-2"];
+  assert.equal(long.origin, short.origin);
+  const turn = [...long.keys.matchAll(/V([.\d]+)"\);transform:rotate\(([-.\d]+)deg/g)];
+  assert.equal(turn.length, 10);
+  for (let i = 1; i < turn.length; i++)
+    for (let j = 0; j <= 20; j++) {
+      const lerp = (k) =>
+        Number(turn[i - 1][k]) + ((turn[i][k] - turn[i - 1][k]) * j) / 20;
+      const r = 7.14 - lerp(1),
+        theta = (lerp(2) * Math.PI) / 180;
+      assert.ok(
+        Math.hypot(7.14 + r * Math.sin(theta) - 12, 7.14 - r * Math.cos(theta) - 12) >
+          4.625,
+      );
+    }
 });
