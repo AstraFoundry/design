@@ -1,7 +1,7 @@
-import { score, trace } from "./score.mjs";
+import { score, trace, drawSlash } from "./score.mjs";
 
 // Share each subject's small internal action across its reviewed
-// variants. The stationary crop and the single tone group live outside
+// variants. The corner crop and the single tone group live outside
 // the action. Results still write only their mark on the pen clock.
 const registry = new Map();
 export const badgeLayers = new Set();
@@ -71,10 +71,7 @@ export const symbol = (mark) => score("symbol-" + mark, 2740, { registry });
     12,
   );
 }
-{
-  const { move } = symbol("off");
-  trace(move, 1, 22, 47);
-}
+drawSlash(symbol("off"), 1, 22, 47);
 {
   const { move } = symbol("minus");
   move(

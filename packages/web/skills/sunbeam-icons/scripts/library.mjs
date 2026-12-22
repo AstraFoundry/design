@@ -170,7 +170,13 @@ function art(e, tone, id, active = true) {
       .replaceAll('stroke-opacity="' + tone + '"', 'stroke-opacity="1"')
       .replaceAll('opacity="' + tone + '"', 'opacity="1"');
     const parent = parts ? parts.subject(base) : base;
-    return `<defs><clipPath id="${id}"><path d="${cut}"/></clipPath></defs><g clip-path="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
+    // The live slash and its knockout use one normalized path. A stationary
+    // diagonal cut would show through even after the slash retracts.
+    const retracting = off && parts;
+    const clearance = retracting
+      ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16"><rect width="16" height="16" fill="#fff" stroke="none"/><g stroke="#000" stroke-width="3.82">${paths}</g></mask>`
+      : `<clipPath id="${id}"><path d="${cut}"/></clipPath>`;
+    return `<defs>${clearance}</defs><g ${retracting ? "mask" : "clip-path"}="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
   }
   const prepare = (body) => (active ? compositeTone(animate(e, body), tone) : body);
   if (e.source === "original") return prepare(original[e.name].replaceAll("TONE", tone));

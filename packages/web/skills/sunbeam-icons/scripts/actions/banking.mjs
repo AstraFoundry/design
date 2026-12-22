@@ -16,18 +16,29 @@ import { score, pose } from "./score.mjs";
   );
 }
 {
-  // Put the short ends against the mute cut. Change the free ends only.
+  // Keep five continuous bars behind the retracting mute slash. The
+  // inner pair starts on the diagonal so no clipped tips can emerge.
+  const bars = [
+    [3, 6.65, 10.64],
+    [5.5, 5.5, 12.5],
+    [8, 2.19, 13.81],
+    [10.5, 3.5, 10.5],
+    [13, 5.36, 9.35],
+  ];
   const { move } = family("audio-lines", "off", {
-    drawing:
-      '<path d="M3 6.8V10.7"/><path d="M5.5 8.5V12.5"/><path d="M8 10.9V13.9"/><path d="M8 5.1V2.1"/><path d="M10.5 7.5V3.5"/><path d="M13 9.2V5.3"/>',
+    drawing: bars.map(([x, a, b]) => `<path d="M${x} ${a}V${b}"/>`).join(""),
   });
-  const wave = [0.45, 1.18, 0.58, 1.37, 0.82, 0.57, 1.23, 0.44, 1.19, 0.69, 1.21, 0.67];
-  [6.8, 8.5, 10.9, 5.1, 7.5, 9.2].forEach((pivot, j) => {
+  const wave = [0.42, 1.2, 0.63, 1.32, 0.77, 0.54, 1.13, 0.48, 1.24, 0.76, 1.11, 0.68];
+  bars.forEach(([x, a, b], j) => {
     const keys = Array.from({ length: 8 }, (_, k) => {
-      const h = wave[k + 4 - j + (j > 2 ? 1 : 0)];
-      return `${10 + 11 * k}%{transform:scaleY(${h})}`;
+      const height = wave[k + 4 - j];
+      const amplitude = j === 2 ? 0.5 + 0.43 * height : height;
+      const pivot = j === 1 || j === 3 ? x : 8;
+      const top = pivot + (a - pivot) * amplitude;
+      const bottom = pivot + (b - pivot) * amplitude;
+      return `${10 + 11 * k}%{d:path("M${x} ${top}V${bottom}")}`;
     });
-    move(j + 1, keys.join(""), 8, pivot);
+    move(j + 1, keys.join(""));
   });
 }
 {

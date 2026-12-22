@@ -240,6 +240,7 @@ import "./charge.mjs";
 import "./chimes.mjs";
 import "./volumes.mjs";
 import "./streets.mjs";
+import "./timetable.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

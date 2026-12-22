@@ -440,7 +440,10 @@ test("extended motion targets real parts without replacing a core keyframe", () 
       assert.doesNotMatch(base, /data-ink=/, e.name);
       if (badgeLayers.has(e.name)) {
         assert.match(base, /data-step="act-subject-/, e.name);
-        assert.doesNotMatch(base.split('clip-path="url(')[0], /data-step=/, e.name);
+        const cut = base.split("</defs>")[0];
+        if (e.mark === "off")
+          assert.match(cut, /<mask [^>]*>.*data-step="act-symbol-off-1"/, e.name);
+        else assert.doesNotMatch(cut, /data-step=/, e.name);
       } else assert.doesNotMatch(base, /data-step=/, e.name);
     }
     if (svg.includes('data-motion="ink"')) {
@@ -565,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3486);
+  const demos = JSON.parse(browserData()).slice(0, 3528);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4883,7 +4886,7 @@ test("the two Bezier tangent arms terminate on the handles", () => {
   }
 });
 
-test("each reviewed badge has its own subject layer and a stationary crop", () => {
+test("each reviewed badge has its own subject layer and a stationary corner crop", () => {
   for (const name of badgeLayers) {
     const e = library[name];
     assert.equal(e.source, "badge", name);
@@ -5247,4 +5250,70 @@ test("each brightness ray starts at the same distance from the hub", () => {
   const paths = [...render(library["brightness-up"]).matchAll(/<path d="M(\d+) (\d+)l/g)];
   assert.equal(paths.length, 8);
   for (const [, x, y] of paths) assert.ok(Math.abs(Math.hypot(x - 12, y - 12) - 7) < 0.1);
+});
+
+test("reviewed off badges remove the diagonal cut with the slash", () => {
+  const names = [...badgeLayers].filter((n) => library[n].mark === "off");
+  assert.ok(names.includes("calendar-off"));
+  for (const name of names) {
+    const [defs, art] = render(library[name]).split("</defs>");
+    assert.doesNotMatch(defs, /<clipPath/);
+    const stroke = art.match(/<path [^>]*data-step="act-symbol-off-1"[^>]*\/>/)[0];
+    assert.ok(defs.includes(stroke), name);
+    assert.match(stroke, /pathLength="1"/);
+    assert.match(defs, /stroke="#000" stroke-width="3\.82"/);
+    assert.ok(art.startsWith(`<g mask="url(#sb-${name})"`));
+  }
+  assert.doesNotMatch(cues["act-symbol-off-1"].keys, /opacity:/);
+});
+test("each bus window shares the exact sill and roof heights", () => {
+  const hull = pathPoses("bus-pin", 1);
+  const windshield = pathPoses("bus-pin", 2);
+  const sill = pathPoses("bus-pin", 3);
+  assert.equal(hull.length, 7);
+  for (const [i, [t, , y, x]] of sill.entries()) {
+    const roof = hull[i][10];
+    assert.deepEqual(windshield[i], [t, 16, roof, x, y]);
+    for (const j of [4, 5])
+      assert.deepEqual(pathPoses("bus-pin", j)[i], [t, j === 4 ? 7 : 12, roof, y]);
+  }
+});
+test("the plug pulls its cable without detaching it from the socket", () => {
+  const plug = [
+    ...cues["act-subject-cable-1"].keys.matchAll(
+      /([\d.]+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+    ),
+  ];
+  const wire = pathPoses("subject-cable", 2);
+  assert.equal(plug.length, 7);
+  for (const [i, [t, x, y]] of wire.entries()) {
+    const [, u, dx, dy] = plug[i];
+    assert.equal(t, +u);
+    assert.equal(x, 5.86 + Number(dx));
+    assert.equal(y, 10.21 + Number(dy));
+  }
+});
+test("the cable car travels on a fixed wire with the pivot on the line", () => {
+  const body = render(library["cable-car-clock"]);
+  assert.match(body, /<path d="M1\.68 1\.97H14\.32"\/>/);
+  assert.equal(body.match(/data-step="act-subject-cable-car-1"/g).length, 3);
+  const hinge = cues["act-subject-cable-car-1"];
+  assert.equal(hinge.origin, "8px 1.97px");
+  assert.equal(hinge.keys.match(/translateX\([-.0-9]+px\) rotate/g).length, 6);
+});
+test("the mute slash clears five unbroken bars and reveals their full height", () => {
+  const bars = render(library["audio-lines-off"])
+    .split("</defs>")[1]
+    .split("<g data-mark")[0];
+  assert.equal(bars.match(/<path /g).length, 5);
+  for (const i of [1, 2, 3, 4, 5]) {
+    const frames = pathPoses("subject-audio-lines", i);
+    assert.equal(frames.length, 8);
+    for (const [, x, y, v] of frames) {
+      assert.ok(y >= 1.2 && v <= 14.8 && v > y);
+      if (i === 2) assert.equal(y, x);
+      if (i === 3) assert.ok(y < x && v > x);
+      if (i === 4) assert.equal(v, x);
+    }
+  }
 });
