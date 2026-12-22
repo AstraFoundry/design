@@ -143,5 +143,9 @@ import "./clipboard.mjs";
 import "./cloud.mjs";
 import "./coins.mjs";
 import "./program.mjs";
+import "./double.mjs";
+import "./palette.mjs";
+import "./festival.mjs";
+import "./daily.mjs";
 
 export { play, scores, cues } from "./score.mjs";

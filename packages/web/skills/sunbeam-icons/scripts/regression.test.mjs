@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1974);
+  const demos = JSON.parse(browserData()).slice(0, 2016);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -854,7 +854,9 @@ test("wind-driven rain follows the drawn slant and never wraps while visible", (
 });
 
 test("the arrowhead stays on the shaft through all eight turns", () => {
-  const corners = [...actions.keys()].filter((n) => n.startsWith("corner-"));
+  const corners = [...actions.keys()].filter((n) =>
+    /^corner-(up|down|left|right)-(up|down|left|right)$/.test(n),
+  );
   assert.equal(corners.length, 8);
   for (const name of corners) {
     const frames = [...cues["act-" + name + "-1"].keys.matchAll(/d:path\("([^"]+)"\)/g)];
@@ -3130,4 +3132,51 @@ test("both poles share a moving linkage exactly halfway along each blade", () =>
       assert.ok(Math.abs(+y - (+p[2] + +p[4]) / 2) < 0.001);
     }
   }
+});
+
+test("the moving swatches, lenses and cricket ball occlude every underlying edge", () => {
+  for (const [name, counts] of [
+    ["color-swatch", [2, 1]],
+    ["color-filter", [2, 1]],
+    ["cricket", [0, 1]],
+  ]) {
+    const [defs, art] = render(library[name]).split("</defs>");
+    for (const [j, n] of counts.entries()) {
+      if (!n) continue;
+      const tag = `data-step="act-${name}-${j + 1}"`;
+      assert.equal(defs.split(tag).length - 1, n);
+      assert.equal(art.split(tag).length - 1, 1);
+    }
+  }
+  for (let j = 1; j <= 3; j++)
+    assert.equal(cues["act-color-swatch-" + j].origin, "17px 17px");
+});
+test("the trailing chevron stays on the elbow through both pushes in all eight directions", () => {
+  const entries = Object.keys(library).filter((name) =>
+    /^corner-(up|down|right|left)-(up|down|right|left)-double$/.test(name),
+  );
+  assert.equal(entries.length, 8);
+  for (const name of entries) {
+    const points = (i) =>
+      [...cues["act-" + name + "-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)].map(
+        ([, t, d]) => [t, [...d.matchAll(/L([\d.]+) ([\d.]+)/g)].map((m) => m.slice(1))],
+      );
+    const wire = points(1),
+      heads = points(2);
+    assert.ok(heads.length >= 6);
+    assert.deepEqual(
+      wire.map(([t, p]) => [t, p.at(-1)]),
+      heads.map(([t, p]) => [t, p[0]]),
+      name,
+    );
+    for (const [, p] of heads)
+      assert.ok(Math.hypot(p[0][0] - p[2][0], p[0][1] - p[2][1]) >= 4.4, name);
+  }
+});
+test("the comet keeps an opaque nucleus and its tail follows the flight", () => {
+  const offsets = (i) =>
+    [...cues["act-comet-" + i].keys.matchAll(/translate\(.*?\)/g)].map((m) => m[0]);
+  assert.doesNotMatch(cues["act-comet-1"].keys, /opacity/);
+  assert.ok(offsets(1).length >= 6);
+  for (const i of [2, 3, 4]) assert.deepEqual(offsets(i), offsets(1));
 });

@@ -1,3 +1,4 @@
+import { letter } from "./letters.mjs";
 import { score } from "./score.mjs";
 
 // Number strokes in the source contours, then give each pen lift its
@@ -96,3 +97,15 @@ for (const [unit, order] of [
     );
   }
 }
+
+letter("currency-afghani", 2070, [
+  [1, 1, 51],
+  [2, 55, 12],
+  [3, 71, 14],
+]);
+letter("currency-bahraini", 2190, [
+  [4, 1, 29, true],
+  [3, 33, 9],
+  [1, 45, 26, true],
+  [2, 74, 9],
+]);

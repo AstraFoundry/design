@@ -28,7 +28,7 @@ import { score } from "./score.mjs";
 // The faint model is one compound path, including every crossing.
 // Hide the pen as a group before resetting its dash, then trace over
 // that model. Only the active stroke advances at each pen lift.
-function letter(name, ms, order) {
+export function letter(name, ms, order) {
   const { move, carry, ink } = score(name, ms);
   const model = [...outline[name].matchAll(/<path d="([^"]+)"/g)].map(([, d]) => d);
   if (model.length !== order.length) throw Error("Missing stroke in " + name);

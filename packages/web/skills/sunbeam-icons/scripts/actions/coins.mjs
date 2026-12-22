@@ -6,6 +6,10 @@ for (const [name, axis, turn, tilt] of [
   ["euro", "Y", -1, 6],
   ["monero", "X", -1, 9],
   ["pound", "Y", 1, -6],
+  ["rupee", "Y", 1, 8],
+  ["taka", "X", -1, -7],
+  ["yen", "Y", -1, -8],
+  ["yuan", "X", 1, 7],
 ]) {
   const { carry, ink } = score("coin-" + name, 2420);
   const poses = [
