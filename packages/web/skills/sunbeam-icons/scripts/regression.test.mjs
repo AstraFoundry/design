@@ -480,7 +480,7 @@ test("mechanisms move independently and sequences follow their objects", () => {
   assert.deepEqual(steps("folder-clock"), ["hand"]);
   assert.deepEqual(steps("folder-lock"), ["shackle"]);
   assert.deepEqual(steps("folder-search"), ["orbit"]);
-  assert.deepEqual(steps("mail"), ["flap"]);
+  assert.deepEqual(steps("mail"), ["act-mail-1", "act-mail-2"]);
   assert.deepEqual(steps("printer"), ["compress", "feed+2"]);
   assert.deepEqual(steps("washing-machine"), ["suds"]);
   assert.deepEqual(steps("car-fan"), Array(4).fill("windmill"));
@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 756);
+  const demos = JSON.parse(browserData()).slice(0, 798);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1381,4 +1381,68 @@ test("swapping layout rows stay apart even between the authored poses", () => {
       assert.ok(a[1] + 2 < bottom[0] || top[3] + 2 < bottom[2] || bottom[3] + 2 < top[2]);
     }
   }
+});
+
+test("square replies switch rows only while hidden and take their mask with them", () => {
+  const html = render(library["messages-square"]);
+  const [defs, art] = html.split("</defs>");
+  assert.match(defs, /data-step="act-messages-square-1"/);
+  assert.match(art, /M10\.5 14L2 14[^"]+14Z"/);
+  assert.match(art, /data-step="act-messages-square-1"/);
+  const events = [];
+  for (const i of [1, 2]) {
+    const { ms, keys } = cues["act-messages-square-" + i];
+    assert.equal(ms, replyTimes.at(-1));
+    const frames = [
+      ...keys.matchAll(
+        /([\d.]+)%\{transform:translateY\(([-.\d]+)px\) scale\(([\d.]+)\);opacity:(\d)\}/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+    assert.deepEqual(frames.at(-1), [100, 0, 1, 1]);
+    for (let j = 1; j < frames.length; j++) {
+      const [t, y, , a] = frames[j],
+        prev = frames[j - 1];
+      if (!a && !prev[3]) {
+        assert.equal(y, i === 1 ? 0 : 8);
+        events.push([(t * ms) / 100, i]);
+      }
+    }
+  }
+  events.sort(([a], [b]) => a - b);
+  assert.deepEqual(
+    events.map((e) => e[1]),
+    [1, 2, 1, 2],
+  );
+  events.forEach(([t], i) => assert.ok(t > replyTimes[i] && t < replyTimes[i + 1]));
+});
+
+test("mail folds around the two moving corners of its envelope", () => {
+  const tracks = [1, 2].map((i) => [
+    ...cues["act-mail-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ]);
+  assert.equal(tracks[0].length, 8);
+  tracks[0].forEach(([, t, d], i) => {
+    const [, u, body] = tracks[1][i];
+    assert.equal(t, u);
+    const [[, right, y], ...coords] = [...d.matchAll(/([\d.]+) ([\d.]+)/g)];
+    const [, left, end] = coords.at(-1);
+    assert.equal(y, end);
+    for (const x of [left, right]) assert.ok(body.includes(x + " " + y));
+  });
+});
+
+test("both map creases share the fold coordinates of the paper", () => {
+  const tracks = [1, 2, 3].map((i) => [
+    ...cues["act-map-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ]);
+  assert.equal(tracks[2].length, 7);
+  tracks[2].forEach(([, t, d], i) => {
+    const coords = [...d.matchAll(/([\d.]+) ([\d.]+)/g)];
+    for (const track of tracks.slice(0, 2)) {
+      const [, time, crease] = track[i];
+      assert.equal(t, time);
+      for (const [, x, y] of crease.matchAll(/([\d.]+) ([\d.]+)/g))
+        assert.ok(coords.some(([, u, v]) => x === u && Math.abs(v - y) < 0.03));
+    }
+  });
 });

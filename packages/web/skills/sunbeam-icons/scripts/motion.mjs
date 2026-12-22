@@ -1,3 +1,4 @@
+import { replyTimes } from "./actions/messages.mjs";
 import { scores } from "./actions/index.mjs";
 import {
   catalog,
@@ -65,7 +66,7 @@ openFolder(kit(style)).forEach(({ shape }, i) => {
     active: `d:path("${toD(shape)}");transform:var(--sb-folder-fit,scale(0.82,${scale}));`,
   });
 });
-export const replyTimes = [0, 580, 980, 1320, 2000];
+export { replyTimes };
 const conversationMs = replyTimes.at(-1);
 move("messages", 1, "@reply-left", "5.85px 11.19px", conversationMs);
 move("messages", 2, "@reply-right", "10.15px 4.09px", conversationMs);
