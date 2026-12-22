@@ -6,5 +6,7 @@ import "./arrows.mjs";
 import "./sound.mjs";
 import "./b.mjs";
 import "./battery.mjs";
+import "./birds.mjs";
+import "./books.mjs";
 
 export { play, scores, cues } from "./score.mjs";

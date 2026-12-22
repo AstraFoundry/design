@@ -48,7 +48,7 @@ node scripts/icons.mjs motion --out sunbeam-motion.css
 
 在 [actions](../scripts/actions/index.mjs) 注册模块。调用 `score(name, ms)` 定义一次播放，返回的 `move` 给已有图元分配关键帧，`ink` 和 `dot` 增加默认隐藏的线条与圆点。这里从 **1** 数绘制区内的 path、rect、circle 和 ellipse，跳过 defs。每个部件只分配一次，局部坐标用原画的 16 或 24 格。不同部件共用时间轴，通过百分比安排停顿、响应和回位。
 
-检查 [光圈与扶手椅](../scripts/actions/objects.mjs) 的路径插值。各帧采用相同的路径命令，拐角与端点保持连接。遮罩不会随图元自动移动。移动前景时，要同步调整遮罩或保持遮挡轮廓静止。用原样导出的 SVG 验证禁用 CSS 后的画面。
+检查 [光圈与扶手椅](../scripts/actions/objects.mjs) 的路径插值。各帧采用相同的路径命令，拐角与端点保持连接。遮罩不会随图元自动移动。移动前景时，要同步调整遮罩或保持遮挡轮廓静止。例如给 `bot-off` 的第 6 笔注册动作后，用 `mask("slash", 6)` 让五个同名遮罩共用这条时间轴。核对斜杠完全收起时外框是否闭合。用原样导出的 SVG 验证禁用 CSS 后的画面。
 
 #### 共享动作和状态
 

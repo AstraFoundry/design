@@ -8,6 +8,7 @@ const shapes = /<(?:path|rect|ellipse|circle)\b[^>]*\/>/g;
 export function score(name, ms) {
   if (scores.has(name)) throw Error("Duplicate score for " + name);
   const parts = new Map(),
+    masks = new Map(),
     extra = [],
     morphs = new Set();
   let id = 0;
@@ -25,6 +26,12 @@ export function score(name, ms) {
       if (keys.includes("d:path(")) morphs.add(i);
     }
   }
+  // Mask strokes have their own geometry and pathLength. Bind the named
+  // copies to the same timing without counting them as visible parts.
+  function mask(key, index) {
+    if (!parts.has(index)) throw Error("Missing mask target in " + name);
+    masks.set(key, parts.get(index));
+  }
   function ink(d, keys, x, y, width = 1.25) {
     extra.push(`<path d="${d}" opacity="0" stroke-width="${width}" ${cue(keys, x, y)}/>`);
   }
@@ -36,23 +43,31 @@ export function score(name, ms) {
   function paint(body) {
     const split = body.lastIndexOf("</defs>"),
       start = split < 0 ? 0 : split + 7;
+    const defs = body
+      .slice(0, start)
+      .replaceAll(/ data-part="([^"]+)"/g, (_, key) =>
+        masks.has(key) ? " " + masks.get(key) : "",
+      );
     let i = 0;
-    const art = body.slice(start).replace(shapes, (s) => {
-      const attrs = parts.get(++i);
-      if (!attrs) return s;
-      // A wrapper protects existing SVG transforms and stroke opacity.
-      return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
-        ? `<g ${attrs}>${s}</g>`
-        : s.replace("/>", ` ${attrs}/>`);
-    });
+    const art = body
+      .slice(start)
+      .replaceAll(/ data-part="[^"]+"/g, "")
+      .replace(shapes, (s) => {
+        const attrs = parts.get(++i);
+        if (!attrs) return s;
+        // A wrapper protects existing SVG transforms and stroke opacity.
+        return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
+          ? `<g ${attrs}>${s}</g>`
+          : s.replace("/>", ` ${attrs}/>`);
+      });
     if (Math.max(...parts.keys()) > i) throw Error("Missing moving part in " + name);
-    return body.slice(0, start) + art + extra.join("");
+    return defs + art + extra.join("");
   }
   scores.set(name, paint);
-  return { move, ink, dot };
+  return { move, ink, dot, mask };
 }
 export function play(name, body) {
   const paint = scores.get(name);
   if (!paint) return;
-  return paint(body.replaceAll(/ data-(?:part|step|beat)="[^"]+"/g, ""));
+  return paint(body.replaceAll(/ data-(?:step|beat)="[^"]+"/g, ""));
 }

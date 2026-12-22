@@ -512,6 +512,7 @@ test("a new subject requires a motion decision even in a populated category", ()
 
 test("reviewed pages use the intended part animations and preserve the idle silhouette", () => {
   const dedicated = new Set([
+    "book-open",
     "search",
     "globe",
     "messages",
@@ -524,7 +525,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 168);
+  const demos = JSON.parse(browserData()).slice(0, 210);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -670,4 +671,16 @@ test("custom crossing lines use the same compositing rule as the catalog", () =>
       ),
     );
   }
+});
+
+test("the bot-off slash erases its cutouts in lockstep", () => {
+  const [defs, art] = render(library["bot-off"]).split("</defs>");
+  const step = art.match(/M2.207 2.207L21.793 21.793"[^>]+data-step="([^"]+)"/)[1];
+  const masks = [...defs.matchAll(/<mask [^>]+>(.*?)<\/mask>/g)];
+  assert.equal(masks.length, 5);
+  for (const [, m] of masks) {
+    assert.ok(m.includes('data-step="' + step + '"'));
+    assert.match(m, /pathLength="1"/);
+  }
+  assert.match(cues[step].keys, /stroke-dashoffset/);
 });
