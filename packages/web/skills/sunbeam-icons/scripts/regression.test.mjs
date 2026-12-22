@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4242);
+  const demos = JSON.parse(browserData()).slice(0, 4284);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6002,4 +6002,24 @@ test("the film passes its perforations to the next bar without a blank frame", (
     for (const seq of tracks) assert.equal(seq[i][2], tracks[0][i][2]);
   }
   for (const seq of tracks) assert.ok(Math.abs(Number(seq.at(-1)[2]) - 5.94) < 1e-6);
+});
+test("the flag's moving knockout follows both edges, including its inverse", () => {
+  const cloth = pathPoses("flag-off", 1);
+  const mask = pathPoses("flag-off", 2);
+  assert.equal(cloth.length, 7);
+  for (const [i, [t, ...points]] of cloth.entries()) {
+    assert.deepEqual(mask[i], [t, -12, -12, 36, 36, -12, ...points]);
+    assert.deepEqual(points.slice(-2), [4, 14]);
+    assert.deepEqual(points.slice(0, 2), [4, 3]);
+  }
+});
+test("the clamshell keeps the hinge and a clear screen opening at full tilt", () => {
+  const frames = pathPoses("subject-flip-phone", 1);
+  assert.equal(frames.length, 8);
+  for (const [, x, y, , bend, , top, , , , , u, , b, right, end] of frames) {
+    assert.deepEqual([x, y, right, end], [4.37, 7.61, 8.42, 7.61]);
+    assert.ok(top < bend && bend < y && y - top > 1.65);
+    assert.equal(u, top);
+    assert.equal(b, bend);
+  }
 });
