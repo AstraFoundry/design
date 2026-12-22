@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2436);
+  const demos = JSON.parse(browserData()).slice(0, 2478);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3676,4 +3676,58 @@ test("the outer cross keeps pen order while the other three symbols move", () =>
   assert.match(art, /data-ink="x0".*data-ink="x1"/);
   assert.equal((art.match(/data-step="act-icons-/g) || []).length, 3);
   assert.doesNotMatch(art, /<path [^>]*data-ink="x[01]"[^>]*data-step=/);
+});
+
+test("each language label writes both scripts over a single guide", () => {
+  for (const [name, count] of [
+    ["language", 6],
+    ["language-hiragana", 5],
+    ["language-katakana", 4],
+  ]) {
+    const paths = [...render(library[name]).matchAll(/<path d="([^"]+)"([^>]*)\/>/g)];
+    const [, d, props] = paths.pop();
+    assert.equal(paths.length, count);
+    assert.equal(d, paths.map((m) => m[1]).join(""));
+    assert.match(props, /opacity="0"/);
+    assert.ok(paths.every((m) => m[2].includes('pathLength="1"')));
+    assert.equal(paths.at(-1)[1], "M12.89 18H19.11");
+  }
+});
+test("hatching stays on its sheet and the moving mask uses the front contour", () => {
+  for (const name of ["layers-selected", "layers-selected-bottom", "layers-subtract"]) {
+    const [defs, art] = render(library[name]).split("</defs>");
+    const [rear, front] = art.split("</g>");
+    const shape = front.match(/<path d="([^"]+)"/)[1];
+    assert.ok(defs.includes('d="' + shape + '"'));
+    assert.ok(defs.includes("act-" + name + "-2"));
+    assert.equal(
+      rear.split("act-" + name + "-1").length - 1,
+      name.endsWith("-bottom") ? 4 : 1,
+    );
+    assert.equal(
+      front.split("act-" + name + "-2").length - 1,
+      name === "layers-selected" ? 4 : 1,
+    );
+  }
+});
+test("collage and board dividers follow their junctions as panes resize", () => {
+  const frames = (n, i) =>
+    [...cues["act-layout-" + n + "-" + i].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) =>
+      m[1].match(/[\d.]+/g).map(Number),
+    );
+  const mid = frames("collage", 2);
+  for (const [i, [a, , b]] of frames("collage", 1).entries()) {
+    assert.equal(mid[i][0], (a + b) / 2);
+    assert.equal(mid[i][1], 12);
+  }
+  for (const [n, k] of [
+    ["board", 3],
+    ["board-split", 4],
+  ]) {
+    const rails = frames(n, k);
+    assert.equal(rails.length, 6);
+    for (let j = 1; j < k; j++)
+      for (const [i, points] of frames(n, j).entries())
+        assert.equal(points[j === 1 ? 2 : 0], rails[i][0]);
+  }
 });

@@ -27,16 +27,33 @@ const letters = {
   x: [7, 7],
   z: [13],
 };
+const languageLabels = {
+  language: [
+    [1.5, 7, 9, 8],
+    [17, 6],
+  ],
+  "language-hiragana": [
+    [7, 8, 22],
+    [17, 6],
+  ],
+  "language-katakana": [
+    [11, 6],
+    [17, 6],
+  ],
+};
 for (const name of Object.keys(outline).filter(
-  (key) => key.startsWith("file-type-") || key.startsWith("http-"),
+  (key) =>
+    key.startsWith("file-type-") ||
+    key.startsWith("http-") ||
+    Object.hasOwn(languageLabels, key),
 )) {
-  const method = name.startsWith("http-");
-  const skip = method ? 0 : 2;
-  const suffix = method ? name.slice(5, 8) : name.slice(10);
+  const skip = name.startsWith("file-type-") ? 2 : 0;
+  const suffix = skip ? name.slice(10) : name.slice(5, 8);
+  const strokes = languageLabels[name] ?? [...suffix].map((c) => letters[c]);
   const order = [];
   let time = 0;
-  for (const c of suffix) {
-    for (const travel of letters[c]) {
+  for (const glyph of strokes) {
+    for (const travel of glyph) {
       const end = time + Math.abs(travel);
       order.push([time, end, travel < 0]);
       time = end + 1.55;

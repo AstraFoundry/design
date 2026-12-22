@@ -172,6 +172,8 @@ import "./houses.mjs";
 import "./hospitality.mjs";
 import "./winter.mjs";
 import "./precision.mjs";
+import "./stacking.mjs";
+import "./workspace.mjs";
 import "./solids.mjs";
 import "./weekend.mjs";
 
