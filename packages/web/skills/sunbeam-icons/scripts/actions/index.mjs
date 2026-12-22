@@ -179,6 +179,9 @@ import "./bindings.mjs";
 import "./gates.mjs";
 import "./optics.mjs";
 import "./dispatch.mjs";
+import "./post.mjs";
+import "./atlas.mjs";
+import "./notations.mjs";
 import "./solids.mjs";
 import "./weekend.mjs";
 

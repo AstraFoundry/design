@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2520);
+  const demos = JSON.parse(browserData()).slice(0, 2562);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3799,5 +3799,56 @@ test("case changes keep the crossbar endpoints on the moving stems", () => {
         assert.ok(bar >= top && bar <= foot && bar >= stem && bar <= y);
       }
     }
+  }
+});
+
+test("the open envelope joins both diagonals to its flap throughout the fold", () => {
+  const [flap, fold] = [1, 2].map((i) =>
+    [...cues[`act-mail-opened-${i}`].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) =>
+      m[1].match(/[\d.]+/g).map(Number),
+    ),
+  );
+  assert.equal(flap.length, 6);
+  for (const [j, [, y, , tip]] of flap.entries()) {
+    const expected = y + (2 * (tip - y)) / 3;
+    assert.equal(fold[j][3], expected);
+    assert.equal(fold[j][5], expected);
+  }
+});
+test("the moving foreground mask cuts out all four parts of the rear face", () => {
+  const [defs, art] = render(library["masks-theater"]).split("</defs>");
+  const [rear, front] = art.split("</g>");
+  assert.match(defs, /act-masks-theater-2/);
+  assert.ok(defs.includes(front.match(/d="([^"]+)"/)[1]));
+  assert.equal(rear.split("act-masks-theater-1").length - 1, 4);
+  assert.equal(front.split("act-masks-theater-2").length - 1, 4);
+});
+test("extrema sit on the curve and their hollow centers stay clear", () => {
+  const frames = (j) =>
+    [...cues["act-math-max-min-" + j].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) =>
+      m[1].match(/[\d.]+/g).map(Number),
+    );
+  const high = frames(1),
+    low = frames(2),
+    graph = frames(3);
+  assert.equal(graph.length, 6);
+  for (const [i, p] of graph.entries()) {
+    for (const [circle, offset] of [
+      [high[i], 4],
+      [low[i], 12],
+    ])
+      for (const j of [offset, offset + 2]) {
+        assert.ok(
+          Math.abs(Math.hypot(p[j] - circle[0] - 2, p[j + 1] - circle[1]) - 2) < 1e-6,
+        );
+      }
+  }
+});
+test("the math and route crosses stay on the two-stroke pen clock", () => {
+  for (const name of ["math", "math-function", "map-route", "location-broken"]) {
+    const art = render(library[name]);
+    assert.match(art, /data-ink="x0".*data-ink="x1"/);
+    assert.ok(art.includes("act-" + name + "-1"));
+    assert.doesNotMatch(art, /<path [^>]*data-ink="x[01]"[^>]*data-step=/);
   }
 });

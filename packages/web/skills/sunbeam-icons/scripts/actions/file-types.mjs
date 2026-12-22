@@ -28,6 +28,12 @@ const letters = {
   z: [13],
 };
 const languageLabels = {
+  "math-cos": [[13], [16], [-17]],
+  "math-ctg": [[13], [4, 8], [15]],
+  "math-integral": [[-25]],
+  "math-integrals": [[-25], [-25]],
+  "math-pi": [[-16], [16], [16]],
+  "math-not": [[19]],
   language: [
     [1.5, 7, 9, 8],
     [17, 6],
@@ -67,7 +73,14 @@ for (const name of Object.keys(outline).filter(
   const { move, ink } = score(name, Math.round(1780 + time * 14));
   // Keep the label legible. Union all the guide strokes before
   // fading them so that crossing diagonals never produce bright spots.
-  ink(model.join(""), "0%{opacity:0}13%,86%{opacity:.36}97%{opacity:0}", 12, 12, 2.0833);
+  const guideAt = name.startsWith("math-") ? 5 : 13;
+  ink(
+    model.join(""),
+    `0%{opacity:0}${guideAt}%,86%{opacity:.36}97%{opacity:0}`,
+    12,
+    12,
+    2.0833,
+  );
   const at = (t) => Math.round(120 + (765 * t) / time) / 10;
   for (const [j, [start, end, reverse]] of order.entries()) {
     move(
