@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5460);
+  const demos = JSON.parse(browserData()).slice(0, 5502);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6807,4 +6807,27 @@ test("the handle keeps its feet on the bag as the opening flexes", () => {
 });
 test("a complete shield sits behind the retracting slash", () => {
   assert.ok(render(library["shield-off"]).includes("A10.25 10.25 0 0 1 4 12Z"));
+});
+test("cart wheels and the entire basket share an axle while results animate separately", () => {
+  for (const [name, count] of [
+    ["shopping-cart-check", 3],
+    ["shopping-cart-key", 4],
+    ["shopping-cart-bolt", 3],
+    ["shopping-cart-spark", 4],
+  ]) {
+    const body = render(library[name]);
+    assert.equal(body.split(`data-step="act-${name}-1"`).length - 1, count);
+    assert.equal(
+      cues[`act-${name}-1`].origin,
+      name.endsWith("-check") ? "8px 20.25px" : "6px 19px",
+    );
+  }
+});
+test("shortcut arrows bend at the elbow without separating from their heads", () => {
+  const rows = pathPoses("subject-shortcut", 2);
+  assert.equal(rows.length, 6);
+  for (const [, x, , b, l, y, , , u, , , a, v] of rows) {
+    assert.deepEqual([x, u, y], [l, a, v]);
+    assert.ok(b > y);
+  }
 });

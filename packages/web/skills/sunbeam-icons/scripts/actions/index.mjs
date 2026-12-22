@@ -287,6 +287,7 @@ import "./robotics.mjs";
 import "./readers.mjs";
 import "./queries.mjs";
 import "./parcels.mjs";
+import "./trolleys.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

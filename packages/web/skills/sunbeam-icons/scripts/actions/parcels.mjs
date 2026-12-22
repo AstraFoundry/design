@@ -183,7 +183,7 @@ export function liftBags(marks) {
     else if (mark === "plus")
       move(
         3,
-        "21%{transform:scale(.64) rotate(-15deg)}47%{transform:scale(.91) rotate(105deg)}65%{transform:scale(.72) rotate(78deg)}100%{transform:rotate(90deg)}",
+        "21%{transform:scale(.31,1)}47%{transform:scale(1,.23)}65%{transform:scale(.52,1)}83%{transform:scale(1,.74)}",
         17,
         19,
       );
