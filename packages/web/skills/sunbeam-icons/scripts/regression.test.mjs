@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3822);
+  const demos = JSON.parse(browserData()).slice(0, 3864);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5650,5 +5650,38 @@ test("a cloud keeps its base attached and the off mask tracks the slash", () => 
   for (const part of [defs, art]) {
     assert.match(part, /M4.207 4.207L19.793 19.793/);
     assert.ok(part.includes('data-step="act-cloud-off-2"'));
+  }
+});
+
+test("a turning coin keeps a centred inset with matching foreshortening", () => {
+  const face = pathPoses("subject-coin", 1),
+    inset = pathPoses("subject-coin", 2);
+  assert.equal(face.length, 8);
+  for (const [i, [t, x, y, r, h]] of face.entries()) {
+    const [at, a, b, u, v] = inset[i];
+    assert.deepEqual([t, y], [at, b]);
+    assert.ok(Math.abs(x + r - a - u) < 1e-6);
+    assert.ok(Math.abs(r / h - u / v) < 0.001 && r - u > 1.75);
+  }
+});
+test("the pointed cone flexes above a fixed foot and stops short of the plus", () => {
+  const turns = pathPoses("cone-plus", 1);
+  assert.equal(turns.length, 7);
+  for (const frame of turns) {
+    assert.deepEqual(frame.slice(1, 3), [18.03, 12.022]);
+    assert.deepEqual(frame.slice(5), turns[0].slice(5));
+  }
+});
+test("the contract pen tracks the tip of the signature through each reversal", () => {
+  const lines = pathPoses("subject-contract", 2);
+  const pen = [
+    ...cues["act-subject-contract-3"].keys.matchAll(
+      /(\d+)%\{opacity:1;transform:translate\(([\d.]+)px,([\d.]+)px\)/g,
+    ),
+  ];
+  assert.equal(pen.length, 7);
+  for (const [, t, x, y] of pen) {
+    const line = lines.find(([at]) => at === Number(t));
+    assert.deepEqual(line.slice(-2), [Number(x), Number(y)]);
   }
 });
