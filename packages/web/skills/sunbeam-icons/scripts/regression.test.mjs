@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4704);
+  const demos = JSON.parse(browserData()).slice(0, 4746);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6291,4 +6291,39 @@ test("the locate slash follows the exact centerline of both knockouts", () => {
   const svg = render(library["locate-off"]);
   assert.equal(svg.split('d="M4.307 4.307L19.693 19.693"').length - 1, 3);
   assert.equal(svg.split('data-step="act-locate-off-3"').length - 1, 3);
+});
+test("each moving mail flap shares two stationary pivots with its pocket", () => {
+  for (const mark of [
+    "ai",
+    "bolt",
+    "code",
+    "cog",
+    "dollar",
+    "exclamation",
+    "flame",
+    "key",
+    "pause",
+    "pin",
+    "question",
+  ]) {
+    const base = pathPoses("mail-" + mark, 1);
+    const flap = pathPoses("mail-" + mark, 2);
+    assert.equal(base.length, 8);
+    for (const [i, [time, x, y, m, h, r, b]] of flap.entries()) {
+      const outline = base[i];
+      assert.deepEqual(
+        [time, x, y, r, b],
+        [outline[0], outline[6], outline[8], ...outline.slice(-3, -1)],
+      );
+      assert.ok(m === 12 && h - (outline[14] + 5) / 2 > 3);
+    }
+  }
+});
+test("both luggage rails end at the case even when the handle is pushed all the way in", () => {
+  const frames = pathPoses("subject-luggage", 1);
+  assert.equal(frames.length, 7);
+  for (const [, x, y, l, , , a, top, , , , , r, end] of frames) {
+    assert.deepEqual([x, y, end], [5.38, 5.79, 5.79]);
+    assert.ok(top > 1.3 && l === r && l < y && a > 5.38);
+  }
 });

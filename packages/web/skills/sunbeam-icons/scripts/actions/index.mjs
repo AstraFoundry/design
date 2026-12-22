@@ -269,6 +269,7 @@ import "./inboxes.mjs";
 import "./fittings.mjs";
 import "./shelving.mjs";
 import "./bearings.mjs";
+import "./postage.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
