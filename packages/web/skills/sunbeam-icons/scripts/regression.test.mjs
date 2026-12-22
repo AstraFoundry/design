@@ -565,7 +565,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3444);
+  const demos = JSON.parse(browserData()).slice(0, 3486);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5198,4 +5198,53 @@ test("the solid border stays visible while the horizontal plus stroke starts", (
     const edge = cues[`act-border-${side}-plus-3`].keys;
     assert.match(edge, /0%,34%,100%\{stroke-dasharray:1.4 1.4;stroke-dashoffset:0/);
   }
+});
+
+test("the wave meets both bottle walls throughout the pour", () => {
+  const frames = pathPoses("subject-bottle", 1);
+  assert.equal(frames.length, 7);
+  for (const [, left, h, , , , middle, right, end] of frames) {
+    assert.equal(left, 3.38);
+    assert.equal(right, 10.47);
+    assert.equal(middle, h);
+    assert.equal(end, h);
+    assert.ok(h >= 7.15 && h <= 11.37);
+  }
+});
+test("the four windows on each facade stay outside the badge cut at maximum scale", () => {
+  for (const key of ["building-check", "building-office-check"]) {
+    const face = render(library[key]).split("<g data-mark")[0];
+    const windows = [
+      ...face.matchAll(/<circle cx="([.\d]+)" cy="([.\d]+)" r="([.\d]+)"/g),
+    ];
+    assert.equal(windows.length, 4);
+    for (const [, x, y, r] of windows)
+      assert.ok(Math.hypot(12 - x, 12 - y) > 4 + 1.22 * r);
+  }
+});
+test("the walking legs stay anchored and stop before neighboring feet collide", () => {
+  for (const name of ["bug-off", "bug-play"]) {
+    const feet = [1, 2, 3, 4].map((i) => pathPoses(name, i));
+    assert.equal(feet[0].length, 9);
+    for (const [i, row] of feet[0].entries()) {
+      for (const foot of feet) {
+        assert.equal(foot[i][0], row[0]);
+        assert.deepEqual(foot[i].slice(1, 3), foot[0].slice(1, 3));
+      }
+      assert.ok(feet[2][i][4] - row[4] > 2.8);
+      assert.ok(feet[3][i][4] - feet[2][i][4] > 3.2);
+    }
+  }
+  const [defs, art] = render(library["bug-off"]).split("</defs>");
+  const step = 'data-step="act-bug-off-5"';
+  assert.ok(art.includes(step));
+  const masks = defs.match(/<mask [^>]+>.*?<\/mask>/g);
+  assert.equal(masks.length, 6);
+  for (const m of masks)
+    assert.ok(m.includes(step) && m.includes("M3.207 3.207L20.793 20.793"));
+});
+test("each brightness ray starts at the same distance from the hub", () => {
+  const paths = [...render(library["brightness-up"]).matchAll(/<path d="M(\d+) (\d+)l/g)];
+  assert.equal(paths.length, 8);
+  for (const [, x, y] of paths) assert.ok(Math.abs(Math.hypot(x - 12, y - 12) - 7) < 0.1);
 });
