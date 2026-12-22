@@ -125,8 +125,13 @@ let queue=[],pageRate=1
 const pageSlow=get("#page-slow")
 function stop(){queue.forEach(clearTimeout);queue=[]}
 function pulse(b){
- if(reduced.matches)return
+ if(reduced.matches||b.hasAttribute('data-still'))return
  clearTimeout(timers.get(b))
+ // A short stroke can finish before the active timer expires. Flush the
+ // resting state even when hover or keyboard focus keeps the tile active.
+ b.setAttribute('data-still','')
+ b.getAnimations({subtree:true})
+ b.removeAttribute('data-still')
  b.setAttribute('data-active','')
  let duration=1400
  for(const anim of b.getAnimations({subtree:true})){

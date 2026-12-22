@@ -9,6 +9,10 @@
 | 等待结果 | 在 `circle-check` 或 `circle-x` 宿主设置 `data-state="pending"`。内符号隐藏，只显示进度弧 | 上传中。禁用重复提交，并提供可读的忙碌状态 |
 | 完成或出错 | 成功用 `check` 或 `circle-check` 加 `data-state="complete"`。失败用 `x` 或 `circle-x` 加 `data-state="error"` | 结果出现时书写一次，悬停不会重播。保留文字说明与重试入口 |
 
+## 重播检查
+
+预览按钮应当能随时从第一笔重新播放。分别在书写中、最后一笔刚写完且 `data-active` 还在时、计时器清除后重播。保持悬停或键盘焦点再试一次。检查勾、叉、圆框勾、圆框叉同时重播时共启动六条 `sb-ink` 动画。短笔画结束后，`getAnimations()` 可能返回空列表。先让浏览器应用静止样式，再重新触发预览，保留用户设置的 `data-still` 和减少动态效果偏好。
+
 ## 动画中的接缝和轨迹
 
 - 线绕过轮缘时，固定自由端，按每个姿态的圆心和半径求切点。像 `yo-yo` 这样同时缩放和移动时，还要慢放检查两帧之间的线头。水滴、火花等离开物体时，从变换后的出口起步。
@@ -125,6 +129,10 @@ node scripts/icons.mjs motion --out sunbeam-motion.css
 2. 在 [animate.mjs](../scripts/animate.mjs) 选定部件，在 [collection-motion.mjs](../scripts/collection-motion.mjs) 定义轨迹。索引从 0 开始，跳过定义区内的蒙版。时间差用 `data-beat` 表示，一拍 75 ms。动画专用的细节在静态 SVG 中保持透明。检查首帧、转折、结束、重复触发和中途移开。
 3. 保留 `data-motion`、`data-step`、`data-part`、`data-beat`、`data-mark`、`data-ink`、`pathLength`、遮罩和裁剪引用。一个页面插入同名图标多次时，为每个副本分配不同的本地 ID，同时更新对应的 `url(#…)`。用当前版本同时导出 SVG 和 CSS。
 4. 角标版本先移除底图的完整动作。保留外框和裁剪区的静止位置，按需编排内部动作。勾与叉支持悬停、键盘聚焦及显式的 `complete` 和 `error` 反馈。每一笔用独立路径，叉号两笔之间留 45 ms。新增部件时给 [回归测试](../scripts/regression.test.mjs) 补上静止部件与动作顺序的断言。
+
+## 重播检查
+
+预览按钮应当能随时从第一笔重新播放。分别在书写中、最后一笔刚写完且 `data-active` 还在时、计时器清除后重播。保持悬停或键盘焦点再试一次。检查勾、叉、圆框勾、圆框叉同时重播时共启动六条 `sb-ink` 动画。短笔画结束后，`getAnimations()` 可能返回空列表。先让浏览器应用静止样式，再重新触发预览，保留用户设置的 `data-still` 和减少动态效果偏好。
 
 ## 动画中的接缝和轨迹
 
