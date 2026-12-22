@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 840);
+  const demos = JSON.parse(browserData()).slice(0, 882);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1512,5 +1512,76 @@ test("notebook ink follows the nib and clears before the next stroke", () => {
     assert.ok(Math.abs(poses.get(u)[0] - x - length) < 0.001);
     for (const time of [t, u]) assert.ok(Math.abs(poses.get(time)[1] - y) < 0.001);
     clear = v;
+  }
+});
+
+test("panel branches always meet their divider, including while sliding across", () => {
+  for (const side of ["left-bottom", "right-bottom", "top-left"]) {
+    const [spine, branch] = [1, 2].map((i) =>
+      [
+        ...cues["act-panels-" + side + "-" + i].keys.matchAll(
+          /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"\)/g,
+        ),
+      ].map((m) => m.slice(1).map(Number)),
+    );
+    assert.equal(spine.length, 7);
+    const horizontal = side === "top-left";
+    for (const [i, [t, x, y, u, v]] of spine.entries()) {
+      const [tick, a, b, c, d] = branch[i];
+      assert.equal(t, tick);
+      if (horizontal) {
+        assert.equal(y, v);
+        assert.equal(y, b);
+        assert.ok(x < a && a < u);
+        assert.equal(a, c);
+      } else {
+        assert.equal(x, u);
+        assert.equal(x, side === "right-bottom" ? c : a);
+        assert.ok(y < b && b < v);
+        assert.equal(b, d);
+      }
+    }
+  }
+});
+test("paint roller bends fit the stem between the axle and the grip", () => {
+  const paths = [
+    ...cues["act-paint-roller-2"].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"\)/g),
+  ];
+  assert.equal(paths.length, 7);
+  for (const [, t, d] of paths) {
+    const [axle, upper, lower, end, grip] = d
+      .split(/[AHMV]/)
+      .filter((_, i) => [1, 3, 4, 7, 8].includes(i))
+      .map((s) => Number(s.split(" ").at(-1)));
+    assert.ok(upper <= lower && end <= grip + 0.001, d);
+    assert.ok(cues["act-paint-roller-1"].keys.includes(t + "%{transform:translateY("));
+    const shift = (track) =>
+      Number(
+        cues["act-paint-roller-" + track].keys
+          .split(t + "%{transform:translateY(")[1]
+          .split("px")[0],
+      );
+    assert.ok(Math.abs(axle - shift(1) - 5) < 0.001);
+    assert.ok(Math.abs(grip - shift(3) - 16) < 0.001);
+  }
+});
+test("pigments combine in one layer, including when they share a mixing spot", () => {
+  for (const muted of [false, true]) {
+    const html = render(library.palette, 16, muted);
+    const tone = muted ? "0.8" : "0.58";
+    assert.equal(html.split('opacity="' + tone + '"').length, 2);
+    const layer = html.split('<g opacity="' + tone + '">')[1];
+    let depth = 1;
+    const steps = [];
+    for (const [tag] of layer.matchAll(/<g(?: [^>]*)?>|<\/g>/g)) {
+      if (tag === "</g>") {
+        if (!--depth) break;
+      } else {
+        depth++;
+        const step = tag.match(/data-step="([^"]+)"/);
+        if (step) steps.push(step[1]);
+      }
+    }
+    assert.deepEqual(steps, ["act-palette-1", "act-palette-2", "act-palette-3"]);
   }
 });
