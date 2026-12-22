@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2730);
+  const demos = JSON.parse(browserData()).slice(0, 2772);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4004,7 +4004,7 @@ test("badge pencils keep the end of the graphite line on the nib until lift-off"
       n.startsWith("pencil-") &&
       cues["act-" + n + "-2"]?.keys.includes('d:path("M3.3 20.9'),
   );
-  assert.ok(names.length >= 10);
+  assert.ok(names.length >= 20);
   for (const name of names) {
     const pen = cues["act-" + name + "-1"],
       line = cues["act-" + name + "-2"];
@@ -4096,4 +4096,65 @@ test("source refresh preserves the local paint order and pen clock but refreshes
     () => keepDrawings(fresh, local, actions),
     /changed drawing source for hand/,
   );
+});
+
+function pathPoses(name, cue) {
+  return [...cues[`act-${name}-${cue}`].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)].map(
+    ([, t, d]) => [Number(t), ...d.match(/-?[\d.]+/g).map(Number)],
+  );
+}
+test("six panning landscapes anchor both ends and keep the rear peak on the front slope", () => {
+  for (const [suffix, edge] of [
+    ["", 3],
+    ["-alt", 3],
+    ["-circle", 4],
+    ["-pentagon", 4],
+    ["-hexagon", 3.5],
+    ["-square-rounded", 3.5],
+  ]) {
+    const name = "photo" + suffix,
+      base = 19 - edge - (suffix === "-alt" ? 1 : 0);
+    const front = pathPoses(name, 1),
+      rear = pathPoses(name, 2);
+    assert.equal(front.length, 7);
+    assert.equal(front.length, rear.length);
+    for (const [i, [t, l, y, x0, y0, ...tail]] of front.entries()) {
+      const [time, jx, jy, ...end] = rear[i];
+      assert.equal(t, time);
+      assert.deepEqual([l, y], [edge, base]);
+      assert.deepEqual(end.slice(-2), [24 - edge, base]);
+      // A constant interpolation parameter keeps the join valid between keyframes.
+      for (const [j, a, b] of [
+        [jx, x0 + tail.at(-4), tail.at(-2)],
+        [jy, y0 + tail.at(-3), tail.at(-1)],
+      ]) {
+        assert.ok(Math.abs(j - (0.4 * a + 0.6 * b)) < 1e-6, name);
+      }
+    }
+  }
+});
+test("the comparison handle follows both crop edges without dragging either far corner", () => {
+  const tracks = [1, 2, 3, 4, 5].map((i) => pathPoses("photo-compare", i));
+  assert.equal(tracks[4].length, 7);
+  for (const [i, [t, x]] of tracks[4].entries()) {
+    const [left, right, near, far] = tracks.map((rows) => rows[i]);
+    assert.equal(left[0], t);
+    assert.equal(left[1], x);
+    assert.equal(left.at(-1), x);
+    assert.equal(right[1], x + 4);
+    assert.equal(right.at(-1), x + 4);
+    assert.equal(near[3] + near.at(-2), x);
+    assert.equal(far[1], x + 4);
+  }
+});
+test("piano key travel and divider endpoints agree throughout each chord", () => {
+  for (const i of [1, 3]) {
+    const divider = pathPoses("piano", i),
+      key = pathPoses("piano", i + 1);
+    assert.equal(key.length, 10);
+    for (const [j, [t, x, y, end]] of divider.entries()) {
+      assert.equal(y, 19);
+      assert.deepEqual(key[j], [t, x - 1, 5, end, 2, 5]);
+    }
+  }
 });

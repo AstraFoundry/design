@@ -195,5 +195,8 @@ import "./projector.mjs";
 import "./tailoring.mjs";
 import "./parcel.mjs";
 import "./pen-badges.mjs";
+import "./swing.mjs";
+import "./landscapes.mjs";
+import "./practice.mjs";
 
 export { play, scores, cues } from "./score.mjs";

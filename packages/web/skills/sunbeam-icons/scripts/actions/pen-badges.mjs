@@ -5,7 +5,7 @@ import { score, trace } from "./score.mjs";
 // the line. Repeating the last vertex keeps the path interpolable.
 function write(key, ms = 2830) {
   const a = score("pencil-" + key, ms);
-  const inset = ["ai", "flame", "heart"].includes(key) ? 1 : 0;
+  const inset = ["ai", "flame", "heart", "search", "star"].includes(key) ? 1 : 0;
   const tipX = 4 - inset,
     tipY = 20 - inset;
   const marks = [
@@ -141,5 +141,77 @@ function write(key, ms = 2830) {
     "17%{transform:scale(.67)}31%{transform:translateY(-.74px) rotate(-8deg) scale(1.1)}46%{transform:scale(.81)}59%{transform:translate(.61px,-.55px) rotate(6deg) scale(1.02)}73%{transform:scale(.92)}",
     18,
     18,
+  );
+}
+{
+  const { move } = write("key", 2890);
+  move(
+    [3, 4, 5],
+    "14%{transform:translateY(-.63px) rotate(-12deg) scale(.82)}33%{transform:translate(-.71px,-.64px) rotate(21deg) scale(.92)}47%{transform:translate(-.71px,-.64px) rotate(21deg) scale(.93,.47)}61%{transform:translate(-.71px,-.64px) rotate(21deg) scale(.92)}79%{transform:translateY(-.32px) rotate(-8deg) scale(.96)}",
+    18,
+    19,
+  );
+}
+{
+  const { move } = write("minus");
+  move(
+    3,
+    "17%{transform:scaleX(.43)}33%{transform:translate(-.71px,-1.63px) rotate(-11deg) scaleX(1.15)}45%{transform:translateY(.34px) scaleX(.76)}60%{transform:translate(-.52px,-.87px) rotate(8deg) scaleX(1.13)}76%{transform:scaleX(.78)}",
+  );
+}
+{
+  const { move } = write("pause");
+  for (const j of [0, 1]) {
+    const t = 11 * j;
+    move(
+      j + 3,
+      `${14 + t}%{transform:translateY(.27px) scaleY(.46)}${31 + t}%{transform:translateY(-1.65px) scaleY(1.27)}${43 + t}%{transform:scaleY(.7)}${58 + t}%{transform:translateY(-.76px) scaleY(1.12)}${74 + t}%{transform:scaleY(.91)}`,
+    );
+  }
+}
+{
+  const { move } = write("pin", 2910);
+  move(
+    [3, 4],
+    "14%{transform:scale(1,.74)}32%{transform:translateY(-2.61px) rotate(-8deg) scale(.88)}48%{transform:scale(1.04,.76)}61%{transform:translateY(-1.41px) rotate(7deg) scale(.88)}76%{transform:scaleY(.91)}",
+    19,
+    22,
+  );
+}
+{
+  const { move } = write("question");
+  trace(move, 4, 23, 32, true);
+  move(
+    3,
+    "17%,45%{opacity:0;transform:translateY(-1.76px) scale(.43)}60%{opacity:1;transform:scale(1.37,.83)}75%{transform:translateY(-.84px) scale(.79,1.18)}",
+  );
+}
+{
+  const { move } = write("search", 2970);
+  move(
+    [3, 4],
+    "14%{transform:translate(.9px,-.84px) rotate(-31deg) scale(.8)}27%{transform:translate(-.81px,.14px) rotate(37deg) scale(.78)}43%{transform:translate(.73px,-1.72px) rotate(91deg) scale(.89)}57%{transform:translate(1.48px,.36px) rotate(26deg) scale(.74)}73%{transform:translate(-1.34px,-.53px) rotate(-31deg) scale(.91)}85%{transform:translate(.46px,-.74px) rotate(12deg) scale(.94)}",
+    18,
+    18,
+  );
+}
+for (const up of [false, true]) {
+  const { move } = write(up ? "up" : "share");
+  const d = Number(!up);
+  move(
+    [3, 4],
+    `14%{transform:translate(${-d * 0.46}px,.36px) scale(.77)}32%{transform:translate(${d * 1.24}px,-1.64px) scale(.94)}43%{transform:translate(${-d * 0.51}px,.12px) scale(.78)}58%{transform:translate(${d * 0.91}px,-1.23px) scale(.98)}76%{transform:scale(.93)}`,
+    19,
+    19,
+  );
+}
+for (const star of [false, true]) {
+  const { move } = write(star ? "star" : "spark", 2900);
+  const k = star ? 1 : -1;
+  move(
+    3,
+    `15%{transform:rotate(${-k * 24}deg) scale(.58)}31%{transform:translate(.16px,-.81px) rotate(${k * 95}deg) scale(.98)}44%{transform:rotate(${k * 151}deg) scale(.68)}61%{transform:translate(.41px,-.64px) rotate(${k * 268}deg) scale(.89)}79%{transform:rotate(${k * 372}deg) scale(1)}89%{transform:rotate(${k * 352}deg) scale(.94)}100%{transform:rotate(${k * 360}deg)}`,
+    star ? 17.8 : 19,
+    star ? 18.37 : 19,
   );
 }
