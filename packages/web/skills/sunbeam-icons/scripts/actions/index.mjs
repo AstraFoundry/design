@@ -227,5 +227,9 @@ import "./networks.mjs";
 import "./transfers.mjs";
 import "./hike.mjs";
 import "./cargo.mjs";
+import "./handles.mjs";
+import "./latitudes.mjs";
+import "./airflow.mjs";
+import "./sessions.mjs";
 
 export { play, scores, cues } from "./score.mjs";

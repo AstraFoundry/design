@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3150);
+  const demos = JSON.parse(browserData()).slice(0, 3192);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4785,4 +4785,86 @@ test("the trailer load and bed pitch around the same axle", () => {
     b = cues["act-utility-trailer-3"];
   assert.equal(b.origin, a.origin);
   assert.ok(b.keys.startsWith(a.keys));
+});
+
+test("every rotating longitude meets the poles and crosses the seam out of sight", () => {
+  for (const name of ["world", "world-longitude", "world-download"]) {
+    const n = name === "world-longitude" ? 5 : 4;
+    const lit = Array(33).fill(0);
+    for (let i = 1; i <= n; i++) {
+      const paths = pathPoses(name, i);
+      const alpha = [...cues[`act-${name}-${i}`].keys.matchAll(/opacity:([0-9.]+)/g)].map(
+        (m) => Number(m[1]),
+      );
+      assert.equal(paths.length, 33);
+      assert.equal(alpha.length, 33);
+      for (const [j, row] of paths.entries()) {
+        assert.deepEqual(row.slice(1, 3), [12, 3]);
+        assert.deepEqual(row.slice(-2), [12, 21]);
+        assert.ok(row[7] > 3 && row[7] < 21);
+        if (j && Math.abs(paths[j - 1][7] - row[7]) > 9)
+          assert.equal(alpha[j - 1] + alpha[j], 0);
+        if (alpha[j] > 0.7) lit[j]++;
+      }
+    }
+    assert.ok(lit.every((n) => n >= 1));
+  }
+});
+test("latitude chords land on the rim at every keyed height", () => {
+  for (let i = 1; i <= 3; i++) {
+    const rows = pathPoses("world-latitude", i);
+    assert.equal(rows.length, 6);
+    for (const [, x, y, u] of rows) {
+      assert.ok(Math.abs(x + u - 24) < 1e-6);
+      assert.ok(Math.abs(Math.hypot(x - 12, y - 12) - 9) < 0.001);
+    }
+  }
+});
+test("world map coastlines meet on the same seam exactly one turn apart", () => {
+  const svg = render(library["world-map"]);
+  assert.ok(svg.includes("translate(-24 0)"));
+  assert.equal(svg.match(/data-step="act-world-map-1"/g).length, 6);
+  assert.match(cues["act-world-map-1"].keys, /100%\{transform:translateX\(24px\)/);
+  assert.ok(svg.includes('clip-path="url(#'));
+});
+test("wind turbine blades and their mast mask rotate about one hub", () => {
+  const svg = render(library["wind-turbine"]);
+  assert.equal(svg.match(/data-step="act-wind-turbine-1"/g).length, 4);
+  assert.equal(cues["act-wind-turbine-1"].origin, "12px 11px");
+  assert.match(svg, /<mask .*?act-wind-turbine-1.*?<\/mask>/);
+});
+test("windsock stripes meet both curved hems even when the cloth is slack", () => {
+  const sock = pathPoses("windsock", 1);
+  assert.equal(sock.length, 7);
+  const at = (a, b, c, t) => a * (1 - t) ** 2 + 2 * b * t * (1 - t) + c * t * t;
+  for (const k of [1, 2])
+    for (const [i, [time, x, y, u, v]] of pathPoses("windsock", k + 1).entries()) {
+      const s = sock[i],
+        t = k / 3;
+      assert.equal(time, s[0]);
+      assert.equal(x, u);
+      assert.ok(Math.abs(x - at(s[1], s[3], s[5], t)) < 1e-5);
+      assert.ok(Math.abs(y - at(s[12], s[10], s[8], t)) < 1e-5);
+      assert.ok(Math.abs(v - at(s[2], s[4], s[6], t)) < 1e-5);
+    }
+});
+test("each wiper stays inside its windscreen arc", () => {
+  for (const y of [18, 20]) {
+    const rows = pathPoses(y === 18 ? "wiper" : "wiper-wash", 1);
+    assert.equal(rows.length, 8);
+    for (const [, x, v, u, w] of rows) {
+      assert.deepEqual([x, v], [12, y]);
+      assert.ok(Math.hypot(u - 12, w - y + 1.06) <= 12.01);
+    }
+  }
+});
+test("the two Bezier tangent arms terminate on the handles", () => {
+  const left = pathPoses("vector-bezier", 6),
+    right = pathPoses("vector-bezier", 7);
+  assert.equal(left.length, 7);
+  for (const [i, [t, x, y, u, v]] of left.entries()) {
+    assert.deepEqual([x, u], [10, 4]);
+    assert.equal(pathPoses("vector-bezier", 8)[i][2], v);
+    assert.deepEqual(right[i], [t, 20, pathPoses("vector-bezier", 9)[i][2], 14, y]);
+  }
 });

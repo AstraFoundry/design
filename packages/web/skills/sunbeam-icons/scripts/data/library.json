@@ -5716,7 +5716,7 @@
   "utensils-star": {"category":"food","source":"badge","base":"utensils","mark":"star"},
   "utility-trailer": {"source":"tabler","category":"transport","tags":"utility trailer trailer vehicle transportation"},
   "uv-index": {"source":"tabler","category":"weather","tags":"uv ultraviolet sun radiation index weather sunscreen sun-protection"},
-  "ux-circle": {"source":"tabler","category":"layout","tags":"ux user-experience design circle user ui user-interface usability design-thinking"},
+  "ux-circle": {"source":"tabler","category":"layout","tags":"ux user-experience design circle user ui user-interface usability design-thinking","ink":"x"},
   "vaccine": {"source":"tabler","category":"health","tags":"vaccine syringe injection needle shot vaccination medical medicine"},
   "vaccine-bottle": {"source":"tabler","category":"health","tags":"vaccine vial bottle medicine drug pharmacy medical vaccination"},
   "vacuum": {"category":"home","zh":"扫地机器人","tags":"robot vacuum cleaner cleaning sweeper smart home 扫地机 吸尘器 circle round flat robot cleaner sweeper robot floor cleaner automation housework clean floor sweep automatically 扫地机器人 清洁 智能家居","source":"original"},
