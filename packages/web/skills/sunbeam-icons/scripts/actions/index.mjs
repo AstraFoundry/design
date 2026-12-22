@@ -201,5 +201,8 @@ import "./practice.mjs";
 import "./touchline.mjs";
 import "./playback.mjs";
 import "./prisms.mjs";
+import "./radius.mjs";
+import "./receipts.mjs";
+import "./ripples.mjs";
 
 export { play, scores, cues } from "./score.mjs";

@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2814);
+  const demos = JSON.parse(browserData()).slice(0, 2856);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4236,4 +4236,93 @@ test("pump stem follows the nozzle while the bottom stays on the bottle", () => 
     stem = pathPoses("pump-bottle", 2);
   assert.equal(top.length, 7);
   top.forEach(([t, , y], i) => assert.deepEqual(stem[i], [t, 12, y, 8]));
+});
+test("the aperture has eight spokes with one moving end on its rim", () => {
+  const ring = pathPoses("reference-image", 9);
+  assert.equal(ring.length, 8);
+  for (let k = 1; k <= 8; k++) {
+    const spoke = pathPoses("reference-image", k);
+    ring.forEach(([t, , , r], i) => {
+      const [time, x, y, u, v] = spoke[i];
+      assert.equal(time, t);
+      const radii = [Math.hypot(x - 12, y - 12), Math.hypot(u - 12, v - 12)];
+      assert.ok(Math.abs(Math.min(...radii) - r) < 1e-6);
+      assert.ok(Math.max(...radii) > 7.5);
+    });
+  }
+});
+test("each corner changes radius about two fixed tangent lines", () => {
+  for (const side of ["bottom", "top"])
+    for (const end of ["left", "right"]) {
+      const rows = pathPoses(`radius-${side}-${end}`, 1);
+      assert.equal(rows.length, 7);
+      for (const [, x, y, a, b, r, s, , , , u, v, l, m] of rows) {
+        assert.equal(r, s);
+        assert.ok(Math.abs(Math.hypot(a - x, b - y) + r - 14) < 1e-6);
+        assert.ok(Math.abs(Math.hypot(u - l, v - m) + r - 14) < 1e-6);
+        assert.ok(Math.abs(Math.hypot(a - u, b - v) - Math.SQRT2 * r) < 1e-6);
+      }
+    }
+});
+test("receipt guides composite once, after the paper has advanced and before the pen lands", () => {
+  for (const type of [
+    "bitcoin",
+    "dollar",
+    "pound",
+    "rupee",
+    "euro",
+    "yen",
+    "yuan",
+    "tax",
+  ]) {
+    const name = "receipt-" + type;
+    const ds = [...render(library[name]).matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+    const guide = ds.pop();
+    ds.splice(type === "tax" ? 3 : 0, 1);
+    const parts = guide.match(/M[^M]*/g);
+    assert.deepEqual(parts.sort(), ds.sort());
+    assert.match(cues[`act-${name}-3`].keys, /39%\{opacity:0\}45%,84%\{opacity:\.36\}/);
+    let prior = 44;
+    for (const k of ds.keys()) {
+      const keys = cues[`act-${name}-${k + 4}`].keys;
+      const start = Number(keys.match(/14%,(\d+)%/)[1]);
+      assert.ok(prior < start, name);
+      prior = Number(keys.match(/(\d+)%\{stroke-dashoffset:0\}/)[1]);
+    }
+    assert.equal(prior, 83);
+  }
+});
+test("both swing ropes meet the outer rim and leave air between the rings", () => {
+  const art = render(library.rings);
+  const tracks = [1, 2].map((i) => {
+    const { origin, keys } = cues[`act-rings-${i}`];
+    const x = 10 * i - 3;
+    assert.equal(origin, `${x}px 4px`);
+    assert.ok(art.includes(`M${x} 14V4`));
+    const angles = [...keys.matchAll(/rotate\(([-.\d]+)deg\)/g)].map((m) => Number(m[1]));
+    return Math.max(
+      0,
+      ...angles.map((a) => 13 * Math.sin((a * Math.PI) / 180) * (i === 1 ? -1 : 1)),
+    );
+  });
+  assert.ok(10 - tracks[0] - tracks[1] > 9);
+});
+test("all three ripples travel together at a steady rate between phase samples", () => {
+  const rows = [1, 2, 3].map((j) => pathPoses("ripple", j));
+  assert.equal(rows[0].length, 17);
+  for (const [k, d] of rows[0].entries()) {
+    assert.equal(d.length, 19);
+    for (const [j, h] of [
+      [1, 10],
+      [2, 5],
+    ]) {
+      d.forEach((p, i) =>
+        assert.ok(Math.abs(rows[j][k][i] - p - (i > 0 && i % 2 === 0 ? h : 0)) < 1e-6),
+      );
+    }
+  }
+  assert.equal(
+    cues["act-ripple-1"].keys.match(/animation-timing-function:linear/g).length,
+    17,
+  );
 });

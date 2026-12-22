@@ -215,13 +215,14 @@ export function trace(move, i, t, duration = 23, back = false) {
 
 // Compute all incident edges from the same projected vertices. Linear
 // interpolation between poses then preserves the joints on every frame.
-export function pose(name, ms, frames, draw, parts = []) {
+export function pose(name, ms, frames, draw, parts = [], timing) {
   const a = score(name, ms);
+  const ease = timing ? `;animation-timing-function:${timing}` : "";
   const states = frames.map(([t, ...v]) => [t, draw(...v)]);
   states[0][1].forEach((_, j) =>
     a.move(
       parts[j] ?? j + 1,
-      states.map(([t, row]) => `${t}%{d:path("${row[j]}")}`).join(""),
+      states.map(([t, row]) => `${t}%{d:path("${row[j]}")${ease}}`).join(""),
     ),
   );
   return a;
