@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4830);
+  const demos = JSON.parse(browserData()).slice(0, 4872);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6365,4 +6365,40 @@ test("the stick contacts retract in parallel from the bottom edge", () => {
     assert.deepEqual([x, a, u, b], [4.32, 10.13, 6.76, 10.13]);
     assert.ok(y === v && y > 10.9 && y <= 13.5);
   }
+});
+test("the reply occupies only the two intervals when the sender has made room", () => {
+  for (const [name, id] of [
+    ["message-heart", "subject-message"],
+    ["message-circle-check", "subject-message-circle"],
+    ["message-circle-star", "message-circle-star"],
+  ]) {
+    const svg = render(library[name]);
+    const key = "act-" + id;
+    const reply = svg.match(/<path [^>]*\/>/g).filter((p) => p.includes(key + "-2"));
+    assert.equal(reply.length, 1);
+    assert.match(reply[0], /opacity="0"/);
+    const sender = cues[key + "-1"].keys;
+    const answer = cues[key + "-2"].keys;
+    const intervals = [...sender.matchAll(/(\d+)%,(\d+)%\{transform:translate\(-/g)].map(
+      (m) => m.slice(1).map(Number),
+    );
+    assert.equal(intervals.length, 2);
+    const times = [...answer.matchAll(/(\d+)%\{opacity:1/g)].map((m) => Number(m[1]));
+    assert.equal(times.length, 4);
+    assert.ok(
+      times.every((t, j) => {
+        const [from, to] = intervals[Math.floor(j / 2)];
+        return from <= t && t <= to;
+      }),
+    );
+  }
+});
+test("the typing dots and the left balloon keep one common transform in badge mode", () => {
+  const svg = render(library["message-circle-check"]);
+  assert.equal(svg.split('data-step="act-subject-message-circle-1"').length - 1, 2);
+  assert.match(svg, /data-ink="check0"/);
+  assert.equal(
+    cues["act-subject-message-circle-1"].ms,
+    cues["act-subject-message-circle-2"].ms,
+  );
 });
