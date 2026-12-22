@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5880);
+  const demos = JSON.parse(browserData()).slice(0, 5922);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;

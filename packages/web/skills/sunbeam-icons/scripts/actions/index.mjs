@@ -297,6 +297,7 @@ import "./freight.mjs";
 import "./profiles.mjs";
 import "./viewers.mjs";
 import "./transmissions.mjs";
+import "./utility.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
