@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4536);
+  const demos = JSON.parse(browserData()).slice(0, 4578);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6197,5 +6197,28 @@ test("the cone follows the two moving scallops at their midpoints", () => {
           Math.abs((h + 2 * k + m) / 4 - b) < 1e-6,
       );
     }
+  }
+});
+test("the back print ends on the top edge and the hillside starts on the bottom edge", () => {
+  const [back, front, sun, hill] = [1, 2, 3, 4].map((i) =>
+    pathPoses("subject-images", i),
+  );
+  assert.equal(front.length, 7);
+  for (const [i, [t, x, y]] of back.entries()) {
+    const [at, , b, l, , , , , , , h, left, , right] = front[i];
+    assert.deepEqual([t, y], [at, h]);
+    assert.ok(x >= left && x <= right);
+    assert.equal(hill[i][2], b);
+    assert.ok(hill[i][1] > l && hill[i][1] < 7.26);
+    assert.ok(sun[i][2] > h + 2);
+  }
+});
+test("both shoulders of the inbox stay attached and meet at the same depth", () => {
+  const frames = pathPoses("subject-inbox", 1);
+  assert.equal(frames.length, 7);
+  for (const [, x, y, , , , , a, , b, , c, , , , , end] of frames) {
+    assert.deepEqual([x, y, end], [1.64, 7.27, 14.36]);
+    assert.equal(a, b);
+    assert.equal(c, b);
   }
 });

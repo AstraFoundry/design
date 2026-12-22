@@ -125,7 +125,16 @@ for (const dir of ["increase", "decrease"]) {
     `16%{transform:translateX(${-1.54 * s}px) scaleX(.77)}34%{transform:translateX(${2.35 * s}px) scaleX(1.14)}50%{transform:translateX(${1.33 * s}px)}69%{transform:translateX(${-0.66 * s}px)}`,
   );
 }
-for (const [i, dir] of ["bottom", "left", "right", "top"].entries()) {
+for (const [i, dir] of [
+  "bottom",
+  "left",
+  "right",
+  "top",
+  "bottom-left",
+  "bottom-right",
+  "top-left",
+  "top-right",
+].entries()) {
   const { move } = score("inner-shadow-" + dir, 2500);
   const s = i % 2 ? 1 : -1;
   move(
