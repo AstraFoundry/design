@@ -438,12 +438,14 @@ test("extended motion targets real parts without replacing a core keyframe", () 
       assert.doesNotMatch(svg.split("data-mark=")[0], /data-(step|ink)=/, e.name);
     if (svg.includes('data-motion="ink"')) {
       assert.match(visible, /data-ink=/, e.name);
-      assert.doesNotMatch(svg, /data-step=/, e.name);
+      if (!actions.has(e.name)) assert.doesNotMatch(svg, /data-step=/, e.name);
+      for (const [stroke] of visible.matchAll(/<path [^>]*data-ink=[^>]+\/>/g))
+        assert.doesNotMatch(stroke, /data-step=/, e.name);
     } else {
       assert.match(visible, /data-step=/, e.name);
-      for (const [, step] of svg.matchAll(/data-step="([^"]+)"/g))
-        assert.ok(rules.has("sb-motion-" + step), e.name + " " + step);
     }
+    for (const [, step] of svg.matchAll(/data-step="([^"]+)"/g))
+      assert.ok(rules.has("sb-motion-" + step), e.name + " " + step);
   }
 });
 
@@ -555,9 +557,9 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1890);
+  const demos = JSON.parse(browserData()).slice(0, 1932);
   for (const { name, svg } of demos) {
-    if (dedicated.has(name) || library[name].ink) continue;
+    if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
     const tracks = [...svg.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(tracks.length, name);
@@ -3031,5 +3033,55 @@ test("the seams of the chocolate terminate on the moving bite", () => {
     assert.equal(t, horizontal[j][0]);
     assert.ok(d.includes(" 12 " + vertical[j][1].split("V")[1] + "Q"));
     assert.ok(d.includes(" " + horizontal[j][1].split("H")[1] + " 9Q"));
+  }
+});
+
+test("arrows, contacts and lettering share one animated opacity at their joints", () => {
+  const items = JSON.parse(browserData());
+  for (const [name, ...ids] of [
+    ["download", 1],
+    ["external-link", 1],
+    ["circuit-ammeter", 1],
+    ["circuit-changeover", 2, 3],
+    ["circuit-led", 4, 5],
+    ["circuit-photodiode", 4, 5],
+    ["circuit-photoresistor", 1, 2],
+  ]) {
+    const { svg } = items.find((e) => e.name === name);
+    for (const i of ids) {
+      const attr = `data-step="act-${name}-${i}"`;
+      assert.equal(svg.split(attr).length, 2, name);
+      assert.match(svg, new RegExp(`<g ${attr}>(?:<path [^>]+/>){2}</g>`), name);
+    }
+  }
+});
+test("the breaker arm and bulb rays wait for the complete two-stroke mark", () => {
+  const items = JSON.parse(browserData());
+  for (const name of ["circuit-breaker", "circuit-bulb"]) {
+    const { svg } = items.find((e) => e.name === name);
+    assert.match(svg, /data-motion="ink"/);
+    assert.deepEqual(
+      [...svg.matchAll(/data-ink="([^"]+)"/g)].map((m) => m[1]),
+      ["x0", "x1"],
+    );
+    assert.doesNotMatch(svg, /<path [^>]*data-ink=[^>]*data-step=/);
+    const { keys, ms } = cues["act-" + name + "-1"];
+    const first = +keys.match(/(?:^|})([1-9]\d*)%/)[1];
+    assert.ok((ms * first) / 100 >= 415);
+  }
+});
+test("capacitor plates and leads have the same endpoint at every spacing", () => {
+  for (const name of ["capacitor", "capacitor-polarized", "capacitor-variable", "cell"]) {
+    const steps = (i) => cues["act-circuit-" + name + "-" + i].keys;
+    for (const base of [1, 3]) {
+      const tips = [...steps(base).matchAll(/(\d+)%\{d:path\("M\d+ 12H([\d.]+)"/g)].map(
+        (m) => m.slice(1),
+      );
+      const plates = [...steps(base + 1).matchAll(/(\d+)%\{d:path\("M([\d.]+) /g)].map(
+        (m) => m.slice(1),
+      );
+      assert.ok(tips.length >= 6);
+      assert.deepEqual(tips, plates, name);
+    }
   }
 });

@@ -131,5 +131,10 @@ import "./statistics.mjs";
 import "./chess.mjs";
 import "./ornaments.mjs";
 import "./dial.mjs";
+import "./contacts.mjs";
+import "./meters.mjs";
+import "./passive.mjs";
+import "./signal.mjs";
+import "./resistor.mjs";
 
 export { play, scores, cues } from "./score.mjs";

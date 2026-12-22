@@ -14,6 +14,7 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     morphs = new Set(),
     fades = new Set(),
     normalized = new Set();
+  const sharedFades = new Set();
   let id = 0;
   let assembly;
   // Move the physical assembly in its own local coordinate system. Nested
@@ -30,6 +31,17 @@ export function score(name, ms, { separateStrokes = false } = {}) {
   }
   function move(indices, keys, x, y) {
     const attrs = cue(keys, x, y);
+    // A shaft and its head must fade as one painted silhouette. With
+    // fill-box pivots each part has a different origin. Morphs and
+    // normalized writing cues also need to stay on individual paths.
+    if (
+      indices.length > 1 &&
+      keys.includes("opacity:") &&
+      !/d:path|stroke-dash/.test(keys) &&
+      (x !== undefined || !keys.includes("transform:"))
+    ) {
+      sharedFades.add(attrs);
+    }
     for (const i of [indices].flat()) {
       if (parts.has(i)) throw Error("Overlapping cues for " + name);
       parts.set(i, attrs);
@@ -76,6 +88,8 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     );
   }
   function paint(body) {
+    if (assembly && body.includes("data-ink="))
+      throw Error("Cannot move the writing surface of " + name);
     const split = body.lastIndexOf("</defs>"),
       start = split < 0 ? 0 : split + 7;
     let defs = body
@@ -129,9 +143,11 @@ export function score(name, ms, { separateStrokes = false } = {}) {
         );
       });
     }
-    const art = visible.replaceAll(/ data-part="[^"]+"/g, "").replace(shapes, (s) => {
+    let art = visible.replaceAll(/ data-part="[^"]+"/g, "").replace(shapes, (s) => {
       const attrs = parts.get(++i);
       if (!attrs) return s;
+      if (s.includes("data-ink="))
+        throw Error("Cannot animate a pen stroke twice in " + name);
       // A reveal uses fractions of the path even when the original SVG
       // had no pen animation. Temporary ink uses its own local units.
       if (normalized.has(i) && !s.includes("pathLength="))
@@ -156,6 +172,24 @@ export function score(name, ms, { separateStrokes = false } = {}) {
         : s.replace("/>", ` ${attrs}/>`);
     });
     if (Math.max(...parts.keys()) > i) throw Error("Missing moving part in " + name);
+    // Only join sibling shapes. Never hoist motion out of a mask,
+    // a secondary layer, or a pre-existing transform. All strokes in
+    // a run use currentColor, so their paint order is interchangeable.
+    if (sharedFades.size) {
+      art = art.replace(/(?:<(?:path|rect|ellipse|circle)\b[^>]*\/>){2,}/g, (run) => {
+        let nodes = run.match(shapes);
+        for (const attrs of sharedFades) {
+          const group = nodes.filter((node) => node.includes(attrs));
+          if (group.length < 2) continue;
+          const paths = group.join("").replaceAll(" " + attrs, "");
+          const start = nodes.indexOf(group[0]);
+          nodes = nodes.map((node, i) =>
+            i === start ? `<g ${attrs}>${paths}</g>` : node.includes(attrs) ? "" : node,
+          );
+        }
+        return nodes.join("");
+      });
+    }
     const subject = assembly ? `<g ${assembly}>${art}</g>` : art;
     return defs + subject + extra.join("");
   }

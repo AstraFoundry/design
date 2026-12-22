@@ -467,15 +467,15 @@ export function collectionMotion(preview) {
       { left: "0% 50%", right: "100% 50%", top: "50% 0%", bottom: "50% 100%" }[origin] ||
       origin;
     definitions.push(`@keyframes sb-motion-${id}{${keys}}
-svg[data-motion="parts"] [data-step="${id}"]{--sb-sequence:sb-motion-${id} ${ms}ms ${imported[id] ? "linear" : "cubic-bezier(.37,0,.25,1)"};transform-box:${local ? "fill-box" : "view-box"};transform-origin:${pivot};${draw ? "--sb-draw:1.25 1.25;" : ""}}`);
+svg[data-motion] [data-step="${id}"]{--sb-sequence:sb-motion-${id} ${ms}ms ${imported[id] ? "linear" : "cubic-bezier(.37,0,.25,1)"};transform-box:${local ? "fill-box" : "view-box"};transform-origin:${pivot};${draw ? "--sb-draw:1.25 1.25;" : ""}}`);
   }
+  // Hover, focus and tap can move separate components alongside a
+  // pen sequence. Outcome selectors still target only the mark.
   const trigger = (state, part) =>
     "[data-sunbeam]" +
     state +
-    ' > svg[data-motion="' +
-    (part ? "parts" : "ink") +
-    '"] ' +
-    (part ? "[data-step]" : "[data-ink]");
+    " > svg" +
+    (part ? "[data-motion] [data-step]" : '[data-motion="ink"] [data-ink]');
   const use =
     "{animation:var(--sb-sequence) var(--sb-delay,0ms) backwards;stroke-dasharray:var(--sb-draw,none)}";
   const write =

@@ -644,7 +644,7 @@
   "circuit-photoresistor": "<path d=\"M2 16h2l2 -4l3 8l3 -8l3 8l3 -8l1.5 4h2.5\"/><path d=\"M5 2l4 4\"/><path d=\"M9 3v3h-3\"/><path d=\"M12 2l4 4\"/><path d=\"M16 3v3h-3\"/>",
   "circuit-potentiometer": "<path d=\"M2 15h2l2 -4l3 8l3 -8l3 8l3 -8l1.5 4h2.5\"/><path d=\"M12 2v5\"/><path d=\"M9 4l3 3l3 -3\"/>",
   "circuit-pushbutton": "<path d=\"M2 17h2\"/><path d=\"M20 17h2\"/><path d=\"M4 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M16 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M6 11h12\"/><path d=\"M12 11v-6\"/>",
-  "circuit-pushbutton-nc": "<path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M4 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M16 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M6 18h12\"/><path d=\"M12 18v-12\"/>",
+  "circuit-pushbutton-nc": "<path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"M4 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M16 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M6 14h12\"/><path d=\"M12 14v-8\"/>",
   "circuit-relay": "<path d=\"M7 15a1 1 0 0 1 1 -1h8a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M2 17h5\"/><path d=\"M17 17h5\"/><path d=\"M2 7h5l8 -4\"/><path d=\"M17 7h5\"/><path d=\"M12 14v-4\"/>",
   "circuit-resistor": "<path d=\"M2 12h2l2 -5l3 10l3 -10l3 10l3 -10l1.5 5h2.5\"/>",
   "circuit-resistor-iec": "<path d=\"M6 9h12v6h-12v-6\"/><path d=\"M2 12h4\"/><path d=\"M18 12h4\"/>",

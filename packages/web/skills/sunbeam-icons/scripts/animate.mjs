@@ -126,8 +126,8 @@ function corner(name, items) {
 }
 
 export function animate(e, body) {
-  if (e.ink) return body;
   if (actions.has(e.name)) return play(e.name, body);
+  if (e.ink) return body;
   const name = e.name;
   if (e.source === "line" && body.includes("data-step=")) return body;
   const role = scores[name] ? "score" : subject(name);
