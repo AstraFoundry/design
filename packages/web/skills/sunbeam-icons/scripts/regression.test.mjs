@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4032);
+  const demos = JSON.parse(browserData()).slice(0, 4074);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5852,5 +5852,40 @@ test("the charging plug pulls the cable along with it", () => {
   for (const [i, [, t, dy]] of plug.entries()) {
     assert.equal(+t, cable[i][0]);
     assert.equal(9.5 + Number(dy), cable[i].at(-1));
+  }
+});
+
+test("an unmasked eye blinks between two fixed corners without thinning the lid", () => {
+  const lid = pathPoses("eye-off", 2);
+  assert.equal(lid.length, 7);
+  for (const [, x, y, r, a, , , , u, v, b, c, , , , end, h] of lid) {
+    assert.deepEqual([x, y, u, v, end, h], [2, 12, 22, 12, 2, 12]);
+    assert.ok(r > 10 && a === r && b === r && c === r);
+  }
+  assert.doesNotMatch(cues["act-eye-off-2"].keys, /scale/);
+});
+test("the fan stops before its slash wipes across the blades", () => {
+  for (const [name, step] of [
+    ["fan-off", 2],
+    ["eye-off", 3],
+  ]) {
+    const [defs, body] = render(library[name]).split("</defs>");
+    const slash = body.match(/<path d="([^"]+)"/g).at(-1);
+    assert.equal(defs.split(slash).length, 3);
+    assert.equal(defs.split('data-step="act-' + name + "-" + step + '"').length, 3);
+  }
+  const stop = Number(
+    cues["act-fan-off-1"].keys.match(/(\d+)%,100%\{transform:rotate/)[1],
+  );
+  const start = Number(cues["act-fan-off-2"].keys.match(/14%,(\d+)%/)[1]);
+  assert.ok(stop < start);
+});
+test("the archive pull always meets the end of the zipper", () => {
+  const poses = pathPoses("subject-file-archive", 1);
+  assert.equal(poses.length, 7);
+  for (const [, x, , y, l, u, w, h, r] of poses) {
+    assert.equal(y, u);
+    assert.ok(Math.abs(l + w / 2 - x) < 0.001 && r === l);
+    assert.ok(y + h < 12.7 && l + w < 7.37);
   }
 });
