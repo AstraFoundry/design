@@ -266,6 +266,7 @@ import "./tactile.mjs";
 import "./listening.mjs";
 import "./portraits.mjs";
 import "./inboxes.mjs";
+import "./fittings.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

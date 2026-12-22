@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4578);
+  const demos = JSON.parse(browserData()).slice(0, 4620);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6220,5 +6220,31 @@ test("both shoulders of the inbox stay attached and meet at the same depth", () 
     assert.deepEqual([x, y, end], [1.64, 7.27, 14.36]);
     assert.equal(a, b);
     assert.equal(c, b);
+  }
+});
+test("both key shafts meet the projected ring and their teeth stay on axis", () => {
+  for (const name of ["subject-key", "subject-key-round"]) {
+    const rings = pathPoses(name, 1);
+    const shafts = pathPoses(name, 2);
+    assert.equal(rings.length, 8);
+    for (const [i, [t, x, y, r, b, , , , dx, dy]] of rings.entries()) {
+      const [at, u, v, m, n, a, c, h, k, d, e, j, l] = shafts[i];
+      assert.equal(t, at);
+      assert.ok(b >= 1.06 && b <= r);
+      const p = name === "subject-key" ? 1 : 0;
+      assert.ok(Math.abs(x + p * dx - u) < 1e-6 && Math.abs(y + p * dy - v) < 1e-6);
+      for (const sum of [u + v, a + c, d + e]) assert.ok(Math.abs(sum - m - n) < 1e-6);
+      assert.deepEqual([h, h, h], [k, j, l]);
+    }
+  }
+});
+test("the pediment lifts both columns without moving the steps", () => {
+  const roof = pathPoses("subject-landmark", 1),
+    columns = pathPoses("subject-landmark", 2);
+  assert.equal(roof.length, 7);
+  for (const [i, [t, , y]] of roof.entries()) {
+    const [at, , a, b, , c, d, , e] = columns[i];
+    assert.deepEqual([at, a, c], [t, y, y]);
+    assert.deepEqual([b, d, e], [13.87, 13.87, 13.87]);
   }
 });
