@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1806);
+  const demos = JSON.parse(browserData()).slice(0, 1848);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2891,4 +2891,63 @@ test("the folding fan blade shares rotor motion while the auto mark stays uprigh
     assert.ok(Math.hypot(7 - dx, 5 - dy) - 3.3 - envelope > 0.8);
   }
   assert.doesNotMatch(cues["act-car-fan-auto-3"].keys, /rotate/);
+});
+
+test("carousel clips the next panel to the viewport in both orientations", () => {
+  for (const suffix of ["horizontal", "vertical"]) {
+    const name = "carousel-" + suffix;
+    const [defs, art] = render(library[name]).split("</defs>");
+    assert.ok(defs.includes('id="sb-' + name + '-viewport"'));
+    assert.ok(art.includes('clip-path="url(#sb-' + name + '-viewport)"'));
+    const paths = (i) =>
+      [...cues["act-" + name + "-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)].map(
+        ([, t, d]) => [+t, d.split("Z")[0]],
+      );
+    const center = paths(1),
+      next = paths(2);
+    assert.equal(center.length, 10);
+    assert.equal(center[0][1], next.find(([t]) => t === 44)[1]);
+    assert.equal(center[0][1], center.at(-1)[1]);
+  }
+});
+test("category tiles never touch between corners of their orbit", () => {
+  const poses = [
+    [7, 7],
+    [17, 7],
+    [7, 17],
+    [17, 17],
+  ].map(([x, y], i) =>
+    [
+      ...cues["act-category-" + (i + 1)].keys.matchAll(
+        /translate\(([-.\d]+)px,([-.\d]+)px\) scale\(([\d.]+)\)/g,
+      ),
+    ].map(([, a, b, s]) => [x + Number(a), y + Number(b), 4.042 * s]),
+  );
+  assert.equal(poses[0].length, 17);
+  for (let j = 1; j < 17; j++)
+    for (let k = 0; k <= 20; k++) {
+      const p = poses.map((q) =>
+        q[j].map((v, i) => q[j - 1][i] + ((v - q[j - 1][i]) * k) / 20),
+      );
+      for (const [i, [x, y, h]] of p.entries())
+        for (const [u, v, w] of p.slice(i + 1))
+          assert.ok(Math.max(Math.abs(x - u), Math.abs(y - v)) > h + w + 0.8);
+    }
+});
+test("the candle wicks meet both ends of every candle body", () => {
+  const cuesAt = (i) =>
+    [...cues["act-chart-candle-" + i].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g)].map(
+      ([, t, d]) => [t, d],
+    );
+  for (const i of [1, 4, 7]) {
+    const body = cuesAt(i),
+      top = cuesAt(i + 1),
+      bottom = cuesAt(i + 2);
+    assert.equal(body.length, 7);
+    for (const [j, [t, d]] of body.entries()) {
+      const [, x, y, z] = d.match(/^M(\d+) (\d+)a.*V(\d+)a/);
+      assert.deepEqual(top[j], [t, "M" + (+x + 2) + " 4V" + (+y - 1)]);
+      assert.deepEqual(bottom[j], [t, "M" + (+x + 2) + " " + (+z + 1) + "V20"]);
+    }
+  }
 });

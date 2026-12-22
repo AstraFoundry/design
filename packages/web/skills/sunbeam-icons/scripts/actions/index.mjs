@@ -124,5 +124,10 @@ import "./landmarks.mjs";
 import "./exposure.mjs";
 import "./motor.mjs";
 import "./caps.mjs";
+import "./carousel.mjs";
+import "./cash.mjs";
+import "./chalk.mjs";
+import "./statistics.mjs";
+import "./chess.mjs";
 
 export { play, scores, cues } from "./score.mjs";
