@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3864);
+  const demos = JSON.parse(browserData()).slice(0, 3906);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5683,5 +5683,41 @@ test("the contract pen tracks the tip of the signature through each reversal", (
   for (const [, t, x, y] of pen) {
     const line = lines.find(([at]) => at === Number(t));
     assert.deepEqual(line.slice(-2), [Number(x), Number(y)]);
+  }
+});
+
+test("the disabled card retracts every knockout at the same speed as its slash", () => {
+  const [defs, art] = render(library["credit-card-off"]).split("</defs>");
+  const slash = "M4.207 4.207L19.793 19.793";
+  for (const [layer, count] of [
+    [defs, 3],
+    [art, 1],
+  ]) {
+    assert.equal(layer.split(slash).length, count + 1);
+    assert.equal(layer.split('data-step="act-credit-card-off-2"').length, count + 1);
+  }
+  assert.equal(defs.split('stroke-width="4.75"').length, 4);
+  assert.doesNotMatch(cues["act-credit-card-off-2"].keys, /opacity/);
+});
+test("each pot lid accent leaves the low end resting on the rim", () => {
+  const lid = cues["act-subject-cooking-pot-1"];
+  assert.equal(lid.origin, "8px 7.91px");
+  const lifts = [
+    ...lid.keys.matchAll(/translateY\(([-.\d]+)px\) rotate\(([-.\d]+)deg\)/g),
+  ];
+  assert.equal(lifts.length, 4);
+  for (const [, y, angle] of lifts)
+    assert.ok(Math.abs(+y + 4.91 * Math.sin((Math.abs(+angle) * Math.PI) / 180)) < 0.001);
+});
+test("each array of CPU pins retracts against its own side of the package", () => {
+  for (const [i, origin, axis] of [
+    [1, "3.73px 7px", "X"],
+    [2, "7px 3.63px", "Y"],
+    [3, "11.7px 7px", "X"],
+    [4, "6px 11.56px", "Y"],
+  ]) {
+    const { keys, origin: pivot } = cues["act-subject-cpu-" + i];
+    assert.equal(pivot, origin);
+    assert.ok(keys.includes("scale" + axis + "("));
   }
 });
