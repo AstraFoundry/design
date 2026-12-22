@@ -188,4 +188,8 @@ import "./remedies.mjs";
 import "./solids.mjs";
 import "./weekend.mjs";
 
+import "./chatting.mjs";
+import "./broadcasting.mjs";
+import "./moods.mjs";
+
 export { play, scores, cues } from "./score.mjs";

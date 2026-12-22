@@ -557,8 +557,9 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2604);
+  const demos = JSON.parse(browserData()).slice(0, 2646);
   for (const { name, svg } of demos) {
+    if (name === "mickey" || name === "michelin-bib-gourmand") continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
     const tracks = [...svg.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
@@ -3892,4 +3893,59 @@ test("algebra keeps both diagonals on the pen clock and paints the Y guide once"
       name,
     );
   }
+});
+
+test("reply arrows share one fade and the A has one guide across both joints", () => {
+  for (const key of ["forward", "reply"]) {
+    const id = `act-message-${key}-2`;
+    const html = render(library["message-" + key]);
+    assert.ok(html.includes(`<g data-step="${id}">`));
+    assert.match(
+      html.split(`<g data-step="${id}">`)[1],
+      /^<path d="[^"]+"\/><path d="[^"]+"\/><\/g>/,
+    );
+    assert.match(cues[id].keys, /opacity:0/);
+  }
+  const lang = render(library["message-language"]);
+  assert.match(lang, /<path d="M10 14[^"]+M14 12h-4" opacity="0"/);
+});
+test("paired eyelids keep their spacing and close their motion on the resting pose", () => {
+  for (const [key, first] of [
+    ["annoyed", 1],
+    ["happy", 2],
+    ["confused", 2],
+    ["cry", 1],
+    ["empty", 1],
+    ["kid", 2],
+    ["boy", 2],
+    ["look-up", 1],
+    ["look-down", 1],
+  ]) {
+    const eyes = [first, first + 1].map((i) => [
+      ...cues[`act-mood-${key}-${i}`].keys.matchAll(
+        /(\d+)%\{d:path\("M([\d.]+) [\d.]+Q([\d.]+) [\d.]+ ([\d.]+)/g,
+      ),
+    ]);
+    const [left, right] = eyes;
+    assert.ok(left.length >= 6, key);
+    assert.equal(left.length, right.length);
+    for (const eye of eyes) assert.deepEqual(eye.at(-1).slice(2), eye[0].slice(2));
+    for (const [j, l] of left.entries()) {
+      const r = right[j];
+      assert.equal(l[1], r[1]);
+      assert.ok(Math.abs(r[3] - l[3] - 6) < 1e-6, key);
+      assert.ok(r[2] - l[4] > 3, key);
+    }
+  }
+});
+test("the bridge, lenses and temples ride together while the mouth moves separately", () => {
+  const svg = render(library["mood-nerd"]);
+  assert.equal(svg.split('data-step="act-mood-nerd-1"').length - 1, 5);
+  assert.equal(cues["act-mood-nerd-1"].origin, "12px 10px");
+  assert.match(svg, /data-step="act-mood-nerd-2"/);
+  const excited = render(library["mood-crazy-happy"]);
+  assert.deepEqual(
+    [...excited.matchAll(/data-ink="(x.)"/g)].map((m) => m[1]),
+    ["x0", "x1", "x0", "x1"],
+  );
 });
