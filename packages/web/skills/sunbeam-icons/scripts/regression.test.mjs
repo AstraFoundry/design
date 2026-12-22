@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 588);
+  const demos = JSON.parse(browserData()).slice(0, 630);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1128,5 +1128,74 @@ test("folder git node and wires move on one clock without crossing the hollow ce
     assert.equal(+a, 10 + Number(x));
     assert.equal(+b, 14 + Number(x));
     assert.ok(+a > 6 && +b < 18);
+  }
+});
+
+test("gas can draws the cross in order under one translucent parent", () => {
+  const entry = library["gas-can"];
+  assert.equal(entry.ink, "x");
+  for (const muted of [false, true]) {
+    const tone = muted ? mutedStyle.duo : style.duo;
+    const body = render(entry, 16, muted)
+      .split('<g opacity="' + tone + '">')[1]
+      .split("</g>")[0];
+    assert.deepEqual(
+      [...body.matchAll(/data-ink="([^"]+)"/g)].map((m) => m[1]),
+      ["x0", "x1"],
+    );
+    assert.doesNotMatch(body, /opacity/);
+  }
+});
+
+test("projected meridians on the tilted globe stay within the shell at both poles", () => {
+  const tracks = Object.entries(cues).filter(([name]) =>
+    name.startsWith("act-globe-stand-"),
+  );
+  assert.equal(tracks.length, 3);
+  for (const [, track] of tracks) {
+    assert.equal(track.origin, "11px 8.25px");
+    const frames = [
+      ...track.keys.matchAll(
+        /d:path\("M11 2.29C([.\d]+) 2.29 ([.\d]+) 14.21 11 14.21"\);transform:rotate\(55deg\)/g,
+      ),
+    ];
+    assert.equal(frames.length, 13);
+    assert.ok(+frames[0][1] < 11 && +frames.at(-1)[1] > 11);
+    for (const [, a, b] of frames) {
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60,
+          u = 1 - t;
+        const x = 3 * u * t * (u * (a - 11) + t * (b - 11)),
+          y = 5.96 * (t * t * (t + 3 * u) - u * u * (u + 3 * t));
+        assert.ok(Math.hypot(x, y) + 1.64 / 2 < 6.25 + 1);
+      }
+    }
+  }
+});
+
+test("commit wires, rings and their cutouts use the same timeline", () => {
+  for (const n of ["git-commit", "git-commit-vertical"]) {
+    const wire = [
+      ...cues["act-" + n + "-1"].keys.matchAll(
+        /(\d+)%\{d:path\("M([.\d ]+)L([.\d ]+)M([.\d ]+)L([.\d ]+)"\)/g,
+      ),
+    ];
+    const ring = [
+      ...cues["act-" + n + "-2"].keys.matchAll(
+        /(\d+)%\{transform:translate[XY]\(([-.\d]+)px/g,
+      ),
+    ];
+    const [defs, body] = render(library[n]).split("</defs>");
+    assert.ok(defs.includes("act-" + n + "-2") && body.includes("act-" + n + "-2"));
+    assert.ok(wire.length >= 5);
+    assert.equal(wire.length, ring.length);
+    for (const [i, [, t, a, b, c, d]] of wire.entries()) {
+      const axis = n === "git-commit" ? 0 : 1;
+      assert.equal(ring[i][1], t);
+      assert.deepEqual(
+        [a, b, c, d].map((p) => Number(p.split(" ")[axis])),
+        [2, 9.25 + Number(ring[i][2]), 14.75 + Number(ring[i][2]), 22],
+      );
+    }
   }
 });

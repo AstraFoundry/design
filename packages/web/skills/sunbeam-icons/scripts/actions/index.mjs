@@ -35,5 +35,9 @@ import "./folders.mjs";
 import "./from-footprints.mjs";
 import "./gallery.mjs";
 import "./games.mjs";
+import "./git.mjs";
+import "./glass.mjs";
+import "./grids.mjs";
+import "./hands.mjs";
 
 export { play, scores, cues } from "./score.mjs";
