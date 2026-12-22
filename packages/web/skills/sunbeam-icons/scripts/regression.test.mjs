@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4074);
+  const demos = JSON.parse(browserData()).slice(0, 4116);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5888,4 +5888,39 @@ test("the archive pull always meets the end of the zipper", () => {
     assert.ok(Math.abs(l + w / 2 - x) < 0.001 && r === l);
     assert.ok(y + h < 12.7 && l + w < 7.37);
   }
+});
+
+test("a file chart writes with its marker locked to the last vertex", () => {
+  const line = pathPoses("subject-file-chart", 1);
+  const dot = [
+    ...cues["act-subject-file-chart-2"].keys.matchAll(
+      /(\d+)%\{opacity:\d;transform:translate\(([\d.]+)px,([\d.]+)px\)/g,
+    ),
+  ];
+  assert.equal(dot.length, 8);
+  for (const [i, [, t, x, y]] of dot.entries()) {
+    assert.deepEqual(line[i].slice(-2), [Number(x), Number(y)]);
+    assert.equal(line[i][0], Number(t));
+    assert.ok(
+      line[i][1] <= line[i][3] && line[i][3] <= line[i][5] && line[i][5] <= Number(x),
+    );
+  }
+});
+test("the code caret blinks only between mirrored brackets", () => {
+  const direction = (i) => [
+    ...cues[`act-subject-file-code-${i}`].keys.matchAll(
+      /(\d+)%\{transform:translateX\(([-.\d]+)px\) scale\(([\d.]+)\)/g,
+    ),
+  ];
+  const left = direction(1),
+    right = direction(2);
+  assert.equal(left.length, 2);
+  for (const [j, [, t, x, k]] of left.entries()) {
+    assert.equal(t, right[j][1]);
+    assert.equal(Number(x), -Number(right[j][2]));
+    assert.equal(k, right[j][3]);
+  }
+  const caret = cues["act-subject-file-code-3"].keys;
+  assert.equal(caret.split("opacity:1").length, 3);
+  assert.ok(caret.endsWith("63%{opacity:0}"));
 });
