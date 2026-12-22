@@ -565,7 +565,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3360);
+  const demos = JSON.parse(browserData()).slice(0, 3402);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5103,5 +5103,44 @@ test("the ripple keeps both ends on the beaker walls", () => {
     assert.equal(row[1], 6);
     assert.equal(row.at(-2), 18);
     for (const y of [row[2], row[4], row[6], row[8]]) assert.ok(y > 2 && y < 22);
+  }
+});
+
+test("binder labels follow the cover projection around a fixed spine", () => {
+  const cover = pathPoses("subject-binder", 1),
+    labels = pathPoses("subject-binder", 2);
+  assert.equal(cover.length, 7);
+  for (const [i, [t, x, y, , , right, top]] of cover.entries()) {
+    assert.deepEqual([t, x, y], [labels[i][0], 6.35, 1.8]);
+    const k = (right - x) / 6.75,
+      slope = (top - y) / 6.75;
+    for (const [j, dist] of [2.45, 4.31, 2.45, 3.89].entries()) {
+      assert.ok(Math.abs(labels[i][1 + 2 * j] - x - dist * k) < 1e-6);
+      assert.ok(
+        Math.abs(labels[i][2 + 2 * j] - (j < 2 ? 4.63 : 7.21) - dist * slope) < 1e-6,
+      );
+    }
+  }
+});
+test("Bluetooth disconnection moves the slash and every mask copy together", () => {
+  const [defs, art] = render(library["bluetooth-off"]).split("</defs>");
+  const slash = "M4.207 4.207L19.793 19.793";
+  assert.equal(defs.split(slash).length, 4);
+  assert.ok(art.includes(slash));
+  for (const block of [...defs.matchAll(/<mask [^>]+>.*?<\/mask>/g)]
+    .map((m) => m[0])
+    .concat(art)) {
+    assert.match(block, /data-step="act-bluetooth-off-1"/);
+    assert.ok(block.includes(`d="${slash}"`));
+  }
+});
+test("the rider pedals twice with a planted hand and a bent knee", () => {
+  const poses = pathPoses("bike-pin", 1);
+  assert.equal(poses.length, 9);
+  for (const [i, [, x, y, kneeX, kneeY, ...rest]] of poses.entries()) {
+    assert.deepEqual(rest.slice(-5), [14, 8, 16, 11, 19]);
+    assert.ok(y > kneeY + 1 && kneeX > rest[0] + 2.9);
+    if (i % 4 === 0) assert.deepEqual([x, y], [12, 19]);
+    if (i % 4 === 2) assert.ok(y < 16);
   }
 });
