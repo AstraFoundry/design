@@ -9,6 +9,8 @@ import {
 } from "./catalog.mjs";
 import { sample, lengthOf, kit, toD } from "./lib/kit.mjs";
 
+import { collectionMotion } from "./collection-motion.mjs";
+
 // Path numbers here are one-based CSS indices. Geometry lives in catalog.mjs.
 const rules = [];
 const move = (name, part, transform, origin = "8px 8px", time = 320, lag = 0) => {
@@ -339,6 +341,7 @@ ${open}
 }
 @media (prefers-reduced-motion: no-preference) {
 ${resting}
+${collectionMotion(preview)}
 ${pending}:not([data-still]) > svg > path:first-child {animation:sb-progress .85s linear infinite}
 ${rules.map((r) => activate(r, false)).join("\n")}
 @media (hover:hover) {

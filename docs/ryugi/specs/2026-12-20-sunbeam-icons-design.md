@@ -2,13 +2,15 @@
 
 ## 当前方案
 
-[Sunbeam Icons](../../../packages/web/skills/sunbeam-icons/SKILL.md) 收录 50 枚功能图标。16 格画布上使用 1.25 格主线和连续圆角，留白来自内部空间和遮挡。次要线条用 58% 的当前色，周围文字已经弱化时提高到 80%。组件仍使用 Lucide。
+[Sunbeam Icons](../../../packages/web/skills/sunbeam-icons/SKILL.md) 收录 5,964 个可独立导出的名字，分为 26 类，其中 3,208 个是基础图标，2,756 个是状态或构图变体。原有 50 枚核心图标保留独立的画法和动效。16 格画布上使用 1.25 格主线和连续圆角，留白来自内部空间和遮挡。次要线条用 58% 的当前色，周围文字已经弱化时提高到 80%。组件仍使用 Lucide。
 
-从仓库根目录生成可离线打开的动效预览。预览涵盖悬停、持续选择、任务等待与结果，以及勾叉的笔顺。详见[动效规范](../../../packages/web/skills/sunbeam-icons/references/motion.md)。
+从仓库根目录生成可离线打开的动效预览。选择 Browse icons 可以按类别、关键词或图标族浏览，也可以直接下载当前尺寸的 SVG。详见[覆盖统计与素材许可](../../../packages/web/skills/sunbeam-icons/references/coverage.md)。预览涵盖悬停、持续选择、任务等待与结果，以及勾叉的笔顺。详见[动效规范](../../../packages/web/skills/sunbeam-icons/references/motion.md)。
 
 ```sh
 node packages/web/skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html
 ```
+
+![图标分类和筛选](../../images/sunbeam-icon-browser.png)
 
 ![文件夹、搜索、地球和链接的动效](../../images/sunbeam-icon-motion.gif)
 
@@ -38,7 +40,7 @@ Sunbeam 现在用 Lucide。Lucide 本身没有问题，但它不是为这套系�
 
 ## 从 kubai-icons 学什么
 
-只学方法，不用它的内容。它的 skill（规则文档和引擎代码）是 source-available 许可，不能复制或改写，所以这里的网格、规则、代码全部从 Sunbeam 自己的设计语言重新推出来。
+早期 48 枚候选稿只参考方法。扩展目录使用了另行开放的 MIT 图形和分类数据。它的 skill（规则文档和引擎代码）是 source-available 许可，不能复制或改写，所以这里的网格、规则、代码全部从 Sunbeam 自己的设计语言重新推出来。
 
 学到的方法有四条：
 

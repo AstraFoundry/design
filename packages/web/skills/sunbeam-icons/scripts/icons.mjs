@@ -1,19 +1,38 @@
 import process from "node:process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { URL, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { catalog, svg } from "./catalog.mjs";
+import { catalog } from "./catalog.mjs";
+import { categories, library, render, filterIcons, inspectAsset } from "./library.mjs";
 import { inspect } from "./inspect.mjs";
 
-const usage = `node scripts/icons.mjs list|check|preview|export|motion|demo [names...] [--source file.mjs]
+const usage = `node scripts/icons.mjs categories|list|check|preview|export|motion|demo [names...] [--source file.mjs]
+  categories                       Category IDs, counts and bilingual titles
+  list|check|preview|export [--category ID] [--query TERM] [--family NAME] [--kind base|variants]
+  list [--json]                    Names, categories, families and sources
   demo --out motion.html           Interactive motion and state examples
   motion --out sunbeam-motion.css   CSS for all built-in inline SVGs
   preview --out sheet.html        Light and dark specimens, normal and muted
   export  --out directory [--size 16] [--muted]
   Omit names to select all. Output paths are relative to the working directory.`;
 
-function sheet(entries) {
+async function notices() {
+  const files = [
+    "LICENSE",
+    "licenses/Kubai.txt",
+    "licenses/Tabler.txt",
+    "licenses/Lucide.txt",
+    "licenses/Lucide-Lab.txt",
+  ];
+  return (
+    await Promise.all(
+      files.map((f) => readFile(new URL("../" + f, import.meta.url), "utf8")),
+    )
+  ).join("\n");
+}
+
+function sheet(entries, notice) {
   const specimens = entries
     .map(([name, entry]) => {
       const panels = ["light", "dark"]
@@ -21,7 +40,9 @@ function sheet(entries) {
           const rows = [false, true]
             .map((muted) => {
               const sizes = [16, 18, 20, 48]
-                .map((size) => svg(entry, size, muted))
+                .map((size) =>
+                  render(entry, size, muted, "-" + size + (muted ? "m" : "n") + theme),
+                )
                 .join("");
               return (
                 '<div class="' + (muted ? "muted" : "normal") + '">' + sizes + "</div>"
@@ -29,7 +50,12 @@ function sheet(entries) {
             })
             .join("");
           return (
-            '<section class="' + theme + '">' + svg(entry, 160) + rows + "</section>"
+            '<section class="' +
+            theme +
+            '">' +
+            render(entry, 160, false, "-" + theme) +
+            rows +
+            "</section>"
           );
         })
         .join("");
@@ -41,7 +67,7 @@ function sheet(entries) {
  <title>Sunbeam icons</title><style>
  body{margin:24px auto;padding:0 16px;max-width:980px;font:14px/1.5 system-ui;color:#15110f;background:#faf8f5}
  h1{font-size:24px}h2{font:15px monospace;grid-column:1/-1;margin:0 0 8px}
- article{display:grid;grid-template-columns:1fr 1fr;margin:24px 0;break-inside:avoid}
+ article{content-visibility:auto;contain-intrinsic-size:auto 220px;display:grid;grid-template-columns:1fr 1fr;margin:24px 0;break-inside:avoid}
  section{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:12px;gap:4px;background:white}
  section>svg{grid-row:span 2}div{display:flex;align-items:center;justify-content:space-around}
  .muted{color:hsl(30 6% 40%)}.dark{background:hsl(22 18% 3%);color:hsl(40 30% 97%)}
@@ -50,7 +76,7 @@ function sheet(entries) {
  @media(max-width:420px){section{grid-template-columns:1fr;justify-items:center}div{width:100%}}
  </style><body><h1>Sunbeam icons</h1>
  <p>160 px detail · 16 / 18 / 20 / 48 px &nbsp; · &nbsp; Foreground above, muted below</p>
- ${specimens}</body></html>`;
+ ${specimens}<!--${notice.replaceAll("--", "==")}--></body></html>`;
 }
 
 async function run() {
@@ -61,23 +87,56 @@ async function run() {
     allowPositionals: true,
     options: {
       source: { type: "string" },
+      category: { type: "string" },
+      query: { type: "string" },
+      family: { type: "string" },
+      kind: { type: "string" },
+      json: { type: "boolean" },
       out: { type: "string" },
       size: { type: "string" },
       muted: { type: "boolean" },
     },
   });
+  const filtered = ["category", "family", "kind", "query"].some((k) => k in values);
+  if (values.json && !["categories", "list"].includes(action)) throw Error(usage);
+  if (action === "categories") {
+    if (names.length || Object.keys(values).some((k) => k !== "json")) throw Error(usage);
+    const rows = categories.map((c) => ({
+      ...c,
+      count: Object.values(library).filter((e) => e.category === c.id).length,
+    }));
+    return process.stdout.write(
+      (values.json
+        ? JSON.stringify(rows)
+        : rows.map((c) => [c.id, c.count, c.zh, c.en].join("\t")).join("\n")) + "\n",
+    );
+  }
   if (action === "motion" || action === "demo") {
-    if (!values.out || names.length || values.source || values.size || values.muted)
+    if (
+      filtered ||
+      !values.out ||
+      names.length ||
+      values.source ||
+      values.size ||
+      values.muted
+    )
       throw Error(usage);
     if (action === "demo") {
       const { demo } = await import("./demo.mjs");
-      return writeFile(values.out, demo());
+      return writeFile(values.out, demo(await notices()));
     }
     const { motionCSS } = await import("./motion.mjs");
     return writeFile(values.out, motionCSS());
   }
   if (!["list", "check", "preview", "export"].includes(action)) throw Error(usage);
-  const entries = new Map(Object.entries(catalog));
+  if (values.category && !categories.some((c) => c.id === values.category))
+    throw Error("Unknown category " + values.category);
+  if (values.family && !Object.hasOwn(library, values.family))
+    throw Error("Unknown family " + values.family);
+  if (values.kind && !["base", "variants"].includes(values.kind))
+    throw Error("Expected --kind base or variants");
+  if (values.family) values.family = library[values.family].base || values.family;
+  const entries = new Map(Object.entries(library));
   if (values.source) {
     const extra = (await import(pathToFileURL(resolve(values.source)).href)).default;
     if (!extra || !Object.keys(extra).length)
@@ -86,24 +145,50 @@ async function run() {
       if (entries.has(name)) throw Error("Duplicate icon " + name);
       if (typeof entry?.icon !== "function")
         throw Error("Missing icon function for " + name);
-      entries.set(name, entry);
+      entries.set(name, {
+        ...entry,
+        source: undefined,
+        name,
+        category: "custom",
+        tags: name,
+      });
     }
   }
   for (const name of entries.keys())
     if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name))
       throw Error("Invalid name " + name);
-  const selected = (names.length ? [...new Set(names)] : [...entries.keys()]).map(
+  const candidates = (names.length ? [...new Set(names)] : [...entries.keys()]).map(
     (name) => {
       if (!entries.has(name)) throw Error("Unknown icon " + name);
-      return [name, entries.get(name)];
+      return entries.get(name);
     },
   );
-  if (action === "list")
-    return process.stdout.write(selected.map(([name]) => name).join("\n") + "\n");
+  const selected = filterIcons(candidates, values);
+  if (action === "list") {
+    if (values.json)
+      return process.stdout.write(
+        JSON.stringify(
+          selected.map(({ name, zh, category, base, source }) => ({
+            name,
+            zh,
+            category,
+            base,
+            source,
+          })),
+        ) + "\n",
+      );
+    return process.stdout.write(selected.map((e) => e.name + "\n").join(""));
+  }
+  if (!selected.length) throw Error("No icons matched the filters");
+  const pairs = selected.map((e) => [e.name, e]);
   const problems = [];
-  for (const [name, entry] of selected) {
+  for (const [name, entry] of pairs) {
     try {
-      for (const { rule, message } of inspect(entry))
+      for (const { rule, message } of entry.source === "core"
+        ? inspect(catalog[name])
+        : entry.source
+          ? inspectAsset(entry)
+          : inspect(entry))
         problems.push(name + " / " + rule + " / " + message);
     } catch (err) {
       problems.push(name + " / " + err.message);
@@ -114,14 +199,15 @@ async function run() {
   if (action === "check") return;
   if (!values.out) throw Error(usage);
   if (action === "preview") {
-    return writeFile(values.out, sheet(selected));
+    return writeFile(values.out, sheet(pairs, await notices()));
   }
   const size = Number(values.size ?? 16);
   if (!Number.isSafeInteger(size) || size <= 0)
     throw Error("Expected a positive integer size");
   await mkdir(values.out, { recursive: true });
-  for (const [name, entry] of selected)
-    await writeFile(join(values.out, name + ".svg"), svg(entry, size, values.muted));
+  await writeFile(join(values.out, "LICENSE.txt"), await notices());
+  for (const [name, entry] of pairs)
+    await writeFile(join(values.out, name + ".svg"), render(entry, size, values.muted));
 }
 run().catch((error) => {
   process.stderr.write(error.message + "\n");

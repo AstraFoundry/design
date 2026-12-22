@@ -1,6 +1,6 @@
 ---
 name: sunbeam-icons
-description: 为 AstraFoundry 的 Sunbeam 设计系统绘制、修订、检查和导出 SVG 功能图标和可选 CSS 动效。用于新增工具栏、侧栏、菜单和状态图标，设计 hover、状态切换、任务完成反馈和勾叉笔顺，调整连续圆角、实心焦点、前后层次，排查描边越界、接缝或小尺寸识别问题。Use for Sunbeam icon design, SVG export and icon review.
+description: 为 AstraFoundry 的 Sunbeam 设计系统按中英文关键词、分类和状态查找图标，绘制、修订、检查和导出 SVG 功能图标和可选 CSS 动效。用于新增工具栏、侧栏、菜单和状态图标，设计 hover、状态切换、任务完成反馈和勾叉笔顺，调整连续圆角、实心焦点、前后层次，排查描边越界、接缝或小尺寸识别问题。Use for Sunbeam icon design, SVG export and icon review.
 ---
 
 # Sunbeam Icons
@@ -9,19 +9,26 @@ description: 为 AstraFoundry 的 Sunbeam 设计系统绘制、修订、检查�
 
 ## 先找可复用的图标
 
+目录包含 5,964 个图标，分为 26 类。先按用途找到图标族，再区分基础图标与变体。[分类表和来源](references/coverage.md)列出每类的数量、标识和许可。
+
 以下命令从本文件所在目录运行，使用 Node.js 24，无需安装依赖。输出路径相对当前目录。实际项目用绝对路径指定源文件和产物，保留用户已有文件。
 
 ```sh
-node scripts/icons.mjs list
+node scripts/icons.mjs categories
+node scripts/icons.mjs list --category communication --kind base
+node scripts/icons.mjs list --query "文件夹 完成" --json
+node scripts/icons.mjs list --family folder
+node scripts/icons.mjs export --category security --out security-svg
 node scripts/icons.mjs demo --out motion.html
 node scripts/icons.mjs motion --out sunbeam-motion.css
 node scripts/icons.mjs preview search image camera clock copy --out review.html
 node scripts/icons.mjs export image camera --size 16 --out svg
 ```
 
+- **在浏览器里找**　打开生成的 motion.html，选择 Browse icons。按中英文关键词筛选，点击卡片右上角的数量查看同族图形。左上角的下载按钮保存当前尺寸的 SVG。选择 Play page 仅播放当前页。
 - **已有合适图标**　复用同名图形。按控件所在环境选择普通或 `--muted`。单独导出时显式列出名字。
 - **新增图标**　阅读[绘制与检查](references/drawing.md)和[窗口示例](examples/window.mjs)。在项目里写独立的 `.mjs` 文件，交给 `--source`。只加载自己编写或已审阅的模块，它会在 Node 中执行。
-- **修复现有图标**　先用原图复现问题。维护这套 skill 时修改 `scripts/catalog.mjs` 中的对应画法或角色。项目侧试验可以另取名字并排比较。原有对比稿共用 `scripts/lib/set.mjs`，修改它会影响多种候选。
+- **修复现有图标**　先用原图复现问题。维护核心 50 枚时修改 `scripts/catalog.mjs`。扩展图标先用 `list 图标名 --json` 查来源，再按[目录维护说明](references/coverage.md)找到原始图形或角标。项目侧试验可以另取名字并排比较。原有对比稿共用 `scripts/lib/set.mjs`，修改它会影响多种候选。
 - **接入产品**　沿用项目已有的组件或资源流程。内联 SVG 继承文字颜色。仅有图标的按钮由按钮提供可访问名称。独立传意的图形移除 `aria-hidden` 并提供可访问名称。
 
 ## 先确定交互
@@ -54,4 +61,4 @@ node scripts/icons.mjs export browser-window --source examples/window.mjs --out 
 node scripts/icons.mjs export browser-window --source examples/window.mjs --muted --out svg-muted
 ```
 
-省略名字会选择全部图标。预览和导出会先检查所选图标，失败时退出并指出图标名和规则。输出到新路径，重复运行会覆盖同名文件。
+未指定名字时，命令会处理符合筛选条件的全部图标。不加筛选会处理整个目录，放大审图时宜限定分类或图标族。分发导出文件时保留同目录的 LICENSE.txt。预览和导出会先检查所选图标，失败时退出并指出图标名和规则。输出到新路径，重复运行会覆盖同名文件。

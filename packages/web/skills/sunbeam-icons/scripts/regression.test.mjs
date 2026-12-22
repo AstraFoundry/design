@@ -1,3 +1,5 @@
+import { categories, library, filterIcons, render, inspectAsset } from "./library.mjs";
+import reference from "./data/reference.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -324,4 +326,89 @@ test("messages alternates four replies, accelerates, then settles at rest", () =
       intervals[1] > intervals[2] &&
       intervals[2] < intervals[3],
   );
+});
+
+test("library covers each reference name in its category without counting tones", () => {
+  const seen = new Set();
+  assert.equal(categories.length, 26);
+  assert.deepEqual(categories.map((c) => c.id).sort(), Object.keys(reference).sort());
+  for (const { id, en, zh } of categories) {
+    assert.ok(en && zh && reference[id].length);
+    for (const name of reference[id]) {
+      assert.equal(library[name]?.category, id, name);
+      assert.ok(library[name].zh, name);
+      assert.ok(!seen.has(name), name);
+      seen.add(name);
+    }
+  }
+  assert.equal(seen.size, 3739);
+  assert.ok(Object.keys(library).length >= 3168 + 1463 + 822);
+});
+
+test("each searchable icon has distinct, self-contained geometry and motion", () => {
+  const shapes = new Map();
+  const css = motionCSS();
+  for (const e of Object.values(library)) {
+    assert.deepEqual(inspectAsset(e), [], e.name);
+    const normal = render(e);
+    const muted = render(e, 16, true);
+    assert.equal(normal.replaceAll('opacity="0.58"', 'opacity="0.8"'), muted, e.name);
+    assert.match(normal, /viewBox="0 0 16 16"/);
+    if (e.source === "core") assert.equal(normal, svg(catalog[e.name]));
+    else {
+      const motion = normal.match(/data-motion="([a-z]+)"/)?.[1];
+      assert.ok(motion && css.includes('svg[data-motion="' + motion + '"]'), e.name);
+    }
+    const drawing = normal
+      .replaceAll(/sb-[^"]+?([)"])/g, "$1")
+      .replace(/ data-motion="[a-z]+"/, "");
+    assert.equal(shapes.get(drawing), undefined, e.name);
+    shapes.set(drawing, e.name);
+  }
+});
+
+test("filters compose, bilingual search is ranked and families include their root", () => {
+  const items = Object.values(library);
+  const match = (criteria) => filterIcons(items, criteria).map((e) => e.name);
+  assert.equal(match({ query: "双气泡" })[0], "messages");
+  assert.equal(match({ query: "folder" })[0], "folder");
+  assert.ok(
+    match({ query: "文件夹 完成", category: "files", kind: "variants" }).includes(
+      "folder-check",
+    ),
+  );
+  assert.deepEqual(match({ family: "folder", kind: "base" }), ["folder"]);
+  assert.ok(match({ family: "folder" }).includes("folder-x"));
+  assert.ok(!match({ category: "files", kind: "base" }).includes("folder-x"));
+  assert.deepEqual(match({ category: "weather", family: "folder" }), []);
+  assert.equal(
+    categories.reduce((n, c) => n + match({ category: c.id }).length, 0),
+    items.length,
+  );
+});
+
+test("extension checks and crosses use ordered strokes, including result feedback", () => {
+  const css = motionCSS();
+  assert.match(css, /data-state="complete".*data-ink\^="check"/);
+  assert.match(css, /data-state="error".*data-ink\^="x"/);
+  for (const e of Object.values(library)) {
+    if (e.source === "core") continue;
+    const mark = e.ink || e.mark;
+    if (/-check$/.test(e.name)) assert.equal(mark, "check", e.name);
+    if (/-x$/.test(e.name)) assert.equal(mark, "x", e.name);
+    if (!["check", "x"].includes(mark)) continue;
+    const paths = [...render(e).matchAll(/<path [^>]*data-ink="([^"]+)"[^>]*\/>/g)];
+    assert.ok(paths.length, e.name);
+    for (const [i, [path, key]] of paths.entries()) {
+      assert.equal(key, mark + i);
+      assert.match(path, /pathLength="1"/);
+      if (mark === "x") {
+        const [x, y, u, v] = path
+          .match(/ d="([^"]+)"/)[1]
+          .match(/[\d.]+/g)
+          .map(Number);
+        assert.ok(y < v && (i === 0 ? x < u : x > u), e.name);
+      }
+    }
+  }
 });

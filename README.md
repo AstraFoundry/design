@@ -155,7 +155,7 @@ npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/ski
 | File                                               | Contents                                                                                          |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [`SKILL.md`](packages/web/skills/sunbeam/SKILL.md) | Principles, tokens, type, materials, backdrop cards, figures, motion, copy and a review checklist |
-| [`sunbeam-icons`](packages/web/skills/sunbeam-icons/SKILL.md) | Draw and check 50 icons, preview motion and export SVGs and CSS |
+| [`sunbeam-icons`](packages/web/skills/sunbeam-icons/SKILL.md) | Browse 5,964 icons in 26 categories, preview motion and export SVGs and CSS |
 | [`DESIGN.md`](packages/web/DESIGN.md)              | Sunbeam in the open DESIGN.md format, linted for WCAG AA contrast                                 |
 | [`sunbeam.json`](packages/web/tokens/sunbeam.json) | Every token value                                                                                 |
 

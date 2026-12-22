@@ -1,8 +1,10 @@
 import { catalog, svg } from "./catalog.mjs";
+import { library, categories } from "./library.mjs";
+import { browserData, browserControls, browserCSS, browserJS } from "./browser.mjs";
 import { motionCSS } from "./motion.mjs";
 
 // Standalone review page. Use only the bundled catalog for the inline markup.
-export function demo() {
+export function demo(notices = "") {
   const icon = (n, s = 16) => svg(catalog[n], s);
   const css = motionCSS();
 
@@ -22,11 +24,6 @@ export function demo() {
     "camera",
     "sun",
   ];
-  const all = [
-    ...lead,
-    ...marks,
-    ...Object.keys(catalog).filter((n) => ![...marks, ...lead].includes(n)),
-  ];
   const button = (n, s) =>
     '<button data-sunbeam="' +
     n +
@@ -37,7 +34,7 @@ export function demo() {
     "<span>" +
     n +
     "</span></button>";
-  const body = `<main><header><h1><i>${icon("sun", 26)}</i> Sunbeam Icons</h1><div class="group"><small>Motion study</small><button id="dark" aria-label="Dark mode" aria-pressed="false">${icon("moon", 19)}${icon("sun", 19)}</button></div></header>
+  const body = `<main><header><h1><i>${icon("sun", 26)}</i> Sunbeam Icons</h1><div class="group"><a href="#catalog">Browse icons</a><button id="dark" aria-label="Dark mode" aria-pressed="false">${icon("moon", 19)}${icon("sun", 19)}</button></div></header>
 <section id="featured"><div class="line"><h2>Motion details</h2><button id="again">${icon("rotate")}Replay</button></div>
 <div class="quad">${lead
     .slice(0, 4)
@@ -55,9 +52,9 @@ export function demo() {
 <section id="order"><div class="line"><div><h2>Stroke order</h2><p>One continuous check. Two separate strokes for the cross.</p></div>
 <div class="group"><button id="slow" aria-pressed="false">0.35×</button><button id="replay">${icon("rotate")}Replay</button></div></div>
 <div id="writing">${marks.map((n) => button(n, 57)).join("")}</div></section>
-<section id="catalog"><div class="line"><div><h2>All ${all.length} icons</h2><p id="hint">Hover, tap or use Tab to play.</p></div>
-<div class="group"><div id="sizes">${[16, 24, 40, 56].map((s) => '<button aria-pressed="' + (s === 40) + '" data-size="' + s + '">' + s + "</button>").join("")}</div><button id="play">${icon("rotate")}Play all</button></div></div>
-<article>${all.map((n) => button(n, 40)).join("")}</article></section>
+<section id="catalog"><div class="line"><div><h2>${Object.keys(library).length.toLocaleString("en")} icons · ${categories.length} categories</h2><p id="hint">Hover, tap or use Tab to play.</p></div>
+<div class="group"><div id="sizes">${[16, 24, 40, 56].map((s) => '<button aria-pressed="' + (s === 40) + '" data-size="' + s + '">' + s + "</button>").join("")}</div><button id="play">${icon("rotate")}Play page</button></div></div>
+${browserControls()}</section>
 </main>`;
   const pageCSS = `
 :root{--background:#faf8f5;--foreground:#14120e;--card:white;--muted:#eeebe6;--muted-foreground:#6c655e;--primary:#fc0;--primary-foreground:#14120e;--accent:#fff3c2;--accent-foreground:#896700;--art-ring:#14120e16;--art-panel:#faf8f5;--success:#167c56;--danger:#c93822;--shadow-1:0 1px 2px #14120e0e;--shadow-2:0 4px 10px #14120e12}
@@ -119,7 +116,7 @@ small{display:none}h1{font-size:22px}h2{font-size:23px}
 `;
   const js = `
 const get=s=>document.querySelector(s)
-const buttons=[...document.querySelectorAll('article button')],tiles=[...get('#writing').children]
+const tiles=[...get('#writing').children]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const featured=[...get('.quad').children],again=get('#again')
 const timers=new Map(),play=get('#play'),slow=get('#slow')
@@ -140,17 +137,19 @@ function reset(){
  for(const el of [again,play,get('#replay'),slow])el.disabled=reduced.matches
  get('#hint').textContent=reduced.matches?'Reduced motion is on. State changes are instant.':'Hover, tap or use Tab to play.'
 }
+${browserJS}
 reset()
 reduced.addEventListener('change',reset)
 again.onclick=()=>{stop();featured.forEach(pulse)}
 play.onclick=()=>{stop();buttons.forEach((b,i)=>queue.push(setTimeout(()=>pulse(b),i*80)))}
-for(const b of [get('#conversation'),...featured,...tiles,...buttons]){
+for(const b of [get('#conversation'),...featured,...tiles]){
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stop()})
  b.onclick=()=>{stop();pulse(b)}
 }
 get('#dark').onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.documentElement.classList.toggle('dark'))
 for(const s of get('#sizes').children)s.onclick=()=>{
  for(const c of get('#sizes').children)c.setAttribute('aria-pressed',c===s)
+ size=Number(s.dataset.size)
  buttons.forEach(b=>{for(const k of ['width','height'])b.firstElementChild.setAttribute(k,s.dataset.size)})
 }
 const folder=get('#folder')
@@ -185,6 +184,6 @@ get('#replay').onclick=replay
 `;
   return `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sunbeam Icons · Motion</title><style>${css}${pageCSS}</style>
-<body>${body}<script>${js}</script></body></html>`;
+<title>Sunbeam Icons · Catalog and motion</title><style>${css}${pageCSS}${browserCSS}</style>
+<body>${body}<script type="application/json" id="icons-data">${browserData()}</script><script type="text/plain" id="licenses">${notices}</script><script>${js}</script></body></html>`;
 }
