@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3570);
+  const demos = JSON.parse(browserData()).slice(0, 3612);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5340,4 +5340,54 @@ test("closing the lens keeps it round and the flash in the same paint group", ()
   const [defs, body] = render(library["captions-off"]).split("</defs>");
   const slash = 'data-step="act-captions-off-3"';
   assert.ok(defs.includes(slash) && body.includes(slash));
+});
+test("the car window follows the suspension and the key turns around a solid shaft", () => {
+  const roof = pathPoses("car-pin", 1);
+  assert.equal(roof.length, 7);
+  for (const [i, [t, , , , sill, , top, , , edge]] of roof.entries()) {
+    assert.equal(edge, sill);
+    assert.deepEqual(pathPoses("car-pin", 2)[i], [t, 3, sill, 18]);
+    assert.deepEqual(pathPoses("car-pin", 3)[i], [t, 12, sill, top]);
+  }
+  const tooth = pathPoses("subject-car-key", 2);
+  assert.equal(tooth.length, 7);
+  assert.ok(tooth.some((row) => row.at(-1) > 6.4));
+  for (const row of tooth)
+    assert.deepEqual(row.slice(1, -1), [6.4, 8.49, 14, 6.4, 12.23]);
+});
+test("only the exposed edges of the rear banknote move and the seal stays whole", () => {
+  for (const name of [...actions.keys()].filter(
+    (n) =>
+      n.startsWith("cash-") &&
+      n !== "cash-coin" &&
+      !n.includes("banknote") &&
+      !n.includes("move") &&
+      !n.includes("register"),
+  )) {
+    const poses = pathPoses(name, 1);
+    assert.equal(poses.length, 7, name);
+    for (const row of poses) {
+      assert.equal(row[1], 6.25);
+      assert.equal(row.at(-1), 8);
+      assert.ok(row[2] >= 10.1 && row[2] <= 15.9);
+      assert.ok(row.at(-3) >= 8.35 && row.at(-3) <= 18.9);
+    }
+    assert.match(
+      render(library[name]),
+      /M9.81 13a1.78 1.78 0 1 0 3.56 0a1.78 1.78 0 1 0 -3.56 0Z/,
+    );
+  }
+});
+test("the signature grows exactly to the bill editor's pencil tip", () => {
+  const pen = [
+    ...cues["act-cash-banknote-edit-4"].keys.matchAll(
+      /([\d.]+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+    ),
+  ];
+  const line = pathPoses("cash-banknote-edit", 5);
+  assert.equal(line.length, 4);
+  for (const row of line) {
+    const [, , x, y] = pen.find(([, t]) => Number(t) === row[0]);
+    assert.deepEqual(row.slice(-2), [15 + Number(x), 22 + Number(y)]);
+  }
 });
