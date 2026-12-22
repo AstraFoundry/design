@@ -212,5 +212,9 @@ import "./surface.mjs";
 import "./powder.mjs";
 import "./sketchbook.mjs";
 import "./hearth.mjs";
+import "./ordering.mjs";
+import "./inside-arrows.mjs";
+import "./equator.mjs";
+import "./insets.mjs";
 
 export { play, scores, cues } from "./score.mjs";

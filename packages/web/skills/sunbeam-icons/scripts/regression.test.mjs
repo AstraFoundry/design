@@ -558,7 +558,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2940);
+  const demos = JSON.parse(browserData()).slice(0, 2982);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -4448,4 +4448,57 @@ test("lettering and sketch guides stay a single compound path under the moving s
     assert.equal(paths.length, count);
     assert.equal(paths.join(""), guide);
   }
+});
+test("sort labels write the upper glyph first over one composited guide", () => {
+  for (const order of ["ascending", "descending"])
+    for (const kind of ["letters", "numbers"]) {
+      const name = `sort-${order}-${kind}`;
+      const paths = [...render(library[name]).matchAll(/<path d="([^"]+)"/g)].map(
+        (m) => m[1],
+      );
+      const guide = paths.pop();
+      const ds = kind === "letters" ? paths.slice(0, 3) : paths.slice(2);
+      assert.deepEqual(guide.match(/M[^M]*/g).sort(), ds.toSorted());
+      assert.ok(Number(guide.match(/^M[\d.]+ ([\d.]+)/)[1]) <= 10);
+      if (kind === "letters") assert.match(ds[1], /^M15 (7|18)h4$/);
+    }
+});
+test("all four moving arrowheads meet their stems throughout extension and recoil", () => {
+  for (const dir of ["left", "right", "up", "down"]) {
+    const name = "square-rounded-arrow-" + dir;
+    const head = pathPoses(name, 1),
+      stem = pathPoses(name, 2);
+    assert.equal(stem.length, 7);
+    for (const [i, [t, , , x, y]] of head.entries()) {
+      assert.equal(t, stem[i][0]);
+      assert.deepEqual(stem[i].slice(3), [x, y]);
+    }
+  }
+});
+test("the equator stays pinned at both poles while changing hemisphere", () => {
+  const rows = pathPoses("sphere", 1);
+  assert.equal(rows.length, 7);
+  for (const [, x, y, , , dx, , u, v, , , end, dy] of rows) {
+    assert.deepEqual([x, y, u, end], [3, 12, 9, 9]);
+    assert.equal(v + dy, 0);
+    assert.equal(dx, 4.03);
+    assert.ok(Math.abs(v) < 7);
+  }
+});
+test("all six spider legs stay attached to their respective sides of the head", () => {
+  for (let j = 1; j <= 6; j++) {
+    const rows = pathPoses("spider", j);
+    assert.equal(rows.length, 9);
+    for (const row of rows) assert.deepEqual(row.slice(-2), [j <= 3 ? 10 : 14, 11]);
+  }
+});
+test("square hatching stays between the moving divider and right edge", () => {
+  const [divider, ...lines] = [1, 2, 3, 4, 5].map((i) => pathPoses("square-half", i));
+  assert.equal(divider.length, 7);
+  for (const [j, [t, x]] of divider.entries())
+    for (const line of lines) {
+      const [time, u, , v] = line[j];
+      assert.equal(t, time);
+      assert.ok(x <= u && u < v && v <= 20);
+    }
 });
