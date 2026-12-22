@@ -270,6 +270,7 @@ import "./fittings.mjs";
 import "./shelving.mjs";
 import "./bearings.mjs";
 import "./postage.mjs";
+import "./waypoints.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

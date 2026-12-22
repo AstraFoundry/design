@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4746);
+  const demos = JSON.parse(browserData()).slice(0, 4788);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6325,5 +6325,28 @@ test("both luggage rails end at the case even when the handle is pushed all the 
   for (const [, x, y, l, , , a, top, , , , , r, end] of frames) {
     assert.deepEqual([x, y, end], [5.38, 5.79, 5.79]);
     assert.ok(top > 1.3 && l === r && l < y && a > 5.38);
+  }
+});
+test("the map creases stay on their moving vertices and maintain a positive panel width", () => {
+  for (const key of ["subject-map", "map-code", "map-minus"]) {
+    const outer = pathPoses(key, 1),
+      first = pathPoses(key, 2),
+      second = pathPoses(key, 3);
+    assert.equal(outer.length, 8);
+    for (const [i, o] of outer.entries()) {
+      assert.deepEqual(first[i], [o[0], o[16], o[17], o[4]]);
+      assert.equal(o[3], o[16]);
+      assert.deepEqual(second[i], [o[0], o[18], o[19], 10.39]);
+      assert.ok(o[16] - o[7] > 3.4 && o[18] - o[16] > 3.4 && o[22] - o[18] > 3.4);
+    }
+  }
+});
+test("the pin eye and outer contour lift together and land above the temporary shadow", () => {
+  for (const mark of ["bolt", "check", "code", "cog"]) {
+    const id = "map-pin-" + mark;
+    const svg = render(library[id]);
+    assert.equal(svg.split('data-step="act-' + id + '-1"').length - 1, 2);
+    assert.ok(svg.includes("13.98 12.67Z"));
+    assert.match(cues["act-" + id + "-2"].keys, /46%\{opacity:0/);
   }
 });
