@@ -63,5 +63,8 @@ import "./flight.mjs";
 import "./picnic.mjs";
 import "./power.mjs";
 import "./projectors.mjs";
+import "./radar.mjs";
+import "./replies.mjs";
+import "./robot.mjs";
 
 export { play, scores, cues } from "./score.mjs";

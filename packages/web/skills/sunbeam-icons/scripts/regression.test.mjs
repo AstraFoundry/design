@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 966);
+  const demos = JSON.parse(browserData()).slice(0, 1008);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1727,5 +1727,50 @@ test("air travel and card handling never hide the whole subject", () => {
     const keys = cues["act-" + name + "-1"].keys;
     assert.doesNotMatch(keys, /opacity:|rotateY|rotateX/);
     assert.ok(keys.includes("transform:"), name);
+  }
+});
+
+test("both jaws meet the wrist at every arm pose", () => {
+  const link = [
+    ...cues["act-robot-arm-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M([.\d]+) ([.\d]+)L([.\d]+) ([.\d]+)/g,
+    ),
+  ];
+  assert.equal(link.length, 9);
+  for (const i of [2, 3]) {
+    const jaw = cues["act-robot-arm-" + i];
+    assert.equal(jaw.origin, "14px 7px");
+    const poses = [
+      ...jaw.keys.matchAll(/(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g),
+    ];
+    assert.equal(poses.length, link.length);
+    for (const [j, [, t, x, y, u, v]] of link.entries()) {
+      const [, tick, dx, dy] = poses[j];
+      assert.equal(t, tick);
+      assert.ok(Math.abs(x - 14 - dx) < 0.001 && Math.abs(y - 7 - dy) < 0.001);
+      assert.ok(Math.abs(Math.hypot(x - 6, y - 7) - 8) < 0.001);
+      assert.ok(Math.abs(Math.hypot(u - 6, v - 7) - 2) < 0.001);
+    }
+  }
+});
+test("rewind and rotary phone have complete back contours when lifted", () => {
+  const [mask, art] = render(library.rewind).split("</defs>");
+  assert.match(mask, /data-step="act-rewind-2"/);
+  assert.match(art, /<path d="M17\.082 [^"]+Z"/);
+  assert.match(render(library["rotary-phone"]), /L11 6\.5H5Z"/);
+  assert.doesNotMatch(cues["act-rocket-1"].keys, /opacity:|rotateY/);
+});
+test("temporary ring light rays stay in the single secondary layer", () => {
+  for (const muted of [false, true]) {
+    const svg = render(library["ring-light"], 24, muted);
+    const tone = (muted ? mutedStyle : style).duo;
+    const art = svg.split("</defs>").at(-1);
+    assert.equal(art.split('opacity="' + tone + '"').length, 2);
+    const layer = art.split('<g opacity="' + tone + '">')[1];
+    assert.match(
+      layer,
+      /<path d="M20\.132 [^"]+" opacity="0" data-step="act-ring-light-2"/,
+    );
+    assert.match(cues["act-ring-light-2"].keys, /opacity:1;d:path/);
   }
 });
