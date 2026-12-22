@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1050);
+  const demos = JSON.parse(browserData()).slice(0, 1092);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1824,4 +1824,61 @@ test("both scissor handles and blades pivot together under the front mask", () =
     assert.equal(art.split(step).length, 3);
   }
   assert.equal(defs.split("act-scissors-2").length, 3);
+});
+
+test("the plane and its fold travel as a visible unit through the full send", () => {
+  for (const name of ["send", "send-horizontal"]) {
+    const svg = render(library[name]);
+    const step = "act-" + name + "-1";
+    const assembly = svg.split('<g data-step="' + step + '">')[1];
+    assert.match(assembly, /<g mask=/);
+    assert.match(assembly, /opacity="0.58"/);
+    assert.equal((assembly.split('opacity="0"')[0].match(/<path /g) || []).length, 3);
+    const keys = cues[step].keys;
+    assert.doesNotMatch(keys, /opacity:|rotateX|rotateY/);
+    const scales = [...keys.matchAll(/scale\(([\d.]+)\)/g)];
+    assert.equal(scales.length, 4);
+    for (const [, size] of scales) assert.ok(+size >= 0.5);
+  }
+});
+test("share recipients keep their masks and connectors on the same branch", () => {
+  const defs = render(library["share-2"]).split("</defs>")[0];
+  for (const i of [1, 3]) {
+    const step = "act-share-2-" + (i + 1);
+    assert.ok(defs.includes('data-step="' + step + '"'));
+    const lines = [
+      ...cues["act-share-2-" + i].keys.matchAll(
+        /([\d.]+)%\{d:path\("M[.\d]+ [.\d]+L([.\d]+) ([.\d]+)/g,
+      ),
+    ];
+    const nodes = [
+      ...cues[step].keys.matchAll(
+        /([\d.]+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px\)/g,
+      ),
+    ];
+    assert.equal(nodes.length, 6);
+    assert.equal(lines.length, nodes.length);
+    for (const [j, [, t, x, y]] of nodes.entries()) {
+      const [, tick, u, v] = lines[j];
+      assert.equal(t, tick);
+      const radius = Math.hypot(
+        17.9 + Number(x) - u,
+        (i === 1 ? 5.7 : 18.3) + Number(y) - v,
+      );
+      assert.ok(Math.abs(radius - 2.6) < 0.002);
+    }
+  }
+});
+test("shield deflection closes both sides and keeps a vertical tangent at the shoulders", () => {
+  const frames = [
+    ...cues["act-shield-1"].keys.matchAll(
+      /d:path\("M([\d.]+) .*?V12A([\d.]+) 10.25 0 0 1 ([\d.]+) 22A([\d.]+) 10.25 0 0 1 ([\d.]+) 12Z"\)/g,
+    ),
+  ];
+  assert.equal(frames.length, 6);
+  for (const [, x, r, tip, l, end] of frames) {
+    assert.equal(x, end);
+    assert.ok(Math.abs((8 * r) / 10.25 - (24 - x - tip)) < 0.001);
+    assert.ok(Math.abs((8 * l) / 10.25 - (tip - x)) < 0.001);
+  }
 });

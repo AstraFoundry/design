@@ -69,5 +69,8 @@ import "./robot.mjs";
 import "./scans.mjs";
 import "./rotation.mjs";
 import "./satellites.mjs";
+import "./sending.mjs";
+import "./shields.mjs";
+import "./shipping.mjs";
 
 export { play, scores, cues } from "./score.mjs";
