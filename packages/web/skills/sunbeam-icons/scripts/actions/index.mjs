@@ -244,6 +244,7 @@ import "./timetable.mjs";
 import "./shutters.mjs";
 import "./checkout.mjs";
 import "./showroom.mjs";
+import "./market.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

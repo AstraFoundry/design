@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3654);
+  const demos = JSON.parse(browserData()).slice(0, 3696);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5431,4 +5431,70 @@ test("both CCTV lens edges turn with the housing and its knockout", () => {
   assert.equal(body.split(step).length - 1, 3);
   assert.match(body, /<mask [^>]*c1-0[^>]*>.*?act-subject-cctv-1.*?<\/mask>/);
   assert.equal(cues["act-subject-cctv-1"].origin, "12px 10.36px");
+});
+test("both chart arrowheads share the projected tip at every turn", () => {
+  for (const name of ["chart-line-up", "chart-line-down"]) {
+    const points = pathPoses(name, 1),
+      heads = pathPoses(name, 2);
+    assert.equal(points.length, 6);
+    for (const [i, row] of points.entries()) {
+      assert.equal(row[0], heads[i][0]);
+      assert.deepEqual(row.slice(-2), heads[i].slice(3, 5));
+    }
+  }
+});
+test("stack gutters remain constant and the funnel bars follow its sloping walls", () => {
+  for (const j of [1, 2, 3]) {
+    const columns = pathPoses("subject-chart-column-stacked", j);
+    assert.equal(columns.length, 7);
+    for (const [, x, base, a, u, b, top] of columns) {
+      assert.equal(x, u);
+      assert.ok(base > a && b > top);
+      assert.ok(Math.abs(a - b - 2.16) < 1e-6);
+    }
+  }
+  for (const j of [1, 2]) {
+    const bars = pathPoses("subject-chart-funnel", j);
+    assert.equal(bars.length, 6);
+    for (const [, x, y, r] of bars) {
+      const f = (y - 3.24) / (14.04 - 3.24);
+      assert.ok(Math.abs(x - (1.76 + f * (4.244 - 1.76))) < 1e-6);
+      assert.ok(Math.abs(r - (11.92 + f * (6.736 - 11.92))) < 1e-6);
+    }
+  }
+});
+test("each candlestick wick stops at its own body", () => {
+  for (const j of [1, 2, 3]) {
+    const candles = pathPoses("subject-chart-candlestick", j);
+    assert.equal(candles.length, 7);
+    for (const [
+      ,
+      x,
+      high,
+      top,
+      u,
+      bottom,
+      low,
+      cx,
+      cy,
+      ,
+      ty,
+      ,
+      ,
+      ,
+      ,
+      by,
+      bx,
+      base,
+    ] of candles) {
+      assert.ok(high < top && top < bottom && bottom < low);
+      assert.equal(u, x);
+      assert.equal(cx, x);
+      assert.equal(bx, x);
+      assert.equal(cy, top);
+      assert.equal(ty, top);
+      assert.equal(by, bottom);
+      assert.equal(base, bottom);
+    }
+  }
 });
