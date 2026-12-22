@@ -18,7 +18,7 @@ const marks = {
   ],
   exclamation: [
     "警示 注意 warning",
-    "M12 11.5V12.3M12 13.7H12.01M9.5 14.4L12 9.4L14.5 14.4Z",
+    "M12 11.48V12.19M12 13.5H12.01M9.16 14.78L12 9.08L14.84 14.78Z",
   ],
   flame: ["热门 火焰", "M10 12Q10.4 11 11.4 11.5L12 9.4Q16.2 14 12 14.3Q9.6 14 10 12Z"],
   key: [
@@ -176,7 +176,7 @@ function art(e, tone, id, active = true) {
     const clearance = retracting
       ? `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16"><rect width="16" height="16" fill="#fff" stroke="none"/><g stroke="#000" stroke-width="3.82">${paths}</g></mask>`
       : `<clipPath id="${id}"><path d="${cut}"/></clipPath>`;
-    return `<defs>${clearance}</defs><g ${retracting ? "mask" : "clip-path"}="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
+    return `<defs>${clearance}</defs><g ${retracting ? "mask" : "clip-path"}="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : e.mark === "exclamation" ? 0.8 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
   }
   const prepare = (body) => (active ? compositeTone(animate(e, body), tone) : body);
   if (e.source === "original") return prepare(original[e.name].replaceAll("TONE", tone));

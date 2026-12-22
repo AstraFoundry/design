@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3528);
+  const demos = JSON.parse(browserData()).slice(0, 3570);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5316,4 +5316,28 @@ test("the mute slash clears five unbroken bars and reveals their full height", (
       if (i === 4) assert.equal(v, x);
     }
   }
+});
+test("the share vanes and bending stem meet throughout a camera capture", () => {
+  const stem = pathPoses("symbol-share", 1),
+    head = pathPoses("symbol-share", 2);
+  assert.equal(stem.length, 6);
+  for (const [i, [t, , , , , x, y]] of stem.entries()) {
+    assert.equal(head[i][0], t);
+    assert.deepEqual(head[i].slice(3, 5), [x, y]);
+  }
+});
+test("closing the lens keeps it round and the flash in the same paint group", () => {
+  const camera = render(library["camera-plus"])
+    .split("</defs>")[1]
+    .split("<g data-mark")[0];
+  assert.match(
+    camera,
+    /<g [^>]*opacity="0.58"><path [^>]+\/><circle [^>]+act-subject-camera-1"\/><circle [^>]+act-subject-camera-2"\/><\/g>/,
+  );
+  const focus = cues["act-subject-camera-1"].keys;
+  assert.match(focus, /stroke-width:3.62/);
+  assert.doesNotMatch(focus, /scale\([^)]+,/);
+  const [defs, body] = render(library["captions-off"]).split("</defs>");
+  const slash = 'data-step="act-captions-off-3"';
+  assert.ok(defs.includes(slash) && body.includes(slash));
 });
