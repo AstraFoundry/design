@@ -479,7 +479,11 @@ test("mechanisms move independently and sequences follow their objects", () => {
   assert.deepEqual(steps("printer"), ["compress", "feed+2"]);
   assert.deepEqual(steps("washing-machine"), ["suds"]);
   assert.deepEqual(steps("car-fan"), Array(4).fill("windmill"));
-  assert.deepEqual(steps("car-front"), ["traffic", "traffic"]);
+  assert.deepEqual(steps("car-front"), [
+    "act-car-front-1",
+    "act-car-front-2",
+    "act-car-front-3",
+  ]);
   assert.deepEqual(parts("cloud-rain"), ["r0", "r1", "r2"]);
   assert.deepEqual(parts("chart-bar"), ["b0", "b1", "b2"]);
   assert.deepEqual(parts("keyboard"), ["k0", "k1", "k2", "k3", "space"]);
@@ -525,7 +529,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 210);
+  const demos = JSON.parse(browserData()).slice(0, 252);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -683,4 +687,45 @@ test("the bot-off slash erases its cutouts in lockstep", () => {
     assert.match(m, /pathLength="1"/);
   }
   assert.match(cues[step].keys, /stroke-dashoffset/);
+});
+
+test("cable car stays attached to the hanger, including both window masks", () => {
+  const html = render(library["cable-car"]);
+  const [defs, body] = html.split("</defs>");
+  assert.equal((defs.match(/data-step="act-cable-car-2"/g) || []).length, 2);
+  assert.equal((body.match(/data-step="act-cable-car-2"/g) || []).length, 2);
+  const hinge = [
+    ...cues["act-cable-car-1"].keys.matchAll(/(\d+)%\{d:path\("M2 2L22 2M([.\d]+) 2V9/g),
+  ];
+  const cabin = [
+    ...cues["act-cable-car-2"].keys.matchAll(
+      /(\d+)%\{transform:translateX\(([-.\d]+)px/g,
+    ),
+  ];
+  assert.ok(hinge.length > 4);
+  assert.equal(hinge.length, cabin.length);
+  hinge.forEach(([, t, x], i) => {
+    assert.equal(cabin[i][1], t);
+    assert.equal(Number(x), 12 + Number(cabin[i][2]));
+  });
+});
+
+test("paint follows the brush tip as it moves down the diagonal", () => {
+  const tip = [
+    ...cues["act-brush-1"].keys.matchAll(
+      /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px/g,
+    ),
+  ];
+  const paint = [
+    ...cues["act-brush-2"].keys.matchAll(/(\d+)%\{d:path\("M6 18L([.\d]+) ([.\d]+)/g),
+  ];
+  assert.ok(tip.length > 4);
+  assert.equal(tip.length, paint.length);
+  tip.forEach(([, t, x, y], i) =>
+    assert.deepEqual(paint[i].slice(1), [
+      t,
+      String(6 + Number(x)),
+      String(18 + Number(y)),
+    ]),
+  );
 });

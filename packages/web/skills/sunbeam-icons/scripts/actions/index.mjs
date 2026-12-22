@@ -8,5 +8,9 @@ import "./b.mjs";
 import "./battery.mjs";
 import "./birds.mjs";
 import "./books.mjs";
+import "./work.mjs";
+import "./vehicles.mjs";
+import "./calendar.mjs";
+import "./camp.mjs";
 
 export { play, scores, cues } from "./score.mjs";

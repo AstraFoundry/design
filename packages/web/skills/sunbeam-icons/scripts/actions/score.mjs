@@ -12,6 +12,13 @@ export function score(name, ms) {
     extra = [],
     morphs = new Set();
   let id = 0;
+  let assembly;
+  // Move the physical assembly in its own local coordinate system. Nested
+  // occlusion masks travel with it. Temporary scenery stays on the ground.
+  function carry(keys, x, y) {
+    if (assembly) throw Error("Duplicate assembly for " + name);
+    assembly = cue(keys, x, y);
+  }
   function cue(keys, x, y) {
     const step = "act-" + name + "-" + ++id;
     const origin = x === undefined ? "center" : x + "px " + y + "px";
@@ -61,10 +68,11 @@ export function score(name, ms) {
           : s.replace("/>", ` ${attrs}/>`);
       });
     if (Math.max(...parts.keys()) > i) throw Error("Missing moving part in " + name);
-    return defs + art + extra.join("");
+    const subject = assembly ? `<g ${assembly}>${art}</g>` : art;
+    return defs + subject + extra.join("");
   }
   scores.set(name, paint);
-  return { move, ink, dot, mask };
+  return { move, ink, dot, mask, carry };
 }
 export function play(name, body) {
   const paint = scores.get(name);
