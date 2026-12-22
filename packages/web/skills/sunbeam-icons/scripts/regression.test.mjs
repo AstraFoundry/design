@@ -1654,3 +1654,20 @@ test("parachute suspension follows the canopy and load separately", () => {
     });
   }
 });
+
+test("no animated fade overwrites the secondary paint opacity", () => {
+  for (const { name, svg } of JSON.parse(browserData())) {
+    const art = svg.split("</defs>").at(-1);
+    for (const [tag] of art.matchAll(/<[^>]* opacity="0\.58"[^>]*>/g)) {
+      const step = tag.match(/data-step="([^"]+)"/)?.[1];
+      if (step && cues[step]) assert.doesNotMatch(cues[step].keys, /opacity\s*:/, name);
+    }
+  }
+  for (const muted of [false, true]) {
+    const svg = render(library["pencil-line"], 16, muted);
+    const tone = muted ? mutedStyle.duo : style.duo;
+    const path = svg.split('<g opacity="' + tone + '">')[1].split("</g>")[0];
+    assert.match(path, /<path [^>]*data-step="act-pencil-line-2"/);
+    assert.doesNotMatch(path, /opacity=/);
+  }
+});

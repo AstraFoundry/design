@@ -11,6 +11,7 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     masks = new Map(),
     extra = [],
     morphs = new Set(),
+    fades = new Set(),
     normalized = new Set();
   let id = 0;
   let assembly;
@@ -32,6 +33,7 @@ export function score(name, ms, { separateStrokes = false } = {}) {
       if (parts.has(i)) throw Error("Overlapping cues for " + name);
       parts.set(i, attrs);
       if (keys.includes("d:path(")) morphs.add(i);
+      if (keys.includes("opacity:")) fades.add(i);
       if (keys.includes("stroke-dashoffset:")) normalized.add(i);
     }
   }
@@ -102,6 +104,20 @@ export function score(name, ms, { separateStrokes = false } = {}) {
       // had no pen animation. Temporary ink uses its own local units.
       if (normalized.has(i) && !s.includes("pathLength="))
         s = s.replace("/>", ' pathLength="1"/>');
+      // A path morph must target the path itself. Keep the baseline
+      // alpha on a parent so a fade to 1 cannot override the tone.
+      // Preserve opacity="0" on intentionally hidden temporary art.
+      if (morphs.has(i) && fades.has(i)) {
+        const tone = s.match(/ opacity="0?\.\d+"/)?.[0];
+        if (tone)
+          return (
+            "<g" +
+            tone +
+            ">" +
+            s.replace(tone, "").replace("/>", " " + attrs + "/>") +
+            "</g>"
+          );
+      }
       // A wrapper protects existing SVG transforms and stroke opacity.
       return s.includes(" transform=") || (s.includes(" opacity=") && !morphs.has(i))
         ? `<g ${attrs}>${s}</g>`
