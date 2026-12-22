@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5040);
+  const demos = JSON.parse(browserData()).slice(0, 5082);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6528,5 +6528,40 @@ test("a rolled newspaper keeps its gutter as both headlines reflow", () => {
     assert.equal(x, fold[9] + 2.52);
     assert.equal(x, u);
     assert.ok(x + w < 12.38 && u + v < 10.13);
+  }
+});
+test("the notebook line ends at the pen tip throughout the writing motion", () => {
+  const word = pathPoses("subject-notebook-pen", 2),
+    tip = pathPoses("subject-notebook-pen", 3);
+  assert.equal(word.length, 8);
+  for (const [i, [t, start, y, x]] of word.entries()) {
+    assert.ok(x >= start);
+    assert.deepEqual(tip[i].slice(0, 3), [t, x, y]);
+  }
+});
+test("both noodles stay suspended from the angled lower chopstick down to the rim", () => {
+  const sticks = pathPoses("subject-noodles", 2),
+    strands = pathPoses("subject-noodles", 3);
+  assert.equal(sticks.length, 7);
+  for (const [i, [t, x1, y1, x2, y2]] of sticks.entries()) {
+    const row = strands[i];
+    assert.equal(t, row[0]);
+    for (const j of [1, 7]) {
+      const x = row[j];
+      assert.ok(Math.abs(y1 + ((y2 - y1) * (x - x1)) / (x2 - x1) - row[j + 1]) < 0.002);
+      assert.deepEqual(row.slice(j + 4, j + 6), [x, 9.7]);
+    }
+  }
+});
+test("the rotating octahedron shares a moving vertex between all four faces", () => {
+  const outline = pathPoses("octahedron-plus", 1),
+    middle = pathPoses("octahedron-plus", 2),
+    axis = pathPoses("octahedron-plus", 3);
+  assert.equal(axis.length, 7);
+  for (const [i, [t, a, b, x, y, c, d]] of axis.entries()) {
+    const [u, l, h, v, w, r, k] = middle[i];
+    assert.deepEqual([u, v, w], [t, x, y]);
+    assert.deepEqual(outline[i], [t, a, b, r, k, c, d, l, h]);
+    assert.ok(l < x && x < r && h < y && y < d);
   }
 });
