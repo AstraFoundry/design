@@ -4,6 +4,7 @@ import { scores as actions, cues, badgeLayers } from "./actions/index.mjs";
 import { browserData } from "./browser.mjs";
 import { animate } from "./animate.mjs";
 import { categories, library, filterIcons, render, inspectAsset } from "./library.mjs";
+import lineData from "./data/line.json" with { type: "json" };
 import reference from "./data/reference.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -6448,4 +6449,25 @@ test("the mouse wheel clears the slash before the cut is drawn", () => {
   assert.equal(svg.split('d="M4.207 4.207L19.793 19.793"').length - 1, 2);
   assert.ok(cues["act-mouse-off-1"].keys.includes("64%{opacity:0"));
   assert.ok(cues["act-mouse-off-2"].keys.includes("65%{stroke-dasharray:"));
+});
+test("every imported stroke knockout follows the visible slash, including reverse diagonals", () => {
+  let checked = 0;
+  for (const [name, svg] of Object.entries(lineData)) {
+    if (!svg.includes('data-part="slash"')) continue;
+    const [defs, art] = svg.split("</defs>");
+    const visible = art.match(/data-part="slash"><path d="([^"]+)"/)?.[1];
+    assert.ok(visible, name);
+    const masks = [
+      ...defs.matchAll(
+        /data-part="slash"><path d="([^"]+)" fill="none" stroke="#000" stroke-width="([\d.]+)"/g,
+      ),
+    ];
+    assert.ok(masks.length, name);
+    for (const [, d, w] of masks) {
+      assert.equal(d, visible, name);
+      assert.ok(Number(w) > 2, name);
+    }
+    checked++;
+  }
+  assert.ok(checked >= 42);
 });

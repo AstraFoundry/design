@@ -434,6 +434,27 @@ keepDrawings(
   { library, line: localLine, outline },
   scores,
 );
+// Imported knockouts can be offset from the final rounded slash. Use its
+// actual centreline for every black stroke, leaving filled masks untouched.
+for (const [name, svg] of Object.entries(geometry)) {
+  if (!svg.includes('data-part="slash"')) continue;
+  const split = svg.lastIndexOf("</defs>") + 7;
+  const art = svg.slice(split);
+  const slash = art.match(/data-part="slash"><path d="([^"]+)"/)?.[1];
+  if (!slash) throw Error("Missing visible slash: " + name);
+  const masks = svg
+    .slice(0, split)
+    .replaceAll(
+      /data-part="slash"><path d="([^"]+)" fill="none" stroke="#000" stroke-width="([\d.]+)"/g,
+      (path, d, width) =>
+        d === slash
+          ? path
+          : path
+              .replace(d, slash)
+              .replace('stroke-width="' + width + '"', 'stroke-width="4.75"'),
+    );
+  geometry[name] = masks + art;
+}
 save("library", list);
 save("line", geometry);
 save("outline", drawing);

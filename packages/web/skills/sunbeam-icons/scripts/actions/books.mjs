@@ -1,4 +1,4 @@
-import { score } from "./score.mjs";
+import { score, drawSlash } from "./score.mjs";
 
 {
   const { ink } = score("bluetooth", 1640);
@@ -246,11 +246,7 @@ import { score } from "./score.mjs";
     "16%,59%{transform:scaleY(.09);opacity:.13}78%{transform:scaleY(1.2);opacity:1}",
   );
   move(3, "14%,38%{opacity:.19}23%{opacity:1}55%{opacity:.29}73%{opacity:1}");
-  move(
-    6,
-    "0%,100%{stroke-dasharray:1.18 1.18;stroke-dashoffset:0}21%,37%{stroke-dashoffset:1.18;opacity:0}48%{opacity:1}79%{stroke-dashoffset:0}",
-  );
-  mask("slash", 6);
+  drawSlash({ move, mask }, 6, 37, 42);
 }
 {
   const { move, ink } = score("bowling", 1720);
