@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4914);
+  const demos = JSON.parse(browserData()).slice(0, 4956);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6434,4 +6434,18 @@ test("round and square conversations alternate the incoming side twice", () => {
       [1, 0, 1, 0],
     );
   }
+});
+test("the milk line flexes without leaving the side of the carton", () => {
+  const poses = pathPoses("subject-milk", 2);
+  assert.equal(poses.length, 8);
+  for (const [, x, y, , h, u, v] of poses) {
+    assert.deepEqual([x, u], [2.53, 7.59]);
+    assert.ok(Math.min(y, h, v) > 7.5 && Math.max(y, h, v) < 12);
+  }
+});
+test("the mouse wheel clears the slash before the cut is drawn", () => {
+  const svg = render(library["mouse-off"]);
+  assert.equal(svg.split('d="M4.207 4.207L19.793 19.793"').length - 1, 2);
+  assert.ok(cues["act-mouse-off-1"].keys.includes("64%{opacity:0"));
+  assert.ok(cues["act-mouse-off-2"].keys.includes("65%{stroke-dasharray:"));
 });
