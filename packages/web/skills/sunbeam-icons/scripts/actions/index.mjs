@@ -278,6 +278,7 @@ import "./appliances.mjs";
 import "./turntable.mjs";
 import "./wayfinding.mjs";
 import "./stationery.mjs";
+import "./pocket-tools.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

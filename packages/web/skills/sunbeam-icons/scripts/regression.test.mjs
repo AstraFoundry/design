@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5082);
+  const demos = JSON.parse(browserData()).slice(0, 5124);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6564,4 +6564,30 @@ test("the rotating octahedron shares a moving vertex between all four faces", ()
     assert.deepEqual(outline[i], [t, a, b, r, k, c, d, l, h]);
     assert.ok(l < x && x < r && h < y && y < d);
   }
+});
+test("the pencil leaves the stroke in place when lifting off the page", () => {
+  const pencil = pathPoses("subject-pencil", 1),
+    line = pathPoses("subject-pencil", 2);
+  assert.equal(pencil.length, 8);
+  for (const [i, [t, x, y]] of pencil.entries()) {
+    const [u, , , a, b] = line[i];
+    assert.equal(t, u);
+    if (t === 14 || t === 81) {
+      assert.deepEqual(line[i].slice(1), line[i - 1].slice(1));
+      assert.ok(y < b);
+    } else assert.deepEqual([x, y], [a, b]);
+  }
+});
+test("the zipper slider stays on the seam and both ends stay attached to the case", () => {
+  const seam = pathPoses("subject-pencil-case", 2);
+  assert.equal(seam.length, 7);
+  for (const [, l, h, x, , , r, y, a, b] of seam) {
+    assert.deepEqual([l, h, r, y], [1.67, 8.18, 14.17, 7.33]);
+    assert.deepEqual([x, h], [a, b]);
+  }
+});
+test("the pen slash uncovers the whole nib and barrel", () => {
+  const pen = lineData["pen"].split("</defs>")[1].split("</g>").slice(1).join("</g>");
+  assert.ok(lineData["pen-off"].includes(pen));
+  assert.equal((lineData["pen-off"].match(/data-part="slash"/g) || []).length, 2);
 });
