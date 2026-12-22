@@ -1,12 +1,5 @@
-import { score } from "./score.mjs";
+import { score, trace } from "./score.mjs";
 
-function trace(move, i, t, duration = 23, back = false) {
-  const dir = back ? -1 : 1;
-  move(
-    i,
-    `0%,100%{stroke-dasharray:1.24 1.24;stroke-dashoffset:0}14%,${t}%{opacity:0;stroke-dashoffset:${dir * 1.21}}${t + 5}%{opacity:1}${t + duration}%{stroke-dashoffset:0}`,
-  );
-}
 for (const type of ["", "-paste", "-copy", "-type", "-list"]) {
   const { move, ink } = score("clipboard" + type, 1690);
   const press = type === "-paste" ? 46 : 9;

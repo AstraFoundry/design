@@ -36,7 +36,7 @@
   "coffee-machine": "<rect x=\"3\" y=\"2\" width=\"10\" height=\"4\" rx=\"1\"/><path d=\"M4 6V14H13M8 6V7.5M7 9.5H12V11.5Q12 14 9.5 14Q7 14 7 11.5Z\"/><g opacity=\"TONE\"><path d=\"M10 4H10.5\"/></g>",
   "control-unit": "<rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5.5 5H10.5M5.5 10H10.5\"/><g opacity=\"TONE\"><path d=\"M7 3.5V6.5M9 8.5V11.5\"/></g>",
   "cooler": "<rect x=\"2\" y=\"4\" width=\"12\" height=\"3\" rx=\"1.2\"/><path d=\"M3 7V11Q3 13.5 5.5 13.5H10.5Q13 13.5 13 11V7\"/><g opacity=\"TONE\"><path d=\"M6 10H10M5 4V2H11V4\"/></g>",
-  "corn": "<path d=\"M4 9C3 4 10-.5 13 3C16 7 10 13 6 12M2 14Q4 9 11 8Q8 14 2 14Z\"/><g opacity=\"TONE\"><path d=\"M7 6H7.2M10 4.8H10.2\"/></g>",
+  "corn": "<path d=\"M4.088 10.9184C3 4 10 -.5 13 3C15.7 6 12 9 8.888 8.4224M2 14Q4 9 11 8Q8 14 2 14Z\"/><g opacity=\"TONE\"><path d=\"M7 6H7.2M10 4.8H10.2\"/></g>",
   "cotton-candy": "<path d=\"M4 10Q0 7 4 5Q5 1 8 2Q12 1 12 5Q16 7 12 10Z M5.8 10L8 14L10.2 10\"/><g opacity=\"TONE\"><path d=\"M6 6Q7 4 9 5\"/></g>",
   "crash-sensor": "<path d=\"M2 13V9L4 6H8L10 9V13ZM2 9H10\"/><g opacity=\"TONE\"><path d=\"M11 2L10 5L14 4L12 7L14 8\"/></g>",
   "cream-jar": "<rect x=\"2.5\" y=\"6.5\" width=\"11\" height=\"7\" rx=\"2\"/><rect x=\"2.5\" y=\"3\" width=\"11\" height=\"3.5\" rx=\"1.2\"/><g opacity=\"TONE\"><path d=\"M6 10H10\"/></g>",

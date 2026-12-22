@@ -52,7 +52,7 @@ export function score(name, ms) {
   function paint(body) {
     const split = body.lastIndexOf("</defs>"),
       start = split < 0 ? 0 : split + 7;
-    const defs = body
+    let defs = body
       .slice(0, start)
       .replaceAll(/ data-part="([^"]+)"(><path [^>]*\/>)?/g, (_, key, path = "") => {
         const binding = masks.get(key);
@@ -61,6 +61,22 @@ export function score(name, ms) {
           path = path.replace("/>", ' pathLength="1"/>');
         return " " + binding.attrs + path;
       });
+    // The static exporter labels each clipping mask with the index of
+    // its outline. Move the black stroke and the matching even-odd fill
+    // together when an otherwise static part becomes a hinge.
+    for (const [key, binding] of masks) {
+      if (typeof key !== "number") continue;
+      const needle = "-c" + key + "-";
+      let count = 0;
+      defs = defs.replaceAll(/<mask [^>]*>.*?<\/mask>/g, (mask) => {
+        if (!mask.split(">")[0].includes(needle)) return mask;
+        count++;
+        return mask
+          .replace(/<path /, "<g " + binding.attrs + "><path ")
+          .replace("</mask>", "</g></mask>");
+      });
+      if (!count) throw Error("Missing outline mask for " + name);
+    }
     let i = 0;
     const art = body
       .slice(start)
@@ -88,4 +104,12 @@ export function play(name, body) {
   const paint = scores.get(name);
   if (!paint) return;
   return paint(body.replaceAll(/ data-(?:step|beat)="[^"]+"/g, ""));
+}
+
+export function trace(move, i, t, duration = 23, back = false) {
+  const dir = back ? -1 : 1;
+  move(
+    i,
+    `0%,100%{stroke-dasharray:1.24 1.24;stroke-dashoffset:0}14%,${t}%{opacity:0;stroke-dashoffset:${dir * 1.21}}${t + 5}%{opacity:1}${t + duration}%{stroke-dashoffset:0}`,
+  );
 }

@@ -543,7 +543,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 378);
+  const demos = JSON.parse(browserData()).slice(0, 420);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -837,4 +837,51 @@ test("wind-driven rain follows the drawn slant and never wraps while visible", (
       alpha = +a;
     }
   }
+});
+
+test("the arrowhead stays on the shaft through all eight turns", () => {
+  const corners = [...actions.keys()].filter((n) => n.startsWith("corner-"));
+  assert.equal(corners.length, 8);
+  for (const name of corners) {
+    const frames = [...cues["act-" + name + "-1"].keys.matchAll(/d:path\("([^"]+)"\)/g)];
+    assert.ok(frames.length > 8);
+    for (const [, d] of frames) {
+      const [shaft, head] = d.slice(1).split("M");
+      assert.equal(shaft.split("L").at(-1), head.split("L")[1], name);
+      const [[x, y], [u, v], [a, b]] = head
+        .split("L")
+        .map((pair) => pair.split(" ").map(Number));
+      assert.ok(Math.hypot(x - u, y - v) > 5 && Math.hypot(a - u, b - v) > 5, name);
+    }
+  }
+});
+
+test("the husk and the cob meet at both ends while the leaf bends", () => {
+  const frames = [...cues["act-corn-1"].keys.matchAll(/d:path\("([^"]+)"\)/g)];
+  assert.ok(frames.length >= 4);
+  assert.ok(render(library.corn).includes('d="' + frames[0][1] + '"'));
+  for (const [, d] of frames) {
+    const [cob, leaf] = d.slice(1).split("M");
+    const [x, y] = leaf.split("Q")[1].split(" ").slice(-2).map(Number);
+    for (const [t, end] of [
+      [0.36, cob.split("C")[0]],
+      [0.84, cob.split("C").at(-1)],
+    ]) {
+      const [a, b] = end.split(" ").slice(-2).map(Number);
+      assert.ok(
+        Math.hypot(2 + 4 * t + (x - 6) * t * t - a, 14 - 10 * t + (y - 4) * t * t - b) <
+          0.0001,
+      );
+    }
+  }
+});
+
+test("the contact book cover and its two clipping shapes hinge around the binding", () => {
+  const [defs, body] = render(library["contact-book"]).split("</defs>");
+  assert.match(
+    defs,
+    /<g data-step="act-contact-book-1"><path [^>]+\/><path [^>]+\/><\/g>/,
+  );
+  assert.equal((body.match(/data-step="act-contact-book-1"/g) || []).length, 3);
+  assert.equal(cues["act-contact-book-1"].origin, "7px 12px");
 });

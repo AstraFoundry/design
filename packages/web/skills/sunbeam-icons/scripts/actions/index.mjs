@@ -19,5 +19,9 @@ import "./counter.mjs";
 import "./circles.mjs";
 import "./weather.mjs";
 import "./desk.mjs";
+import "./corners.mjs";
+import "./controls.mjs";
+import "./kitchen.mjs";
+import "./tools.mjs";
 
 export { play, scores, cues } from "./score.mjs";

@@ -1,4 +1,4 @@
-import { score } from "./score.mjs";
+import { score, trace } from "./score.mjs";
 import line from "../data/line.json" with { type: "json" };
 
 // Read the same M/L/C centerline as the exported plot. Use chord lengths
@@ -33,12 +33,22 @@ function samplePlot(name, part) {
   }
   return points;
 }
-for (const type of ["line", "line-dots", "combined", "bell-curve", "spline", "step"]) {
-  const name = "chart-" + type;
+for (const type of [
+  "line",
+  "line-dots",
+  "combined",
+  "bell-curve",
+  "spline",
+  "step",
+  "contract",
+]) {
+  const signing = type === "contract";
+  const name = signing ? type : "chart-" + type;
   const { move, dot } = score(name, type === "step" ? 2010 : 1820);
   const combined = type === "combined",
     markers = type === "line-dots";
-  const part = combined ? 5 : 1;
+  const part = signing ? 2 : combined ? 5 : 1;
+  if (signing) trace(move, 1, 19, 20);
   const points = samplePlot(name, part);
   const round = (x) => +x.toFixed(4);
   const length = [0];
@@ -47,7 +57,7 @@ for (const type of ["line", "line-dots", "combined", "bell-curve", "spline", "st
       [u, v] = points[i - 1];
     length.push(length[i - 1] + Math.hypot(u - x, v - y));
   }
-  const start = combined ? 35 : 21;
+  const start = signing ? 42 : combined ? 35 : 21;
   const at = (i) => round(start + ((85 - start) * length[i]) / length.at(-1));
   const stroke = [
     "0%,100%{stroke-dasharray:1.14 1.14;stroke-dashoffset:0}15%{stroke-dashoffset:1.14;opacity:0}",
@@ -57,7 +67,7 @@ for (const type of ["line", "line-dots", "combined", "bell-curve", "spline", "st
     const t = at(i),
       s = round(length[i] / length.at(-1));
     const timing =
-      type === "spline" || type === "bell-curve"
+      signing || type === "spline" || type === "bell-curve"
         ? "linear"
         : "cubic-bezier(.35,.09,.51,1)";
     stroke.push(
