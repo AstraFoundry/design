@@ -546,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1176);
+  const demos = JSON.parse(browserData()).slice(0, 1218);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2017,4 +2017,80 @@ test("a spline dragged by the pointer passes through its tip", () => {
     assert.ok(Math.abs((24 + 3 * a + 3 * c) / 8 - 13.647 - x) < 0.001);
     assert.ok(Math.abs((24 + 3 * b + 3 * d) / 8 - 13.647 - y) < 0.001);
   }
+});
+
+test("a folding swatch keeps the middle leaf and its mask on the same hinge", () => {
+  const [defs, art] = render(library["swatch-book"]).split("</defs>");
+  for (const layer of [defs, art]) {
+    assert.match(layer, /data-step="act-swatch-book-2"/);
+    assert.match(layer, /transform="rotate\(45 7 17\)"/);
+  }
+  assert.match(art, /transform="rotate\(90 7 17\)"/);
+  for (const i of [1, 2]) assert.equal(cues["act-swatch-book-" + i].origin, "7px 17px");
+});
+test("sunrise and sunset keep both arc endpoints on the horizon", () => {
+  for (const name of ["sunrise", "sunset", "sun-horizon"]) {
+    const samples = [
+      ...cues["act-" + name + "-1"].keys.matchAll(
+        /M([\d.]+) (\d+)A4.1 4.1 0 0 1 12 ([\d.]+)A4.1 4.1 0 0 1 ([\d.]+) (\d+)/g,
+      ),
+    ];
+    assert.ok(samples.length >= 6);
+    for (const [, x, y, top, z, base] of samples) {
+      assert.equal(y, base);
+      assert.equal(+y, name === "sun-horizon" ? 17 : 18);
+      assert.ok(Math.abs(+x + +z - 24) < 0.001);
+      assert.ok(Math.abs(Math.hypot(x - 12, +top + 4.1 - y) - 4.1) < 0.001);
+    }
+  }
+});
+test("the rails and the train window mask follow the two wheel positions", () => {
+  const [defs] = render(library.subway).split("</defs>");
+  assert.equal(defs.split('data-step="act-subway-1"').length - 1, 2);
+  const train = [
+    ...cues["act-subway-1"].keys.matchAll(
+      /(\d+)%\{transform:translateY\(([-.\d]+)px\) scale\(([\d.]+)\)/g,
+    ),
+  ];
+  const rails = [
+    ...cues["act-subway-2"].keys.matchAll(
+      /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L6 22M([\d.]+) ([\d.]+)L18 22/g,
+    ),
+  ];
+  assert.equal(train.length, 7);
+  assert.equal(train.length, rails.length);
+  for (const [i, [, t, y, k]] of train.entries()) {
+    const [, tick, left, a, right, b] = rails[i];
+    assert.equal(t, tick);
+    assert.equal(a, b);
+    assert.ok(Math.abs(a - 19 - y) < 0.001);
+    assert.ok(
+      Math.abs(12 - left - 4 * k) < 0.001 && Math.abs(right - 12 - 4 * k) < 0.001,
+    );
+  }
+});
+test("the stethoscope bell remains connected throughout the heartbeat", () => {
+  const hose = [
+    ...cues["act-stethoscope-1"].keys.matchAll(/(\d+)%\{d:path\("[^"]+V([\d.]+)"/g),
+  ];
+  const bell = [
+    ...cues["act-stethoscope-2"].keys.matchAll(
+      /(\d+)%\{transform:translateY\(([-.\d]+)px\)/g,
+    ),
+  ];
+  assert.equal(hose.length, 8);
+  assert.equal(hose.length, bell.length);
+  for (const [i, [, t, y]] of hose.entries()) {
+    const [, tick, q] = bell[i];
+    assert.equal(t, tick);
+    assert.ok(Math.abs(y - 13.5 - q) < 0.001);
+  }
+});
+test("the street lamp reveals its rays without overriding the secondary ink", () => {
+  const svg = render(library["street-lamp"]);
+  assert.match(
+    svg,
+    /<g data-step="act-street-lamp-1" opacity="0"><g opacity="0.58"><path [^>]*data-step="act-street-lamp-2"/,
+  );
+  assert.match(cues["act-street-lamp-1"].keys, /opacity:1/);
 });

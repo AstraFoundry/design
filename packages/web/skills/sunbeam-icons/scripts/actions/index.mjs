@@ -78,5 +78,8 @@ import "./smart.mjs";
 import "./squares.mjs";
 import "./solar.mjs";
 import "./stamps.mjs";
+import "./sunlight.mjs";
+import "./stars.mjs";
+import "./subway.mjs";
 
 export { play, scores, cues } from "./score.mjs";
