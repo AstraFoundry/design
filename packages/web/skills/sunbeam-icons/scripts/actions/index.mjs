@@ -295,6 +295,7 @@ import "./workpads.mjs";
 import "./readouts.mjs";
 import "./freight.mjs";
 import "./profiles.mjs";
+import "./viewers.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

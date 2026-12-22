@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5796);
+  const demos = JSON.parse(browserData()).slice(0, 5838);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6971,8 +6971,8 @@ test("the unplug badge restores both prongs before striking through", () => {
   for (const [, x, y, v, b, h, k] of rows)
     assert.deepEqual([x, v, b, h, k], [9, 9, 15, y, 9]);
 });
-test("the lock portrait stays closed as the head nods", () => {
-  for (const key of ["user-lock"]) {
+test("both lock portraits stay closed as the head nods", () => {
+  for (const key of ["user-lock", "user-round-lock"]) {
     const head = lineData[key].match(/<path d="([^"]+)"/g)[1];
     assert.ok(head.endsWith('Z"'));
   }

@@ -86,10 +86,15 @@ export function portrait(round, marks) {
         20,
         17,
       );
-    if (mark === "minus")
+    if (mark === "minus" && !round)
       move(
         i,
         "15%{transform:scaleX(.43)}35%{transform:translateY(-1.19px)}54%{transform:scaleX(.76)}74%{transform:translateY(1.39px)}",
+      );
+    if (mark === "minus" && round)
+      move(
+        i,
+        "15%{transform:scaleX(.43)}35%{transform:translateY(-1.01px) scaleX(.83)}54%{transform:scaleX(.76)}74%{transform:translateY(1.03px) scaleX(.86)}",
       );
     if (mark === "plus")
       move(
