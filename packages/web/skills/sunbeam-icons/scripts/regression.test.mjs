@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5208);
+  const demos = JSON.parse(browserData()).slice(0, 5250);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6642,5 +6642,29 @@ test("the pilcrow direction stays attached as the arrow extends", () => {
       assert.equal(y, y2);
       assert.equal(y1 + y3, 2 * y);
     }
+  }
+});
+test("the plant keeps both leaves on the bending stem and its root inside the pot", () => {
+  const stem = pathPoses("subject-plant", 2),
+    tip = pathPoses("subject-plant", 3),
+    side = pathPoses("subject-plant", 4);
+  assert.equal(stem.length, 7);
+  for (const [i, [t, x, y, a, b, c]] of stem.entries()) {
+    assert.deepEqual([x, y], [6.67, 10.21]);
+    assert.deepEqual(tip[i].slice(0, 3), [t, a, c]);
+    assert.deepEqual(side[i].slice(0, 3), [t, a, b]);
+  }
+});
+test("the print head runs along two rails and deposits material directly below its tip", () => {
+  const rails = pathPoses("subject-printer-3d", 2),
+    head = pathPoses("subject-printer-3d", 3),
+    layers = pathPoses("subject-printer-3d", 4);
+  assert.equal(head.length, 7);
+  for (const [i, [t, x, y, dx]] of head.entries()) {
+    const [, l, h, a, b, k, r] = rails[i];
+    assert.deepEqual([a, b, h], [x + dx, x - dx, k]);
+    assert.ok(a - l > 1.25 && b < r && y > h);
+    assert.equal(layers[i][0], t);
+    assert.equal(layers[i].at(-1), x);
   }
 });
