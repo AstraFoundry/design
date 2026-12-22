@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4494);
+  const demos = JSON.parse(browserData()).slice(0, 4536);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6166,5 +6166,36 @@ test("the prism telescopes without moving its base or crossing the addition mark
     assert.deepEqual([at, u, v], [t, 16, y]);
     assert.equal(x, 8);
     assert.ok(Math.abs(y + h - 21) < 1e-6 && Math.abs(v + k - 13.5) < 1e-6 && k > 1);
+  }
+});
+test("the picture ridge ends on straight frame edges through the whole pan", () => {
+  const frames = pathPoses("subject-image", 2);
+  assert.equal(frames.length, 7);
+  for (const [, x, y, l, h, peak, top, r, v, u, b] of frames) {
+    assert.deepEqual([x, y, u, b], [4.89, 13.91, 14.08, 7.27]);
+    assert.ok(4.73 < x && x < l && l < peak && peak < r && r < u);
+    assert.ok(4.9 < b && b < 11.1 && b > v && v === h && top < h);
+  }
+  const off = render(library["image-off"]);
+  assert.match(off, /V11.1Q14.08 13.91 11.27 13.91H7.24/);
+  assert.doesNotMatch(render(library["image-play"]), /V11.1Q14.08/);
+});
+test("the cone follows the two moving scallops at their midpoints", () => {
+  const cone = pathPoses("subject-ice-cream", 1),
+    cap = pathPoses("subject-ice-cream", 2);
+  assert.equal(cone.length, 7);
+  for (const [i, [t, x, y, , , , , , , u, v]] of cone.entries()) {
+    const [at, ...curve] = cap[i];
+    assert.equal(t, at);
+    for (const [j, a, b] of [
+      [17, x, y],
+      [9, u, v],
+    ]) {
+      const [l, h, c, k, r, m] = curve.slice(j - 2, j + 4);
+      assert.ok(
+        Math.abs((l + 2 * c + r) / 4 - a) < 1e-6 &&
+          Math.abs((h + 2 * k + m) / 4 - b) < 1e-6,
+      );
+    }
   }
 });
