@@ -250,6 +250,7 @@ import "./studio.mjs";
 import "./cafe.mjs";
 import "./stockroom.mjs";
 import "./workbench.mjs";
+import "./deposits.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

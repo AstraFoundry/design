@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3906);
+  const demos = JSON.parse(browserData()).slice(0, 3948);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5719,5 +5719,37 @@ test("each array of CPU pins retracts against its own side of the package", () =
     const { keys, origin: pivot } = cues["act-subject-cpu-" + i];
     assert.equal(pivot, origin);
     assert.ok(keys.includes("scale" + axis + "("));
+  }
+});
+
+test("currency pens share one underdrawing across every intersection", () => {
+  for (const base of ["dollar", "euro", "yuan"]) {
+    const art = render(library["currency-" + base + "-check"])
+      .split("</defs>")[1]
+      .split("data-mark=")[0];
+    const paths = [...art.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+    const guide = paths.pop();
+    assert.equal(paths.length, { dollar: 2, euro: 3, yuan: 4 }[base]);
+    assert.equal(paths.join(""), guide);
+    assert.equal(art.split('opacity="0.58"').length, 2);
+  }
+});
+test("the dart enters the bullseye and only its tail oscillates after impact", () => {
+  const flight = pathPoses("subject-dartboard", 1);
+  assert.equal(flight.length, 9);
+  for (const [t, x, y, u, v, , a, b] of flight) {
+    assert.deepEqual([u, v], [a, b]);
+    if (t >= 43) assert.deepEqual([x, y], [6.69, 8.38]);
+    else if (t > 0) assert.ok(x > 6.69 && y < 8.38);
+  }
+});
+test("the cylinder cap travels with both walls and clears the plus", () => {
+  const cap = pathPoses("cylinder-plus", 1);
+  const body = pathPoses("cylinder-plus", 2);
+  assert.equal(cap.length, 7);
+  for (const [i, [t, x, y]] of cap.entries()) {
+    assert.deepEqual(body[i].slice(0, 3), [t, x, y]);
+    assert.equal(body[i].at(-1), y);
+    assert.ok(y + 3 < 12);
   }
 });
