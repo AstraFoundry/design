@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1722);
+  const demos = JSON.parse(browserData()).slice(0, 1764);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2752,4 +2752,74 @@ test("liquid touches both straight bottle walls below the shoulders while tiltin
   assert.equal(poses.length, 8);
   for (const [, left, right] of poses)
     for (const y of [left, right]) assert.ok(y >= 12.801 && y <= 19);
+});
+
+test("brightness hatching stays clipped to the moving chord and the disk", () => {
+  const poses = (i) =>
+    [
+      ...cues["act-brightness-" + i].keys.matchAll(
+        /([\d.]+)%\{d:path\("M([\d.]+) ([\d.]+)[LV]([\d.]+)(?: ([\d.]+))?/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+  const chord = poses(1);
+  assert.ok(chord.length >= 7);
+  for (const k of [2, 3, 4]) {
+    const marks = poses(k);
+    assert.equal(marks.length, chord.length);
+    for (const [j, [t, x, y, u, v]] of marks.entries()) {
+      const [tick, a, b, c] = chord[j];
+      assert.equal(t, tick);
+      assert.equal(x, a);
+      assert.ok(y >= b && y <= c);
+      assert.ok(u > x && v < y);
+      assert.ok(Math.abs(x + y - u - v) < 0.002);
+      assert.ok(Math.abs(Math.hypot(u - 12, v - 12) - 9) < 0.001);
+    }
+  }
+});
+test("the three tapioca pearls clear one another throughout every step of the stir", () => {
+  const pearls = [
+    [10.01, 14],
+    [11.02, 18],
+    [13.02, 16],
+  ].map(([x, y], i) =>
+    [
+      ...cues["act-bubble-tea-" + (i + 3)].keys.matchAll(
+        /(\d+)%\{transform:translate\(([-.\d]+)px,([-.\d]+)px/g,
+      ),
+    ].map(([, t, u, v]) => [+t, x + Number(u), y + Number(v)]),
+  );
+  assert.equal(pearls[0].length, 15);
+  for (let j = 1; j < pearls[0].length; j++) {
+    for (let k = 0; k <= 32; k++) {
+      const p = pearls.map((a) =>
+        [1, 2].map((i) => a[j - 1][i] + ((a[j][i] - a[j - 1][i]) * k) / 32),
+      );
+      for (const [i, [x, y]] of p.entries()) {
+        const [u, v] = p[(i + 1) % 3];
+        assert.ok(Math.hypot(x - u, y - v) > 2.3);
+        assert.ok(y > 11.9 && y < 18.3);
+      }
+    }
+  }
+});
+test("radio waves keep a clear gutter even while one front resets", () => {
+  const waves = [2, 3].map((i) =>
+    [
+      ...cues["act-building-broadcast-tower-" + i].keys.matchAll(
+        /([\d.]+)%\{d:path\("M[\d.]+ [\d.]+A([\d.]+) [^"]+"\);opacity:(\d)/g,
+      ),
+    ].map((m) => m.slice(1).map(Number)),
+  );
+  assert.ok(waves.every((w) => w.length === 6));
+  for (let j = 0; j <= 2000; j++) {
+    const t = j / 20;
+    const [[a, u], [b, v]] = waves.map((w) => {
+      const k = w.findIndex(([tick]) => tick >= t);
+      if (!k) return w[0].slice(1);
+      const slope = (t - w[k - 1][0]) / (w[k][0] - w[k - 1][0]);
+      return [1, 2].map((i) => w[k - 1][i] + slope * (w[k][i] - w[k - 1][i]));
+    });
+    assert.ok(u === 0 || v === 0 || Math.abs(a - b) > 3.99);
+  }
 });

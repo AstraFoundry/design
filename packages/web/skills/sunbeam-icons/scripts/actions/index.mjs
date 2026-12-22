@@ -118,5 +118,8 @@ import "./bike.mjs";
 import "./borders.mjs";
 import "./containers.mjs";
 import "./bouncing.mjs";
+import "./shutter.mjs";
+import "./facade.mjs";
+import "./landmarks.mjs";
 
 export { play, scores, cues } from "./score.mjs";
