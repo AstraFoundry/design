@@ -93,5 +93,11 @@ import "./video.mjs";
 import "./water.mjs";
 import "./wand.mjs";
 import "./wind.mjs";
+import "./acrobat.mjs";
+import "./agents.mjs";
+import "./airlift.mjs";
+import "./align-box.mjs";
+import "./letters.mjs";
+import "./zoom.mjs";
 
 export { play, scores, cues } from "./score.mjs";

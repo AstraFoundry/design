@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1386);
+  const demos = JSON.parse(browserData()).slice(0, 1428);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2285,5 +2285,69 @@ test("the wristwatch turns both hands about a single pin at a 12 to 1 ratio", ()
   for (const [i, [, t, a]] of minute.entries()) {
     assert.equal(t, hour[i][1]);
     assert.ok(Math.abs(a - 12 * hour[i][2]) < 1e-6);
+  }
+});
+
+test("zoom handles terminate on the lens through both focus pulls", () => {
+  for (const name of ["zoom-in", "zoom-out"]) {
+    const frames = (i) => [
+      ...cues[`act-${name}-${i}`].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g),
+    ];
+    const rim = frames(2),
+      handle = frames(3);
+    assert.equal(rim.length, 6);
+    assert.equal(handle.length, rim.length);
+    for (const [i, [, t, d]] of rim.entries()) {
+      const r = Number(d.match(/A([\d.]+)/)[1]);
+      const [, tick, grip] = handle[i];
+      assert.equal(t, tick);
+      const [, x, y] = grip.match(/M([\d.]+) ([\d.]+)L21 21/);
+      assert.ok(Math.abs(Math.hypot(x - 11, y - 11) - r) < 0.001);
+    }
+  }
+});
+test("the cable car suspension follows the incline even when it swings", () => {
+  const { keys, origin } = cues["act-aerial-lift-1"];
+  assert.equal(origin, "12px 4px");
+  const track = [...keys.matchAll(/translate\(([-.\d]+)px,([-.\d]+)px\) rotate\(/g)];
+  assert.equal(track.length, 9);
+  for (const [, x, y] of track) assert.equal(Number(x), -8 * y || 0);
+});
+test("all alignment variants keep the outer frame still and the lanes apart", () => {
+  const names = [...actions.keys()].filter((n) => n.startsWith("align-box-"));
+  assert.equal(names.length, 18);
+  for (const name of names) {
+    const art = render(library[name]);
+    const paths = [...art.matchAll(/<path [^>]+/g)].map(([p]) => p);
+    assert.equal(paths.length, 4);
+    assert.doesNotMatch(
+      paths.find((p) => p.includes("a2 2")),
+      /data-step/,
+    );
+    const lanes = [];
+    for (const i of [1, 2, 3]) {
+      const poses = [
+        ...cues[`act-${name}-${i}`].keys.matchAll(
+          /d:path\("M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/g,
+        ),
+      ].map((m) => m.slice(1).map(Number));
+      assert.equal(poses.length, 6);
+      assert.deepEqual(poses.at(-1), poses[0]);
+      const vertical = /^align-box-(top|bottom)-/.test(name);
+      const lane = vertical ? 0 : 1;
+      for (const pose of poses) {
+        assert.ok(
+          pose.every((x) => x >= 6 && x <= 18),
+          name,
+        );
+        assert.equal(pose[lane], pose[lane + 2]);
+        assert.ok(Math.abs(pose[3 - lane] - pose[1 - lane] - [2, 6, 4][i - 1]) < 1e-6);
+      }
+      lanes.push(poses.map((p) => p[lane]));
+    }
+    for (let j = 0; j < lanes[0].length; j++) {
+      for (let i = 1; i < 3; i++)
+        assert.ok(Math.abs(lanes[i][j] - lanes[i - 1][j]) >= 2.5, name);
+    }
   }
 });
