@@ -9,7 +9,7 @@ function meridian(dx) {
     b = round(12 + dx);
   return `M12 3C${a} 3 ${b} 7.03 ${b} 12S${a} 21 12 21`;
 }
-for (const name of ["world", "world-longitude", "world-download"]) {
+for (const name of ["world", "world-longitude", "world-download", "world-upload"]) {
   const { move } = score(name, 2930);
   const long = name === "world-longitude";
   const starts = long ? [-5.12, 5.12, 0, -8.53, 8.53] : [-3, 3, -8.12, 8.12];
@@ -29,6 +29,13 @@ for (const name of ["world", "world-longitude", "world-download"]) {
     }
     move((long ? 2 : 4) + i, keys.join(""));
   }
+  if (name === "world-upload")
+    move(
+      8,
+      "15%{transform:translateY(1.02px) scale(.74)}35%{transform:translateY(-.73px) scale(.78)}53%{transform:translateY(.69px) scale(.91)}72%{transform:translateY(-.43px) scale(.87)}",
+      18,
+      17.5,
+    );
   if (name === "world-download")
     move(
       8,

@@ -5,8 +5,8 @@ export const scores = new Map();
 export const cues = {};
 const shapes = /<(?:path|rect|ellipse|circle)\b[^>]*\/>/g;
 
-export function score(name, ms, { separateStrokes = false } = {}) {
-  if (scores.has(name)) throw Error("Duplicate score for " + name);
+export function score(name, ms, { separateStrokes = false, registry = scores } = {}) {
+  if (registry.has(name)) throw Error("Duplicate score for " + name);
   const parts = new Map(),
     reveals = new Map(),
     masks = new Map(),
@@ -196,7 +196,7 @@ export function score(name, ms, { separateStrokes = false } = {}) {
     const subject = assembly ? `<g ${assembly}>${art}</g>` : art;
     return defs + subject + (carryExtras ? "" : extra.join(""));
   }
-  scores.set(name, paint);
+  registry.set(name, paint);
   return { move, ink, dot, mask, carry, reveal };
 }
 export function play(name, body) {

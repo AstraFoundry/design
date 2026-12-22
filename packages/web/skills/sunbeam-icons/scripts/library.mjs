@@ -1,3 +1,4 @@
+import { badgeParts } from "./actions/index.mjs";
 import { compositeTone } from "./lib/tone.mjs";
 import { animate, markArt, still } from "./animate.mjs";
 import { catalog, svg, style, mutedStyle } from "./catalog.mjs";
@@ -155,11 +156,20 @@ function art(e, tone, id, active = true) {
     const cut = off
       ? "M0 2.7L13.3 16H0ZM2.7 0H16V13.3Z"
       : "M0 0H16V8H12A4 4 0 0 0 8 12V16H0Z";
-    const offset = off ? "" : "translate(-.3 -.3)";
-    const paths = markArt(e.mark, marks[e.mark].slice(1));
-    const parent = still(art(library[e.base], tone, id + "p", false))
+    const parts = badgeParts(e);
+    const offset = off || parts ? "" : "translate(-.3 -.3)";
+    const paths = parts?.symbol
+      ? parts.symbol(
+          marks[e.mark][1]
+            .split(/(?=M)/)
+            .map((d) => '<path d="' + d + '"/>')
+            .join(""),
+        )
+      : markArt(e.mark, marks[e.mark].slice(1));
+    const base = still(art(library[e.base], tone, id + "p", false))
       .replaceAll('stroke-opacity="' + tone + '"', 'stroke-opacity="1"')
       .replaceAll('opacity="' + tone + '"', 'opacity="1"');
+    const parent = parts ? parts.subject(base) : base;
     return `<defs><clipPath id="${id}"><path d="${cut}"/></clipPath></defs><g clip-path="url(#${id})" opacity="${tone}">${parent}</g><g data-mark="${e.mark}" stroke-width="${off ? 1.25 : 1.1}"><g transform="${offset || "translate(0)"}">${paths}</g></g>`;
   }
   const prepare = (body) => (active ? compositeTone(animate(e, body), tone) : body);

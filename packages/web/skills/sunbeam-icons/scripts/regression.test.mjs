@@ -1,6 +1,6 @@
 import { keepDrawings } from "./lib/keep-drawings.mjs";
 import { compositeTone, checkTone } from "./lib/tone.mjs";
-import { scores as actions, cues } from "./actions/index.mjs";
+import { scores as actions, cues, badgeLayers } from "./actions/index.mjs";
 import { browserData } from "./browser.mjs";
 import { animate } from "./animate.mjs";
 import { categories, library, filterIcons, render, inspectAsset } from "./library.mjs";
@@ -435,11 +435,18 @@ test("extended motion targets real parts without replacing a core keyframe", () 
       e.name,
     );
     const visible = svg.split("</defs>").at(-1);
-    if (e.source === "badge")
-      assert.doesNotMatch(svg.split("data-mark=")[0], /data-(step|ink)=/, e.name);
+    if (e.source === "badge") {
+      const base = svg.split("data-mark=")[0];
+      assert.doesNotMatch(base, /data-ink=/, e.name);
+      if (badgeLayers.has(e.name)) {
+        assert.match(base, /data-step="act-subject-/, e.name);
+        assert.doesNotMatch(base.split('clip-path="url(')[0], /data-step=/, e.name);
+      } else assert.doesNotMatch(base, /data-step=/, e.name);
+    }
     if (svg.includes('data-motion="ink"')) {
       assert.match(visible, /data-ink=/, e.name);
-      if (!actions.has(e.name)) assert.doesNotMatch(svg, /data-step=/, e.name);
+      if (!actions.has(e.name) && !badgeLayers.has(e.name))
+        assert.doesNotMatch(svg, /data-step=/, e.name);
       for (const [stroke] of visible.matchAll(/<path [^>]*data-ink=[^>]+\/>/g))
         assert.doesNotMatch(stroke, /data-step=/, e.name);
     } else {
@@ -558,16 +565,23 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3192);
+  const demos = JSON.parse(browserData()).slice(0, 3234);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
-    assert.ok(actions.has(name), name);
+    assert.ok(actions.has(name) || badgeLayers.has(name), name);
     const tracks = [...svg.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(tracks.length, name);
     for (const step of tracks) {
       assert.ok(cues[step], step);
-      assert.ok(step.startsWith("act-" + name + "-"), step);
+      if (badgeLayers.has(name)) {
+        const { base, mark } = library[name];
+        assert.ok(
+          step.startsWith("act-subject-" + base + "-") ||
+            step.startsWith("act-symbol-" + mark + "-"),
+          step,
+        );
+      } else assert.ok(step.startsWith("act-" + name + "-"), step);
     }
   }
   const html = (name) => demos.find((d) => d.name === name).svg;
@@ -4866,5 +4880,59 @@ test("the two Bezier tangent arms terminate on the handles", () => {
     assert.deepEqual([x, u], [10, 4]);
     assert.equal(pathPoses("vector-bezier", 8)[i][2], v);
     assert.deepEqual(right[i], [t, 20, pathPoses("vector-bezier", 9)[i][2], 14, y]);
+  }
+});
+
+test("each reviewed badge has its own subject layer and a stationary crop", () => {
+  for (const name of badgeLayers) {
+    const e = library[name];
+    assert.equal(e.source, "badge", name);
+    for (const muted of [false, true]) {
+      const svg = render(e, 16, muted);
+      const [base, mark] = svg.split("data-mark=");
+      assert.ok(base.includes('data-step="act-subject-' + e.base + "-"), name);
+      assert.equal((base.match(/opacity="0\.(?:58|8)"/g) || []).length, 1, name);
+      assert.doesNotMatch(
+        base,
+        /<clipPath[^>]*data-step|<g clip-path="[^"]+"[^>]*data-step/,
+      );
+      if (["x", "check"].includes(e.mark)) {
+        assert.match(mark, /data-ink=/);
+        assert.doesNotMatch(mark, /data-step=/);
+      } else assert.ok(mark.includes('data-step="act-symbol-' + e.mark + "-"), name);
+    }
+  }
+});
+test("the ECG returns above the cutout instead of exposing a disconnected tail", () => {
+  const frames = pathPoses("subject-activity", 1);
+  assert.equal(frames.length, 8);
+  for (const [, x, y, , peak, high, trough, low, , back, tail] of frames) {
+    assert.ok(x < peak && peak < trough && trough < 11);
+    assert.ok(high < y && low > y);
+    assert.ok(back + 1 < 12 && tail === 22);
+  }
+});
+test("writing and signing bind the nib and dash to the same path and timing", () => {
+  for (const name of ["writing", "writing-sign"]) {
+    const draw = cues[`act-${name}-2`].keys;
+    const pen = cues[`act-${name}-3`].keys;
+    const path = pen.match(/offset-path:path\("([^"]+)"\)/)[1];
+    assert.ok(render(library[name]).includes('d="' + path + '"'));
+    assert.match(pen, /offset-anchor:18px 19px/);
+    for (const k of [draw, pen]) {
+      assert.ok(k.includes("19%{"));
+      assert.ok(k.includes("81%{"));
+      assert.ok(k.includes("cubic-bezier(.38,.05,.31,.98)"));
+    }
+  }
+});
+test("the wrecking ball hangs exactly one radius below the last link", () => {
+  const chain = pathPoses("wrecking-ball", 2);
+  assert.equal(chain.length, 7);
+  for (const [i, [t, x, y]] of pathPoses("wrecking-ball", 1).entries()) {
+    assert.equal(chain[i][0], t);
+    assert.ok(Math.abs(x + 2 - chain[i][1]) < 1e-6);
+    assert.equal(y, chain[i][2] + 2);
+    assert.ok(Math.abs(Math.hypot(x + 2 - 19, y - 6) - 7) < 1e-6);
   }
 });
