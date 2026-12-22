@@ -476,7 +476,7 @@ test("mechanisms move independently and sequences follow their objects", () => {
   ]);
   assert.deepEqual(steps("battery"), ["act-battery-1", "act-battery-2", "act-battery-3"]);
   assert.deepEqual(steps("wifi"), ["signal", "signal+2", "signal+4", "signal+6"]);
-  assert.deepEqual(steps("key"), ["turn-key"]);
+  assert.deepEqual(steps("key"), ["act-key-1", "act-key-2"]);
   assert.deepEqual(steps("folder-clock"), ["hand"]);
   assert.deepEqual(steps("folder-lock"), ["shackle"]);
   assert.deepEqual(steps("folder-search"), ["orbit"]);
@@ -500,7 +500,10 @@ test("mechanisms move independently and sequences follow their objects", () => {
     "act-chart-bar-2",
     "act-chart-bar-3",
   ]);
-  assert.deepEqual(parts("keyboard"), ["k0", "k1", "k2", "k3", "space"]);
+  assert.deepEqual(
+    steps("keyboard"),
+    [1, 3, 2, 4, 5].map((i) => "act-keyboard-" + i),
+  );
   assert.deepEqual([...new Set(parts("book-open"))], ["leaf1", "leaf2"]);
   assert.equal(library["phone-done"].ink, "check");
   for (const name of [
@@ -543,7 +546,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 672);
+  const demos = JSON.parse(browserData()).slice(0, 714);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -1243,5 +1246,68 @@ test("the highlighter nib and the ink have identical contact points and timing",
     assert.ok(Math.abs(x + Number(dx) - Number(ink[2])) < 1e-6);
     assert.equal(y + Number(dy), 21);
     assert.equal(Number(ink[2]), i < 2 ? 4 : 15);
+  }
+});
+
+test("each column follows the pediment with its own top mask and a stationary foot", () => {
+  const [defs] = render(library.landmark).split("</defs>");
+  const masks = [...defs.matchAll(/<mask [^>]*-c([1-4])-([01])"[^>]*>(.*?)<\/mask>/g)];
+  assert.equal(masks.length, 8);
+  for (const [, , slot, body] of masks)
+    assert.equal(body.includes('data-step="act-landmark-1"'), slot === "0");
+  const top = [
+    ...cues["act-landmark-1"].keys.matchAll(/(\d+)%\{transform:translateY\(([-.\d]+)px/g),
+  ];
+  assert.ok(top.length >= 5);
+  for (let i = 2; i <= 5; i++) {
+    const column = [
+      ...cues["act-landmark-" + i].keys.matchAll(
+        /(\d+)%\{d:path\("M(\d+) 21L(\d+) ([.\d]+)"/g,
+      ),
+    ];
+    assert.equal(column.length, top.length);
+    for (const [k, [, time, x, u, y]] of column.entries()) {
+      assert.equal(time, top[k][1]);
+      assert.equal(x, u);
+      assert.equal(+y, 9 + Number(top[k][2]));
+    }
+  }
+});
+
+test("stacked photographs move the knockout and the artwork as a unit", () => {
+  const [defs, art] = render(library.images).split("</defs>");
+  assert.equal((defs.match(/data-step="act-images-1"/g) || []).length, 4);
+  assert.equal((defs.match(/data-step="act-images-2"/g) || []).length, 2);
+  assert.equal((art.match(/data-step="act-images-1"/g) || []).length, 3);
+  assert.equal((art.match(/data-step="act-images-2"/g) || []).length, 1);
+  const zoom = render(library["image-upscale"]);
+  assert.equal((zoom.match(/data-step="act-image-upscale-1"/g) || []).length, 2);
+});
+
+test("a key turns around its shaft while teeth change sides together", () => {
+  for (const [name, base] of [
+    ["key", 4.428],
+    ["key-round", 19.648],
+  ]) {
+    const teeth = [
+      ...cues["act-" + name + "-2"].keys.matchAll(/(\d+)%\{d:path\("([^"]+)"/g),
+    ];
+    assert.ok(teeth.length >= 6);
+    const shaft = teeth[0][2].split("M")[1];
+    const offsets = teeth.map(([, t, d]) => {
+      const [, stem, a, b] = d.split("M");
+      assert.equal(stem, shaft, t);
+      const [[, y, u, v], [x2, y2, u2, v2]] = [a, b].map((part) =>
+        part.split(/[ L]/).map(Number),
+      );
+      assert.equal(y, base);
+      assert.ok(Math.abs(u + y - 24 - (v - y)) < 1e-6);
+      assert.ok(Math.abs(u2 - x2 - (v2 - y2)) < 1e-6);
+      assert.ok(Math.abs(v - y - (v2 - y2)) < 1e-6);
+      return v - y;
+    });
+    assert.ok(Math.min(...offsets) < -1.6);
+    assert.ok(Math.max(...offsets) > 1.6);
+    assert.equal(offsets.at(-1), offsets[0]);
   }
 });
