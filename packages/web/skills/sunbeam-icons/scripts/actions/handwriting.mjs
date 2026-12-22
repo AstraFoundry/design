@@ -32,7 +32,7 @@ import { writeLabel } from "./readings.mjs";
 }
 {
   // The chain turns around the pulley and the ball follows its tip.
-  const { move, carry } = pose(
+  const { carry } = pose(
     "wrecking-ball",
     2960,
     [
