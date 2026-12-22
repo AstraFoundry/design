@@ -283,6 +283,7 @@ import "./prints.mjs";
 import "./departures.mjs";
 import "./players.mjs";
 import "./presses.mjs";
+import "./robotics.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

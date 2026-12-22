@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5292);
+  const demos = JSON.parse(browserData()).slice(0, 5334);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6700,4 +6700,24 @@ test("the two prisms keep every visible ridge attached while turning", () => {
     assert.deepEqual(right[i], [t, x, z, ...shape[i].slice(1, 3)]);
     assert.deepEqual(left[i], [t, ...shape[i].slice(5, 7), x, z]);
   }
+});
+test("both robot arm supports and the wrist stay attached to the same elbow", () => {
+  const supports = pathPoses("subject-robot-arm", 1),
+    joint = pathPoses("subject-robot-arm", 2),
+    arm = pathPoses("subject-robot-arm", 3),
+    claw = pathPoses("subject-robot-arm", 4);
+  assert.equal(arm.length, 7);
+  for (const [i, [t, a, b, u, v]] of arm.entries()) {
+    const [_, left, y] = joint[i],
+      x = left + 1.56;
+    assert.equal(t, claw[i][0]);
+    assert.deepEqual(claw[i].slice(5, 7), [u, v]);
+    for (const [j, k] of [[a, b], supports[i].slice(6, 8), supports[i].slice(10, 12)])
+      assert.ok(Math.abs(Math.hypot(j - x, k - y) - 1.56) < 1e-6);
+  }
+});
+test("the light ring has a full hoop and two feet when the disabled mark withdraws", () => {
+  const body = render(library["ring-light-off"]);
+  assert.ok(body.includes("A4.44 4.44 0 0 1 6.72 10.99"));
+  assert.ok(body.includes("M6.72 13.09L9.12 14.33"));
 });
