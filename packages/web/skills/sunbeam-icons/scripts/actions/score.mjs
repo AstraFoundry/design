@@ -227,3 +227,13 @@ export function pose(name, ms, frames, draw, parts = [], timing) {
   );
   return a;
 }
+
+// A fading knockout exposes the shape below the slash. Retract the
+// opaque stroke and its wider mask together, including the round cap.
+export function drawSlash({ move, mask }, part, start, duration) {
+  move(
+    part,
+    `0%,100%{stroke-dasharray:1.4 1.4;stroke-dashoffset:0}14%,${start}%{stroke-dasharray:1.4 1.4;stroke-dashoffset:1.6}${start + duration}%{stroke-dasharray:1.4 1.4;stroke-dashoffset:0}`,
+  );
+  mask("slash", part);
+}

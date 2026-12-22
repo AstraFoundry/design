@@ -565,7 +565,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 3402);
+  const demos = JSON.parse(browserData()).slice(0, 3444);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5142,5 +5142,60 @@ test("the rider pedals twice with a planted hand and a bent knee", () => {
     assert.ok(y > kneeY + 1 && kneeX > rest[0] + 2.9);
     if (i % 4 === 0) assert.deepEqual([x, y], [12, 19]);
     if (i % 4 === 2) assert.ok(y < 16);
+  }
+});
+
+test("both turning leaves hold the spine and clear it upper corner first", () => {
+  const turns = pathPoses("subject-book-open", 1);
+  assert.equal(turns.length, 12);
+  let crossings = 0;
+  for (const row of turns) {
+    assert.deepEqual(row.slice(1, 3), [7.18, 5.07]);
+    assert.deepEqual(row.slice(-2), [7.18, 13.59]);
+    const upper = row[5],
+      lower = row[9];
+    assert.ok(lower >= upper);
+    if (upper < 7.18 && lower > 7.18) crossings++;
+  }
+  assert.equal(crossings, 2);
+});
+test("the moving cover keeps its outer corner clear of the book plus", () => {
+  const poses = pathPoses("book-plus", 1);
+  assert.equal(poses.length, 7);
+  for (let i = 1; i < poses.length; i++) {
+    for (let k = 0; k <= 32; k++) {
+      const [x, y] = poses[i]
+        .slice(-2)
+        .map((value, j) => (value * k) / 32 + poses[i - 1].at(j - 2) * (1 - k / 32));
+      assert.ok(Math.hypot(x - 17, y - 16) > 2.65);
+    }
+  }
+});
+test("the unmuted bookmark is closed under the slash, with matching mask geometry", () => {
+  const [defs, body] = render(library["bookmark-off"]).split("</defs>");
+  const d = render(library.bookmark).match(/<path d="([^"]+)"/)[1];
+  assert.ok(d.endsWith("Z"));
+  assert.ok(body.includes(`d="${d}"`));
+  for (const part of [defs, body]) {
+    assert.ok(part.includes("M4.207 4.207L19.793 19.793"));
+    assert.ok(part.includes('data-step="act-bookmark-off-2"'));
+  }
+});
+
+test("an off stroke retracts its full-strength knockout without cross-fading", () => {
+  for (const name of ["bookmark-off", "bluetooth-off"]) {
+    const [defs, body] = render(library[name]).split("</defs>");
+    const step = body.match(
+      /<path d="M4.207 4.207L19.793 19.793"[^>]*data-step="([^"]+)"/,
+    )[1];
+    assert.ok(defs.includes(`data-step="${step}"`));
+    assert.doesNotMatch(cues[step].keys, /opacity:/);
+    assert.match(cues[step].keys, /stroke-dashoffset:1.6/);
+  }
+});
+test("the solid border stays visible while the horizontal plus stroke starts", () => {
+  for (const side of ["left", "right", "top", "bottom"]) {
+    const edge = cues[`act-border-${side}-plus-3`].keys;
+    assert.match(edge, /0%,34%,100%\{stroke-dasharray:1.4 1.4;stroke-dashoffset:0/);
   }
 });

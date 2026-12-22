@@ -238,6 +238,7 @@ import "./banking.mjs";
 import "./shopping.mjs";
 import "./charge.mjs";
 import "./chimes.mjs";
+import "./volumes.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";

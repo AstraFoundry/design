@@ -1,5 +1,5 @@
 import { family, symbol } from "./badges.mjs";
-import { score, pose, trace } from "./score.mjs";
+import { score, pose, drawSlash } from "./score.mjs";
 
 {
   const { move } = symbol("dot");
@@ -205,8 +205,7 @@ for (const circle of [false, true]) {
 }
 {
   const { move, mask, ink } = score("bluetooth-off", 2740);
-  trace(move, 4, 51, 29);
-  mask("slash", 4);
+  drawSlash({ move, mask }, 4, 51, 29);
   for (const [d, t] of [
     ["M21.063 7.774A10 10 0 0 1 21.063 16.226", 0],
     ["M2.937 16.226A10 10 0 0 1 2.937 7.774", 6],
