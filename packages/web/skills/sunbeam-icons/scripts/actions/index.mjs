@@ -157,5 +157,7 @@ import "./edits.mjs";
 import "./breakfast.mjs";
 import "./vision.mjs";
 import "./documents.mjs";
+import "./file-types.mjs";
+import "./office.mjs";
 
 export { play, scores, cues } from "./score.mjs";

@@ -1,0 +1,56 @@
+import outline from "../data/outline.json" with { type: "json" };
+import { score } from "./score.mjs";
+
+// The numbers describe relative pen travel. A short pause separates
+// strokes within a letter, and a longer lift separates letters.
+const letters = {
+  b: [6, 8, 8],
+  c: [13],
+  d: [18],
+  e: [12, 3],
+  g: [15],
+  h: [6, 6, 3],
+  i: [6],
+  j: [12],
+  l: [9],
+  m: [20],
+  n: [19],
+  o: [16],
+  p: [6, 8],
+  q: [17, 3],
+  r: [6, 8, 4],
+  s: [-17],
+  t: [3, 6],
+  u: [14],
+  v: [13],
+  x: [7, 7],
+  z: [13],
+};
+for (const name of Object.keys(outline).filter((key) => key.startsWith("file-type-"))) {
+  const suffix = name.slice(10);
+  const order = [];
+  let time = 0;
+  for (const c of suffix) {
+    for (const travel of letters[c]) {
+      const end = time + Math.abs(travel);
+      order.push([time, end, travel < 0]);
+      time = end + 1.55;
+    }
+    time += 1.65;
+  }
+  const model = [...outline[name].matchAll(/<path d="([^"]+)"/g)]
+    .slice(2)
+    .map(([, d]) => d);
+  if (order.length !== model.length) throw Error("Missing letter stroke in " + name);
+  const { move, ink } = score(name, Math.round(1780 + time * 14));
+  // Keep the paper fully visible. Union all the guide strokes before
+  // fading them so that crossing diagonals never produce bright spots.
+  ink(model.join(""), "0%{opacity:0}13%,86%{opacity:.36}97%{opacity:0}", 12, 12, 2.0833);
+  const at = (t) => Math.round(120 + (765 * t) / time) / 10;
+  for (const [j, [start, end, reverse]] of order.entries()) {
+    move(
+      j + 3,
+      `0%,100%{stroke-dasharray:2.2 2.2;stroke-dashoffset:0}11%,${at(start)}%{stroke-dashoffset:${reverse ? -1.6 : 2.8};animation-timing-function:cubic-bezier(.27,.12,.38,.96)}${at(end)}%{stroke-dashoffset:0}`,
+    );
+  }
+}

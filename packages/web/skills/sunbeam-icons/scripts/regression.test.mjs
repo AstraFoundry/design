@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2184);
+  const demos = JSON.parse(browserData()).slice(0, 2226);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3305,7 +3305,7 @@ test("badged droplet caps travel on the same open contour and settle exactly on 
 });
 test("curve tracers use elapsed horizontal time, including a nearly vertical middle section", () => {
   const list = JSON.parse(browserData())
-    .slice(2100, 2184)
+    .slice(2100, 2226)
     .filter(({ name }) => name.startsWith("ease-"));
   assert.equal(list.length, 6);
   for (const { name } of list) {
@@ -3380,4 +3380,52 @@ test("spreadsheet diagonals write in order and ISR draws its fold only once", ()
   assert.match(cues["act-file-excel-1"].keys, /41%\{stroke-dashoffset:0\}/);
   assert.match(cues["act-file-excel-2"].keys, /14%,48%\{opacity:0;/);
   assert.equal(render(library["file-isr"]).split("M15 3v4").length, 2);
+});
+
+test("file labels share a single guide, clear every resting cap and take one pen lift per stroke", () => {
+  const files = Object.values(library).filter((e) => e.name.startsWith("file-type-"));
+  assert.equal(files.length, 22);
+  for (const file of files) {
+    const paths = [...render(file).matchAll(/<path d="([^"]+)"([^>]*)\/>/g)];
+    const [, model, props] = paths.pop();
+    assert.match(props, /opacity="0"/);
+    assert.equal(paths.filter((p) => p[1].startsWith("M14 3v4")).length, 1, file.name);
+    const letters = paths.slice(2);
+    assert.equal(model, letters.map((p) => p[1]).join(""), file.name);
+    let prev = 11;
+    for (const [j, [, d, attrs]] of letters.entries()) {
+      const { keys } = cues[attrs.match(/data-step="([^"]+)"/)[1]];
+      assert.match(attrs, /pathLength="1"/);
+      const [, at, offset, end] = keys.match(
+        /11%,([\d.]+)%\{stroke-dashoffset:([-\d.]+);[^}]+\}([\d.]+)%/,
+      );
+      const phase = (+offset + 4.4) % 4.4;
+      assert.ok(phase - 2.2 > 0.52 && 4.4 - phase - 1 > 0.52, file.name);
+      assert.ok(+at > prev && +end > +at, file.name);
+      prev = +end;
+      if (/ 15l[34] 6$/.test(d)) assert.match(letters[j + 1][1], / 15l-[34] 6$/);
+    }
+    assert.ok(prev < 90);
+  }
+});
+test("fingerprint reader keeps its aperture and beam on the same clock", () => {
+  const [defs, body] = render(library["fingerprint-scan"]).split("</defs>");
+  for (const s of [defs, body])
+    assert.match(s, /data-step="act-fingerprint-scan-1" opacity="0"/);
+  assert.match(defs, /stroke-width="5.3"/);
+  assert.match(body, /stroke-width="1.62"/);
+});
+test("file clock hands advance and rewind in a twelve to one ratio", () => {
+  const series = (i) =>
+    [...cues["act-file-time-" + i].keys.matchAll(/rotate\(([-.\d]+)deg\)/g)].map((m) =>
+      Number(m[1]),
+    );
+  const minute = series(1),
+    hour = series(2);
+  assert.equal(minute.at(-1), 0);
+  assert.ok(Math.max(...minute) > 360);
+  assert.deepEqual(
+    minute.map((v) => v / 12),
+    hour,
+  );
 });
