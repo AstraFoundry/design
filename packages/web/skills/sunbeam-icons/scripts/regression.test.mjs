@@ -582,7 +582,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 5250);
+  const demos = JSON.parse(browserData()).slice(0, 5292);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6666,5 +6666,38 @@ test("the print head runs along two rails and deposits material directly below i
     assert.ok(a - l > 1.25 && b < r && y > h);
     assert.equal(layers[i][0], t);
     assert.equal(layers[i].at(-1), x);
+  }
+});
+test("the input and output paper stay on the printer and return to full height", () => {
+  for (const key of ["printer-check", "printer-x"]) {
+    const source = pathPoses(key, 1),
+      copy = pathPoses(key, 2);
+    assert.equal(source.length, 7);
+    for (const [i, [t, l, b, y]] of source.entries()) {
+      assert.equal(copy[i][0], t);
+      assert.deepEqual([l, b, source[i].at(-1)], [7, 9, 9]);
+      assert.ok(y < b && copy[i][4] > 15);
+      assert.ok(Math.abs((y - 4) / 3.81 - (20 - copy[i][4]) / 2.83) < 1e-6);
+    }
+  }
+});
+test("the two prisms keep every visible ridge attached while turning", () => {
+  const front = pathPoses("prism-plus", 1),
+    side = pathPoses("prism-plus", 2),
+    top = pathPoses("prism-plus", 3);
+  assert.equal(front.length, 7);
+  for (const [i, [t, x, y, z]] of front.entries()) {
+    assert.deepEqual(top[i].slice(3, 5), [x, y]);
+    assert.deepEqual(side[i].slice(0, 3), [t, x, z]);
+  }
+  const shape = pathPoses("rectangular-prism-plus", 1),
+    edge = pathPoses("rectangular-prism-plus", 2),
+    right = pathPoses("rectangular-prism-plus", 3),
+    left = pathPoses("rectangular-prism-plus", 4);
+  assert.equal(shape.length, 7);
+  for (const [i, [t, x, y, z]] of edge.entries()) {
+    assert.deepEqual(shape[i].slice(8, 10), [x, y]);
+    assert.deepEqual(right[i], [t, x, z, ...shape[i].slice(1, 3)]);
+    assert.deepEqual(left[i], [t, ...shape[i].slice(5, 7), x, z]);
   }
 });
