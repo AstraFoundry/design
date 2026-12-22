@@ -1,3 +1,8 @@
+import { scores } from "./actions/index.mjs";
+import { keepDrawings } from "./lib/keep-drawings.mjs";
+import library from "./data/library.json" with { type: "json" };
+import localLine from "./data/line.json" with { type: "json" };
+import outline from "./data/outline.json" with { type: "json" };
 import { useLineLayers } from "./subjects.mjs";
 import { collectTracks } from "./line-tracks.mjs";
 import console from "node:console";
@@ -423,6 +428,11 @@ console.log(
     v.length,
   ]),
   Object.keys(list).length,
+);
+keepDrawings(
+  { library: list, line: geometry, outline: drawing },
+  { library, line: localLine, outline },
+  scores,
 );
 save("library", list);
 save("line", geometry);

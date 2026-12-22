@@ -65,6 +65,8 @@ node scripts/icons.mjs demo --out motion.html
 
 日常使用只需 Node.js 24。维护者重建数据时，准备可信的上述 Kubai 仓库快照、`@tabler/icons@3.60.0`、`@iconify-json/lucide@1.2.168` 和 `@iconify-json/lucide-lab@1.2.3` 解包目录。重建时，[线稿导入脚本](../scripts/line-tracks.mjs) 调用 Kubai MIT 包的 [line-motion.js](https://github.com/kubai087/kubai-icons/blob/2cf01336e6e0abf3b69fe451627fae6aa4757a5c/packages/core/src/line-motion.js)，采样部件轨迹并为遮罩和对应笔画绑定相同的关键帧。重复轨迹在 `tracks.json` 中只保存一次。日常导出使用离线数据，无需运行上游包。手绘的 original.json 单独维护。
 
+从包含 `scripts/data` 的工作副本重建。脚本会更新分类和搜索词，并保留已有分部动效或手写笔顺的本地线稿。动效按路径序号绑定，直接替换上游图形可能让笔尖或遮罩跟错部件。需要采用新轮廓时，同步修订对应的 `line.json` 或 `outline.json`、动作和笔顺，在预览中检查首帧、接触点和回位。重建后检查 `git diff`，确认本地修订没有丢失。
+
 ```sh
 node scripts/build-library.mjs /path/kubai-icons /path/tabler /path/lucide /path/lucide-lab
 node --test scripts/regression.test.mjs

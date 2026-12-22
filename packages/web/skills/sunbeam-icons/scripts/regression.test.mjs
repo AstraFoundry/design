@@ -1,3 +1,4 @@
+import { keepDrawings } from "./lib/keep-drawings.mjs";
 import { compositeTone, checkTone } from "./lib/tone.mjs";
 import { scores as actions, cues } from "./actions/index.mjs";
 import { browserData } from "./browser.mjs";
@@ -4062,4 +4063,37 @@ test("the missing glyph writes its crossed diagonals separately and keeps the fo
   assert.doesNotMatch(frame, /stroke-dash/);
   for (const [, d] of frame.matchAll(/d:path\("([^"]+)"/g))
     assert.equal(d.split("a2 2").length - 1, 4);
+});
+
+test("source refresh preserves the local paint order and pen clock but refreshes searchable text", () => {
+  const local = {
+    library: {
+      letter: { source: "tabler", ink: "x" },
+      hand: { source: "line" },
+      plain: { source: "line" },
+    },
+    line: { hand: "local fingers", plain: "old" },
+    outline: { letter: "two strokes" },
+  };
+  const fresh = {
+    library: {
+      letter: { source: "tabler", tags: "updated" },
+      hand: { source: "line", ink: "check" },
+      plain: { source: "line" },
+    },
+    line: { hand: "reordered", plain: "upstream" },
+    outline: { letter: "one path" },
+  };
+  const actions = new Set(["hand"]);
+  keepDrawings(fresh, local, actions);
+  assert.deepEqual(fresh.library.letter, { source: "tabler", tags: "updated", ink: "x" });
+  assert.equal(fresh.outline.letter, "two strokes");
+  assert.equal(fresh.line.hand, "local fingers");
+  assert.equal(fresh.library.hand.ink, undefined);
+  assert.equal(fresh.line.plain, "upstream");
+  delete fresh.line.hand;
+  assert.throws(
+    () => keepDrawings(fresh, local, actions),
+    /changed drawing source for hand/,
+  );
 });
