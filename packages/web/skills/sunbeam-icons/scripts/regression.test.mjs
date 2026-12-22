@@ -568,7 +568,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4116);
+  const demos = JSON.parse(browserData()).slice(0, 4158);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -5923,4 +5923,30 @@ test("the code caret blinks only between mirrored brackets", () => {
   const caret = cues["act-subject-file-code-3"].keys;
   assert.equal(caret.split("opacity:1").length, 3);
   assert.ok(caret.endsWith("63%{opacity:0}"));
+});
+
+test("the image horizon stays on the bottom and right sides of its sheet", () => {
+  const frames = pathPoses("subject-file-image", 1);
+  assert.equal(frames.length, 7);
+  for (const [, x, y, u, v, a, b] of frames) {
+    assert.ok(4.28 < x && x < u && u < a);
+    assert.equal(y, 14.12);
+    assert.equal(a, 12.67);
+    assert.ok(b <= 7.22 && v > b);
+  }
+});
+test("the spreadsheet handle stays on the moving intersection", () => {
+  const frames = pathPoses("subject-file-spreadsheet", 1);
+  const handle = [
+    ...cues["act-subject-file-spreadsheet-2"].keys.matchAll(
+      /(\d+)%\{opacity:\d;transform:translate\(([\d.]+)px,([\d.]+)px\)/g,
+    ),
+  ];
+  assert.equal(handle.length, 7);
+  for (const [i, [t, , row, , , , , x, y, b]] of frames.entries()) {
+    assert.equal(y, row);
+    assert.equal(b, 14.12);
+    assert.deepEqual([t, x, row], handle[i].slice(1).map(Number));
+    assert.ok(x < 7.21 && row >= 4.17 && row <= 7.22);
+  }
 });

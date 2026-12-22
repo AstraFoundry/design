@@ -255,6 +255,7 @@ import "./fixtures.mjs";
 import "./stations.mjs";
 import "./paperwork.mjs";
 import "./records.mjs";
+import "./workbook.mjs";
 
 export { badgeLayers, badgeParts } from "./badges.mjs";
 export { play, scores, cues } from "./score.mjs";
