@@ -581,7 +581,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 4410);
+  const demos = JSON.parse(browserData()).slice(0, 4452);
   for (const { name, svg } of demos) {
     if (["mickey", "michelin-bib-gourmand", "pacman"].includes(name)) continue; // Unchanged character artwork.
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
@@ -6122,4 +6122,28 @@ test("both gem facets turn on the belt and the base stays at the tip", () => {
     assert.deepEqual([y, h, tip, b, v, q], [2.57, 6.65, 7.04, 13.85, 2.57, 6.65]);
     assert.ok(4.53 < x && x < r && r < 11.47 && l > 1.58 && m < 14.52);
   }
+});
+test("the fingertips retract without moving either joint", () => {
+  for (const side of ["left", "right", "down"]) {
+    const frames = pathPoses("hand-finger-" + side, 1);
+    assert.equal(frames.length, 8);
+    for (const [, x, y, w, , , , , , , , back] of frames) {
+      assert.deepEqual([x, y], side === "down" ? [8, 12] : [12, 8]);
+      assert.ok(Math.abs(w + back - (side === "left" ? -1 : 1)) < 1e-6);
+    }
+  }
+});
+test("the tossed coins clear each other and the palm without losing their edge", () => {
+  const tracks = [1, 2].map((i) => pathPoses("subject-hand-coins", i));
+  for (const frames of tracks) {
+    assert.equal(frames.length, 7);
+    for (const [, x, y, r, h, , , , span] of frames) {
+      assert.equal(h, 1.54);
+      assert.ok(y + h < 6 && x > 1.43);
+      assert.ok(Math.abs(span - 2 * r) < 1e-6);
+    }
+  }
+  const right = tracks[0].map(([, x, , r]) => x + 2 * r);
+  const left = tracks[1].map(([, x]) => x);
+  assert.ok(Math.max(...right) + 1.58 < Math.min(...left));
 });
