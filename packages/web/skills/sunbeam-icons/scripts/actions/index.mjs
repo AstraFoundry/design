@@ -174,6 +174,11 @@ import "./winter.mjs";
 import "./precision.mjs";
 import "./stacking.mjs";
 import "./workspace.mjs";
+import "./letterforms.mjs";
+import "./bindings.mjs";
+import "./gates.mjs";
+import "./optics.mjs";
+import "./dispatch.mjs";
 import "./solids.mjs";
 import "./weekend.mjs";
 

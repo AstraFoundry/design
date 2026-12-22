@@ -557,7 +557,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 2478);
+  const demos = JSON.parse(browserData()).slice(0, 2520);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || (library[name].ink && !actions.has(name))) continue;
     assert.ok(actions.has(name), name);
@@ -3729,5 +3729,75 @@ test("collage and board dividers follow their junctions as panes resize", () => 
     for (let j = 1; j < k; j++)
       for (const [i, points] of frames(n, j).entries())
         assert.equal(points[j === 1 ? 2 : 0], rails[i][0]);
+  }
+});
+
+test("all three load balancer heads stay on distinct shafts that start on the hub", () => {
+  const frames = (j) =>
+    [...cues["act-load-balancer-" + j].keys.matchAll(/d:path\("([^"]+)"/g)].map((m) =>
+      m[1].match(/[\d.]+/g).map(Number),
+    );
+  const hub = frames(1);
+  assert.equal(hub.length, 8);
+  const rays = [4, 5, 6].map(frames);
+  assert.ok(!cues["act-load-balancer-7"]);
+  for (const [i, [, , r]] of hub.entries()) {
+    const tips = new Set();
+    for (const row of rays) {
+      const [x, y, a, b, , , u, v] = row[i];
+      assert.ok(Math.abs(Math.hypot(x - 12, y - 13) - r) < 0.001);
+      assert.deepEqual([a, b], [u, v]);
+      assert.ok(Math.hypot(x - a, y - b) > 4);
+      tips.add(a);
+    }
+    assert.equal(tips.size, 3);
+  }
+});
+test("gates only send a pulse on a high output and unary gates have one lead", () => {
+  for (const [kind, starts] of Object.entries({
+    and: [51],
+    nand: [21, 81],
+    or: [21, 51],
+    nor: [81],
+    xor: [21],
+    xnor: [51, 81],
+    buffer: [25, 85],
+    not: [57],
+  })) {
+    const name = "logic-" + kind;
+    const svg = render(library[name]);
+    const input = cues["act-" + name + "-2"].keys.split('"')[1];
+    assert.equal(
+      (input.match(/M/g) || []).length,
+      ["buffer", "not"].includes(kind) ? 1 : 2,
+    );
+    const outputs = [
+      ...svg.matchAll(/<circle cx="(?:17|19)" cy="12"[^>]+data-step="([^"]+)"/g),
+    ];
+    assert.deepEqual(
+      outputs.map((m) => parseFloat(cues[m[1]].keys)),
+      starts,
+      name,
+    );
+  }
+});
+test("case changes keep the crossbar endpoints on the moving stems", () => {
+  for (const suffix of ["", "-toggle", "-lower", "-upper"]) {
+    for (const i of [1, 2]) {
+      const paths = [
+        ...cues["act-letter-case" + suffix + "-" + i].keys.matchAll(/d:path\("([^"]+)"/g),
+      ].map((m) => m[1]);
+      assert.equal(paths.length, 8);
+      assert.equal(paths[0], paths.at(-1));
+      for (const d of paths) {
+        const [x, foot, top, , , , , r, , , stem, y, l, bar, , , , , end, h] = d
+          .match(/[\d.]+/g)
+          .map(Number);
+        assert.equal(x, l);
+        assert.equal(r, end);
+        assert.equal(h, bar);
+        assert.ok(bar >= top && bar <= foot && bar >= stem && bar <= y);
+      }
+    }
   }
 });
