@@ -113,5 +113,8 @@ import "./artboard.mjs";
 import "./balls.mjs";
 import "./beach.mjs";
 import "./gearbox.mjs";
+import "./bookmark.mjs";
+import "./bike.mjs";
+import "./borders.mjs";
 
 export { play, scores, cues } from "./score.mjs";

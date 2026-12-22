@@ -555,7 +555,7 @@ test("reviewed pages use the intended part animations and preserve the idle silh
     "circle-x",
     "circle-check",
   ]);
-  const demos = JSON.parse(browserData()).slice(0, 1638);
+  const demos = JSON.parse(browserData()).slice(0, 1680);
   for (const { name, svg } of demos) {
     if (dedicated.has(name) || library[name].ink) continue;
     assert.ok(actions.has(name), name);
@@ -2633,5 +2633,71 @@ test("the scoop's rotating pin never leaves the backhoe arm", () => {
     const [, tick, dx, dy] = pin[i];
     assert.equal(t, tick);
     assert.ok(Math.hypot(x - dx - 21.12, y - dy - 9.88) < 0.001);
+  }
+});
+
+test("the bike pedals complete two revolutions without stretching either leg segment", () => {
+  const poses = [
+    ...cues["act-bike-1"].keys.matchAll(
+      /(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)L9 ([\d.]+)L14 ([\d.]+)L16 11H19/g,
+    ),
+  ];
+  assert.equal(poses.length, 17);
+  for (const [i, m] of poses.entries()) {
+    const [, x, y, u, v, h, s] = m.slice(1).map(Number);
+    assert.ok(Math.abs(x - 12 + 2 * Math.sin((i * Math.PI) / 4)) < 0.001);
+    assert.ok(Math.abs(y - 17 - 2 * Math.cos((i * Math.PI) / 4)) < 0.001);
+    assert.ok(Math.abs(Math.hypot(x - u, y - v) - 4) < 0.002);
+    assert.ok(Math.abs(Math.hypot(9 - u, h - v) - Math.sqrt(18)) < 0.002);
+    assert.ok(Math.abs(h - s - 4) < 0.001);
+  }
+});
+test("tree branches stay on their node rims through each rebalance", () => {
+  const keys = (i) => cues["act-binary-tree-" + i].keys;
+  const nodes = [
+    [4, 20],
+    [14, 4],
+    [14, 20],
+    [9, 12],
+    [19, 12],
+  ].map(
+    ([x, y], i) =>
+      new Map(
+        [...keys(i + 1).matchAll(/(\d+)%\{transform:translateX\(([-.\d]+)px/g)].map(
+          ([, t, d]) => [t, [x + Number(d), y]],
+        ),
+      ),
+  );
+  for (const [i, pair] of [
+    [0, 3],
+    [3, 1],
+    [3, 2],
+    [1, 4],
+  ].entries()) {
+    const poses = [
+      ...keys(i + 6).matchAll(/(\d+)%\{d:path\("M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g),
+    ];
+    assert.equal(poses.length, 7);
+    for (const [, t, ...p] of poses)
+      for (const [j, k] of pair.entries()) {
+        const [x, y] = nodes[k].get(t);
+        assert.ok(Math.abs(Math.hypot(p[j * 2] - x, p[j * 2 + 1] - y) - 2) < 0.001);
+      }
+  }
+});
+test("bookmark transfer arrows keep the shaft and chevron together", () => {
+  for (const [name, rest] of [
+    ["up", 16],
+    ["down", 22],
+  ]) {
+    const keys = (i) => cues["act-bookmark-" + name + "-" + i].keys;
+    const tip = [...keys(2).matchAll(/(\d+)%\{d:path\("M19 [\d.]+V([\d.]+)/g)];
+    const wing = [...keys(3).matchAll(/(\d+)%\{transform:translateY\(([-.\d]+)px/g)];
+    assert.ok(tip.length >= 6);
+    assert.equal(tip.length, wing.length);
+    for (const [i, [, t, y]] of tip.entries()) {
+      assert.equal(t, wing[i][1]);
+      assert.ok(Math.abs(y - wing[i][2] - rest) < 0.001);
+    }
   }
 });
