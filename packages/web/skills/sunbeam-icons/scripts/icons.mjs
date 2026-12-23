@@ -1,3 +1,4 @@
+import { appearance } from "./lib/appearance.mjs";
 import { checkTone } from "./lib/tone.mjs";
 import process from "node:process";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ const usage = `node scripts/icons.mjs categories|list|check|preview|export|motio
   demo --out motion.html           Interactive motion and state examples
   motion --out sunbeam-motion.css   CSS for all built-in inline SVGs
   preview --out sheet.html        Light and dark specimens, normal and muted
-  export  --out directory [--size 16] [--muted]
+  export  --out directory [--size 16] [--muted] [--weight 0.85..1.5] [--color "#2764af"]
   Omit names to select all. Output paths are relative to the working directory.`;
 
 async function notices() {
@@ -94,10 +95,14 @@ async function run() {
       kind: { type: "string" },
       json: { type: "boolean" },
       out: { type: "string" },
+      weight: { type: "string" },
+      color: { type: "string" },
       size: { type: "string" },
       muted: { type: "boolean" },
     },
   });
+  if (action !== "export" && ("weight" in values || "color" in values))
+    throw Error(usage);
   const filtered = ["category", "family", "kind", "query"].some((k) => k in values);
   if (values.json && !["categories", "list"].includes(action)) throw Error(usage);
   if (action === "categories") {
@@ -207,10 +212,15 @@ async function run() {
   const size = Number(values.size ?? 16);
   if (!Number.isSafeInteger(size) || size <= 0)
     throw Error("Expected a positive integer size");
+  const weight = Number(values.weight ?? 1.25);
+  appearance("", "", weight, values.color);
   await mkdir(values.out, { recursive: true });
   await writeFile(join(values.out, "LICENSE.txt"), await notices());
   for (const [name, entry] of pairs)
-    await writeFile(join(values.out, name + ".svg"), render(entry, size, values.muted));
+    await writeFile(
+      join(values.out, name + ".svg"),
+      appearance(render(entry, size, values.muted), name, weight, values.color),
+    );
 }
 run().catch((error) => {
   process.stderr.write(error.message + "\n");

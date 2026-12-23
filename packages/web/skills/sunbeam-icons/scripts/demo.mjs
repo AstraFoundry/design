@@ -1,6 +1,12 @@
 import { catalog, svg } from "./catalog.mjs";
 import { library, categories } from "./library.mjs";
-import { browserData, browserControls, browserCSS, browserJS } from "./browser.mjs";
+import {
+  paintControls,
+  browserData,
+  browserControls,
+  browserCSS,
+  browserJS,
+} from "./browser.mjs";
 import { motionCSS } from "./motion.mjs";
 
 // Standalone review page. Use only the bundled catalog for the inline markup.
@@ -35,6 +41,7 @@ export function demo(notices = "") {
     n +
     "</span></button>";
   const body = `<main><header><h1><i>${icon("sun", 26)}</i> Sunbeam Icons</h1><div class="group"><a href="#catalog">Browse icons</a><button id="dark" aria-label="Dark mode" aria-pressed="false">${icon("moon", 19)}${icon("sun", 19)}</button></div></header>
+${paintControls}
 <section id="featured"><div class="line"><h2>Motion details</h2><button id="again">${icon("rotate")}Replay</button></div>
 <div class="quad">${lead
     .slice(0, 4)
@@ -161,7 +168,10 @@ for(const b of [get('#conversation'),...featured,...tiles]){
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stop()})
  b.onclick=()=>{stop();pulse(b)}
 }
-get('#dark').onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.documentElement.classList.toggle('dark'))
+get('#dark').onclick=e=>{
+ e.currentTarget.setAttribute('aria-pressed',document.documentElement.classList.toggle('dark'))
+ if(!inkColor)picker.value=autoInk()
+}
 for(const s of get('#sizes').children)s.onclick=()=>{
  for(const c of get('#sizes').children)c.setAttribute('aria-pressed',c===s)
  size=Number(s.dataset.size)
@@ -177,8 +187,7 @@ const result=get('#result'),choices=[...get('#choices').children]
 const glyphs=${JSON.stringify({ "circle-check": icon("circle-check", 62), "circle-x": icon("circle-x", 62) })}
 function render(state){
  const name=state==='error'?'circle-x':'circle-check'
- if(result.dataset.sunbeam!==name)result.innerHTML=glyphs[name]
- result.dataset.sunbeam=name
+ if(result.dataset.sunbeam!==name){result.dataset.sunbeam=name;mount(result,glyphs[name])}
  result.dataset.state=state
  get('#status').textContent={pending:'Uploading…',complete:'Uploaded',error:'Failed'}[state]
  choices.forEach(b=>b.disabled=state==='pending')

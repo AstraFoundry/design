@@ -466,7 +466,11 @@ export function collectionMotion(preview) {
     const pivot =
       { left: "0% 50%", right: "100% 50%", top: "50% 0%", bottom: "50% 100%" }[origin] ||
       origin;
-    definitions.push(`@keyframes sb-motion-${id}{${keys}}
+    const weighted = keys.replace(
+      /stroke-width:([\d.]+)/g,
+      "stroke-width:calc($1 * var(--sb-weight,1))",
+    );
+    definitions.push(`@keyframes sb-motion-${id}{${weighted}}
 svg[data-motion] [data-step="${id}"]{--sb-sequence:sb-motion-${id} ${ms}ms ${imported[id] ? "linear" : "cubic-bezier(.37,0,.25,1)"};transform-box:${local ? "fill-box" : "view-box"};transform-origin:${pivot};${draw ? "--sb-draw:1.25 1.25;" : ""}}`);
   }
   // Hover, focus and tap can move separate components alongside a

@@ -1,3 +1,4 @@
+import { appearance, limits, weightScale } from "./lib/appearance.mjs";
 import { keepDrawings } from "./lib/keep-drawings.mjs";
 import { compositeTone, checkTone } from "./lib/tone.mjs";
 import { scores as actions, cues, badgeLayers } from "./actions/index.mjs";
@@ -7047,4 +7048,49 @@ test("wristwatch hands stay anchored and keep their ratio during the return", ()
     cues["act-subject-wristwatch-1"].origin,
     cues["act-subject-wristwatch-2"].origin,
   );
+});
+
+test("every catalog icon accepts a continuous stroke and color without changing the tone groups", () => {
+  for (const side of Object.values(limits))
+    for (const key of Object.keys(side)) assert.ok(library[key], key);
+  for (const [key, entry] of Object.entries(library)) {
+    const source = render(entry);
+    assert.equal(appearance(source, key), source);
+    const weights = [0.85, 1.121, 1.25, 1.351, 1.5].map((w) => weightScale(key, w));
+    assert.ok(
+      weights.every((v, i) => !i || v > weights[i - 1]),
+      key,
+    );
+    for (const w of [0.85, 1.5]) {
+      const custom = appearance(source, key, w, "#496add");
+      assert.match(custom, /^<svg [^>]*color="#496add"/);
+      assert.deepEqual(
+        custom.match(/(?:opacity|data-step|data-ink|mask|clip-path)="[^"]+"/g),
+        source.match(/(?:opacity|data-step|data-ink|mask|clip-path)="[^"]+"/g),
+        key,
+      );
+      const visible = custom.replace(/<defs>.*?<\/defs>/g, "");
+      if (!/<(?:path|circle|rect|ellipse)\b(?![^>]*stroke="none")/.test(visible)) {
+        assert.match(visible, /matrix\(/, key);
+        assert.equal(
+          visible.match(/matrix\(/g).length,
+          visible.match(/<path /g).length,
+          key,
+        );
+      }
+    }
+  }
+});
+test("stroke controls scale nested grids, slash clearances and animated pen widths", () => {
+  const ad = appearance(render(library.ad), "ad", 1.5);
+  assert.match(ad, /stroke-width="1.5"/);
+  assert.match(ad, /stroke-width="2.4"/);
+  const off = appearance(render(library["wifi-off"]), "wifi-off", 1.5);
+  assert.match(off, /stroke-width="5.15"/);
+  assert.match(motionCSS(), /stroke-width:calc\(3\.62 \* var\(--sb-weight,1\)\)/);
+  assert.ok(weightScale("file-zip", 1.5) < 1.2);
+  for (const weight of [0.1, Infinity, NaN, 2])
+    assert.throws(() => appearance("", "ad", weight), /weight/);
+  for (const bad of ["red", '#fff"', "url(x)"])
+    assert.throws(() => appearance("", "ad", 1, bad), /color/);
 });

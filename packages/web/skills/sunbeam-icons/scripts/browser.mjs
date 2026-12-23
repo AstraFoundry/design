@@ -1,3 +1,4 @@
+import { appearance, weightScale, limits } from "./lib/appearance.mjs";
 import { categories, library, render, filterIcons } from "./library.mjs";
 
 export function browserData() {
@@ -37,10 +38,36 @@ export function browserControls() {
 </div></div>`;
 }
 
+export const paintControls = `
+<div class="tools"><div class="paint" role="group" aria-label="Icon appearance">
+ <label for="weight">Stroke</label>
+ <input type="range" id="weight" title="Nominal weight on a 16-unit grid. Dense details adjust more gently." min="0.85" max="1.5" value="1.25" step="any">
+ <output for="weight" id="weight-value">1.25</output>
+ <label class="swatch">Color <input type="color" id="color" value="#14120e"></label>
+ <input id="hex" type="text" placeholder="Auto" maxlength="7" aria-label="Icon color in hex" spellcheck="false" autocomplete="off">
+ <button type="button" id="paint-reset" aria-label="Reset stroke and color">Reset</button>
+</div></div>`;
+
 export const browserCSS = `
+.tools{position:sticky;top:0;z-index:4;margin:12px -2px -8px;padding:8px 2px;background:var(--background)}
+.paint{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px 16px;border-radius:18px;box-shadow:var(--shadow-2),0 0 0 1px var(--art-ring);font-size:14px}
+.paint output,.paint #hex{font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.paint output{min-width:4.7em}
+#weight{flex:1;min-width:44px;width:100%;cursor:pointer;accent-color:var(--accent-foreground)}
+.swatch{display:flex;align-items:center;gap:10px}
+#color{width:32px;height:32px;padding:2px;background:var(--card);border:1px solid var(--art-ring);border-radius:50%;cursor:pointer}
+#color::-webkit-color-swatch-wrapper{padding:0}
+#color::-webkit-color-swatch{border:0;border-radius:50%}
+#color::-moz-color-swatch{border:0;border-radius:50%}
+#hex{width:84px;background:var(--background);color:inherit;border:1px solid var(--art-ring);border-radius:10px;padding:8px;text-align:center}
+#hex[aria-invalid=true]{border-color:var(--danger)}
+#paint-reset{height:34px}
+#catalog{scroll-margin-top:64px}.find,.tile,section button{scroll-margin-top:88px}
+@media(max-width:570px){.paint{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:9px 12px}.paint output{text-align:right}.swatch{gap:6px}#paint-reset{padding:0 12px}#catalog{scroll-margin-top:90px}.find,.tile,section button{scroll-margin-top:110px}}
+
 [hidden]{display:none!important}
 .browse{display:grid;grid-template-columns:202px minmax(0,1fr);gap:24px;margin-top:24px}
-aside{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 48px);position:sticky;top:24px;overflow:auto;scrollbar-width:thin;padding-right:5px}
+aside{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 108px);position:sticky;top:88px;overflow:auto;scrollbar-width:thin;padding-right:5px}
 aside button{flex-shrink:0;justify-content:space-between;background:transparent;height:36px;padding:0 11px;font-size:13px}
 aside button:hover{background:var(--muted)}
 aside button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
@@ -74,6 +101,58 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 `;
 
 export const browserJS = `
+const limits=${JSON.stringify(limits)}
+const weightScale=${weightScale.toString()}
+const appearance=${appearance.toString()}
+const weight=get('#weight'),picker=get('#color'),hex=get('#hex')
+let inkColor=''
+const autoInk=()=>document.documentElement.classList.contains('dark')?'#faf8f5':'#14120e'
+const original=new WeakMap()
+function paint(host){
+ const svg=host.firstElementChild
+ const name=host.dataset.sunbeam
+ // Keep the same animated nodes during a drag. Match the width attributes
+ // in source order, including nested masks and temporary strokes.
+ const {source,widths,solids}=original.get(svg)
+ const markup=appearance(source,name,weight.valueAsNumber,inkColor,true)
+ let i=0
+ for(const [,v] of markup.matchAll(/stroke-width="([^"]+)"/g))widths[i++].setAttribute('stroke-width',v)
+ i=0
+ for(const [,m] of markup.matchAll(/<g transform="(matrix[^"]+)"/g))solids[i++].setAttribute('transform',m)
+ svg.style.setProperty('--sb-weight',weightScale(name,weight.valueAsNumber))
+ if(inkColor)svg.setAttribute('color',inkColor)
+ else svg.removeAttribute('color')
+}
+function mount(host,source){
+ const box=document.createElement('div')
+ box.innerHTML=appearance(source,host.dataset.sunbeam,1.25,'',true)
+ if(host.firstElementChild)host.firstElementChild.replaceWith(box.firstElementChild)
+ else host.append(box.firstElementChild)
+ const svg=host.firstElementChild
+ original.set(svg,{source,widths:[svg,...svg.querySelectorAll('[stroke-width]')],solids:svg.querySelectorAll('g[transform^="matrix"]')})
+ paint(host)
+}
+function repaint(){
+ get('#weight-value').value=weight.valueAsNumber.toFixed(3).replace(/0$/,'')
+ for(const el of document.querySelectorAll('[data-sunbeam]'))paint(el)
+}
+weight.oninput=repaint
+picker.oninput=()=>{
+ hex.removeAttribute('aria-invalid')
+ inkColor=hex.value=picker.value
+ repaint()
+}
+hex.oninput=()=>{
+ const v=hex.value.trim().replace(/^#/,'')
+ if(v&&!/^[0-9a-f]{6}$/i.test(v)){hex.setAttribute('aria-invalid','true');return}
+ hex.removeAttribute('aria-invalid')
+ inkColor=v?'#'+v:''
+ picker.value=inkColor||autoInk()
+ repaint()
+}
+hex.onchange=()=>{hex.value=inkColor;hex.removeAttribute('aria-invalid')}
+get('#paint-reset').onclick=()=>{weight.value='1.25';hex.value='';hex.oninput()}
+for(const el of document.querySelectorAll('[data-sunbeam]'))mount(el,el.firstElementChild.outerHTML)
 const filterIcons=${filterIcons.toString()}
 const items=JSON.parse(get("#icons-data").textContent)
 const perPage=42,counts=new Map()
@@ -94,7 +173,7 @@ function show(){
   b.dataset.sunbeam=e.name
   b.setAttribute('aria-label',e.name)
   b.title=e.name+(e.zh?' · '+e.zh:'')
-  b.innerHTML=e.svg
+  mount(b,e.svg)
   for(const k of ['width','height'])b.firstElementChild.setAttribute(k,size)
   label.textContent=e.name
   b.append(label)
@@ -106,7 +185,10 @@ function show(){
   save.title='Download SVG'
   save.innerHTML='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V10M5 7L8 10L11 7M2.5 10.5V11Q2.5 13.5 5 13.5H11Q13.5 13.5 13.5 11V10.5"/></svg>'
   save.onclick=()=>{
-   const svg=b.firstElementChild.cloneNode(true)
+   const box=document.createElement('div')
+   box.innerHTML=appearance(e.svg,e.name,weight.valueAsNumber,inkColor)
+   const svg=box.firstElementChild
+   for(const k of ['width','height'])svg.setAttribute(k,size)
    const notice=document.createElementNS(svg.namespaceURI,"metadata")
    notice.textContent=get('#licenses').textContent
    svg.append(notice)
