@@ -47,8 +47,6 @@ import {
   Separator,
   Skeleton,
   Slider,
-  ToggleGroup,
-  ToggleGroupItem,
   Tooltip,
   useReducedMotion,
 } from "@astrafoundry/design";
@@ -60,7 +58,6 @@ const PAGE_SIZE = 48;
 const ALL = "__all__";
 const DEFAULT_SIZE = 24;
 const DEFAULT_WEIGHT = 1.25;
-const QUICK_SIZES = ["16", "20", "24", "32"] as const;
 
 type CodeTarget = "React" | "Go" | "SVG";
 type PreviewScheme = "light" | "dark";
@@ -344,16 +341,13 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
     [t.iconsPreviewLight, t.iconsPreviewDark],
   );
 
-  const stageSize = Math.min(96, Math.max(52, size * 2));
-  const quickSizeValue = QUICK_SIZES.includes(String(size) as (typeof QUICK_SIZES)[number])
-    ? String(size)
-    : "";
+  const stageSize = Math.min(84, Math.max(48, size * 2));
 
   const renderInspectorBody = (inDrawer: boolean) => {
     if (!current || !chosen) return null;
     const categoryLabel = categoryMap.get(current.category) ?? current.category;
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             {inDrawer ? (
@@ -365,7 +359,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
                 {chosen.name}
               </h2>
             )}
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               <Badge variant="soft">{categoryLabel}</Badge>
               {current.zh && lang === "zh" ? (
                 inDrawer ? (
@@ -398,11 +392,11 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
 
         <div
           className={cn(
-            "relative flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-continuous-xl text-foreground",
+            "relative flex h-32 w-full flex-col items-center justify-center overflow-hidden rounded-continuous-xl text-foreground",
             previewScheme === "dark" ? "dark bg-background" : "light bg-background",
           )}
         >
-          <div className="material-well flex size-full items-center justify-center p-4">
+          <div className="material-well flex size-full items-center justify-center p-3">
             <button
               type="button"
               aria-label={t.iconsReplay}
@@ -419,7 +413,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
               />
             </button>
           </div>
-          <div className="absolute bottom-2.5 end-2.5 flex items-center gap-1.5">
+          <div className="absolute bottom-2 end-2 flex items-center gap-1.5">
             {inDrawer ? (
               <Tooltip content={t.iconsReplay}>
                 <IconButton
@@ -445,8 +439,8 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-5 text-sm">
-          <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-3 text-sm">
+          <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-foreground">{t.iconsStrokeLabel}</span>
               <output className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -468,46 +462,29 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-foreground">{t.iconsSizeLabel}</span>
               <output className="font-mono text-xs text-muted-foreground tabular-nums">
                 {nf.format(size)}px
               </output>
             </div>
-            <div className="flex flex-col gap-1">
-              <ToggleGroup
-                aria-label={t.iconsSizeLabel}
-                value={quickSizeValue ? [quickSizeValue] : []}
-                className="w-full"
-                onValueChange={(next) => {
-                  const picked = next[0];
-                  if (typeof picked === "string") setSize(Number(picked));
-                }}
-              >
-                {QUICK_SIZES.map((v) => (
-                  <ToggleGroupItem key={v} value={v}>
-                    {v}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <Slider
-                aria-label={t.iconsSizeLabel}
-                min={16}
-                max={48}
-                step={4}
-                value={size}
-                onValueChange={(next) => {
-                  const val = Array.isArray(next) ? next[0] : next;
-                  if (typeof val === "number" && Number.isFinite(val)) {
-                    setSize(Math.round(val));
-                  }
-                }}
-              />
-            </div>
+            <Slider
+              aria-label={t.iconsSizeLabel}
+              min={16}
+              max={48}
+              step={4}
+              value={size}
+              onValueChange={(next) => {
+                const val = Array.isArray(next) ? next[0] : next;
+                if (typeof val === "number" && Number.isFinite(val)) {
+                  setSize(Math.round(val));
+                }
+              }}
+            />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-foreground">{t.iconsColorLabel}</span>
               <Button variant="ghost" size="sm" onClick={resetInspector}>
@@ -578,23 +555,34 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
 
         <Separator />
 
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" size="md" className="flex-1" onClick={saveSvg}>
-              <Download aria-hidden className="size-4" />
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2">
+            <Button variant="primary" size="sm" className="flex-1" onClick={saveSvg}>
+              <Download aria-hidden className="size-4 shrink-0" />
               {t.iconsDownloadSvg}
             </Button>
             <Button
               variant="secondary"
-              size="md"
+              size="sm"
+              className="shrink-0"
               onClick={() => void copyText(current.name, "name")}
             >
               {copySlot === "name" ? (
-                <Check aria-hidden className="size-4" />
+                <Check aria-hidden className="size-4 shrink-0" />
               ) : (
-                <Copy aria-hidden className="size-4" />
+                <Copy aria-hidden className="size-4 shrink-0" />
               )}
-              {copyNameLabel}
+              <span className="inline-grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">
+                  {t.iconsCopyName}
+                </span>
+                <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">
+                  {t.copied}
+                </span>
+                <span className="col-start-1 row-start-1 text-center whitespace-nowrap">
+                  {copyNameLabel}
+                </span>
+              </span>
             </Button>
           </div>
 
@@ -606,27 +594,25 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
             onValueChange={setTarget}
           />
 
-          <div className="material-well overflow-hidden rounded-continuous-xl">
-            <CodeBlock variant="flush" actions="none" wrap className="px-4 py-3 text-xs">
+          <div className="material-well max-h-24 overflow-auto rounded-continuous-xl">
+            <CodeBlock variant="flush" actions="none" className="px-3 py-2.5 text-[11px] leading-relaxed">
               <code>{snippet}</code>
             </CodeBlock>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full"
-              onClick={() => void copyText(snippet, "code")}
-            >
-              {copySlot === "code" ? (
-                <Check aria-hidden className="size-4" />
-              ) : (
-                <Copy aria-hidden className="size-4" />
-              )}
-              {copyLabel}
-            </Button>
-          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full"
+            onClick={() => void copyText(snippet, "code")}
+          >
+            {copySlot === "code" ? (
+              <Check aria-hidden className="size-4 shrink-0" />
+            ) : (
+              <Copy aria-hidden className="size-4 shrink-0" />
+            )}
+            <span className="whitespace-nowrap">{copyLabel}</span>
+          </Button>
         </div>
       </div>
     );
@@ -715,7 +701,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
         ) : null}
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <InputGroup className="min-w-0 grow basis-full sm:basis-56">
@@ -900,8 +886,11 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
         </section>
 
         {chosen ? (
-          <aside className="hidden min-w-0 lg:sticky lg:top-20 lg:block">
-            <Panel material="raised" className="rounded-continuous-3xl p-5">
+          <aside className="hidden min-w-0 lg:sticky lg:top-[4.5rem] lg:block">
+            <Panel
+              material="raised"
+              className="max-h-[calc(100svh-5.5rem)] overflow-y-auto rounded-continuous-3xl p-4"
+            >
               {renderInspectorBody(false)}
             </Panel>
           </aside>

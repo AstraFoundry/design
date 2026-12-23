@@ -1,36 +1,36 @@
 "use client";
 
-import { IconButton, Tooltip } from "@astrafoundry/design/ui";
-import { Monitor } from "@astrafoundry/design/icons/monitor";
+import { ActionSwapIcon } from "@astrafoundry/design/beui/motion/action-swap";
+import {
+  useThemeToggle,
+  type RectStart,
+} from "@astrafoundry/design/beui/motion/theme-toggle";
 import { Moon } from "@astrafoundry/design/icons/moon";
 import { Sun } from "@astrafoundry/design/icons/sun";
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { IconButton, Tooltip } from "@astrafoundry/design/ui";
 import { UI } from "@/lib/i18n-ui";
 import { useDocsLang } from "../lang";
 
-const ORDER = ["light", "dark", "system"] as const;
-type Choice = (typeof ORDER)[number];
-const ICON = { light: Sun, dark: Moon, system: Monitor } as const;
-
 /**
- * One button that steps through light, dark and system. The icon shows the
- * current choice and turns into the next on a short spring; the tooltip
- * names the choice and what a press does.
+ * Light / dark switch powered by Sunbeam's `useThemeToggle`, expanding a
+ * circular View Transition reveal from `start` (matching Arion's landing page).
+ * Uses `IconButton` directly so `Tooltip`'s merged `onClick` never overrides
+ * `ThemeToggle`'s internal handler.
  */
-export function ThemeSwitch({ className }: { className?: string }) {
+export function ThemeSwitch({
+  className,
+  start = "top-right",
+}: {
+  className?: string;
+  start?: RectStart;
+}) {
   const t = UI[useDocsLang()];
-  const { theme, setTheme } = useTheme();
-  // Match Providers defaultTheme="light" before mount to avoid hydration flicker.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const current: Choice =
-    mounted && ORDER.includes(theme as Choice) ? (theme as Choice) : "light";
-  const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]!;
-  const name = { light: t.light, dark: t.dark, system: t.system };
-  const label = t.themeToggleLabel
-    .replace("{current}", name[current])
-    .replace("{next}", name[next]);
+  const { isDark, mounted, toggle } = useThemeToggle({
+    variant: "circle",
+    start,
+  });
+  const label = mounted && isDark ? t.themeToLight : t.themeToDark;
+
   return (
     <Tooltip content={label}>
       <IconButton
@@ -38,26 +38,23 @@ export function ThemeSwitch({ className }: { className?: string }) {
         variant="ghost"
         size="sm"
         className={className}
-        onClick={() => setTheme(next)}
+        onClick={toggle}
       >
-        <span className="relative grid size-[18px] place-items-center">
-          {ORDER.map((choice) => {
-            const Icon = ICON[choice];
-            const on = choice === current;
-            return (
-              <Icon
-                key={choice}
-                aria-hidden
-                className={
-                  "absolute size-[18px] transition-[opacity,rotate,scale] duration-(--duration-toggle) ease-spring motion-reduce:transition-none " +
-                  (on
-                    ? "scale-100 rotate-0 opacity-100"
-                    : "scale-50 -rotate-90 opacity-0")
-                }
-              />
-            );
-          })}
-        </span>
+        {mounted ? (
+          <ActionSwapIcon
+            value={isDark ? "dark" : "light"}
+            animation="blur"
+            className="size-[18px]"
+          >
+            {isDark ? (
+              <Sun aria-hidden className="size-[18px]" />
+            ) : (
+              <Moon aria-hidden className="size-[18px]" />
+            )}
+          </ActionSwapIcon>
+        ) : (
+          <span className="size-[18px]" aria-hidden />
+        )}
       </IconButton>
     </Tooltip>
   );

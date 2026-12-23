@@ -125,7 +125,7 @@ export function DocsFooter({ className }: { className?: string }) {
           <p className="text-xs text-muted-foreground">{t.footerCopyright}</p>
           <div className="flex items-center gap-1">
             <DocsLocaleSwitch />
-            <ThemeSwitch />
+            <ThemeSwitch start="bottom-right" />
           </div>
         </div>
       }
