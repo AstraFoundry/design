@@ -1,0 +1,198 @@
+{
+  "$description": "Seamless blurred living-ASCII looping backdrop videos for Sunbeam. Original generated base plates rendered through MIT yusen-dev/living-ascii with soft optical blur. Zero Unsplash dependency.",
+  "engine": "https://github.com/yusen-dev/living-ascii",
+  "license": "MIT engine; original generated base plates",
+  "backdrops": [
+    {
+      "id": "wildflower-meadow",
+      "title": "Wildflower Meadow",
+      "titleZh": "风吹野花草甸",
+      "replaces": [
+        "field",
+        "arion-meadow"
+      ],
+      "source": "source/wildflower-meadow.jpg",
+      "video": "videos/wildflower-meadow.mp4",
+      "poster": "posters/wildflower-meadow-poster.jpg",
+      "license": "AstraFoundry Original (Generated base + MIT living-ascii)",
+      "dominantColor": "#59571f",
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "fps": 16,
+      "frames": 97,
+      "durationSeconds": 6.06,
+      "sizeBytes": 4477772,
+      "exactFirstLastRaw": true,
+      "loopSeamPsnrDb": 29.93,
+      "typicalStepPsnrDb": 25.55,
+      "motionHalfSec360PsnrDb": 18.62,
+      "blur": {
+        "sigma": 2.4,
+        "sharpMix": 0.35,
+        "softMix": 0.65
+      },
+      "seamless": true
+    },
+    {
+      "id": "pink-gladiolus",
+      "title": "Pink Gladiolus",
+      "titleZh": "唐菖蒲花影",
+      "replaces": [
+        "gladiolus"
+      ],
+      "source": "source/pink-gladiolus.jpg",
+      "video": "videos/pink-gladiolus.mp4",
+      "poster": "posters/pink-gladiolus-poster.jpg",
+      "license": "AstraFoundry Original (Generated base + MIT living-ascii)",
+      "dominantColor": "#604338",
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "fps": 16,
+      "frames": 97,
+      "durationSeconds": 6.06,
+      "sizeBytes": 3533849,
+      "exactFirstLastRaw": true,
+      "loopSeamPsnrDb": 32.28,
+      "typicalStepPsnrDb": 26.09,
+      "motionHalfSec360PsnrDb": 17.88,
+      "blur": {
+        "sigma": 2.4,
+        "sharpMix": 0.35,
+        "softMix": 0.65
+      },
+      "seamless": true
+    },
+    {
+      "id": "rose-drift",
+      "title": "Rose Drift",
+      "titleZh": "玫红流云",
+      "replaces": [
+        "pink-motion"
+      ],
+      "source": "source/rose-drift.jpg",
+      "video": "videos/rose-drift.mp4",
+      "poster": "posters/rose-drift-poster.jpg",
+      "license": "AstraFoundry Original (Generated base + MIT living-ascii)",
+      "dominantColor": "#773931",
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "fps": 16,
+      "frames": 97,
+      "durationSeconds": 6.06,
+      "sizeBytes": 3097256,
+      "exactFirstLastRaw": true,
+      "loopSeamPsnrDb": 33.25,
+      "typicalStepPsnrDb": 25.87,
+      "motionHalfSec360PsnrDb": 18.67,
+      "blur": {
+        "sigma": 2.4,
+        "sharpMix": 0.35,
+        "softMix": 0.65
+      },
+      "seamless": true
+    },
+    {
+      "id": "sunlit-canopy",
+      "title": "Sunlit Canopy",
+      "titleZh": "日光草浪",
+      "replaces": [
+        "telo"
+      ],
+      "source": "source/sunlit-canopy.jpg",
+      "video": "videos/sunlit-canopy.mp4",
+      "poster": "posters/sunlit-canopy-poster.jpg",
+      "license": "AstraFoundry Original (Generated base + MIT living-ascii)",
+      "dominantColor": "#56501d",
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "strands": 28172,
+      "windDeg": 2,
+      "fps": 16,
+      "frames": 97,
+      "durationSeconds": 6.06,
+      "sizeBytes": 4708452,
+      "exactFirstLastRaw": true,
+      "loopSeamPsnrDb": 29.97,
+      "typicalStepPsnrDb": 23.72,
+      "motionHalfSec360PsnrDb": 19.26,
+      "blur": {
+        "sigma": 2.4,
+        "sharpMix": 0.35,
+        "softMix": 0.65
+      },
+      "seamless": true
+    },
+    {
+      "id": "night-pines",
+      "title": "Night Pines",
+      "titleZh": "夜色松针",
+      "replaces": [
+        "brand-hero"
+      ],
+      "source": "source/night-pines.jpg",
+      "video": "videos/night-pines.mp4",
+      "poster": "posters/night-pines-poster.jpg",
+      "license": "AstraFoundry Original (Generated base + MIT living-ascii)",
+      "dominantColor": "#111e1f",
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "strands": 28172,
+      "windDeg": 36,
+      "fps": 16,
+      "frames": 97,
+      "durationSeconds": 6.06,
+      "sizeBytes": 3550821,
+      "exactFirstLastRaw": true,
+      "loopSeamPsnrDb": 32.98,
+      "typicalStepPsnrDb": 27.55,
+      "motionHalfSec360PsnrDb": 19.1,
+      "blur": {
+        "sigma": 2.4,
+        "sharpMix": 0.35,
+        "softMix": 0.65
+      },
+      "seamless": true
+    },
+    {
+      "id": "ocean-reed",
+      "title": "Ocean Reed",
+      "titleZh": "海风芦苇",
+      "replaces": [],
+      "source": "source/ocean-reed.jpg",
+      "video": "videos/ocean-reed.mp4",
+      "poster": "posters/ocean-reed-poster.jpg",
+      "license": "AstraFoundry Original (Generated base + MIT living-ascii)",
+      "dominantColor": "#808f90",
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 960,
+      "renderHeight": 540,
+      "strands": 28172,
+      "windDeg": -1,
+      "fps": 16,
+      "frames": 97,
+      "durationSeconds": 6.06,
+      "sizeBytes": 2852313,
+      "exactFirstLastRaw": true,
+      "loopSeamPsnrDb": 32.28,
+      "typicalStepPsnrDb": 25.79,
+      "motionHalfSec360PsnrDb": 19.72,
+      "blur": {
+        "sigma": 2.4,
+        "sharpMix": 0.35,
+        "softMix": 0.65
+      },
+      "seamless": true
+    }
+  ]
+}
