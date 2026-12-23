@@ -455,7 +455,7 @@ export { tracks };
 
 // The trigger is shared by all extended drawings. The CSS targets the
 // annotated parts only. Idle, disabled and reduced-motion SVGs stay untouched.
-export function collectionMotion(preview) {
+export function collectionMotion(preview, collect) {
   const definitions = [];
   for (const [id, { keys, ms, origin, draw }] of Object.entries({
     ...imported,
@@ -470,8 +470,9 @@ export function collectionMotion(preview) {
       /stroke-width:([\d.]+)/g,
       "stroke-width:calc($1 * var(--sb-weight,1))",
     );
-    definitions.push(`@keyframes sb-motion-${id}{${weighted}}
-svg[data-motion] [data-step="${id}"]{--sb-sequence:sb-motion-${id} ${ms}ms ${imported[id] ? "linear" : "cubic-bezier(.37,0,.25,1)"};transform-box:${local ? "fill-box" : "view-box"};transform-origin:${pivot};${draw ? "--sb-draw:1.25 1.25;" : ""}}`);
+    const definition = `@keyframes sb-motion-${id}{${weighted}}
+svg[data-motion] [data-step="${id}"]{--sb-sequence:sb-motion-${id} ${ms}ms ${imported[id] ? "linear" : "cubic-bezier(.37,0,.25,1)"};transform-box:${local ? "fill-box" : "view-box"};transform-origin:${pivot};${draw ? "--sb-draw:1.25 1.25;" : ""}}`;
+    if(collect) collect(id,definition); else definitions.push(definition);
   }
   // Hover, focus and tap can move separate components alongside a
   // pen sequence. Outcome selectors still target only the mark.

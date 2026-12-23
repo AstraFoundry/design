@@ -6,7 +6,8 @@
  * in a later major version.
  */
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "@astrafoundry/design/icons/check";
+import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
 import { motion, type Transition, type Variants } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

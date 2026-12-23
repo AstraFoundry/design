@@ -5,7 +5,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from "@astrafoundry/design/ui";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@astrafoundry/design/icons/chevron-right";
 
 export default function CollapsibleBasic() {
   return (

@@ -1,7 +1,9 @@
 "use client";
 
 import { IconButton, Tooltip } from "@astrafoundry/design/ui";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor } from "@astrafoundry/design/icons/monitor";
+import { Moon } from "@astrafoundry/design/icons/moon";
+import { Sun } from "@astrafoundry/design/icons/sun";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { UI } from "@/lib/i18n-ui";

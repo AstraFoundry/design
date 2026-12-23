@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   // src/beui is vendored third-party code (see docs/beui.md); src/mock/backdrops.generated.ts is build output.
-  { ignores: ["dist/**", "src/beui/**", "src/mock/backdrops.generated.ts"] },
+  { ignores: ["dist/**", "icon-modules/**", "src/beui/**", "src/mock/backdrops.generated.ts"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

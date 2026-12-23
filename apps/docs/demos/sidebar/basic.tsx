@@ -1,7 +1,10 @@
 "use client";
 
 import { Sidebar, SidebarItem, SidebarSection } from "@astrafoundry/design/ui";
-import { Folder, Home, Inbox, Settings } from "lucide-react";
+import { Folder } from "@astrafoundry/design/icons/folder";
+import { Home } from "@astrafoundry/design/icons/home";
+import { Inbox } from "@astrafoundry/design/icons/inbox";
+import { Settings } from "@astrafoundry/design/icons/settings";
 
 export default function SidebarBasic() {
   return (

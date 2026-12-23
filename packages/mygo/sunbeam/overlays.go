@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/AstraFoundry/design/packages/mygo/icons"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -121,7 +122,7 @@ func NumberInput(c *ui.Context, state *NumberInputState, value *float64, lo, hi,
 		}
 	}
 	return group.Children(func() {
-		stepButton(minus, decrease, -step)
+		stepButton(icons.Minus.SVG(), decrease, -step)
 		input := ui.TextInputBase(c, &state.Text).Grow(1).MinWidth(32).TextAlign(ui.Center).
 			FontSize(TypeBodySM.Size).TextColor(p.Foreground)
 		if input.Focused() {
@@ -132,7 +133,7 @@ func NumberInput(c *ui.Context, state *NumberInputState, value *float64, lo, hi,
 		} else {
 			state.editing = false
 		}
-		stepButton(plus, increase, step)
+		stepButton(icons.Plus.SVG(), increase, step)
 	})
 }
 
@@ -159,7 +160,7 @@ func Select(c *ui.Context, state *SelectState, selected *string, options []strin
 	Field(c, trigger)
 	trigger.Children(func() {
 		ui.Text(c, *selected).SingleLine().FontSize(TypeBodySM.Size).Grow(1)
-		ui.Icon(c, chevronsUpDown).Size(14, 14).TextColor(p.MutedForeground)
+		ui.Icon(c, icons.ChevronsUpDown.SVG()).Size(14, 14).TextColor(p.MutedForeground)
 	})
 	m.Popup(func(panel ui.Element) {
 		popupLayer(c, panel, popupRadius, popupInset, func() {
@@ -168,7 +169,7 @@ func Select(c *ui.Context, state *SelectState, selected *string, options []strin
 				item.Children(func() {
 					ui.Text(c, option).SingleLine().FontSize(TypeBodySM.Size).Grow(1)
 					if option == *selected {
-						ui.Icon(c, check).Size(14, 14).TextColor(p.Foreground)
+						ui.Icon(c, icons.Check.Animated(item, item.Hovered())).Size(14, 14).TextColor(p.Foreground)
 					}
 				})
 				if item.Clicked() {
@@ -206,7 +207,7 @@ func Combobox(c *ui.Context, state *ComboboxState, selected *string, options []s
 				item.Children(func() {
 					ui.Text(c, option).SingleLine().FontSize(TypeBodySM.Size).Grow(1)
 					if option == *selected {
-						ui.Icon(c, check).Size(14, 14).TextColor(p.Foreground)
+						ui.Icon(c, icons.Check.Animated(item, item.Hovered())).Size(14, 14).TextColor(p.Foreground)
 					}
 				})
 			}
@@ -251,7 +252,7 @@ func (b MenuBuilder) Check(text string, on *bool) ui.Element {
 	item.Children(func() {
 		ui.Box(b.c).Size(14, 14).Children(func() {
 			if *on {
-				ui.Icon(b.c, check).Size(14, 14).TextColor(p.Foreground)
+				ui.Icon(b.c, icons.Check.Animated(item, item.Hovered())).Size(14, 14).TextColor(p.Foreground)
 			}
 		})
 		ui.Text(b.c, text).SingleLine().FontSize(TypeBodySM.Size)
@@ -286,7 +287,7 @@ func (b MenuBuilder) Submenu(text string, build func(m MenuBuilder)) ui.Element 
 	row(b.c, item)
 	item.Children(func() {
 		ui.Text(b.c, text).SingleLine().FontSize(TypeBodySM.Size).Grow(1)
-		ui.Icon(b.c, chevronRight).Size(14, 14).TextColor(p.MutedForeground)
+		ui.Icon(b.c, icons.ChevronRight.SVG()).Size(14, 14).TextColor(p.MutedForeground)
 	})
 	return item
 }
@@ -498,7 +499,7 @@ func Toasts(c *ui.Context, closeLabel string) ui.Element {
 					if close.Hovered() {
 						close.Background(p.FlatFaceHover)
 					}
-					close.Children(func() { ui.Icon(c, xMark).Size(14, 14) })
+					close.Children(func() { ui.Icon(c, icons.X.Animated(close, close.Hovered())).Size(14, 14) })
 				})
 			})
 		}
@@ -524,19 +525,3 @@ func statusColor(p *Palette, kind string) *ui.Color {
 func Tooltip(e ui.Element, text string) ui.Element {
 	return e.Tooltip(text)
 }
-
-/* -------------------------------------------------------------- icons */
-
-func lucide(paths string) *ui.SVG {
-	return ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` + paths + `</svg>`))
-}
-
-var (
-	check          = lucide(`<path d="M20 6 9 17l-5-5"/>`)
-	chevronsUpDown = lucide(`<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>`)
-	chevronDown    = lucide(`<path d="m6 9 6 6 6-6"/>`)
-	xMark          = lucide(`<path d="M18 6 6 18M6 6l12 12"/>`)
-	minus          = lucide(`<path d="M5 12h14"/>`)
-	chevronRight   = lucide(`<path d="m9 18 6-6-6-6"/>`)
-	plus           = lucide(`<path d="M5 12h14M12 5v14"/>`)
-)

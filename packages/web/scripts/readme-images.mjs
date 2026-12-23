@@ -13,23 +13,21 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "@tailwindcss/node";
-import {
-  Bot,
-  Clock,
-  Contrast,
-  Download,
-  Folder,
-  Image as ImageIcon,
-  Inbox,
-  Maximize,
-  Megaphone,
-  MessageCircle,
-  Scan,
-  Search,
-  Share,
-  Users,
-  Workflow,
-} from "lucide-react";
+import { Bot } from "@astrafoundry/design/icons/bot";
+import { Clock } from "@astrafoundry/design/icons/clock";
+import { Contrast } from "@astrafoundry/design/icons/contrast";
+import { Download } from "@astrafoundry/design/icons/download";
+import { Folder } from "@astrafoundry/design/icons/folder";
+import { Image as ImageIcon } from "@astrafoundry/design/icons/image";
+import { Inbox } from "@astrafoundry/design/icons/inbox";
+import { Maximize } from "@astrafoundry/design/icons/maximize";
+import { Megaphone } from "@astrafoundry/design/icons/megaphone";
+import { MessageCircle } from "@astrafoundry/design/icons/message-circle";
+import { Scan } from "@astrafoundry/design/icons/scan";
+import { Search } from "@astrafoundry/design/icons/search";
+import { Share } from "@astrafoundry/design/icons/share";
+import { Users } from "@astrafoundry/design/icons/users";
+import { Workflow } from "@astrafoundry/design/icons/workflow";
 import { createElement as h, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -42,7 +40,7 @@ const { Button, IconButton, Panel, Segmented } = await import(
 const photo = (id) => pathToFileURL(path.join(root, "assets/source", `${id}.jpg`)).href;
 const noop = () => {};
 const icon = (Icon, size = 16) =>
-  h(Icon, { size, strokeWidth: 1.75, "aria-hidden": true });
+  h(Icon, { size, animated:false, "aria-hidden": true });
 
 // ---------------------------------------------------------------------------
 // Scenes

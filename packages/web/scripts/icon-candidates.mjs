@@ -3,11 +3,11 @@
 //   pnpm --filter @astrafoundry/design build
 //   node scripts/icon-candidates.mjs [outDir]   (default: a folder in the temp dir)
 // It writes
-//   styles-{light,dark}.png    every candidate on one sheet, beside today's Lucide
+//   styles-{light,dark}.png    every candidate on one sheet, beside today's Sunbeam
 //   context-{light,dark}.png   every candidate in the same small product scene
 //   set-<style>.png            the whole set in one candidate
 //   weights.png                stroke weights beside Sunbeam's label type
-//   pixels.png                 16px at 1x, enlarged: Lucide and the Sunbeam grid
+//   pixels.png                 16px at 1x, enlarged: Sunbeam and the Sunbeam grid
 // It needs Playwright (or playwright-core with CHROME_PATH set to a Chromium
 // binary) and network access for Google Fonts.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "@tailwindcss/node";
-import * as lucide from "lucide-react";
+import {library,render as iconSVG} from "../../icons/skills/sunbeam-icons/scripts/library.mjs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { draw, render } from "../icons/kit.mjs";
@@ -35,58 +35,6 @@ const noop = () => {};
 // ---------------------------------------------------------------------------
 // Icon sources
 
-/** The Lucide icon that stands where each Sunbeam icon will. */
-const LUCIDE = {
-  check: "Check",
-  x: "X",
-  plus: "Plus",
-  minus: "Minus",
-  "chevron-down": "ChevronDown",
-  "chevron-right": "ChevronRight",
-  "chevrons-up-down": "ChevronsUpDown",
-  "arrow-right": "ArrowRight",
-  "arrow-up": "ArrowUp",
-  menu: "Menu",
-  more: "Ellipsis",
-  search: "Search",
-  home: "House",
-  inbox: "Inbox",
-  folder: "Folder",
-  "file-text": "FileText",
-  image: "Image",
-  camera: "Camera",
-  calendar: "Calendar",
-  clock: "Clock",
-  settings: "Settings",
-  trash: "Trash2",
-  copy: "Copy",
-  download: "Download",
-  share: "Share",
-  "external-link": "ExternalLink",
-  link: "Link2",
-  pencil: "Pencil",
-  message: "MessageCircle",
-  users: "Users",
-  bot: "Bot",
-  megaphone: "Megaphone",
-  workflow: "Workflow",
-  globe: "Globe",
-  sun: "Sun",
-  moon: "Moon",
-  monitor: "Monitor",
-  layers: "Layers",
-  scan: "Scan",
-  maximize: "Maximize2",
-  sparkles: "Sparkles",
-  lock: "Lock",
-  bell: "Bell",
-  contrast: "Contrast",
-  code: "Code",
-  terminal: "SquareTerminal",
-  rotate: "RotateCcw",
-  "circle-check": "CircleCheck",
-};
-
 /** An icon source: a name, a line about it, and `icon(name, size)`. */
 const candidate = (style, stroke) => ({
   id: style.id,
@@ -102,11 +50,8 @@ const candidate = (style, stroke) => ({
 });
 
 const today = {
-  id: "lucide",
-  name: "Lucide",
-  note: "today · 24 grid, 1.75 stroke",
-  icon: (name, size = 16) =>
-    h(lucide[LUCIDE[name]], { size, strokeWidth: 1.75, "aria-hidden": true }),
+ id:"current",name:"Sunbeam",note:"current · 16 grid, 1.25 stroke",
+ icon:(name,size=16)=>h("span",{className:"contents",dangerouslySetInnerHTML:{__html:iconSVG(library[name],size)}})
 };
 
 const candidates = STYLES.map((style) => candidate(style));
@@ -533,10 +478,10 @@ async function pixels() {
         h(Heading, {
           source: {
             name:
-              source.id === "lucide" ? "Lucide at 16px, 1x" : "Sunbeam grid at 16px, 1x",
+              source.id === "current" ? "Sunbeam at 16px, 1x" : "Sunbeam grid at 16px, 1x",
             note:
-              source.id === "lucide"
-                ? "a 24 grid scaled by two thirds: every edge is blurred"
+              source.id === "current"
+                ? "current drawing at its native size"
                 : "one unit is one pixel: straight strokes are whole pixels",
           },
         }),

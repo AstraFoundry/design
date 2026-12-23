@@ -1,7 +1,9 @@
 "use client";
 
 import { Button, IconButton } from "@astrafoundry/design/ui";
-import { Download, Plus, Share } from "lucide-react";
+import { Download } from "@astrafoundry/design/icons/download";
+import { Plus } from "@astrafoundry/design/icons/plus";
+import { Share } from "@astrafoundry/design/icons/share";
 
 export default function ButtonWithIcon() {
   return (

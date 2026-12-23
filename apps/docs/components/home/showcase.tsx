@@ -38,14 +38,12 @@ import {
   Tooltip,
   TooltipProvider,
 } from "@astrafoundry/design/ui";
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Camera,
-  Download,
-  MoreHorizontal,
-} from "lucide-react";
+import { AlignCenter } from "@astrafoundry/design/icons/align-center";
+import { AlignLeft } from "@astrafoundry/design/icons/align-left";
+import { AlignRight } from "@astrafoundry/design/icons/align-right";
+import { Camera } from "@astrafoundry/design/icons/camera";
+import { Download } from "@astrafoundry/design/icons/download";
+import { MoreHorizontal } from "@astrafoundry/design/icons/more-horizontal";
 import { useState } from "react";
 import type { DocsLang } from "../lang";
 

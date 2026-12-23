@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Empty } from "@astrafoundry/design/ui";
-import { FolderPlus } from "lucide-react";
+import { FolderPlus } from "@astrafoundry/design/icons/folder-plus";
 
 export default function EmptyBasic() {
   return (

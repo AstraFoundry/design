@@ -3,7 +3,10 @@
 // Local change: `labels` lets the status and copy-button text come from the
 // project's dictionary.
 
-import { Check, Copy, FileCode2, LoaderCircle } from "lucide-react";
+import { Check } from "@astrafoundry/design/icons/check";
+import { Copy } from "@astrafoundry/design/icons/copy";
+import { FileCode as FileCode2 } from "@astrafoundry/design/icons/file-code";
+import { LoaderCircle } from "@astrafoundry/design/icons/loader-circle";
 import { motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

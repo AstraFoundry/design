@@ -14,7 +14,11 @@ import {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from "@astrafoundry/design/ui";
-import { ChevronDown, Copy, Pencil, Share, Trash2 } from "lucide-react";
+import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
+import { Copy } from "@astrafoundry/design/icons/copy";
+import { Pencil } from "@astrafoundry/design/icons/pencil";
+import { Share } from "@astrafoundry/design/icons/share";
+import { Trash as Trash2 } from "@astrafoundry/design/icons/trash";
 
 export default function MenuBasic() {
   return (

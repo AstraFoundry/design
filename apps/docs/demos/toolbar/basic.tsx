@@ -7,7 +7,11 @@ import {
   Tooltip,
   TooltipProvider,
 } from "@astrafoundry/design/ui";
-import { Bold, Code, Italic, Link, List } from "lucide-react";
+import { Bold } from "@astrafoundry/design/icons/bold";
+import { Code } from "@astrafoundry/design/icons/code";
+import { Italic } from "@astrafoundry/design/icons/italic";
+import { Link } from "@astrafoundry/design/icons/link";
+import { List } from "@astrafoundry/design/icons/list";
 
 const tools = [
   { label: "Bold", icon: Bold },

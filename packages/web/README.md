@@ -32,6 +32,23 @@ The package contains no user-facing copy. Every label, title and accessible name
 | `assets/`              | Backdrop manifest, originals and the image build script.                                                                                                                                                                                         |
 | `../../examples/taste` | A consumer of this package. Add further taste examples beside it; they are not published.                                                                                                                                                        |
 
+## Sunbeam Icons
+
+```tsx
+import { IconProvider } from "@astrafoundry/design/icons";
+import { Globe } from "@astrafoundry/design/icons/globe";
+import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
+
+<IconProvider size={20} strokeWidth={1.3} color="currentColor">
+  <Globe title="Language" />
+  <CircleCheck state={saved ? "complete" : "pending"} />
+</IconProvider>
+```
+
+Use individual paths for predictable loading. Bundlers with tree shaking can also import named icons from `@astrafoundry/design/icons`. React 19 installs the styles for mounted icons. Hover or focus the parent button or link to play a preview. Set `active` to play it programmatically, `animated={false}` to opt out, and `open` on Folder to hold its open pose. Check and X families trace strokes on `complete` and `error` respectively. CircleCheck and CircleX also accept `pending`. Motion respects the system preference.
+
+The nominal stroke range is 0.85–1.5 with a default of 1.25. Color inherits from text by default. Decorative icons are hidden from assistive technology. Give an icon-only button an accessible name.
+
 ## Use in a Next.js site
 
 Install the published package:
@@ -41,10 +58,10 @@ npm install @astrafoundry/design
 ```
 
 ```json
-{ "dependencies": { "@astrafoundry/design": "0.2.1" } }
+{ "dependencies": { "@astrafoundry/design": "0.3.0" } }
 ```
 
-`0.2.1` is the package version in this repository. The [release workflow](../../.github/workflows/release.yml) publishes it to GitHub Packages (`https://npm.pkg.github.com`) by running `make publish` when a `v*.*.*` tag is pushed. The workflow authenticates with `GITHUB_TOKEN`. Install from that registry:
+`0.3.0` is the package version in this repository. The [release workflow](../../.github/workflows/release.yml) publishes it to GitHub Packages (`https://npm.pkg.github.com`) by running `make publish` when a `v*.*.*` tag is pushed. The workflow authenticates with `GITHUB_TOKEN`. Install from that registry:
 
 ```sh
 npm install @astrafoundry/design --registry https://npm.pkg.github.com
@@ -63,19 +80,11 @@ pnpm config set "//npm.pkg.github.com/:_authToken" "<token with read:packages>"
 
 In GitHub Actions, `actions/setup-node` with `registry-url: https://npm.pkg.github.com` and `scope: "@astrafoundry"` writes that line; pass the job's `GITHUB_TOKEN` as `NODE_AUTH_TOKEN` and grant `packages: read`.
 
-To try a change before it is published, depend on this git repository instead of copying the source. The package lives in `packages/web`, which pnpm reaches with `path:`:
-
-```json
-{
-  "dependencies": {
-    "@astrafoundry/design": "github:AstraFoundry/design#<commit>&path:packages/web"
-  }
-}
-```
+To test an unpublished change, run `pnpm install`, `pnpm build` and `pnpm --filter @astrafoundry/design pack` in a workspace checkout. Install the local tarball in your app. This includes the generated icon modules that a raw Git subdirectory lacks.
 
 Peer dependencies: `react`, `react-dom` 19, `motion` 13, `tailwindcss` 4; optionally `next-themes` (theme toggle), `shiki` (code blocks) and `sharp` (backdrop build). GitHub Packages drops `peerDependenciesMeta` from the registry metadata, so pnpm installs the optional three as well when the package comes from there.
 
-**Transpile.** Git installs and this repository resolve TypeScript sources. The npm tarball's `publishConfig` points `exports` at compiled ESM in `dist/`. Add the package to `transpilePackages` either way:
+**Transpile.** Workspace installs resolve TypeScript sources. The npm tarball's `publishConfig` points `exports` at compiled ESM in `dist/`. Add the package to `transpilePackages` either way:
 
 ```ts
 // next.config.ts
@@ -210,7 +219,7 @@ const [ref, inView] = useInViewOnce<HTMLDivElement>(0.4);
 
 `skills/sunbeam/SKILL.md` is the Sunbeam specification for people and coding agents: principles, tokens, type, materials, backdrop cards, feature tiles, 3D demonstration figures, motion, copy and a review checklist. Its token tables are generated; edit the prose, then run `pnpm tokens:build`. Install it with the skills CLI (`npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/skills/sunbeam`), download it from `https://astrafoundry.si/design/skill.md`, or read `skills/sunbeam/SKILL.md` from the installed package.
 
-For icon work, install the entire [sunbeam-icons](skills/sunbeam-icons/SKILL.md) directory. It includes 5,964 icons across 26 [categories](skills/sunbeam-icons/references/coverage.md), SVG export, geometry checks for new drawings and optional motion CSS. Run `node skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html` with Node 24 for an interactive preview in both themes. See the [motion guide](skills/sunbeam-icons/references/motion.md) for hover, toggles and task feedback. Run `node skills/sunbeam-icons/scripts/icons.mjs categories` to list category IDs. The original candidate sheets still use their own data. Product components still use Lucide.
+For icon work, install the entire [sunbeam-icons](../icons/skills/sunbeam-icons/SKILL.md) directory. It includes 5,964 icons across 26 [categories](../icons/skills/sunbeam-icons/references/coverage.md), SVG export, geometry checks for new drawings and optional motion CSS. Run `node skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html` with Node 24 for an interactive preview in both themes. See the [motion guide](../icons/skills/sunbeam-icons/references/motion.md) for hover, toggles and task feedback. Run `node skills/sunbeam-icons/scripts/icons.mjs categories` to list category IDs. The original candidate sheets still use their own data. Product components still use Lucide.
 
 ## DESIGN.md
 
@@ -263,7 +272,7 @@ make publish       # whoami, pnpm check, then publish to npm (from the repositor
 To release from CI, bump `version` in this package.json, merge, and push a matching tag. Actions publishes with its own `GITHUB_TOKEN`; do not add an npmjs token:
 
 ```sh
-git tag v0.2.1 && git push origin v0.2.1
+git tag v0.3.0 && git push origin v0.3.0
 ```
 
 The [release workflow](../../.github/workflows/release.yml) refuses a tag that does not match the version, runs `make publish`, then creates the GitHub release. Run it by hand from the Actions tab for a dry run. Where a tag cannot be pushed, run it by hand on `main` with `publish` checked: it publishes the version in this package.json, then creates the `vX.Y.Z` tag and the GitHub release (and refuses a version whose tag exists).

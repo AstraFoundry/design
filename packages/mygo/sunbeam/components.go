@@ -1,6 +1,9 @@
 package sunbeam
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/AstraFoundry/design/packages/mygo/icons"
+	"github.com/egoist/mygo/ui"
+)
 
 // Control heights, in DIPs: 40 for buttons, 32 for the segments inside a
 // well's 4-DIP inset.
@@ -58,9 +61,18 @@ func GhostButton(c *ui.Context, text string) ui.Element {
 // IconButton is a round button showing only icon, named by label for
 // assistive technology and in its tooltip.
 func IconButton(c *ui.Context, icon *ui.SVG, label string) ui.Element {
+	return iconButton(c, label, func(ui.Element) *ui.SVG { return icon })
+}
+
+// GlyphButton plays the Sunbeam glyph's motion on hover.
+func GlyphButton(c *ui.Context, glyph icons.Glyph, label string) ui.Element {
+	return iconButton(c, label, func(e ui.Element) *ui.SVG { return glyph.Animated(e, e.Hovered()) })
+}
+
+func iconButton(c *ui.Context, label string, draw func(ui.Element) *ui.SVG) ui.Element {
 	e := button(c).Width(controlHeight).Label(label).Tooltip(label).TextColor(Colors(c).Foreground)
 	Face(c, e)
-	return e.Children(func() { ui.Icon(c, icon).Size(18, 18) })
+	return e.Children(func() { ui.Icon(c, draw(e)).Size(18, 18) })
 }
 
 // Panel is a floating raised layer: it builds its children as a column on

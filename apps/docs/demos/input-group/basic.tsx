@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Input, InputGroup, InputGroupAddon } from "@astrafoundry/design/ui";
-import { Search } from "lucide-react";
+import { Search } from "@astrafoundry/design/icons/search";
 
 export default function InputGroupBasic() {
   return (

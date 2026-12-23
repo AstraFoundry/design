@@ -1,2 +1,2 @@
 // Shared with the portable Sunbeam icon skill.
-export * from "../skills/sunbeam-icons/scripts/lib/check.mjs";
+export * from "../../icons/skills/sunbeam-icons/scripts/lib/check.mjs";

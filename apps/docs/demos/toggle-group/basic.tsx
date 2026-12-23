@@ -1,7 +1,9 @@
 "use client";
 
 import { ToggleGroup, ToggleGroupItem } from "@astrafoundry/design/ui";
-import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
+import { AlignCenter } from "@astrafoundry/design/icons/align-center";
+import { AlignLeft } from "@astrafoundry/design/icons/align-left";
+import { AlignRight } from "@astrafoundry/design/icons/align-right";
 
 export default function ToggleGroupBasic() {
   return (

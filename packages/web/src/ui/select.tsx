@@ -3,7 +3,9 @@
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Check } from "@astrafoundry/design/icons/check";
+import { ChevronsUpDown } from "@astrafoundry/design/icons/chevrons-up-down";
+import { X } from "@astrafoundry/design/icons/x";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
