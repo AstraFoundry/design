@@ -1,7 +1,8 @@
 "use client";
 
 import { Button, IconButton, Panel, Segmented } from "@astrafoundry/design/ui";
-import { Camera, Download } from "lucide-react";
+import { Camera } from "@astrafoundry/design/icons/camera";
+import { Download } from "@astrafoundry/design/icons/download";
 
 export default function PanelBasic() {
   return (

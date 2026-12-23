@@ -1,6 +1,6 @@
 {
   "name": "@astrafoundry/design",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Sunbeam tokens, components, and mock stages for AstraFoundry. This repository accepts community taste contributions; @astrafoundry/design is the versioned npm package.",
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,8 @@
     "skills",
     "DESIGN.md",
     "scripts/build-backdrops.mjs",
-    "docs"
+    "docs",
+    "icon-modules"
   ],
   "bin": {
     "astrafoundry-backdrops": "./scripts/build-backdrops.mjs"
@@ -75,7 +76,15 @@
     "./assets/backdrops.json": "./assets/backdrops.json",
     "./skills/*": "./skills/*",
     "./DESIGN.md": "./DESIGN.md",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./icons": {
+      "types": "./icon-modules/index.d.ts",
+      "import": "./icon-modules/index.js"
+    },
+    "./icons/*": {
+      "types": "./icon-modules/*.d.ts",
+      "import": "./icon-modules/*.js"
+    }
   },
   "publishConfig": {
     "access": "public",
@@ -123,7 +132,15 @@
       "./assets/backdrops.json": "./assets/backdrops.json",
       "./skills/*": "./skills/*",
       "./DESIGN.md": "./DESIGN.md",
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./icons": {
+        "types": "./icon-modules/index.d.ts",
+        "import": "./icon-modules/index.js"
+      },
+      "./icons/*": {
+        "types": "./icon-modules/*.d.ts",
+        "import": "./icon-modules/*.js"
+      }
     }
   },
   "scripts": {
@@ -131,14 +148,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter taste-example typecheck",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build",
     "lint": "eslint . --max-warnings=0",
-    "test": "node scripts/tokens.mjs --check && node --test skills/sunbeam-icons/scripts/regression.test.mjs && vitest run",
+    "test": "node scripts/tokens.mjs --check && node --test ../icons/skills/sunbeam-icons/scripts/regression.test.mjs && vitest run",
     "tokens:build": "node scripts/tokens.mjs",
-    "assets:build": "node scripts/build-backdrops.mjs --update-data"
+    "assets:build": "node scripts/build-backdrops.mjs --update-data",
+    "prepack": "node ../icons/generate.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.47.0",
     "tailwind-merge": "^3.7.0"
   },
   "peerDependencies": {

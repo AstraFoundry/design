@@ -239,7 +239,7 @@ function activate(rule, hover) {
   return triggers.map((t) => sel + t + target).join(",\n") + "{" + active + "}";
 }
 
-export function motionCSS() {
+export function motionCSS(collect) {
   const resting = rules
     .filter((r) => r.rest)
     .map((r) => r.sel + ":not([data-still])" + r.target + "{" + r.rest + "}")
@@ -270,7 +270,7 @@ ${open}
 }
 @media (prefers-reduced-motion: no-preference) {
 ${resting}
-${collectionMotion(preview)}
+${collectionMotion(preview, collect)}
 ${pending}:not([data-still]) > svg > path:first-child {animation:sb-progress .85s linear infinite}
 ${rules.map((r) => activate(r, false)).join("\n")}
 @media (hover:hover) {

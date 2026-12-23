@@ -7,7 +7,11 @@ import {
   Tooltip,
   TooltipProvider,
 } from "@astrafoundry/design/ui";
-import { Layers, Moon, RotateCcw, Square, Sun } from "lucide-react";
+import { Layers } from "@astrafoundry/design/icons/layers";
+import { Moon } from "@astrafoundry/design/icons/moon";
+import { RotateCcw } from "@astrafoundry/design/icons/rotate-ccw";
+import { Square } from "@astrafoundry/design/icons/square";
+import { Sun } from "@astrafoundry/design/icons/sun";
 import {
   createContext,
   useContext,

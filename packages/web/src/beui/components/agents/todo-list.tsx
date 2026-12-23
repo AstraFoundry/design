@@ -3,7 +3,8 @@
 // Local change: `labels` lets the screen-reader text (list name, progress,
 // item status) come from the project's dictionary.
 
-import { ChevronDown, ListTodo } from "lucide-react";
+import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
+import { ListTodo } from "@astrafoundry/design/icons/list-todo";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

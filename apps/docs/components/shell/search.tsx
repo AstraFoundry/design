@@ -8,7 +8,10 @@ import {
   Kbd,
 } from "@astrafoundry/design/ui";
 import { useStaticSearch } from "fumadocs-core/search/client";
-import { FileText, Hash, Search as SearchIcon, Text } from "lucide-react";
+import { FileText } from "@astrafoundry/design/icons/file-text";
+import { Hash } from "@astrafoundry/design/icons/hash";
+import { Search as SearchIcon } from "@astrafoundry/design/icons/search";
+import { AlignLeft as Text } from "@astrafoundry/design/icons/align-left";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UI } from "@/lib/i18n-ui";

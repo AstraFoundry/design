@@ -15,6 +15,17 @@ go get github.com/AstraFoundry/design/packages/mygo
 
 It needs Go 1.27 and MyGo 0.8, as MyGo does.
 
+### Icons
+
+```go
+// Import "github.com/AstraFoundry/design/packages/mygo/icons".
+ui.Icon(c, icons.Search.SVG(1.3)).Size(20, 20).TextColor(ui.RGB(53, 83, 162))
+sunbeam.GlyphButton(c, icons.Globe, "Language")
+```
+
+Use `icons.Check.Animated(host, saved)` on a stable stateful element for completion feedback or `icons.X.Frame(progress)` for explicit playback from 0 to 1. Animated uses MyGo's clock and reduced-motion preference. The native package samples shared motion at 24 fps and lazily parses SVGs. Weight defaults to 1.25 in the 0.85–1.5 range. Existing `IconButton` continues to take a custom SVG.
+
+
 ## Use
 
 ```go

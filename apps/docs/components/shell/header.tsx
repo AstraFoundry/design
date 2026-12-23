@@ -10,7 +10,7 @@ import {
   iconButtonClasses,
 } from "@astrafoundry/design/ui";
 import type * as PageTree from "fumadocs-core/page-tree";
-import { Menu } from "lucide-react";
+import { Menu } from "@astrafoundry/design/icons/menu";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -42,6 +42,8 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const section = (href: string) => path.startsWith(href);
+  const iconsHref = `/${lang}/icons/`;
+  const iconsLabel = lang === "zh" ? "图标" : "Icons";
   const nav = [
     {
       href: `/${lang}/docs/`,
@@ -53,6 +55,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
       label: t.components,
       on: section(`/${lang}/docs/components`),
     },
+    { href: iconsHref, label: iconsLabel, on: section(iconsHref) },
   ];
   return (
     <header
@@ -95,6 +98,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
           {nav.map((item) => (
             <LinkButton
               key={item.href}
+              prefetch={false}
               href={item.href}
               variant="ghost"
               size="sm"
@@ -107,6 +111,9 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <Link href={iconsHref} prefetch={false} className="text-sm md:hidden">
+            {iconsLabel}
+          </Link>
           <DocsSearch className="hidden w-56 sm:flex" />
           <DocsSearch compact className="sm:hidden" />
           <DocsLocaleSwitch />

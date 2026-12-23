@@ -9,7 +9,7 @@
 
 import { motion, type Transition } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
 import {
   useCallback,
   useId,

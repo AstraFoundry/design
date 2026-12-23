@@ -1,7 +1,7 @@
 "use client";
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { X } from "lucide-react";
+import { X } from "@astrafoundry/design/icons/x";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";

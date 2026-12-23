@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, IconButton, Panel, Segmented, Switch } from "@astrafoundry/design/ui";
-import { Download } from "lucide-react";
+import { Download } from "@astrafoundry/design/icons/download";
 
 function Controls() {
   return (

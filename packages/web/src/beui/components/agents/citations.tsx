@@ -1,6 +1,9 @@
 "use client";
 
-import { BookOpenText, ChevronDown, ExternalLink, Globe2 } from "lucide-react";
+import { BookOpenText } from "@astrafoundry/design/icons/book-open-text";
+import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
+import { ExternalLink } from "@astrafoundry/design/icons/external-link";
+import { Globe as Globe2 } from "@astrafoundry/design/icons/globe";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

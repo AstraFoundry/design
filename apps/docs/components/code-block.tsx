@@ -1,7 +1,9 @@
 "use client";
 
 import { IconButton, ScrollArea, Tooltip } from "@astrafoundry/design/ui";
-import { Check, Copy, WrapText } from "lucide-react";
+import { Check } from "@astrafoundry/design/icons/check";
+import { Copy } from "@astrafoundry/design/icons/copy";
+import { WrapText } from "@astrafoundry/design/icons/wrap-text";
 import { useRef, useState, type ComponentProps } from "react";
 import { UI } from "@/lib/i18n-ui";
 import { useDocsLang } from "./lang";

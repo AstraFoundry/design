@@ -155,7 +155,7 @@ npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/ski
 | File                                               | Contents                                                                                          |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [`SKILL.md`](packages/web/skills/sunbeam/SKILL.md) | Principles, tokens, type, materials, backdrop cards, figures, motion, copy and a review checklist |
-| [`sunbeam-icons`](packages/web/skills/sunbeam-icons/SKILL.md) | Browse 5,964 icons in 26 categories, preview motion and export SVGs and CSS |
+| [`sunbeam-icons`](packages/icons/skills/sunbeam-icons/SKILL.md) | Browse 5,964 icons in 26 categories, preview motion and export SVGs and CSS |
 | [`DESIGN.md`](packages/web/DESIGN.md)              | Sunbeam in the open DESIGN.md format, linted for WCAG AA contrast                                 |
 | [`sunbeam.json`](packages/web/tokens/sunbeam.json) | Every token value                                                                                 |
 
@@ -189,9 +189,25 @@ pnpm readme:images  # re-render the images in this README (needs Playwright's Ch
 
 A component that both platforms have keeps the same name, rules and tokens in each, so change it in both. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
+## Icons
+
+Browse `/en/icons/` or `/zh/icons/` with `pnpm docs:dev`. Both clients use the [same drawings and motion](packages/icons/README.md). Select an icon to preview its motion, adjust weight, size and color, copy a snippet or download an SVG.
+
+```tsx
+import { Globe } from "@astrafoundry/design/icons/globe";
+
+<Globe size={20} strokeWidth={1.3} animated />
+```
+
+```go
+// Import "github.com/AstraFoundry/design/packages/mygo/icons".
+ui.Icon(c, icons.Globe.SVG(1.3)).Size(20, 20)
+sunbeam.GlyphButton(c, icons.Globe, "Language")
+```
+
 ## Release
 
-- `@astrafoundry/design`: push a `vX.Y.Z` tag, and the release workflow publishes it to npm.
+- `@astrafoundry/design`: push a `vX.Y.Z` tag, and the release workflow publishes it to GitHub Packages.
 - The Go module: push a `packages/mygo/vX.Y.Z` tag.
 
 ## License

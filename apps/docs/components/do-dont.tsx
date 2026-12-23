@@ -1,4 +1,5 @@
-import { Check, X } from "lucide-react";
+import { Check } from "@astrafoundry/design/icons/check";
+import { X } from "@astrafoundry/design/icons/x";
 import type { ReactNode } from "react";
 
 export interface DoDontProps {

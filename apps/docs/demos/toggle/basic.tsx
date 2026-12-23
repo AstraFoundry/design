@@ -1,7 +1,9 @@
 "use client";
 
 import { Toggle } from "@astrafoundry/design/ui";
-import { Bold, Italic, Underline } from "lucide-react";
+import { Bold } from "@astrafoundry/design/icons/bold";
+import { Italic } from "@astrafoundry/design/icons/italic";
+import { Underline } from "@astrafoundry/design/icons/underline";
 
 export default function ToggleBasic() {
   return (

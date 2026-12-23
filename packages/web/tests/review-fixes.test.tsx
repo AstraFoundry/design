@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { zhCN } from "react-day-picker/locale";
 import { afterEach, describe, expect, it } from "vitest";
 import { cn } from "../src/lib/cn.js";
 import {
@@ -57,7 +58,6 @@ describe("review fixes", () => {
 
   it("a date picker speaks the page's language", async () => {
     const user = userEvent.setup();
-    const { zhCN } = await import("react-day-picker/locale");
     render(
       <DatePicker
         label="截止日期"

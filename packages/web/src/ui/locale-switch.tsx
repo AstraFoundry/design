@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Languages } from "lucide-react";
+import { Check } from "@astrafoundry/design/icons/check";
+import { Languages } from "@astrafoundry/design/icons/languages";
 import { cn } from "../lib/cn.js";
 import { Popover, PopoverPopup, PopoverTrigger } from "./popover.js";
 

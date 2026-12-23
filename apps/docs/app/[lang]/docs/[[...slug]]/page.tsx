@@ -1,6 +1,7 @@
 import { findNeighbour } from "fumadocs-core/page-tree";
 import { ScrollArea } from "@astrafoundry/design/ui";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "@astrafoundry/design/icons/arrow-left";
+import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

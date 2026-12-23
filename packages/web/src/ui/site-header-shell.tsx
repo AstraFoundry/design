@@ -1,6 +1,7 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu } from "@astrafoundry/design/icons/menu";
+import { X } from "@astrafoundry/design/icons/x";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";

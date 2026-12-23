@@ -13,7 +13,7 @@
 // the dialog is a raised Sunbeam layer with a warm shadow over an unblurred
 // ink scrim.
 
-import { X } from "lucide-react";
+import { X } from "@astrafoundry/design/icons/x";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

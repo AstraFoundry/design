@@ -3,7 +3,8 @@
 // Local change: the accessible labels are props so copy stays in the
 // project's dictionary instead of being hardcoded in vendored code.
 
-import { Moon, Sun } from "lucide-react";
+import { Moon } from "@astrafoundry/design/icons/moon";
+import { Sun } from "@astrafoundry/design/icons/sun";
 import { useTheme } from "next-themes";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import { useEffect, useState, type ComponentPropsWithoutRef } from "react";
