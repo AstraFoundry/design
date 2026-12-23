@@ -1,13 +1,13 @@
 ---
 title: "Card"
-description: "页面上的实心内容：带细线的卡片，从不浮起。"
+description: "页面上的实心内容容器：默认平面带细线，focus 变体用于突出当前项。"
 ---
 
 <Demo name="card/basic" />
 
 ## 强调
 
-一组卡片里（比如工作流的各个步骤），`emphasis` 让等读者处理的那一张站到前面，让已经结束的退后。`focus` 用浮起材质的质感：淡淡的上下渐变面、半透明描边、顶边内侧一道高光，落在三级阴影上；`quiet` 是没有细线的平面底色。状态只用圆点或图标表示，绝不用彩色侧边条、底色或外发光。MyGo 里用 `sunbeam.CardSurface(c, e, sunbeam.Focus)`。
+一组卡片里（比如工作流的各个步骤），`emphasis` 让等读者处理的那一张突出，让已经结束的退后。`focus` 使用浮起材质外观：淡淡的上下渐变面、半透明描边、顶边内侧一道高光，落在三级阴影上；`quiet` 是无细线的平面底色。状态只用圆点或图标表示，边框、底色和阴影保持中性。MyGo 里用 `sunbeam.CardSurface(c, e, sunbeam.Focus)`。
 
 <Demo name="card/emphasis" />
 

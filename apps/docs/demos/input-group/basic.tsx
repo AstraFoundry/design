@@ -12,7 +12,7 @@ export default function InputGroupBasic() {
         </InputGroupAddon>
         <Input aria-label="Search" placeholder="Search projects" />
       </InputGroup>
-      <InputGroup className="pr-1">
+      <InputGroup className="pe-1">
         <InputGroupAddon>https://</InputGroupAddon>
         <Input aria-label="Domain" placeholder="acme.dev" />
         <Button size="sm" variant="secondary" className="h-7">

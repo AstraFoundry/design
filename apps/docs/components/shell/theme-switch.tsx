@@ -21,16 +21,18 @@ const ICON = { light: Sun, dark: Moon, system: Monitor } as const;
 export function ThemeSwitch({ className }: { className?: string }) {
   const t = UI[useDocsLang()];
   const { theme, setTheme } = useTheme();
-  // The theme is known only on the client; show "system" until then.
+  // Match Providers defaultTheme="light" before mount to avoid hydration flicker.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const current: Choice =
-    mounted && ORDER.includes(theme as Choice) ? (theme as Choice) : "system";
+    mounted && ORDER.includes(theme as Choice) ? (theme as Choice) : "light";
   const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]!;
   const name = { light: t.light, dark: t.dark, system: t.system };
-  const label = `${t.theme}: ${name[current]}`;
+  const label = t.themeToggleLabel
+    .replace("{current}", name[current])
+    .replace("{next}", name[next]);
   return (
-    <Tooltip content={`${label} → ${name[next]}`}>
+    <Tooltip content={label}>
       <IconButton
         label={label}
         variant="ghost"

@@ -1,3 +1,5 @@
+import { Hash } from "@astrafoundry/design/icons/hash";
+import { TableBody, TableHeader, TableRow } from "@astrafoundry/design/ui";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps } from "react";
@@ -5,7 +7,15 @@ import { CodeBlock } from "./code-block";
 import { Demo } from "./demo";
 import { DoDont } from "./do-dont";
 import { KeyTable } from "./key-table";
-import { Callout, MdxTable, Step, Steps, TypeTable } from "./mdx-parts";
+import {
+  Callout,
+  MdxTable,
+  MdxTableCell,
+  MdxTableHead,
+  Step,
+  Steps,
+  TypeTable,
+} from "./mdx-parts";
 import { MotionTable } from "./motion-table";
 import { TokenSwatches } from "./token-swatches";
 
@@ -21,11 +31,10 @@ function Heading({
       {id ? (
         <a
           href={`#${id}`}
-          aria-hidden
-          tabIndex={-1}
-          className="ml-2 font-normal text-faint no-underline opacity-0 transition-opacity group-hover:opacity-100"
+          aria-label={typeof children === "string" ? `#${children}` : id}
+          className="ms-2 inline-flex size-5 items-center justify-center rounded-sm align-middle text-faint no-underline opacity-0 transition-opacity duration-(--duration-press) group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring"
         >
-          #
+          <Hash aria-hidden className="size-3.5" />
         </a>
       ) : null}
     </Tag>
@@ -36,8 +45,12 @@ function A({ href = "", ...rest }: ComponentProps<"a">) {
   return href.startsWith("/") || href.startsWith("#") || href.startsWith(".") ? (
     <Link href={href} {...rest} />
   ) : (
-    <a href={href} target="_blank" rel="noreferrer" {...rest} />
+    <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />
   );
+}
+
+function Pre(props: ComponentProps<"pre"> & { "data-title"?: string }) {
+  return <CodeBlock {...props} />;
 }
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -45,8 +58,13 @@ export function getMDXComponents(components?: MDXComponents) {
     h2: (props: ComponentProps<"h2">) => <Heading as="h2" {...props} />,
     h3: (props: ComponentProps<"h3">) => <Heading as="h3" {...props} />,
     a: A,
-    pre: CodeBlock,
+    pre: Pre,
     table: MdxTable,
+    thead: TableHeader,
+    tbody: TableBody,
+    tr: TableRow,
+    th: MdxTableHead,
+    td: MdxTableCell,
     Callout,
     Demo,
     DoDont,

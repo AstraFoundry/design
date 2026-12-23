@@ -7,11 +7,17 @@ import { i18n } from "@/lib/i18n";
 import { UI } from "@/lib/i18n-ui";
 import "../global.css";
 
-export const metadata: Metadata = {
-  title: { default: "Sunbeam", template: "%s · Sunbeam" },
-  description:
-    "AstraFoundry's design system: clear, quick interaction in warm ink and one yellow.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = toLang((await params).lang);
+  return {
+    title: { default: "Sunbeam", template: "%s · Sunbeam" },
+    description: UI[lang].metaDescription,
+  };
+}
 
 export function generateStaticParams() {
   return i18n.languages.map((lang) => ({ lang }));
@@ -34,7 +40,7 @@ export default async function LangLayout({
       <body className="flex min-h-dvh flex-col">
         <a
           href="#content"
-          className="sr-only z-50 rounded-full bg-foreground px-4 py-2 text-sm text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded-full bg-foreground px-4 py-2 text-sm text-background focus:not-sr-only focus:fixed focus:top-3 focus:start-3"
         >
           {UI[lang].skip}
         </a>

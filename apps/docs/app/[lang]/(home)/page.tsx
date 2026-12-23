@@ -1,93 +1,183 @@
+import { categories, items } from "@astrafoundry/design/icons/_catalog";
+import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
 import { Backdrop } from "@astrafoundry/design/mock";
-import { LinkButton } from "@astrafoundry/design/ui";
+import { Container, LinkButton } from "@astrafoundry/design/ui";
+import Link from "next/link";
+import { Fragment } from "react";
+import { DirectoryIndex } from "@/components/home/directory-index";
+import { FoundationsBand } from "@/components/home/foundations-band";
+import { HeroWorkbench } from "@/components/home/hero-workbench";
+import { IconsPreviewBand } from "@/components/home/icons-preview-band";
+import { InstallCommand } from "@/components/home/install-command";
 import { Showcase } from "@/components/home/showcase";
-import type { DocsLang } from "@/lib/lang";
+import { UI } from "@/lib/i18n-ui";
+import { toLang } from "@/lib/lang";
 
-const COPY = {
+const HERO_COPY = {
   zh: {
-    title: "清晰，\u200b明快，\u200b精确。",
-    lead: "Sunbeam 是 AstraFoundry 的设计系统：为高效交互而生，60 多个基于 Base UI 的组件，平面与浮起两种材质，一套快而有落点的动效。",
-    start: "开始使用",
-    components: "浏览组件",
-    wall: "每一个都能用",
-    wallLead: "下面不是截图。按一下、拖一下、打开菜单试试。",
-    pillars: [
-      ["墨色，一抹黄", "选中、开启、勾选都是墨色。黄色只给一屏中唯一的主操作。"],
-      ["平面与浮起", "材质跟着层走：外框是平面，浮动层和其中的控件是浮起。"],
-      ["快而有落点", "100ms 内回应；浮层从触发点用 spring 长出，离开更快。"],
-      ["照片里的摩擦", "人文主义的质感来自印象派式的照片背景，UI 保持干净。"],
-    ],
-    caption: "照片，而不是渐变",
+    titleParts: ["清晰，", "明快，", "精确。"],
+    titleSep: "",
+    lead: "AstraFoundry 的设计系统。基于 Base UI 提供 60 多个组件，区分平面与浮起两种材质，交互在 100ms 内给出反馈。",
   },
   en: {
-    title: "Clear, quick and precise.",
-    lead: "Sunbeam is AstraFoundry's design system for fast interaction: over 60 components on Base UI, two materials, flat and raised, and quick motion that lands.",
-    start: "Get started",
-    components: "Browse components",
-    wall: "Every one of them works",
-    wallLead: "These are not pictures. Press, drag, open a menu.",
-    pillars: [
-      [
-        "Ink, and one yellow",
-        "Chosen, on and checked are ink. Yellow is for the one primary action on a screen.",
-      ],
-      [
-        "Flat and raised",
-        "Material follows the layer: chrome is flat; floating layers and their controls are raised.",
-      ],
-      [
-        "Quick, and it lands",
-        "Answers within 100ms; popups grow from their trigger on a spring and leave faster.",
-      ],
-      [
-        "Friction in the photograph",
-        "The humanist texture comes from impressionist photographs; the UI stays clean.",
-      ],
-    ],
-    caption: "Photographs, not gradients",
+    titleParts: ["Clear,", "quick,", "and exact."],
+    titleSep: " ",
+    lead: "AstraFoundry's design system: over 60 Base UI components with flat and raised materials and feedback within 100ms.",
   },
 } as const;
 
-export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: raw } = await params;
-  const lang: DocsLang = raw === "en" ? "en" : "zh";
-  const t = COPY[lang];
+  const lang = toLang(raw);
+  const t = UI[lang];
+  const hero = HERO_COPY[lang];
+
   return (
     <main className="flex flex-1 flex-col">
+      {/* Hero: 12-col split on a real Sunbeam Backdrop photograph.
+          Left typographic column sits over a restrained --scrim (<=55%);
+          right column is the single solid crisp focus surface.
+          ONE yellow accent in the viewport: the primary LinkButton. */}
       <section className="px-4 pt-4 sm:px-6">
-        <div className="relative mx-auto flex min-h-[32rem] max-w-6xl flex-col justify-between overflow-hidden rounded-continuous-3xl p-6 sm:p-10 lg:rounded-continuous-stage lg:p-14">
+        <Container
+          size="wide"
+          className="relative overflow-hidden rounded-continuous-3xl px-0 sm:px-0 lg:rounded-continuous-stage"
+        >
           <Backdrop id="gladiolus" priority />
-          <div className="relative max-w-xl rounded-[22px] bg-substrate-focus p-6 text-substrate-focus-ink shadow-5 sm:p-8">
-            <h1 className="font-display text-4xl tracking-tight text-balance break-keep sm:text-5xl">
-              {t.title}
-            </h1>
-            <p className="mt-4 text-pretty text-substrate-focus-ink/70">{t.lead}</p>
-            <div className="light mt-6 flex flex-wrap gap-2">
-              <LinkButton href={`/${lang}/docs`}>{t.start}</LinkButton>
-              <LinkButton href={`/${lang}/docs/components/button`} variant="secondary">
-                {t.components}
-              </LinkButton>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 lg:hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, color-mix(in srgb, var(--scrim) 55%, transparent) 0%, color-mix(in srgb, var(--scrim) 50%, transparent) 52%, transparent 82%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden lg:block"
+            style={{
+              background:
+                "linear-gradient(100deg, color-mix(in srgb, var(--scrim) 55%, transparent) 0%, color-mix(in srgb, var(--scrim) 52%, transparent) 50%, color-mix(in srgb, var(--scrim) 34%, transparent) 66%, transparent 92%)",
+            }}
+          />
+
+          <div className="relative grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
+            <div className="dark flex flex-col gap-6 lg:col-span-7">
+              <div className="flex flex-col gap-4">
+                <h1 className="font-display text-4xl leading-[1.08] font-normal text-balance text-substrate-hi sm:text-5xl lg:text-6xl">
+                  {hero.titleParts.map((part, i) => (
+                    <Fragment key={part}>
+                      {i > 0 ? hero.titleSep : null}
+                      <span className="whitespace-nowrap">{part}</span>
+                    </Fragment>
+                  ))}
+                </h1>
+                <p className="max-w-xl text-base leading-relaxed text-pretty text-substrate-ink sm:text-lg">
+                  {hero.lead}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <LinkButton
+                  as={Link}
+                  href={`/${lang}/docs/components/button/`}
+                  prefetch={false}
+                  variant="primary"
+                  size="lg"
+                >
+                  {t.homeBrowseComponents}
+                  <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
+                </LinkButton>
+                <LinkButton
+                  as={Link}
+                  href={`/${lang}/docs/`}
+                  prefetch={false}
+                  variant="ghost"
+                  size="lg"
+                  className="border-substrate-hi/20 bg-scrim/45 text-substrate-hi hover:bg-scrim/55 hover:text-substrate-hi"
+                >
+                  {t.homeReadGuide}
+                </LinkButton>
+              </div>
+
+              <InstallCommand lang={lang} />
+            </div>
+
+            <div className="lg:col-span-5">
+              <HeroWorkbench lang={lang} />
             </div>
           </div>
-          <p className="relative mt-10 text-lg text-substrate-tint-muted">{t.caption}</p>
-        </div>
+        </Container>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="font-display text-3xl tracking-tight">{t.wall}</h2>
-        <p className="mt-2 text-muted-foreground">{t.wallLead}</p>
-        <div className="bg-dot-grid mt-8 rounded-continuous-3xl border border-border bg-canvas p-4 sm:p-6">
-          <Showcase lang={lang} />
-        </div>
-      </section>
-
-      <section className="mx-auto grid w-full max-w-6xl gap-px overflow-hidden rounded-continuous-3xl border border-border bg-border px-0 sm:grid-cols-2 lg:grid-cols-4 mb-20">
-        {t.pillars.map(([title, text]) => (
-          <div key={title} className="bg-card p-6">
-            <h3 className="font-medium">{title}</h3>
-            <p className="mt-2 text-sm text-pretty text-muted-foreground">{text}</p>
+      {/* Section 2: Interactive Component Studio */}
+      <section className="py-16 sm:py-20">
+        <Container size="wide">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+              {t.homeShowcaseTitle}
+            </h2>
+            <p className="mt-2.5 text-pretty text-muted-foreground">
+              {t.homeShowcaseLead}
+            </p>
           </div>
-        ))}
+          <div className="mt-8">
+            <Showcase lang={lang} />
+          </div>
+        </Container>
+      </section>
+
+      {/* Section 3: Foundations & Craft (open editorial layout) */}
+      <section className="border-t border-border py-16 sm:py-20">
+        <Container size="wide">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+              {t.homeFoundationsTitle}
+            </h2>
+            <p className="mt-2.5 text-pretty text-muted-foreground">
+              {t.homeFoundationsLead}
+            </p>
+          </div>
+          <FoundationsBand lang={lang} />
+        </Container>
+      </section>
+
+      {/* Section 4: Sunbeam Icons Preview Band */}
+      <section className="border-t border-border py-16 sm:py-20">
+        <Container size="wide">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+              {t.homeIconsTitle}
+            </h2>
+            <p className="mt-2.5 text-pretty text-muted-foreground">
+              {t.homeIconsLead}
+            </p>
+          </div>
+          <IconsPreviewBand
+            lang={lang}
+            iconCount={items.length}
+            categoryCount={categories.length}
+          />
+        </Container>
+      </section>
+
+      {/* Section 5: Complete Component & Foundation Directory */}
+      <section className="border-t border-border py-16 pb-20 sm:py-20 sm:pb-24">
+        <Container size="wide">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+              {t.homeDirectoryTitle}
+            </h2>
+            <p className="mt-2.5 text-pretty text-muted-foreground">
+              {t.homeDirectoryLead}
+            </p>
+          </div>
+          <DirectoryIndex lang={lang} />
+        </Container>
       </section>
     </main>
   );

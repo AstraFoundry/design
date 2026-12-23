@@ -1,39 +1,57 @@
-import { Kbd } from "@astrafoundry/design/ui";
+"use client";
+
+import {
+  Kbd,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@astrafoundry/design/ui";
+import { UI } from "@/lib/i18n-ui";
+import { useDocsLang } from "./lang";
 
 /** Keys and what they do: `rows` is a list of [keys, action]. */
 export function KeyTable({
   rows,
-  keyLabel = "Key",
-  actionLabel = "Action",
+  keyLabel,
+  actionLabel,
 }: {
   rows: [string, string][];
   keyLabel?: string;
   actionLabel?: string;
 }) {
+  const t = UI[useDocsLang()];
+
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-2xl border border-border">
-      <table className="w-full text-sm">
-        <thead className="bg-flat-face text-left text-xs text-muted-foreground">
-          <tr>
-            <th className="w-48 px-4 py-2 font-medium">{keyLabel}</th>
-            <th className="px-4 py-2 font-medium">{actionLabel}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([keys, action]) => (
-            <tr key={keys} className="border-t border-border">
-              <td className="px-4 py-2.5">
+    <div className="not-prose my-6 rounded-continuous-3xl border border-border bg-card p-2">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:border-border has-[+tr:hover]:border-border">
+            <TableHead className="w-48 text-start">
+              {keyLabel ?? t.keyTableKey}
+            </TableHead>
+            <TableHead className="text-start">
+              {actionLabel ?? t.keyTableAction}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(([keys, action], rowIndex) => (
+            <TableRow key={`${rowIndex}-${keys}`}>
+              <TableCell className="text-start">
                 <span className="flex flex-wrap gap-1">
-                  {keys.split(" ").map((k) => (
-                    <Kbd key={k}>{k}</Kbd>
+                  {keys.split(" ").map((k, keyIndex) => (
+                    <Kbd key={`${rowIndex}-${keyIndex}-${k}`}>{k}</Kbd>
                   ))}
                 </span>
-              </td>
-              <td className="px-4 py-2.5 text-foreground">{action}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="text-start text-foreground">{action}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

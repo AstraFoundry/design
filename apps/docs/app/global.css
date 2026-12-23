@@ -7,6 +7,26 @@
 @source "../demos";
 @source "../app";
 
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    scroll-padding-top: 5rem;
+    scrollbar-color: var(--border) transparent;
+    scrollbar-width: thin;
+  }
+
+  /* Keep anchored headings clear of the sticky h-14 header. */
+  main :is(h1, h2, h3, h4, section[id]) {
+    scroll-margin-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
 /*
  * Code is highlighted at build time with both of Shiki's GitHub themes
  * (defaultColor: false); each token carries both colors, and the scheme
@@ -29,8 +49,11 @@
 /* Highlighted lines and words from code-block meta, in Sunbeam's fills. */
 .shiki .highlighted {
   background-color: var(--flat-face);
+  border-radius: var(--radius-sm);
 }
 
-html {
-  scrollbar-gutter: stable;
+.shiki .highlighted-word {
+  background-color: var(--flat-face-hover);
+  border-radius: var(--radius-sm);
+  padding-inline: 0.25rem;
 }

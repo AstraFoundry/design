@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  IconButton,
-  Panel,
-  Segmented,
-  Tooltip,
-  TooltipProvider,
-} from "@astrafoundry/design/ui";
+import { IconButton, Panel, Segmented, Tooltip } from "@astrafoundry/design/ui";
 import { Layers } from "@astrafoundry/design/icons/layers";
 import { Moon } from "@astrafoundry/design/icons/moon";
 import { RotateCcw } from "@astrafoundry/design/icons/rotate-ccw";
@@ -20,6 +14,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { UI } from "@/lib/i18n-ui";
 import { CodeActions, CodeBlock } from "./code-block";
 import { useDocsLang } from "./lang";
 
@@ -31,31 +26,6 @@ export function DemoCode(props: ComponentProps<"pre">) {
     <CodeBlock variant="flush" actions="none" wrap={useContext(WrapContext)} {...props} />
   );
 }
-
-const COPY = {
-  zh: {
-    view: "视图",
-    preview: "预览",
-    code: "代码",
-    material: "材质",
-    flat: "平面",
-    raised: "浮起",
-    dark: "在暗色中预览",
-    light: "在亮色中预览",
-    replay: "重新播放",
-  },
-  en: {
-    view: "View",
-    preview: "Preview",
-    code: "Code",
-    material: "Material",
-    flat: "Flat",
-    raised: "Raised",
-    dark: "Preview in dark",
-    light: "Preview in light",
-    replay: "Replay",
-  },
-} as const;
 
 export interface DemoFrameProps {
   children: ReactNode;
@@ -78,6 +48,9 @@ export interface DemoFrameProps {
 /**
  * A live demo: the stage, a toolbar to switch to the code, flip the stage
  * to the other scheme, set it in a raised panel, and replay it.
+ *
+ * The stage uses `Panel` with `scheme` so Base UI popups portaled to `body`
+ * inherit the preview frame's color scheme.
  */
 export function DemoFrame({
   children,
@@ -89,8 +62,7 @@ export function DemoFrame({
   align = "center",
   height = 240,
 }: DemoFrameProps) {
-  const lang = useDocsLang();
-  const t = COPY[lang];
+  const t = UI[useDocsLang()];
   const [view, setView] = useState<"preview" | "code">("preview");
   const [dark, setDark] = useState<boolean | null>(null);
   const [layer, setLayer] = useState(defaultMaterial);
@@ -109,6 +81,7 @@ export function DemoFrame({
     });
     return () => observer.disconnect();
   }, []);
+
   const showsDark = dark ?? pageDark;
   const scheme = dark === null ? undefined : dark ? "dark" : "light";
   const stage = (
@@ -125,78 +98,83 @@ export function DemoFrame({
   );
 
   return (
-    <TooltipProvider>
-      <div className="not-prose my-6 overflow-hidden rounded-continuous-3xl border border-border bg-card">
-        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-          <Segmented
-            label={t.view}
-            value={view}
-            onValueChange={setView}
-            options={[
-              { value: "preview", label: t.preview },
-              { value: "code", label: t.code },
-            ]}
-          />
-          <div className="flex items-center gap-1">
-            {view === "code" ? (
-              <CodeActions wrap={wrap} onWrapChange={setWrap} getText={() => source} />
-            ) : (
-              <>
-                {material ? (
-                  <Segmented
-                    label={t.material}
-                    value={layer}
-                    onValueChange={setLayer}
-                    iconOnly
-                    options={[
-                      { value: "flat", label: t.flat, icon: <Square aria-hidden /> },
-                      { value: "raised", label: t.raised, icon: <Layers aria-hidden /> },
-                    ]}
-                  />
-                ) : null}
-                {replay ? (
-                  <Tooltip content={t.replay}>
-                    <IconButton
-                      label={t.replay}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setKey((k) => k + 1)}
-                    >
-                      <RotateCcw aria-hidden />
-                    </IconButton>
-                  </Tooltip>
-                ) : null}
-                <Tooltip content={showsDark ? t.light : t.dark}>
+    <div className="not-prose my-6 overflow-hidden rounded-continuous-2xl border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+        <Segmented
+          label={t.demoView}
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: "preview", label: t.preview },
+            { value: "code", label: t.code },
+          ]}
+        />
+        <div className="flex items-center gap-1">
+          {view === "code" ? (
+            <CodeActions wrap={wrap} onWrapChange={setWrap} getText={() => source} />
+          ) : (
+            <>
+              {material ? (
+                <Segmented
+                  label={t.demoMaterial}
+                  value={layer}
+                  onValueChange={setLayer}
+                  iconOnly
+                  options={[
+                    { value: "flat", label: t.demoFlat, icon: <Square aria-hidden /> },
+                    { value: "raised", label: t.demoRaised, icon: <Layers aria-hidden /> },
+                  ]}
+                />
+              ) : null}
+              {replay ? (
+                <Tooltip content={t.demoReplay}>
                   <IconButton
-                    label={showsDark ? t.light : t.dark}
+                    label={t.demoReplay}
                     variant="ghost"
                     size="sm"
-                    aria-pressed={dark !== null}
-                    className="aria-pressed:bg-flat-face-pressed aria-pressed:text-foreground"
-                    onClick={() => setDark(!showsDark)}
+                    onClick={() => setKey((k) => k + 1)}
                   >
-                    {showsDark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+                    <RotateCcw aria-hidden />
                   </IconButton>
                 </Tooltip>
-              </>
-            )}
-          </div>
+              ) : null}
+              <Tooltip content={showsDark ? t.demoPreviewLight : t.demoPreviewDark}>
+                <IconButton
+                  label={showsDark ? t.demoPreviewLight : t.demoPreviewDark}
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={dark !== null}
+                  className="aria-pressed:bg-flat-face-pressed aria-pressed:text-foreground"
+                  onClick={() => {
+                    const next = !showsDark;
+                    setDark(next === pageDark ? null : next);
+                  }}
+                >
+                  {showsDark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
         </div>
-        {view === "preview" ? (
-          <div
-            className={`${scheme ?? ""} bg-dot-grid flex items-center justify-center bg-canvas p-8 text-foreground`}
-            style={{ minHeight: height }}
-          >
-            {material && layer === "raised" ? (
-              <Panel className="w-full max-w-xl p-5">{stage}</Panel>
-            ) : (
-              <div className="w-full">{stage}</div>
-            )}
-          </div>
-        ) : (
-          <WrapContext.Provider value={wrap}>{code}</WrapContext.Provider>
-        )}
       </div>
-    </TooltipProvider>
+      {view === "preview" ? (
+        <Panel
+          material="flat"
+          scheme={scheme}
+          className="bg-dot-grid flex w-full items-center justify-center rounded-none border-0 bg-canvas p-6 text-foreground sm:p-8"
+          style={{ minHeight: height }}
+        >
+          {material && layer === "raised" ? (
+            <Panel material="raised" scheme={scheme} className="w-full max-w-xl p-5">
+              {stage}
+            </Panel>
+          ) : (
+            <div className="w-full">{stage}</div>
+          )}
+        </Panel>
+      ) : (
+        <WrapContext.Provider value={wrap}>{code}</WrapContext.Provider>
+      )}
+    </div>
   );
 }

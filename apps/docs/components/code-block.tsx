@@ -4,7 +4,7 @@ import { IconButton, ScrollArea, Tooltip } from "@astrafoundry/design/ui";
 import { Check } from "@astrafoundry/design/icons/check";
 import { Copy } from "@astrafoundry/design/icons/copy";
 import { WrapText } from "@astrafoundry/design/icons/wrap-text";
-import { useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { UI } from "@/lib/i18n-ui";
 import { useDocsLang } from "./lang";
 
@@ -16,12 +16,16 @@ export interface CodeBlockProps extends ComponentProps<"pre"> {
   variant?: "card" | "flush";
   /**
    * Where the wrap and copy buttons go. `overlay` (the default) floats them
-   * at the block's top end; a container that has a toolbar of its own puts
-   * them there with CodeActions and passes `none`.
+   * at the block's top end (or inline in the header when `title` is set); a
+   * container with its own toolbar renders CodeActions and passes `none`.
    */
   actions?: "overlay" | "none";
   /** Wrap long lines, when the actions live elsewhere. */
   wrap?: boolean;
+  /** Optional title from a fenced code block's `title="..."` meta. */
+  title?: string;
+  /** Forwarded by fumadocs `noCopy` meta to hide copy/wrap controls. */
+  allowCopy?: boolean | string;
 }
 
 /** The wrap-lines and copy buttons of a code block. */
@@ -36,6 +40,25 @@ export function CodeActions({
 }) {
   const t = UI[useDocsLang()];
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(getText());
+      setCopied(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 1200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <div className="flex items-center gap-1">
       <Tooltip content={wrap ? t.unwrap : t.wrap}>
@@ -55,11 +78,7 @@ export function CodeActions({
           label={copied ? t.copied : t.copy}
           variant="ghost"
           size="sm"
-          onClick={async () => {
-            await navigator.clipboard.writeText(getText());
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1200);
-          }}
+          onClick={handleCopy}
         >
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
         </IconButton>
@@ -70,8 +89,9 @@ export function CodeActions({
 
 /**
  * A highlighted code block. Its scrollbars float and show only while it
- * scrolls. Two ghost buttons at its top end, shown on hover or focus: one
- * wraps long lines, one copies the code and turns into a check a moment.
+ * scrolls. Fences with `title="..."` render a clean header bar with the
+ * actions at the end; untitled blocks show them at the top end on hover or
+ * focus.
  */
 export function CodeBlock({
   children,
@@ -79,12 +99,18 @@ export function CodeBlock({
   variant = "card",
   actions = "overlay",
   wrap: wrapProp,
+  title,
+  allowCopy,
   ...rest
 }: CodeBlockProps) {
   const ref = useRef<HTMLPreElement>(null);
   const [wrapState, setWrap] = useState(false);
   const wrap = wrapProp ?? wrapState;
   const flush = variant === "flush";
+  const showActions =
+    actions === "overlay" && allowCopy !== false && allowCopy !== "false";
+  const hasHeader = !flush && Boolean(title);
+
   return (
     <div
       className={
@@ -94,12 +120,26 @@ export function CodeBlock({
           : "my-5 overflow-hidden rounded-continuous-xl border border-border bg-card")
       }
     >
+      {hasHeader ? (
+        <div className="flex items-center justify-between gap-3 border-b border-border ps-4 pe-2 py-1.5">
+          <span className="truncate text-start font-mono text-xs text-muted-foreground">
+            {title}
+          </span>
+          {showActions ? (
+            <CodeActions
+              wrap={wrap}
+              onWrapChange={setWrap}
+              getText={() => ref.current?.textContent ?? ""}
+            />
+          ) : null}
+        </div>
+      ) : null}
       <ScrollArea viewportClassName={flush ? "max-h-[32rem]" : "max-h-[36rem]"}>
         <pre
           ref={ref}
           className={
-            "shiki m-0 px-5 py-4 font-mono text-[13px] leading-relaxed [&_code]:font-mono " +
-            (actions === "overlay" ? "pr-24 " : "") +
+            "shiki m-0 px-5 py-4 text-start font-mono text-[13px] leading-relaxed [&_code]:font-mono " +
+            (showActions && !hasHeader ? "pe-24 " : "") +
             (wrap ? "whitespace-pre-wrap break-words" : "w-max min-w-full") +
             " " +
             (className ?? "")
@@ -109,8 +149,8 @@ export function CodeBlock({
           {children}
         </pre>
       </ScrollArea>
-      {actions === "overlay" ? (
-        <div className="absolute top-2.5 right-2.5 z-20 opacity-0 transition-opacity duration-(--duration-press) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [&_button]:size-7 [&_svg]:size-3.5!">
+      {showActions && !hasHeader ? (
+        <div className="absolute top-2.5 end-2.5 z-20 opacity-0 transition-opacity duration-(--duration-press) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [&_button]:size-7 [&_svg]:size-3.5">
           <CodeActions
             wrap={wrap}
             onWrapChange={setWrap}

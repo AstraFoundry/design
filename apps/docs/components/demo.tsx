@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { highlight } from "fumadocs-core/highlight";
-import { DemoCode } from "./demo-frame";
 import { demos } from "@/demos";
-import { DemoFrame, type DemoFrameProps } from "./demo-frame";
+import { DemoCode, DemoFrame, type DemoFrameProps } from "./demo-frame";
 
 export interface DemoProps extends Omit<
   DemoFrameProps,

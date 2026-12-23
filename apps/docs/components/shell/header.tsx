@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Brand,
   Drawer,
   DrawerPopup,
   DrawerTitle,
@@ -9,17 +10,16 @@ import {
   LinkButton,
   iconButtonClasses,
 } from "@astrafoundry/design/ui";
-import type * as PageTree from "fumadocs-core/page-tree";
 import { Menu } from "@astrafoundry/design/icons/menu";
+import type * as PageTree from "fumadocs-core/page-tree";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { gitHubUrl } from "@/lib/site";
 import { UI } from "@/lib/i18n-ui";
+import { gitHubUrl } from "@/lib/site";
 import { useDocsLang } from "../lang";
-import { Logo } from "../logo";
 import { DocsLocaleSwitch } from "./locale-switch";
-import { DocsSearch } from "./search";
+import { DocsSearch, DocsSearchTrigger } from "./search";
 import { DocsSidebar } from "./sidebar";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -32,69 +32,116 @@ function GitHubMark() {
 }
 
 /**
- * The docs' header: flat chrome with a hairline. The brand, the two
- * sections, search, and the language, theme and GitHub controls; below
- * `lg` a menu button opens the navigation in a drawer.
+ * The docs' header: opaque flat chrome with a bottom hairline when scrolled.
+ * Shares one `DocsSearch` dialog across desktop and mobile triggers, and
+ * always provides a mobile navigation drawer even when `tree` is omitted.
  */
 export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
   const lang = useDocsLang();
   const t = UI[lang];
   const path = usePathname();
   const [menu, setMenu] = useState(false);
-  const section = (href: string) => path.startsWith(href);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const normalized = path.replace(/\/$/, "");
+  const homeHref = `/${lang}/`;
+  const docsHref = `/${lang}/docs/`;
+  const foundationsHref = `/${lang}/docs/foundations/language/`;
+  const componentsHref = `/${lang}/docs/components/button/`;
   const iconsHref = `/${lang}/icons/`;
-  const iconsLabel = lang === "zh" ? "图标" : "Icons";
+
+  const inDocs = path.startsWith(`/${lang}/docs`);
+  const inComponents = path.startsWith(`/${lang}/docs/components`);
+  const inFoundations = path.startsWith(`/${lang}/docs/foundations`);
+  const inIcons = path.startsWith(`/${lang}/icons`);
+  const isHome = normalized === `/${lang}`;
+
   const nav = [
-    {
-      href: `/${lang}/docs/`,
-      label: t.docs,
-      on: section(`/${lang}/docs`) && !section(`/${lang}/docs/components`),
-    },
-    {
-      href: `/${lang}/docs/components/button/`,
-      label: t.components,
-      on: section(`/${lang}/docs/components`),
-    },
-    { href: iconsHref, label: iconsLabel, on: section(iconsHref) },
+    { href: docsHref, label: t.docs, on: inDocs && !inComponents },
+    { href: componentsHref, label: t.components, on: inComponents },
+    { href: iconsHref, label: t.icons, on: inIcons },
   ];
+
+  const mobileLinks = [
+    { href: homeHref, label: lang === "zh" ? "首页" : "Home", on: isHome },
+    {
+      href: docsHref,
+      label: t.docs,
+      on: inDocs && !inFoundations && !inComponents,
+    },
+    { href: foundationsHref, label: t.foundations, on: inFoundations },
+    { href: componentsHref, label: t.components, on: inComponents },
+    { href: iconsHref, label: t.icons, on: inIcons },
+  ];
+
   return (
     <header
       data-material="flat"
-      className="sticky top-0 z-40 border-b border-border bg-background/90 supports-[backdrop-filter]:bg-background/80"
+      className="sticky top-0 z-40 border-b border-border bg-background"
     >
       <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
-        {tree ? (
-          <Drawer side="left" open={menu} onOpenChange={setMenu}>
-            <DrawerTrigger
-              render={
-                <IconButton
-                  label={t.menu}
-                  variant="ghost"
-                  size="sm"
-                  className="lg:hidden"
-                />
+        <Drawer side="left" open={menu} onOpenChange={setMenu}>
+          <DrawerTrigger
+            render={
+              <IconButton
+                label={menu ? t.closeMenu : t.openMenu}
+                variant="ghost"
+                size="sm"
+                className={tree ? "lg:hidden" : "md:hidden"}
+              />
+            }
+          >
+            <Menu aria-hidden />
+          </DrawerTrigger>
+          <DrawerPopup closeLabel={t.closeMenu} className="gap-4 p-3 pt-12">
+            <DrawerTitle className="sr-only">{t.nav}</DrawerTitle>
+            <nav
+              aria-label={t.docs}
+              className={
+                tree ? "flex flex-col gap-0.5 md:hidden" : "flex flex-col gap-0.5"
               }
             >
-              <Menu aria-hidden />
-            </DrawerTrigger>
-            <DrawerPopup closeLabel={t.closeMenu} className="p-2 pt-12">
-              <DrawerTitle className="sr-only">{t.nav}</DrawerTitle>
-              <DocsSidebar
-                tree={tree}
-                onNavigate={() => setMenu(false)}
-                className="w-full p-1"
-              />
-            </DrawerPopup>
-          </Drawer>
-        ) : null}
+              {mobileLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  aria-current={item.on ? "page" : undefined}
+                  onClick={() => setMenu(false)}
+                  className={
+                    "flex h-9 items-center rounded-lg px-3 text-start text-sm text-muted-foreground transition-colors duration-(--duration-press) " +
+                    "hover:bg-flat-face-hover hover:text-foreground " +
+                    "focus-visible:outline-2 focus-visible:outline-ring " +
+                    "aria-[current=page]:bg-flat-face-hover aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                  }
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            {tree ? (
+              <div className="border-t border-border pt-3">
+                <DocsSidebar
+                  tree={tree}
+                  onNavigate={() => setMenu(false)}
+                  className="h-auto w-full overflow-visible p-0"
+                />
+              </div>
+            ) : null}
+          </DrawerPopup>
+        </Drawer>
+
         <Link
-          href={`/${lang}/`}
-          className="flex shrink-0 items-center gap-2 rounded-full text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          href={homeHref}
+          className="inline-flex shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <Logo className="size-5" />
-          Sunbeam
+          <Brand label="Sunbeam" hideMark />
         </Link>
-        <nav aria-label={t.docs} className="ml-4 hidden items-center gap-1 md:flex">
+
+        <nav
+          aria-label={t.docs}
+          className="ms-4 hidden items-center gap-1 md:flex"
+        >
           {nav.map((item) => (
             <LinkButton
               key={item.href}
@@ -103,23 +150,35 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
               variant="ghost"
               size="sm"
               aria-current={item.on ? "page" : undefined}
-              className="aria-[current=page]:text-foreground"
+              className="aria-[current=page]:bg-flat-face-hover aria-[current=page]:font-medium aria-[current=page]:text-foreground"
               as={Link}
             >
               {item.label}
             </LinkButton>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <Link href={iconsHref} prefetch={false} className="text-sm md:hidden">
-            {iconsLabel}
-          </Link>
-          <DocsSearch className="hidden w-56 sm:flex" />
-          <DocsSearch compact className="sm:hidden" />
+
+        <div className="ms-auto flex items-center gap-1 sm:gap-2">
+          <DocsSearchTrigger
+            onClick={() => setSearchOpen(true)}
+            className="hidden w-56 sm:flex"
+          />
+          <DocsSearchTrigger
+            compact
+            onClick={() => setSearchOpen(true)}
+            className="sm:hidden"
+          />
+          <DocsSearch
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            hideTrigger
+          />
           <DocsLocaleSwitch />
           <ThemeSwitch />
           <a
             href={gitHubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label={t.github}
             className={iconButtonClasses("ghost", "sm")}
           >

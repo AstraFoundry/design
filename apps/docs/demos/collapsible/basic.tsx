@@ -18,7 +18,7 @@ export default function CollapsibleBasic() {
         Advanced options
       </CollapsibleTrigger>
       <CollapsiblePanel>
-        <p className="pt-2 pl-6 text-sm text-muted-foreground">
+        <p className="pt-2 ps-6 text-sm text-muted-foreground">
           Build cache, environment variables and the deploy region.
         </p>
       </CollapsiblePanel>

@@ -1,9 +1,9 @@
 ---
 title: "Introduction"
-description: "Sunbeam is AstraFoundry's design system, made for fast interaction: clear, quick and precise."
+description: "Sunbeam is AstraFoundry's design system: Base UI controls, two materials, and feedback within 100ms."
 ---
 
-Sunbeam helps people and agents get things done quickly. The interface itself is clear and quick: feedback comes fast, state reads at a glance, and each screen has one yellow. The humanist friction lives in the background, in impressionist, motion-blurred photographs of nature; the UI set on them carries no texture and no nostalgia.
+Sunbeam helps people and agents finish tasks quickly. Controls answer within 100ms, state reads through contrast, and each screen keeps a single yellow action. Motion-blurred nature photographs set the mood in the background; controls sitting on top stay plain and untextured.
 
 <Demo name="panel/basic" />
 
@@ -17,15 +17,15 @@ Sunbeam helps people and agents get things done quickly. The interface itself is
   <Step>
     **Flat and raised, side by side.** The page and the window's chrome are flat. Layers
     floating above them (panels, popovers, menus, dialogs) are raised, and so is every
-    control inside. Material follows the layer, not the component.
+    control inside. Layer decides the material.
   </Step>
   <Step>
     **Concentric corners.** Inner radius = outer radius − inset. A 28px panel less its 8px
     inset is the 20px of a 40px pill.
   </Step>
   <Step>
-    **Quick motion that lands.** Input answers within 100ms; popups grow from their
-    trigger on a spring and leave faster; a scene plays once and rests on its result.
+    **Feedback within 100ms.** Input answers visibly within 100ms; popups expand from
+    their trigger on a spring and close faster; a scene plays once and rests on its result.
   </Step>
 </Steps>
 
@@ -44,7 +44,7 @@ pnpm add @astrafoundry/design @base-ui/react
 import { Button, Panel } from "@astrafoundry/design/ui";
 ```
 
-Components use semantic tokens only, never physical colors or `dark:`. A `.dark` class on `<html>` switches the scheme. Every visible string comes in through props; components carry no English defaults.
+Components use semantic tokens only, with physical colors and `dark:` banned. A `.dark` class on `<html>` switches the scheme. Every visible string comes in through props; components carry no English defaults.
 
 ## Related systems
 

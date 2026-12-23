@@ -17,7 +17,9 @@ export function Providers({ lang, children }: { lang: DocsLang; children: ReactN
     >
       <LangProvider lang={lang}>
         <TooltipProvider>
-          <ToastProvider closeLabel={UI[lang].close}>{children}</ToastProvider>
+          <ToastProvider closeLabel={UI[lang].close} position="bottom-right">
+            {children}
+          </ToastProvider>
         </TooltipProvider>
       </LangProvider>
     </ThemeProvider>

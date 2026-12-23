@@ -11,18 +11,20 @@ const LANGS: { locale: DocsLang; tag: string }[] = [
 ];
 
 /** The current page in the other language, through Sunbeam's LocaleSwitch. */
-export function DocsLocaleSwitch() {
+export function DocsLocaleSwitch({ className }: { className?: string }) {
   const lang = useDocsLang();
   const path = usePathname();
   const rest = path.replace(/^\/(zh|en)(?=\/|$)/, "");
+  const normalized = rest ? (rest.endsWith("/") ? rest : `${rest}/`) : "/";
   return (
     <LocaleSwitch
+      className={className}
       label={UI[lang].language}
       links={LANGS.map(({ locale, tag }) => ({
         locale,
         tag,
         name: UI[locale].langName,
-        href: `/${locale}${rest || "/"}`,
+        href: `/${locale}${normalized}`,
         current: locale === lang,
       }))}
     />

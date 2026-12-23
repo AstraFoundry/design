@@ -16,7 +16,7 @@ description: "Flat and raised: a layer has one material, and its controls take i
 ## Rules
 
 1. A layer has one material. A flat part inside a raised layer, as a Toolbar, opens a flat layer of its own.
-2. Only controls and floating layers are raised; never text, content, page cards or a whole window. Images and thumbnails take no material.
+2. Raised material belongs on controls and floating layers only; text, content, page cards, and the whole window stay flat. Images and thumbnails carry no material.
 3. Popups render into `body` through a portal, so each one carries its own `data-material="raised"`.
 4. In the dark, a raised face is lighter than what it sits on and its shadow darker.
 

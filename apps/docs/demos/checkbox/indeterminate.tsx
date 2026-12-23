@@ -18,7 +18,7 @@ export default function CheckboxIndeterminate() {
         />
         All files
       </Label>
-      <div className="flex flex-col gap-2.5 pl-7">
+      <div className="flex flex-col gap-2.5 ps-7">
         {files.map((file) => (
           <Label key={file}>
             <Checkbox

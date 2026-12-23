@@ -1,19 +1,59 @@
-import { Alert, AlertDescription } from "@astrafoundry/design/ui";
-import type { ComponentProps, ReactNode } from "react";
+"use client";
 
-/** A Markdown table on a card with hairlines, its header a flat fill. */
-export function MdxTable(props: ComponentProps<"table">) {
+import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
+import { Info } from "@astrafoundry/design/icons/info";
+import { TriangleAlert } from "@astrafoundry/design/icons/triangle-alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@astrafoundry/design/ui";
+import type { ComponentProps, ReactNode } from "react";
+import { UI } from "@/lib/i18n-ui";
+import { useDocsLang } from "./lang";
+
+/** A Markdown table on a card with hairlines, powered by Sunbeam's Table. */
+export function MdxTable({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="not-prose my-6 overflow-x-auto rounded-continuous-2xl border border-border bg-card">
-      <table
-        className="w-full border-collapse text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_th]:bg-flat-face [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-medium [&_th]:text-muted-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[12px]"
+    <div className="not-prose my-6 rounded-continuous-3xl border border-border bg-card p-2">
+      <Table
+        className={
+          "[&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12px] " +
+          (className ?? "")
+        }
         {...props}
       />
     </div>
   );
 }
 
-/** A note set off from the text: Sunbeam's Alert, its tone a dot. */
+export function MdxTableHead({
+  className,
+  ...props
+}: ComponentProps<typeof TableHead>) {
+  return <TableHead className={"text-start " + (className ?? "")} {...props} />;
+}
+
+export function MdxTableCell({
+  className,
+  ...props
+}: ComponentProps<typeof TableCell>) {
+  return (
+    <TableCell
+      className={"text-start align-top " + (className ?? "")}
+      {...props}
+    />
+  );
+}
+
+/** A note set off from the text: Sunbeam's Alert with semantic icon and AlertTitle. */
 export function Callout({
   type = "info",
   title,
@@ -29,18 +69,30 @@ export function Callout({
       : type === "success"
         ? "success"
         : "info";
+
+  const icon =
+    type === "warn" ? (
+      <TriangleAlert aria-hidden className="text-danger" />
+    ) : type === "error" ? (
+      <TriangleAlert aria-hidden className="text-danger" />
+    ) : type === "success" ? (
+      <CircleCheck aria-hidden className="text-success" />
+    ) : (
+      <Info aria-hidden className="text-info" />
+    );
+
   return (
-    <Alert tone={tone} className="not-prose my-6">
-      {title ? <p className="font-medium">{title}</p> : null}
+    <Alert tone={tone} icon={icon} className="not-prose my-6 rounded-continuous-2xl">
+      {title ? <AlertTitle>{title}</AlertTitle> : null}
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
 }
 
-/** Numbered steps on a hairline: each number an ink dot on the line. */
+/** Numbered steps on a logical hairline: each number centered on the line. */
 export function Steps({ children }: { children: ReactNode }) {
   return (
-    <div className="not-prose my-6 border-l border-border pl-6 [counter-reset:step]">
+    <div className="not-prose my-6 border-s border-border ps-6 [counter-reset:step]">
       {children}
     </div>
   );
@@ -48,7 +100,7 @@ export function Steps({ children }: { children: ReactNode }) {
 
 export function Step({ children }: { children: ReactNode }) {
   return (
-    <div className="relative pb-6 text-[15px] leading-relaxed last:pb-0 [counter-increment:step] before:absolute before:top-0 before:-left-[2.3rem] before:flex before:size-6 before:items-center before:justify-center before:rounded-full before:bg-foreground before:text-xs before:font-medium before:text-background before:tabular-nums before:content-[counter(step)] [&_p]:my-1">
+    <div className="relative pb-6 text-start text-[15px] leading-relaxed last:pb-0 [counter-increment:step] before:absolute before:top-0 before:-start-[calc(1.5rem+0.75rem+0.5px)] before:flex before:size-6 before:items-center before:justify-center before:rounded-full before:bg-foreground before:text-xs before:font-medium before:text-background before:tabular-nums before:content-[counter(step)] [&_p]:my-1">
       {children}
     </div>
   );
@@ -69,40 +121,51 @@ export function TypeTable({
   type: Record<string, TypeNode>;
   head?: [string, string, string];
 }) {
-  const columns = head ?? ["Prop", "Type", "Default"];
+  const t = UI[useDocsLang()];
+  const columns = head ?? [t.typeTableProp, t.typeTableType, t.typeTableDefault];
+
   return (
-    <div className="not-prose my-6 overflow-x-auto rounded-continuous-2xl border border-border bg-card">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="bg-flat-face text-left text-xs text-muted-foreground">
-            {columns.map((h) => (
-              <th key={h} className="px-4 py-2.5 font-medium">
+    <div className="not-prose my-6 rounded-continuous-3xl border border-border bg-card p-2">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:border-border has-[+tr:hover]:border-border">
+            {columns.map((h, colIndex) => (
+              <TableHead key={`${colIndex}-${h}`} className="text-start">
                 {h}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(type).map(([name, node]) => (
-            <tr key={name} className="border-t border-border align-top">
-              <td className="px-4 py-3 font-mono text-[13px] font-medium whitespace-nowrap">
-                {name}
-              </td>
-              <td className="px-4 py-3">
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {Object.entries(type).map(([name, node], rowIndex) => (
+            <TableRow key={`${rowIndex}-${name}`}>
+              <TableCell className="text-start align-top font-mono text-[13px] font-medium whitespace-nowrap">
+                <span className="inline-flex items-center">
+                  <span>{name}</span>
+                  {node.required ? (
+                    <Badge variant="outline" className="ms-2 text-[10px] font-sans">
+                      {t.required}
+                    </Badge>
+                  ) : null}
+                </span>
+              </TableCell>
+              <TableCell className="text-start align-top">
                 <code className="font-mono text-[12px] text-muted-foreground">
                   {node.type}
                 </code>
                 {node.description ? (
-                  <p className="mt-1 text-[13px] text-foreground">{node.description}</p>
+                  <p className="mt-1 text-[13px] text-pretty text-foreground">
+                    {node.description}
+                  </p>
                 ) : null}
-              </td>
-              <td className="px-4 py-3 font-mono text-[12px] whitespace-nowrap text-muted-foreground">
-                {node.default ?? "—"}
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell className="text-start align-top font-mono text-[12px] whitespace-nowrap text-muted-foreground">
+                {node.default ?? "-"}
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
