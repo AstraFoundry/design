@@ -404,6 +404,10 @@ function textile(slot, [turn, yaw], hat, n) {
           0.066 * Math.cos(2 * ridge) +
           0.054 * Math.sin(loop + ridge));
       light += fine * (0.044 * Math.sin(loop * 2 + ridge));
+    } else if (kind === "felt") {
+      // Short fibres scattered over a softer, matted underlayer.
+      light += medium * (0.091 * fibre(31 * u, 33 * row) + 0.102 * nep);
+      light += fine * 0.083 * fibre(113 * (u - row), 90 * (u + row));
     } else if (kind === "cord") {
       light +=
         medium *

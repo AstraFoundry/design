@@ -3,6 +3,7 @@
 import json
 from math import cos, pi, sin, sqrt
 
+from hats import hats
 from wardrobe import clothes
 
 # Material names and local transforms keep the parts independent of pose and palette.
@@ -10,7 +11,7 @@ parts = {}
 
 
 def part(name):
-    parts[name] = []
+    parts.setdefault(name, [])
 
     def add(shape, material, position, *args, **pose):
         parts[name].append([shape, material, position, list(args), pose])
@@ -209,6 +210,7 @@ def hair():
             offset=i * 0.7,
             streaks=((i * 0.46, 0.223),),
         )
+    parts["tucked-bob"] = parts["bob"].copy()
     for j in range(-2, 3):
         x = 0.341 * j
         lock(
@@ -247,6 +249,7 @@ def hair():
             offset=-i * 0.47,
             streaks=((i * 0.12, 0.242),) if i == 1 else ((i * 0.57, 0.173),),
         )
+    parts["tucked-bobCut"] = parts["bobCut"].copy()
     lock(
         add,
         (-0.46, 0.878, 0.56),
@@ -328,18 +331,7 @@ def hair():
                     offset=1.4 * i,
                 )
             if name == "braids":
-                for j in range(5):
-                    lock(
-                        add,
-                        (i * (1.01 + 0.082 * sin(j)), 0.074 - j * 0.30, -0.13),
-                        0.319 - j * 0.027,
-                        axis=i * (-1) ** j * 44,
-                        bend=0.29 * i,
-                        twist=-0.44 * i,
-                        offset=j * 0.9,
-                        streaks=((-i * 0.15, 0.243),),
-                    )
-                add("ball", "accent", (i * 0.947, -1.05, 0.017), 0.138)
+                braid(add, i)
             lock(
                 add,
                 (i * 0.826, 0.608, 0.389),
@@ -407,15 +399,6 @@ def hair():
         offset=1.53,
         streaks=((-0.49, 0.14),),
     )
-    add = part("beanie")
-    add("ball", "accent/wool", (0, 0.824, -0.078), (1.171, 0.896, 1.103))
-    add("disk", "band/rib", (0, 0.691, -0.033), 1.228, 0.432, 0.168, pitch=0)
-    add("ball", "sun/wool", (0, 1.652, -0.121), 0.184)
-    add = part("cap")
-    add("ball", "accent/drill", (0, 0.721, -0.035), (1.194, 0.832, 1.158))
-    add("ball", "accent/drill", (0, 0.574, 0.827), (1.163, 0.143, 0.807), pitch=6)
-    add("ball", "milk/drill", (0, 1.552, -0.036), 0.103)
-    add("ball", "milk/drill", (0, 1.021, 1.023), (0.187, 0.188, 0.067), pitch=-19)
     add = part("phones")
     add(
         "line",
@@ -423,15 +406,109 @@ def hair():
         [(1.264 * cos(j * pi / 64), 0.052 + 1.418 * sin(j * pi / 64), 0) for j in range(65)],
         0.142,
     )
+    cups(add)
+    cups(part("tucked-phones"))
+
+
+def cups(add):
     for i in (-1, 1):
         add("ball", "milk", (i * 1.213, -0.045, 0.03), (0.288, 0.493, 0.458))
         add("disk", "accent", (i * 1.392, -0.045, 0.03), 0.341, 0.301, 0.117, yaw=i * 90, pitch=90)
+
+
+def braid(add, i):
+    for j in range(5):
+        lock(
+            add,
+            (i * (1.01 + 0.082 * sin(j)), 0.074 - j * 0.30, -0.13),
+            0.319 - j * 0.027,
+            axis=i * (-1) ** j * 44,
+            bend=0.29 * i,
+            twist=-0.44 * i,
+            offset=j * 0.9,
+            streaks=((-i * 0.15, 0.243),),
+        )
+    add("ball", "accent", (i * 0.947, -1.05, 0.017), 0.138)
+
+
+def tucked_hair():
+    """Fit the fringe below the hat binding and move tall buns to the nape."""
+    for name in ("bob", "bobCut", "curls", "wave", "braids", "parted", "bun", "twins"):
+        add = part("tucked-" + name)
+        if name == "bob":
+            for j in range(-2, 3):
+                x = 0.332 * j
+                lock(
+                    add,
+                    (x, 0.507 - x * 0.067, 0.789 - 0.49 * x * x),
+                    (0.273, 0.328, 0.264),
+                    turn=8,
+                    bend=-0.16 * j,
+                    twist=0.205,
+                    offset=j * 0.79,
+                    streaks=((-0.23, 0.24),) if j == -1 else (),
+                )
+        elif name == "curls":
+            for j in range(-3, 4):
+                x = j * 0.327
+                lock(
+                    add,
+                    (x, 0.534 - 0.205 * x * x + 0.027 * sin(j * 7), 0.751 - 0.547 * x * x),
+                    0.261 + 0.021 * cos(j * 4),
+                    axis=43 + 29 * sin(j),
+                    bend=0.39,
+                    twist=1.24,
+                    offset=1.79 * j,
+                    streaks=((-0.32, 0.245),) if j in (-2, 1) else (),
+                )
+        elif name == "wave":
+            for j in range(4):
+                x = j * 0.411 - 0.60
+                lock(
+                    add,
+                    (x, 0.624 - 0.171 * x * x, 0.693 - 0.278 * x * x),
+                    (0.288, 0.417 - 0.019 * j, 0.273),
+                    turn=49,
+                    bend=0.38,
+                    twist=-0.29,
+                    offset=1.26 * j,
+                    streaks=((-0.34, 0.21),) if j in (1, 3) else (),
+                )
+        else:
+            for i in (-1, 1):
+                if name == "braids":
+                    braid(add, i)
+                if name == "twins" or (name == "bun" and i == -1):
+                    lock(
+                        add,
+                        (i * 1.038, -0.423, -0.34),
+                        0.466 if name == "twins" else 0.56,
+                        axis=i * 34,
+                        bend=-i * 0.18,
+                        twist=i * 1.3,
+                        offset=0.42 * i,
+                        streaks=((-0.21 * i, 0.198),),
+                    )
+                side = name in ("bobCut", "parted")
+                lock(
+                    add,
+                    (i * 0.534 + (0.135 if side else 0), 0.564, 0.615),
+                    (0.668 - i * 0.13 if side else 0.632, 0.214, 0.348),
+                    axis=0,
+                    turn=i * 23,
+                    bend=0.28,
+                    twist=-0.235 * i,
+                    offset=i * 0.715,
+                    streaks=((-0.298, 0.205),) if i == -1 else (),
+                )
 
 
 clothes(part)
 face()
 spectacles()
 hair()
+tucked_hair()
+hats(part)
 
 
 def draw(name, skin, hair_color, top, turn, yaw):
@@ -450,6 +527,7 @@ def draw(name, skin, hair_color, top, turn, yaw):
         "rose": "d6604b" if name == "aya" else "f78274",
         "freckle": "c06736",
         "brow": "8b7768" if name == "iris" else hair_color,
+        "hat": top,
         "band": "4575c6",
         "accent": SUN if name == "ren" else top,
     }

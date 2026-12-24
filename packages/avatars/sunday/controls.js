@@ -1,10 +1,11 @@
 // The builder embeds this script after the Sunday module in the offline file.
 const $ = (selector) => document.querySelector(selector);
 const groups = {
-  style: ["style", "glasses", "glassesColor", "outfit", "pose"],
-  face: ["eyes", "mouth", "cheeks", "earrings"],
+  style: ["style", "hat", "hatColor", "glasses", "glassesColor", "outfit"],
+  face: ["pose", "eyes", "mouth", "cheeks", "earrings"],
   palette: ["skin", "hair", "highlights", "top", "background"],
 };
+const clothingNames = ["朱红", "明黄", "松绿", "天蓝", "鸢尾", "藏青", "奶油", "莓粉"];
 const labels = {
   style: [
     "发型",
@@ -16,10 +17,18 @@ const labels = {
     "侧分",
     "波浪",
     "双辫",
-    "棒球帽",
-    "针织帽",
     "耳机",
     "短发",
+  ],
+  hat: ["帽子", "无", "贝雷帽", "棒球帽", "针织帽"],
+  hatColor: [
+    "帽色",
+    "跟随衣服颜色",
+    ...clothingNames,
+    "墨黑",
+    "酒红",
+    "焦糖",
+    "鼠尾草绿",
   ],
   glasses: ["眼镜", "无", "圆框", "方框"],
   glassesColor: [
@@ -52,13 +61,13 @@ const labels = {
   earrings: ["耳饰", "无", "金豆", "珍珠"],
   skin: ["肤色", "瓷白", "蜜桃", "浅杏", "蜂蜜", "赭石", "可可", "深棕"],
   hair: ["发色", "墨黑", "咖啡", "栗棕", "姜橘", "麦金", "银白", "梅紫", "深海"],
-  top: ["衣服", "朱红", "明黄", "松绿", "天蓝", "鸢尾", "藏青", "奶油", "莓粉"],
+  top: ["衣服", ...clothingNames],
   background: ["背景", "奶黄", "杏橙", "蔷薇", "丁香", "晴空", "薄荷", "青柠", "燕麦"],
 };
 let seed = "初夏",
   overrides = {},
   tab = "style",
-  gallery = ["日向", "蓝山", "薄荷", "小雨", "南瓜", "秋分", "青希", "桃酥"];
+  gallery = ["知禾", "蓝山", "月心", "小雨", "南瓜", "秋分", "青希", "薄茶"];
 let messageTimer;
 function notify(text) {
   $("#message").textContent = text;
@@ -89,7 +98,7 @@ function controls(traits) {
 
     const choice = row.querySelector(".choice");
     if (Object.hasOwn(palettes, key)) {
-      choice.className = "dots";
+      choice.className = key === "hatColor" ? "dots hat-colors" : "dots";
       choice.setAttribute("role", "group");
       choice.setAttribute("aria-label", title);
       choice.replaceChildren(
@@ -99,11 +108,14 @@ function controls(traits) {
           dot.title = names[i];
           dot.setAttribute("aria-label", names[i]);
           const addFrame = key === "glassesColor" && traits.glasses === "none";
-          dot.setAttribute("aria-pressed", !addFrame && active === i);
+          const addHat = key === "hatColor" && traits.hat === "none";
+          if (key === "hatColor" && value === "match") dot.textContent = "随衣";
+          dot.setAttribute("aria-pressed", !addFrame && !addHat && active === i);
           const color = palettes[key][value];
           if (color) dot.style.setProperty("--tone", "#" + color);
           dot.onclick = () => {
             if (addFrame) overrides.glasses = "round";
+            if (addHat) overrides.hat = "beret";
             edit(key, value);
           };
           return dot;
@@ -132,9 +144,11 @@ function controls(traits) {
   });
   $("#controls").replaceChildren(...rows);
   $(".hint").textContent =
-    tab === "style" && traits.glasses === "none"
-      ? "点镜色即可戴上圆框。随机时保留锁定项。"
-      : "随机时保留手动调整的选项，点锁即可解开。";
+    tab === "style" && traits.hat === "none"
+      ? "点帽色可戴上贝雷帽，选「随衣」与衣服同色。"
+      : tab === "style" && traits.glasses === "none"
+        ? "点镜色即可戴上圆框。随机时保留锁定项。"
+        : "随机时保留手动调整的选项，点锁即可解开。";
   if (focus && $("#controls").contains(document.getElementById(focus)))
     document.getElementById(focus).focus({ preventScroll: true });
   $("#reset").disabled = !Object.keys(overrides).length;
@@ -186,7 +200,7 @@ function refresh(redrawGallery) {
 function apply(text) {
   try {
     if (text === seed) return;
-    if (/^sunday:[12]\?/.test(text)) {
+    if (isSundayCode(text)) {
       ({ seed, overrides } = parseSundayCode(text));
       refresh(true);
     } else {
@@ -214,7 +228,7 @@ $("form").onsubmit = (e) => {
 $("#seed").onchange = (e) => apply(e.target.value);
 $("#seed").onpaste = (e) => {
   const code = e.clipboardData.getData("text").trim();
-  if (/^sunday:[12]\?/.test(code)) {
+  if (isSundayCode(code)) {
     e.preventDefault();
     apply(code);
   }

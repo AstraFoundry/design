@@ -16,9 +16,10 @@ import {
 execFileSync(process.execPath, [join(import.meta.dirname, "build.mjs")]);
 const { sundayPixels } = await import("../dist/sunday.mjs");
 
-test("v2 seed, Unicode normalization, and one-field edits", () => {
+test("v3 seed, Unicode normalization, and one-field edits", () => {
   const original = {
     style: "twins",
+    hat: "none",
     outfit: "hoodie",
     pose: "left",
     eyes: "open",
@@ -31,6 +32,7 @@ test("v2 seed, Unicode normalization, and one-field edits", () => {
     highlights: "none",
     glassesColor: "black",
     top: "iris",
+    hatColor: "match",
     background: "lime",
   };
   assert.deepEqual(sundayTraits("初夏"), original);
@@ -212,7 +214,7 @@ test("Bob Cut, highlights and independent metal frames survive copying and recol
     glassesColor: "gold",
   };
   const recipe = sundayCode(seed, overrides);
-  assert.match(recipe, /^sunday:2\?/);
+  assert.match(recipe, /^sunday:3\?/);
   assert.deepEqual(parseSundayCode(recipe), { seed, overrides });
   const portrait = (extra) => sundayPixels(seed, { ...overrides, size: 164, ...extra });
   const first = portrait();
@@ -255,5 +257,78 @@ test("highlights are visible across hairstyles without dyeing the outfit", () =>
       dyed = render("rose");
     assert.notDeepEqual(dyed, plain, style);
     assert.deepEqual(dyed.slice(-144 * 4 * 14), plain.slice(-144 * 4 * 14), style);
+  }
+});
+
+test("v1 and v2 recipes restore bundled hats and leave bare heads uncovered", () => {
+  for (const version of [1, 2]) {
+    const prefix = "sunday:" + version + "?seed=";
+    for (const hat of ["cap", "beanie"]) {
+      const { seed, overrides } = parseSundayCode(
+        prefix + "小雨&style=" + hat + "&top=sky",
+      );
+      assert.deepEqual(overrides, { style: "base", hat, hatColor: "match", top: "sky" });
+      assert.deepEqual(
+        sundayScene(seed, overrides),
+        sundayScene(seed, { style: hat, top: "sky" }),
+      );
+      assert.deepEqual(parseSundayCode(sundayCode(seed, overrides)), { seed, overrides });
+    }
+    // These old seeds chose headwear implicitly, or gained it only in v3.
+    const pumpkin = parseSundayCode(prefix + "南瓜");
+    const t = sundayTraits(pumpkin.seed, pumpkin.overrides);
+    assert.deepEqual([t.style, t.hat, t.hatColor], ["base", "beanie", "match"]);
+    const rain = parseSundayCode(prefix + "小雨");
+    assert.equal(sundayTraits(rain.seed).hat, "beret");
+    assert.equal(sundayTraits(rain.seed, rain.overrides).hat, "none");
+  }
+});
+
+test("all three hats keep their dye independent from the outfit and support matching", () => {
+  const seed = "知禾";
+  const t = sundayTraits(seed);
+  assert.deepEqual([t.style, t.hat, t.hatColor], ["bobCut", "beret", "wine"]);
+  const render = (hat, hatColor, top = "cream") =>
+    sundayPixels(seed, { size: 144, pose: "center", hat, hatColor, top });
+  assert.deepEqual(render("none", "wine"), render("none", "sky"));
+  for (const hat of ["beret", "cap", "beanie"]) {
+    const colors = new Set();
+    for (const hatColor of options.hatColor) {
+      const edits = { hat, hatColor };
+      const code = sundayCode(seed, edits);
+      assert.deepEqual(parseSundayCode(code), { seed, overrides: edits });
+      const { colors: dye } = sundayScene(seed, edits);
+      assert.equal(dye.hat, dye.band);
+      if (hatColor !== "match") colors.add(dye.hat);
+    }
+    assert.equal(colors.size, 12);
+    const wine = render(hat, "wine");
+    const sky = render(hat, "sky");
+    const half = wine.length / 2;
+    assert.notDeepEqual(wine, sky);
+    assert.deepEqual(wine.slice(half), sky.slice(half));
+    assert.deepEqual(
+      wine.subarray(0, half),
+      render(hat, "wine", "jade").subarray(0, half),
+    );
+    assert.deepEqual(render(hat, "match", "sky"), render(hat, "sky", "sky"));
+  }
+});
+
+test("every tucked hairstyle renders with each hat and retains visible highlights", () => {
+  for (const style of options.style) {
+    for (const hat of ["beret", "cap", "beanie"]) {
+      const draw = (highlights) =>
+        sundayPixels("初夏", {
+          size: 96,
+          antialias: false,
+          pose: "center",
+          style,
+          hat,
+          highlights,
+          hair: "ink",
+        });
+      assert.notDeepEqual(draw("none"), draw("pearl"), style + " + " + hat);
+    }
   }
 });

@@ -322,6 +322,25 @@
         background: var(--tone);
         box-shadow: inset 0 0 0 1px var(--image-outline);
       }
+      .hat-colors {
+        display: grid;
+        grid-template-columns: auto repeat(6, auto);
+        gap: 8px 4px;
+        padding-block: 9px;
+      }
+      .hat-colors button {
+        width: clamp(18px, 2.5vw, 25px);
+      }
+      #hatColor-match {
+        grid-row: span 2;
+        width: auto;
+        height: 30px;
+        padding: 0 9px;
+        aspect-ratio: auto;
+        font-size: 13px;
+        background: var(--well-face);
+        box-shadow: var(--well-shadow);
+      }
       #highlights-none {
         --tone: linear-gradient(
           135deg,
@@ -532,6 +551,9 @@
         .dots {
           gap: 5px;
         }
+        .hat-colors {
+          row-gap: 8px;
+        }
         .dots button {
           width: min(6.1vw, 27px);
         }
@@ -551,6 +573,13 @@
       @media (max-width: 374px) {
         .dots button {
           width: 17px;
+        }
+        #hatColor-match {
+          font-size: 12px;
+          padding: 0 5px;
+        }
+        .hat-colors {
+          column-gap: 3px;
         }
         .choice button {
           width: 30px;

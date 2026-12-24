@@ -85,6 +85,12 @@ def cloth(dye, weave, parent, *, headwear=False):
         weft = math("SINE", multiply(row, 340))
         height = add(yarn, multiply(add(warp, weft), 0.057))
         distance = 0.006
+    elif weave == "felt":
+        # A dense nap over softly mottled wool, without visible knit loops.
+        height = add(multiply(noise(93), 0.83), multiply(noise(21), 0.32))
+        height = add(height, -0.075)
+        distance = 0.009
+        shader.inputs["Sheen Weight"].default_value = 0.32
     elif weave == "cord":
         twist = math("SINE", add(multiply(z, 289), multiply(math("ABSOLUTE", x), -95)))
         height = add(yarn, multiply(twist, 0.21))
