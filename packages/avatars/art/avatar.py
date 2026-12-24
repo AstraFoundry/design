@@ -1,4 +1,4 @@
-"""Sunday's modelling source for both Cycles and the in-browser renderer."""
+"""Avatar modelling source for both Cycles and the in-browser renderer."""
 
 import json
 from math import cos, pi, sin, sqrt

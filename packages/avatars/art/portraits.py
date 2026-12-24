@@ -1,10 +1,10 @@
-"""Additional Sunday portrait parts, shared by the web and Cycles studios."""
+"""Additional portrait parts, shared by the web and Cycles studios."""
 
 from math import cos, sin
 
 
 def eyes(part, parts):
-    # Keep Sunday's original bead-eye silhouette. The tinted lower arc and
+    # Keep the original bead-eye silhouette. The tinted lower arc and
     # catchlight sit just inside the rim, including on the open side of a wink.
     for expression in ("open", "wink"):
         add = part("bright-" + expression)

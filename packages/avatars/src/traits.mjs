@@ -1,4 +1,4 @@
-// Sunday v5. Public IDs are also random keys. Keep these stable across translations.
+// Avatars v5. Public IDs are also random keys. Keep these stable across translations.
 const clothingColors = {
   poppy: "ff5633",
   sun: "ffbe05",
@@ -199,6 +199,7 @@ function unit(key) {
 // A separate weighted race for each trait. Sorting or evaluating another trait first
 // can't change the winner. Adding a choice only affects seeds that pick that choice.
 function pick(seed, key, candidates = options[key]) {
+  // Keep the original hash namespace so existing seeds keep their portraits.
   let winner,
     best = Infinity;
   for (const value of candidates) {
@@ -239,14 +240,14 @@ const originalLook = {
   eyeColor: "dark",
 };
 
-export function sundayTraits(seed, overrides = {}) {
+export function avatarTraits(seed, overrides = {}) {
   if (typeof seed !== "string" || seed.length === 0)
     throw new TypeError("Expected a non-empty seed string");
   seed = seed.normalize("NFC");
   overrides = separateAccessories(overrides);
   for (const [key, value] of Object.entries(overrides)) {
     if (!Object.hasOwn(options, key) || !options[key].includes(value))
-      throw new RangeError("Unknown Sunday option: " + key + "=" + value);
+      throw new RangeError("Unknown avatar option: " + key + "=" + value);
   }
   const portrait = portraits.get(seed);
   const traits = {};
@@ -271,8 +272,8 @@ export function hidesEars(style) {
 }
 
 // This is also the portable scene description for the original Blender studio.
-export function sundayScene(seed, overrides = {}) {
-  const t = sundayTraits(seed, overrides);
+export function avatarScene(seed, overrides = {}) {
+  const t = avatarTraits(seed, overrides);
   const dark = ["sienna", "cocoa", "espresso"].includes(t.skin);
   const hair = palettes.hair[t.hair],
     top = palettes.top[t.top];
@@ -335,30 +336,36 @@ export function sundayScene(seed, overrides = {}) {
 }
 
 // Keep the seed and explicit edits together. A raw seed remains a plain string.
-export function sundayCode(seed, overrides = {}) {
+export function avatarCode(seed, overrides = {}) {
   overrides = separateAccessories(overrides);
-  sundayTraits(seed, overrides);
+  avatarTraits(seed, overrides);
   const args = new URLSearchParams({ seed });
   for (const key of Object.keys(options))
     if (Object.hasOwn(overrides, key)) args.set(key, overrides[key]);
-  return "sunday:5?" + args.toString();
+  return "avatar:5?" + args.toString();
 }
 
-export function isSundayCode(input) {
-  return /^sunday:[12345]\?/.test(input);
+// Read saved recipes from earlier builds. Only the current prefix is emitted.
+const recipePrefix = /^(?:avatar|sunday):([1-5])\?/;
+export function isAvatarCode(input) {
+  return recipePrefix.test(input);
 }
 
-export function parseSundayCode(input) {
-  if (!isSundayCode(input)) {
-    sundayTraits(input);
+export function parseAvatarCode(input) {
+  const prefix = recipePrefix.exec(input);
+  if (!prefix) {
+    avatarTraits(input);
     return { seed: input, overrides: {} };
   }
-  const { seed, ...fields } = Object.fromEntries(new URLSearchParams(input.slice(9)));
+  const version = Number(prefix[1]);
+  const { seed, ...fields } = Object.fromEntries(
+    new URLSearchParams(input.slice(prefix[0].length)),
+  );
   const overrides = separateAccessories(fields);
-  const current = sundayTraits(seed, overrides);
-  if (input.startsWith("sunday:5?")) return { seed, overrides };
+  const current = avatarTraits(seed, overrides);
+  if (version === 5) return { seed, overrides };
   const id = seed.normalize("NFC");
-  if (input.startsWith("sunday:4?")) {
+  if (version === 4) {
     // Only the named portrait changed. Keep explicit edits from saved variants.
     if (id === "stvlynn") return { seed, overrides: { ...v4Portrait, ...overrides } };
     return { seed, overrides };
@@ -372,10 +379,10 @@ export function parseSundayCode(input) {
     const restored = key === "glasses" && value === "amber" ? "round" : value;
     if (current[key] !== restored) overrides[key] = restored;
   }
-  if (!input.startsWith("sunday:3?")) {
+  if (version < 3) {
     // Replay the original candidate pool before the split. Pin only the
     // choices that would change, so unrelated attributes stay unlocked.
-    const v1 = input.startsWith("sunday:1?");
+    const v1 = version === 1;
     const styles = v1 ? oldStyles.filter((s) => s !== "bobCut") : oldStyles;
     const oldStyle = fields.style ?? pick(id, "style", styles);
     const hat = oldStyle === "cap" || oldStyle === "beanie" ? oldStyle : "none";

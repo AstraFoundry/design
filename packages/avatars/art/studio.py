@@ -9,13 +9,6 @@ from mathutils import Matrix, Vector
 INK = "25212a"
 MILK = "fff9e9"
 SUN = "ffbe05"
-RED = "ff5633"
-MINT = "57dcaf"
-SKY = "479dff"
-LILAC = "aea2ff"
-PINK = "ff92af"
-TEAL = "13616b"
-SIDES = (-1, 1)
 
 
 def rgb(hex_color):

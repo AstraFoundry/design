@@ -1,4 +1,4 @@
-"""Swept, rounded hair locks for Sunday. The browser follows the same flow."""
+"""Swept, rounded hair locks for the avatar generator. The browser follows the same flow."""
 
 from math import asin, cos, pi, radians, sin, tau
 

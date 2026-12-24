@@ -1,4 +1,4 @@
-"""Hat patterns in head-local coordinates, shared by Cycles and Sunday."""
+"""Hat patterns in head-local coordinates, shared by Cycles and the browser."""
 
 from math import cos, sin
 

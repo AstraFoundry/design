@@ -1,4 +1,4 @@
-"""Sunday clothing for Cycles. All patterns are evaluated in local units."""
+"""Avatar clothing for Cycles. All patterns are evaluated in local units."""
 
 import bpy
 from studio import finish, place, rgb, xyz

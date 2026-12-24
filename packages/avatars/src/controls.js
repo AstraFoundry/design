@@ -1,4 +1,4 @@
-// The builder embeds this script after the Sunday module in the offline file.
+// The builder embeds this script after the avatar module in the offline file.
 const $ = (selector) => document.querySelector(selector);
 const groups = {
   style: ["style", "fringe", "hat", "hatColor", "pose"],
@@ -203,7 +203,7 @@ function examples() {
   $("#gallery").replaceChildren(...tiles);
   function next(i) {
     if (i >= tiles.length || current !== revision) return;
-    tiles[i].querySelector("img").src = sundayURL(gallery[i], {
+    tiles[i].querySelector("img").src = avatarURL(gallery[i], {
       size: 148,
       ...overrides,
     });
@@ -212,12 +212,12 @@ function examples() {
   requestAnimationFrame(() => next(0));
 }
 function refresh(redrawGallery) {
-  const traits = sundayTraits(seed, overrides);
+  const traits = avatarTraits(seed, overrides);
   const canvas = $("#main");
   const size = canvas.width;
-  const pixels = sundayPixels(seed, { size, ...overrides });
+  const pixels = avatarPixels(seed, { size, ...overrides });
   canvas.getContext("2d").putImageData(new ImageData(pixels, size, size), 0, 0);
-  canvas.setAttribute("aria-label", "晴日头像，种子 " + seed);
+  canvas.setAttribute("aria-label", "头像，种子 " + seed);
   const small = document.createElement("canvas");
   small.width = small.height = 96;
   small.getContext("2d").drawImage(canvas, 0, 0, 96, 96);
@@ -234,11 +234,11 @@ function refresh(redrawGallery) {
 function apply(text) {
   try {
     if (text === seed) return;
-    if (isSundayCode(text)) {
-      ({ seed, overrides } = parseSundayCode(text));
+    if (isAvatarCode(text)) {
+      ({ seed, overrides } = parseAvatarCode(text));
       refresh(true);
     } else {
-      sundayTraits(text);
+      avatarTraits(text);
       seed = text;
       refresh(false);
     }
@@ -252,7 +252,7 @@ for (const button of document.querySelectorAll(".tabs button")) {
     tab = button.value;
     for (const other of button.parentElement.children)
       other.setAttribute("aria-pressed", other === button);
-    controls(sundayTraits(seed, overrides));
+    controls(avatarTraits(seed, overrides));
   };
 }
 $("form").onsubmit = (e) => {
@@ -262,7 +262,7 @@ $("form").onsubmit = (e) => {
 $("#seed").onchange = (e) => apply(e.target.value);
 $("#seed").onpaste = (e) => {
   const code = e.clipboardData.getData("text").trim();
-  if (isSundayCode(code)) {
+  if (isAvatarCode(code)) {
     e.preventDefault();
     apply(code);
   }
@@ -288,7 +288,7 @@ $("#again").onclick = () => {
   examples();
 };
 $("#copy").onclick = async () => {
-  const code = sundayCode(seed, overrides);
+  const code = avatarCode(seed, overrides);
   try {
     await navigator.clipboard.writeText(code);
     notify("配方已复制，粘贴到种子栏即可还原");
@@ -313,17 +313,17 @@ const garmentNames = {
 $(".preview").onclick = () => {
   const canvas = $("#detail canvas");
   const size = canvas.width;
-  const pixels = sundayPixels(seed, { size, ...overrides });
+  const pixels = avatarPixels(seed, { size, ...overrides });
   canvas.getContext("2d").putImageData(new ImageData(pixels, size, size), 0, 0);
-  $("#garment").textContent = garmentNames[sundayTraits(seed, overrides).outfit];
+  $("#garment").textContent = garmentNames[avatarTraits(seed, overrides).outfit];
   $("#detail").showModal();
 };
 $("#detail canvas").onclick = () => $("#detail").close();
 $("#download").onclick = () => {
   const link = document.createElement("a");
   link.download =
-    "sunday-" + seed.replace(/[^\p{L}\p{N}_-]/gu, "_").slice(0, 48) + ".png";
-  link.href = sundayURL(seed, { size: 768, antialias: true, ...overrides });
+    "avatar-" + seed.replace(/[^\p{L}\p{N}_-]/gu, "_").slice(0, 48) + ".png";
+  link.href = avatarURL(seed, { size: 768, antialias: true, ...overrides });
   link.click();
 };
 refresh(true);
