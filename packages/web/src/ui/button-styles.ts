@@ -19,9 +19,16 @@ const VARIANT: Record<ButtonVariant, string> = {
 };
 
 const SIZE: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 px-3 text-sm",
-  md: "h-10 gap-2 px-4 text-sm",
-  lg: "h-12 gap-2 px-5 text-base",
+  sm: "h-8 gap-1.5 px-3 text-sm [&_svg:not([class*='size-'])]:size-3.5 not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2",
+  md: "h-10 gap-2 px-4 text-sm [&_svg:not([class*='size-'])]:size-4 not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-3 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-3",
+  lg: "h-12 gap-2 px-5 text-base [&_svg:not([class*='size-'])]:size-[18px] not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-4 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-4",
+};
+
+/** Leading icon-side padding while a Button shows its loading Spinner (a span, not >svg). */
+export const loadingPadStart: Record<ButtonSize, string> = {
+  sm: "ps-2",
+  md: "ps-3",
+  lg: "ps-4",
 };
 
 /** Square sizes of the same heights, for buttons that show only an icon. */
@@ -36,6 +43,7 @@ const BASE = [
   "transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.97]",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   "disabled:pointer-events-none disabled:opacity-60 aria-busy:cursor-progress",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 has-[>:is(svg,[data-sunbeam])]:gap-1.5",
 ];
 
 /** Shared look for buttons and links that act as buttons. */

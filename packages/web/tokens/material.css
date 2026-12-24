@@ -57,6 +57,7 @@
       var(--raised-shadow)
     )
     var(--when-flat, 0 0 #0000);
+  text-shadow: var(--when-raised, var(--raised-text-shadow)) var(--when-flat, none);
 
   @media (hover: hover) {
     &:hover {
@@ -152,6 +153,7 @@
       var(--raised-shadow)
     )
     var(--when-flat, 0 0 #0000);
+  text-shadow: var(--when-raised, var(--raised-text-shadow)) var(--when-flat, none);
 }
 
 /* A recessed track that holds choices: a segmented control's, a switch's. */
@@ -161,12 +163,32 @@
   box-shadow: var(--when-raised, var(--well-shadow)) var(--when-flat, 0 0 #0000);
 }
 
+/* A 1px engraved groove on raised layers (dark seam + 1px light edge), plain border on flat. */
+@utility material-groove {
+  background-color: var(--when-raised, var(--groove-dark))
+    var(--when-flat, var(--border));
+  box-shadow: var(--when-raised, 0 1px 0 var(--groove-light))
+    var(--when-flat, 0 0 #0000);
+
+  &[data-orientation="vertical"] {
+    box-shadow: var(--when-raised, 1px 0 0 var(--groove-light))
+      var(--when-flat, 0 0 #0000);
+  }
+}
+
+/* Subtle letterpress highlight for text sitting on a raised surface. */
+@utility material-text {
+  text-shadow: var(--when-raised, var(--raised-text-shadow)) var(--when-flat, none);
+}
+
 /* A floating raised layer. Pair it with data-material="raised". */
 @utility material-panel {
   border: 1px solid var(--panel-edge);
   background-clip: padding-box;
   background-color: var(--panel-face-to);
-  background-image: linear-gradient(var(--panel-face-from), var(--panel-face-to));
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% 0%, var(--panel-sheen), transparent 72%),
+    linear-gradient(var(--panel-face-from), var(--panel-face-to));
   box-shadow:
     inset 0 1px 0 var(--panel-highlight),
     var(--panel-shadow);

@@ -47,7 +47,7 @@ export const groupLabelClasses =
   "px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground";
 
 /** A hairline between groups of items. */
-export const separatorClasses = "-mx-1 my-1 h-px bg-border";
+export const separatorClasses = "material-groove -mx-1 my-1 h-px";
 
 /**
  * Checked choices are ink: a filled ink face with a light mark. Yellow stays

@@ -1,5 +1,12 @@
 import type { ComponentPropsWithoutRef } from "react";
-import { buttonClasses, type ButtonSize, type ButtonVariant } from "./button-styles.js";
+import { cn } from "../lib/cn.js";
+import {
+  buttonClasses,
+  loadingPadStart,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./button-styles.js";
+import { iconEdgeProps } from "./icon-edge.js";
 import { Spinner } from "./toggle.js";
 
 export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
@@ -25,12 +32,18 @@ export function Button({
   onClick,
   ...rest
 }: ButtonProps) {
+  const edge = iconEdgeProps(children);
+  if (loading) delete edge["data-text-start"];
   // While loading the button stays focusable (aria-disabled, not disabled),
   // so a keyboard user who pressed it keeps their place.
   return (
     <button
       type={type}
-      className={buttonClasses(variant, size, className)}
+      className={buttonClasses(
+        variant,
+        size,
+        cn(loading && ["gap-1.5", loadingPadStart[size]], className),
+      )}
       disabled={disabled}
       aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
@@ -41,6 +54,7 @@ export function Button({
         }
         onClick?.(event);
       }}
+      {...edge}
       {...rest}
     >
       {loading ? <Spinner size={size === "lg" ? "md" : "sm"} /> : null}

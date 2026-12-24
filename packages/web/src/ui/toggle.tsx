@@ -14,7 +14,8 @@ import {
   type ReactElement,
 } from "react";
 import { cn } from "../lib/cn.js";
-import { buttonClasses, type ButtonSize } from "./button-styles.js";
+import { buttonClasses, iconButtonClasses, type ButtonSize } from "./button-styles.js";
+import { iconEdgeProps } from "./icon-edge.js";
 import { SegmentThumb } from "./segment-thumb.js";
 import { focusRing } from "./styles.js";
 
@@ -86,16 +87,16 @@ export interface ToggleProps extends ComponentProps<typeof BaseToggle> {
 }
 
 const TOGGLE_SIZE = {
-  sm: "h-8 min-w-8 px-2 [&_svg]:size-4",
-  md: "h-10 min-w-10 px-2.5 [&_svg]:size-[18px]",
-  lg: "h-12 min-w-12 px-3 [&_svg]:size-5",
+  sm: "h-8 min-w-8 px-2 [&_svg]:size-4 data-text-end:has-[>:is(svg,[data-sunbeam]):first-child]:ps-1.5 data-text-start:has-[>:is(svg,[data-sunbeam]):last-child]:pe-1.5",
+  md: "h-10 min-w-10 px-2.5 [&_svg]:size-[18px] data-text-end:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 data-text-start:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2",
+  lg: "h-12 min-w-12 px-3 [&_svg]:size-5 data-text-end:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 data-text-start:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2",
 } as const;
 
 /**
  * A button that stays pressed: no face until hovered; pressed, it takes
  * the thumb face of its layer, like a chosen segment.
  */
-export function Toggle({ className, size = "md", ...rest }: ToggleProps) {
+export function Toggle({ className, size = "md", children, ...rest }: ToggleProps) {
   return (
     <BaseToggle
       className={cn(
@@ -104,12 +105,16 @@ export function Toggle({ className, size = "md", ...rest }: ToggleProps) {
         "hover:bg-flat-face-hover hover:text-foreground",
         "data-pressed:material-thumb data-pressed:text-foreground",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0",
         focusRing,
         TOGGLE_SIZE[size],
         className as string,
       )}
+      {...iconEdgeProps(children)}
       {...rest}
-    />
+    >
+      {children}
+    </BaseToggle>
   );
 }
 
@@ -166,21 +171,29 @@ export function ToggleGroup({
 
 export type ToggleGroupItemProps = ComponentProps<typeof BaseToggle>;
 
-export function ToggleGroupItem({ className, ...rest }: ToggleGroupItemProps) {
+export function ToggleGroupItem({
+  className,
+  children,
+  ...rest
+}: ToggleGroupItemProps) {
   const { sliding } = useContext(GroupContext);
   return (
     <BaseToggle
       className={cn(
         "inline-flex h-8 select-none items-center justify-center gap-1.5 rounded-full border border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground",
+        "data-text-end:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 data-text-start:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2",
         "transition-[background-color,color,box-shadow] duration-(--duration-press) ease-out",
-        "hover:text-foreground data-pressed:text-foreground",
+        "hover:text-foreground data-pressed:material-text data-pressed:text-foreground",
         !sliding && "data-pressed:material-thumb",
-        "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4",
+        "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
         focusRing,
         className as string,
       )}
+      {...iconEdgeProps(children)}
       {...rest}
-    />
+    >
+      {children}
+    </BaseToggle>
   );
 }
 
@@ -205,14 +218,29 @@ export function Toolbar({ className, ...rest }: ToolbarProps) {
 
 export interface ToolbarButtonProps extends ComponentProps<typeof BaseToolbar.Button> {
   size?: ButtonSize;
+  /** Renders a square icon-only button using `iconButtonClasses`. */
+  iconOnly?: boolean;
 }
 
-export function ToolbarButton({ className, size = "sm", ...rest }: ToolbarButtonProps) {
+export function ToolbarButton({
+  className,
+  size = "sm",
+  iconOnly = false,
+  children,
+  ...rest
+}: ToolbarButtonProps) {
   return (
     <BaseToolbar.Button
-      className={buttonClasses("ghost", size, className as string)}
+      className={
+        iconOnly
+          ? iconButtonClasses("ghost", size, className as string)
+          : buttonClasses("ghost", size, className as string)
+      }
+      {...(iconOnly ? undefined : iconEdgeProps(children))}
       {...rest}
-    />
+    >
+      {children}
+    </BaseToolbar.Button>
   );
 }
 
@@ -223,7 +251,7 @@ export function ToolbarSeparator({
   return (
     <BaseToolbar.Separator
       className={cn(
-        "mx-1 h-5 w-px shrink-0 bg-border data-[orientation=horizontal]:mx-0 data-[orientation=horizontal]:my-1 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-5",
+        "material-groove mx-1 h-5 w-px shrink-0 data-[orientation=horizontal]:mx-0 data-[orientation=horizontal]:my-1 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-5",
         className as string,
       )}
       {...rest}

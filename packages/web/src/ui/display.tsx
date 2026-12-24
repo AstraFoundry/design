@@ -11,6 +11,7 @@ import type {
   ReactNode,
 } from "react";
 import { cn } from "../lib/cn.js";
+import { iconEdgeProps } from "./icon-edge.js";
 
 /* ------------------------------------------------------------------ Card */
 
@@ -166,15 +167,26 @@ export function Badge({
   children,
   ...rest
 }: BadgeProps) {
+  const { "data-text-start": textStart, "data-text-end": textEnd } =
+    iconEdgeProps(children);
+  const edgeProps = {
+    ...(tone || textStart === undefined ? {} : { "data-text-start": textStart }),
+    ...(textEnd === undefined ? {} : { "data-text-end": textEnd }),
+  };
   return (
     <span
       className={cn(
         "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium whitespace-nowrap",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
+        tone
+          ? "ps-1.5 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-1.5"
+          : "not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-1.5 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-1.5",
         variant === "soft"
           ? "bg-secondary text-secondary-foreground"
           : "border border-border text-muted-foreground",
         className,
       )}
+      {...edgeProps}
       {...rest}
     >
       {tone ? <StatusDot tone={tone} className="size-1.5" /> : null}
@@ -266,7 +278,7 @@ export function Separator({ className, ...rest }: ComponentProps<typeof BaseSepa
   return (
     <BaseSeparator
       className={cn(
-        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch",
+        "material-groove shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch",
         className as string,
       )}
       {...rest}

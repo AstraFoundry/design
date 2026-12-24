@@ -20,6 +20,7 @@ import {
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
 import { buttonClasses, iconButtonClasses } from "./button-styles.js";
+import { iconEdgeProps } from "./icon-edge.js";
 import { focusRing, popupClasses } from "./styles.js";
 
 /* ------------------------------------------------------------------ Tabs */
@@ -82,20 +83,30 @@ export function TabsList({
   );
 }
 
-export function Tab({ className, ...rest }: ComponentProps<typeof BaseTabs.Tab>) {
+export function Tab({
+  className,
+  children,
+  ...rest
+}: ComponentProps<typeof BaseTabs.Tab>) {
   const variant = useContext(TabsVariantContext);
+  const segmented = variant === "segmented";
   return (
     <BaseTabs.Tab
+      {...(segmented ? iconEdgeProps(children) : undefined)}
       className={cn(
         "inline-flex select-none items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground",
         "transition-colors duration-(--duration-press) ease-out hover:text-foreground data-active:text-foreground",
-        "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4",
-        variant === "segmented" ? "h-8 rounded-full px-3" : "h-10 rounded-sm",
+        "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+        segmented
+          ? "h-8 rounded-full px-3 not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2"
+          : "h-10 rounded-sm",
         focusRing,
         className as string,
       )}
       {...rest}
-    />
+    >
+      {children}
+    </BaseTabs.Tab>
   );
 }
 
@@ -487,13 +498,15 @@ export function NavigationMenuTrigger({
   children,
   ...rest
 }: ComponentProps<typeof BaseNavigationMenu.Trigger>) {
+  const edge = iconEdgeProps(children);
   return (
     <BaseNavigationMenu.Trigger
+      data-text-start={edge["data-text-start"]}
       className={cn(
         buttonClasses(
           "ghost",
           "sm",
-          "text-foreground data-popup-open:bg-flat-face-hover",
+          "pe-2 text-foreground data-popup-open:bg-flat-face-hover",
         ),
         className as string,
       )}
@@ -501,7 +514,7 @@ export function NavigationMenuTrigger({
     >
       {children}
       <BaseNavigationMenu.Icon className="flex transition-transform duration-(--duration-popup) data-popup-open:rotate-180">
-        <ChevronDown aria-hidden className="size-3.5" />
+        <ChevronDown aria-hidden className="size-3.5 translate-y-px" />
       </BaseNavigationMenu.Icon>
     </BaseNavigationMenu.Trigger>
   );

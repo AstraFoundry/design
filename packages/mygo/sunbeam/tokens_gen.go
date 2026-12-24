@@ -153,6 +153,8 @@ type Palette struct {
 	PanelFaceFrom ui.Color
 	// --panel-face-to
 	PanelFaceTo ui.Color
+	// --panel-sheen
+	PanelSheen ui.Color
 	// --panel-edge
 	PanelEdge ui.Color
 	// --panel-highlight
@@ -163,6 +165,12 @@ type Palette struct {
 	WellFace ui.Color
 	// --well-shadow
 	WellShadow []Shadow
+	// --groove-dark
+	GrooveDark ui.Color
+	// --groove-light
+	GrooveLight ui.Color
+	// --raised-text-shadow
+	RaisedTextShadow []Shadow
 }
 
 // lightPalette returns the light mode.
@@ -237,13 +245,17 @@ func lightPalette() *Palette {
 	p.RaisedPrimaryTo = ui.Color{R: 250, G: 192, B: 0, A: 255}
 	p.RaisedPrimaryEdge = ui.Color{R: 110, G: 70, B: 0, A: 41}
 	p.RaisedPrimaryHighlight = ui.Color{R: 255, G: 255, B: 255, A: 128}
-	p.PanelFaceFrom = ui.Color{R: 250, G: 249, B: 248, A: 255}
-	p.PanelFaceTo = ui.Color{R: 245, G: 245, B: 243, A: 255}
+	p.PanelFaceFrom = ui.Color{R: 247, G: 246, B: 245, A: 255}
+	p.PanelFaceTo = ui.Color{R: 239, G: 238, B: 235, A: 255}
+	p.PanelSheen = ui.Color{R: 255, G: 255, B: 255, A: 199}
 	p.PanelEdge = ui.Color{R: 20, G: 18, B: 14, A: 18}
 	p.PanelHighlight = ui.Color{R: 255, G: 255, B: 255, A: 204}
 	p.PanelShadow = []Shadow{{X: 0, Y: 1, Blur: 2, Spread: 0, Color: ui.Color{R: 20, G: 18, B: 14, A: 15}}, {X: 0, Y: 12, Blur: 32, Spread: -8, Color: ui.Color{R: 20, G: 18, B: 14, A: 41}}, {X: 0, Y: 32, Blur: 64, Spread: -16, Color: ui.Color{R: 20, G: 18, B: 14, A: 36}}}
 	p.WellFace = ui.Color{R: 20, G: 18, B: 14, A: 14}
 	p.WellShadow = []Shadow{{X: 0, Y: 1, Blur: 2, Spread: 0, Color: ui.Color{R: 20, G: 18, B: 14, A: 15}, Inset: true}}
+	p.GrooveDark = ui.Color{R: 20, G: 18, B: 14, A: 36}
+	p.GrooveLight = ui.Color{R: 255, G: 255, B: 255, A: 235}
+	p.RaisedTextShadow = []Shadow{{X: 0, Y: 1, Blur: 0, Spread: 0, Color: ui.Color{R: 255, G: 255, B: 255, A: 217}}}
 	return p
 }
 
@@ -319,13 +331,17 @@ func darkPalette() *Palette {
 	p.RaisedPrimaryTo = ui.Color{R: 250, G: 192, B: 0, A: 255}
 	p.RaisedPrimaryEdge = ui.Color{R: 0, G: 0, B: 0, A: 89}
 	p.RaisedPrimaryHighlight = ui.Color{R: 255, G: 255, B: 255, A: 102}
-	p.PanelFaceFrom = ui.Color{R: 59, G: 57, B: 56, A: 255}
-	p.PanelFaceTo = ui.Color{R: 54, G: 52, B: 51, A: 255}
+	p.PanelFaceFrom = ui.Color{R: 62, G: 60, B: 58, A: 255}
+	p.PanelFaceTo = ui.Color{R: 50, G: 48, B: 47, A: 255}
+	p.PanelSheen = ui.Color{R: 255, G: 255, B: 255, A: 28}
 	p.PanelEdge = ui.Color{R: 0, G: 0, B: 0, A: 102}
 	p.PanelHighlight = ui.Color{R: 255, G: 255, B: 255, A: 31}
 	p.PanelShadow = []Shadow{{X: 0, Y: 1, Blur: 2, Spread: 0, Color: ui.Color{R: 0, G: 0, B: 0, A: 77}}, {X: 0, Y: 12, Blur: 32, Spread: -8, Color: ui.Color{R: 0, G: 0, B: 0, A: 128}}, {X: 0, Y: 32, Blur: 64, Spread: -16, Color: ui.Color{R: 0, G: 0, B: 0, A: 115}}}
 	p.WellFace = ui.Color{R: 255, G: 255, B: 255, A: 15}
 	p.WellShadow = []Shadow{{X: 0, Y: 1, Blur: 2, Spread: 0, Color: ui.Color{R: 0, G: 0, B: 0, A: 64}, Inset: true}}
+	p.GrooveDark = ui.Color{R: 0, G: 0, B: 0, A: 133}
+	p.GrooveLight = ui.Color{R: 255, G: 255, B: 255, A: 36}
+	p.RaisedTextShadow = []Shadow{{X: 0, Y: -1, Blur: 0, Spread: 0, Color: ui.Color{R: 0, G: 0, B: 0, A: 133}}}
 	return p
 }
 
@@ -466,6 +482,27 @@ const SpaceCardInsetMD float32 = 40
 
 // SpaceCardInsetLG is the card-inset-lg spacing, in DIPs.
 const SpaceCardInsetLG float32 = 56
+
+// SpaceIconGap is the icon-gap spacing, in DIPs.
+const SpaceIconGap float32 = 6
+
+// SpaceControlPadSM is the control-pad-sm spacing, in DIPs.
+const SpaceControlPadSM float32 = 12
+
+// SpaceControlPadSMIcon is the control-pad-sm-icon spacing, in DIPs.
+const SpaceControlPadSMIcon float32 = 8
+
+// SpaceControlPadMD is the control-pad-md spacing, in DIPs.
+const SpaceControlPadMD float32 = 16
+
+// SpaceControlPadMDIcon is the control-pad-md-icon spacing, in DIPs.
+const SpaceControlPadMDIcon float32 = 12
+
+// SpaceControlPadLG is the control-pad-lg spacing, in DIPs.
+const SpaceControlPadLG float32 = 20
+
+// SpaceControlPadLGIcon is the control-pad-lg-icon spacing, in DIPs.
+const SpaceControlPadLGIcon float32 = 16
 
 // DurationPress is the press duration.
 const DurationPress = 120 * time.Millisecond

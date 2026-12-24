@@ -153,13 +153,17 @@
       "raised-primary-to": "hsl(46 100% 49%)",
       "raised-primary-edge": "rgb(110 70 0 / 0.16)",
       "raised-primary-highlight": "rgb(255 255 255 / 0.5)",
-      "panel-face-from": "hsl(40 14% 97.6%)",
-      "panel-face-to": "hsl(40 10% 95.8%)",
+      "panel-face-from": "hsl(40 14% 96.4%)",
+      "panel-face-to": "hsl(40 10% 93%)",
+      "panel-sheen": "rgb(255 255 255 / 0.78)",
       "panel-edge": "rgb(20 18 14 / 0.07)",
       "panel-highlight": "rgb(255 255 255 / 0.8)",
       "panel-shadow": "0 1px 2px rgb(20 18 14 / 0.06), 0 12px 32px -8px rgb(20 18 14 / 0.16), 0 32px 64px -16px rgb(20 18 14 / 0.14)",
       "well-face": "rgb(20 18 14 / 0.055)",
-      "well-shadow": "inset 0 1px 2px rgb(20 18 14 / 0.06)"
+      "well-shadow": "inset 0 1px 2px rgb(20 18 14 / 0.06)",
+      "groove-dark": "rgb(20 18 14 / 0.14)",
+      "groove-light": "rgb(255 255 255 / 0.92)",
+      "raised-text-shadow": "0 1px 0 rgb(255 255 255 / 0.85)"
     },
     "dark": {
       "flat-face": "rgb(255 255 255 / 0.07)",
@@ -175,13 +179,17 @@
       "raised-shadow-pressed": "0 1px 1px rgb(0 0 0 / 0.2)",
       "raised-primary-edge": "rgb(0 0 0 / 0.35)",
       "raised-primary-highlight": "rgb(255 255 255 / 0.4)",
-      "panel-face-from": "hsl(30 3% 22.5%)",
-      "panel-face-to": "hsl(30 3% 20.5%)",
+      "panel-face-from": "hsl(30 3% 23.5%)",
+      "panel-face-to": "hsl(30 3% 19%)",
+      "panel-sheen": "rgb(255 255 255 / 0.11)",
       "panel-edge": "rgb(0 0 0 / 0.4)",
       "panel-highlight": "rgb(255 255 255 / 0.12)",
       "panel-shadow": "0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -8px rgb(0 0 0 / 0.5), 0 32px 64px -16px rgb(0 0 0 / 0.45)",
       "well-face": "rgb(255 255 255 / 0.06)",
-      "well-shadow": "inset 0 1px 2px rgb(0 0 0 / 0.25)"
+      "well-shadow": "inset 0 1px 2px rgb(0 0 0 / 0.25)",
+      "groove-dark": "rgb(0 0 0 / 0.52)",
+      "groove-light": "rgb(255 255 255 / 0.14)",
+      "raised-text-shadow": "0 -1px 0 rgb(0 0 0 / 0.52)"
     }
   },
   "motion": {
@@ -281,7 +289,14 @@
     "tile-inset": "8px",
     "card-inset-sm": "24px",
     "card-inset-md": "40px",
-    "card-inset-lg": "56px"
+    "card-inset-lg": "56px",
+    "icon-gap": "6px",
+    "control-pad-sm": "12px",
+    "control-pad-sm-icon": "8px",
+    "control-pad-md": "16px",
+    "control-pad-md-icon": "12px",
+    "control-pad-lg": "20px",
+    "control-pad-lg-icon": "16px"
   },
   "components": {
     "page": {
@@ -311,7 +326,7 @@
       "textColor": "{colors.primary-foreground}",
       "typography": "{typography.label-md}",
       "rounded": "{rounded.full}",
-      "padding": "0 20px",
+      "padding": "0 16px",
       "height": "40px"
     },
     "button-secondary": {
@@ -319,7 +334,7 @@
       "textColor": "{colors.secondary-foreground}",
       "typography": "{typography.label-md}",
       "rounded": "{rounded.full}",
-      "padding": "0 20px",
+      "padding": "0 16px",
       "height": "40px"
     },
     "chip-accent": {

@@ -155,13 +155,17 @@ Values are generated from `tokens/sunbeam.json` (the single source). Scales and 
 | `--raised-primary-to`        | `hsl(46 100% 49%)`                                                                                              | same                                                                                                 |
 | `--raised-primary-edge`      | `rgb(110 70 0 / 0.16)`                                                                                          | `rgb(0 0 0 / 0.35)`                                                                                  |
 | `--raised-primary-highlight` | `rgb(255 255 255 / 0.5)`                                                                                        | `rgb(255 255 255 / 0.4)`                                                                             |
-| `--panel-face-from`          | `hsl(40 14% 97.6%)`                                                                                             | `hsl(30 3% 22.5%)`                                                                                   |
-| `--panel-face-to`            | `hsl(40 10% 95.8%)`                                                                                             | `hsl(30 3% 20.5%)`                                                                                   |
+| `--panel-face-from`          | `hsl(40 14% 96.4%)`                                                                                             | `hsl(30 3% 23.5%)`                                                                                   |
+| `--panel-face-to`            | `hsl(40 10% 93%)`                                                                                               | `hsl(30 3% 19%)`                                                                                     |
+| `--panel-sheen`              | `rgb(255 255 255 / 0.78)`                                                                                       | `rgb(255 255 255 / 0.11)`                                                                            |
 | `--panel-edge`               | `rgb(20 18 14 / 0.07)`                                                                                          | `rgb(0 0 0 / 0.4)`                                                                                   |
 | `--panel-highlight`          | `rgb(255 255 255 / 0.8)`                                                                                        | `rgb(255 255 255 / 0.12)`                                                                            |
 | `--panel-shadow`             | `0 1px 2px rgb(20 18 14 / 0.06), 0 12px 32px -8px rgb(20 18 14 / 0.16), 0 32px 64px -16px rgb(20 18 14 / 0.14)` | `0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -8px rgb(0 0 0 / 0.5), 0 32px 64px -16px rgb(0 0 0 / 0.45)` |
 | `--well-face`                | `rgb(20 18 14 / 0.055)`                                                                                         | `rgb(255 255 255 / 0.06)`                                                                            |
 | `--well-shadow`              | `inset 0 1px 2px rgb(20 18 14 / 0.06)`                                                                          | `inset 0 1px 2px rgb(0 0 0 / 0.25)`                                                                  |
+| `--groove-dark`              | `rgb(20 18 14 / 0.14)`                                                                                          | `rgb(0 0 0 / 0.52)`                                                                                  |
+| `--groove-light`             | `rgb(255 255 255 / 0.92)`                                                                                       | `rgb(255 255 255 / 0.14)`                                                                            |
+| `--raised-text-shadow`       | `0 1px 0 rgb(255 255 255 / 0.85)`                                                                               | `0 -1px 0 rgb(0 0 0 / 0.52)`                                                                         |
 
 <!-- tokens:end -->
 
@@ -400,3 +404,20 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 4. A destructive action is a `secondary` button with a danger icon, confirmed by an `AlertDialog` whose title states the consequence. There is no red button.
 5. The seven overlapping beUI components (`motion/checkbox`, `input`, `select`, `otp-input`, `bouncy-accordion`, `popover-morph`, `center-morph-modal`) are deprecated in favor of these.
 6. In MyGo, `sunbeam.Switch`, `Checkbox`, `RadioGroup`, `TextInput`, `NumberInput`, `Field`, `Select`, `Combobox`, `Tabs`, `Toggle`, `Slider`, `Menu`, `Popover`, `Dialog`, `Toasts`, `Accordion`, `Avatar`, `Badge`, `Progress`, `Meter`, `Spinner`, `Divider`, `Card` and `CardSurface` (with `Plain`, `Focus`, `Quiet`), and `Kbd` and `Keys` follow the same rules: their popups are raised layers, checked choices are ink. Shortcut hints appear only while ⌘ is held (`Context.Modifiers()` in MyGo), as one `Kbd` per key beside the control they press, and leave when it is let go. Submenus keep a safe triangle on both platforms (Base UI's `safePolygon` on the web; `sunbeam.Menu` in MyGo): a pointer moving toward an open submenu passes over the rows it crosses, and a rest of 300ms gives them back.
+
+### Icon spacing
+
+When a control pairs an icon with a label, apply four optical rules:
+
+1. **Less padding on the icon side.** Use `text − 4px` on the icon edge (`sm` 12 → 8px, `md` 16 → 12px, `lg` 20 → 16px) with logical `ps-*` / `pe-*`. Keep the text edge full when only one side holds an icon.
+2. **Smaller icon.** Match icon size to control height: `sm` 14px, `md` 16px, `lg` 18px. `buttonClasses` sizes SVGs automatically; `Badge` uses 12px; `IconButton` keeps 16/18/20px.
+3. **Tighter gap.** Set `6px` (`gap-1.5`) between icon and label.
+4. **Optical nudge for asymmetric glyphs.** Nudge off-center glyphs inside the icon box (play triangle `▸` `+1px` inline-end, downward chevron `∨` `+1px` down); keep symmetrical icons at `0`.
+
+| Size | Height | Text side | Icon side | Icon | Gap |
+| --- | --- | --- | --- | --- | --- |
+| `sm` | 32px | 12px (`ps-3`/`pe-3`) | 8px (`ps-2`/`pe-2`) | 14px | 6px (`gap-1.5`) |
+| `md` | 40px | 16px (`ps-4`/`pe-4`) | 12px (`ps-3`/`pe-3`) | 16px | 6px (`gap-1.5`) |
+| `lg` | 48px | 20px (`ps-5`/`pe-5`) | 16px (`ps-4`/`pe-4`) | 18px | 6px (`gap-1.5`) |
+
+Use `iconEdgeProps(children)` to emit `data-text-start` and `data-text-end` because CSS `:first-child` / `:last-child` ignore text nodes. Sunbeam icons render a `<span data-sunbeam="..." style="display:contents">` wrapper around `<svg>`, so direct-child `:has()` selectors match `> :is(svg, [data-sunbeam])`. `Button` applies leading icon padding when `loading` shows the spinner. `IconButton` and icon-only `Toggle` stay centered and symmetrical.

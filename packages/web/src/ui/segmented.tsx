@@ -2,6 +2,7 @@
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
+import { iconEdgeProps } from "./icon-edge.js";
 import { SegmentThumb } from "./segment-thumb.js";
 
 export interface SegmentedOption<V extends string = string> {
@@ -82,6 +83,7 @@ export function Segmented<V extends string>({
       <SegmentThumb index={chosen} count={options.length} className="-z-10" />
       {options.map((option, index) => {
         const selected = index === chosen;
+        const edge = iconOnly ? undefined : iconEdgeProps([option.icon, option.label]);
         return (
           <button
             key={option.value}
@@ -95,14 +97,17 @@ export function Segmented<V extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onValueChange(option.value)}
             onKeyDown={onKeyDown}
+            {...edge}
             className={cn(
               "inline-flex h-8 select-none items-center justify-center gap-1.5 rounded-full border border-transparent text-sm font-medium whitespace-nowrap",
               "transition-colors duration-(--duration-press) ease-out",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "[&_svg]:size-4 [&_svg]:shrink-0",
-              iconOnly ? "w-10" : "px-3",
+              iconOnly
+                ? "w-10"
+                : "px-3 not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2",
               selected
-                ? "text-foreground"
+                ? "material-text text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

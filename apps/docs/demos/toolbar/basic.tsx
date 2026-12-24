@@ -25,17 +25,17 @@ export default function ToolbarBasic() {
       <Toolbar aria-label="Formatting">
         {tools.map(({ label, icon: Icon }) => (
           <Tooltip key={label} content={label}>
-            <ToolbarButton aria-label={label} className="w-8 px-0">
-              <Icon aria-hidden className="size-4" />
+            <ToolbarButton aria-label={label} iconOnly>
+              <Icon aria-hidden />
             </ToolbarButton>
           </Tooltip>
         ))}
         <ToolbarSeparator />
         <ToolbarButton>
-          <Link aria-hidden className="size-4" /> Link
+          <Link aria-hidden /> Link
         </ToolbarButton>
         <ToolbarButton>
-          <List aria-hidden className="size-4" /> List
+          <List aria-hidden /> List
         </ToolbarButton>
       </Toolbar>
     </TooltipProvider>

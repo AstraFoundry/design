@@ -376,18 +376,30 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
               ) : null}
             </div>
           </div>
-          {!inDrawer ? (
-            <Tooltip content={t.iconsReplay}>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Tooltip content={copyNameLabel}>
               <IconButton
-                label={t.iconsReplay}
+                label={copyNameLabel}
                 variant="ghost"
                 size="sm"
-                onClick={() => setReplay((n) => n + 1)}
+                onClick={() => void copyText(current.name, "name")}
               >
-                <RotateCcw aria-hidden />
+                {copySlot === "name" ? <Check aria-hidden /> : <Copy aria-hidden />}
               </IconButton>
             </Tooltip>
-          ) : null}
+            {!inDrawer ? (
+              <Tooltip content={t.iconsReplay}>
+                <IconButton
+                  label={t.iconsReplay}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setReplay((n) => n + 1)}
+                >
+                  <RotateCcw aria-hidden />
+                </IconButton>
+              </Tooltip>
+            ) : null}
+          </div>
         </div>
 
         <div
@@ -556,63 +568,46 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
         <Separator />
 
         <div className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-2">
-            <Button variant="primary" size="sm" className="flex-1" onClick={saveSvg}>
-              <Download aria-hidden className="size-4 shrink-0" />
-              {t.iconsDownloadSvg}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="shrink-0"
-              onClick={() => void copyText(current.name, "name")}
-            >
-              {copySlot === "name" ? (
-                <Check aria-hidden className="size-4 shrink-0" />
-              ) : (
-                <Copy aria-hidden className="size-4 shrink-0" />
-              )}
-              <span className="inline-grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">
-                  {t.iconsCopyName}
-                </span>
-                <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">
-                  {t.copied}
-                </span>
-                <span className="col-start-1 row-start-1 text-center whitespace-nowrap">
-                  {copyNameLabel}
-                </span>
-              </span>
-            </Button>
+          <div className="flex items-center justify-between gap-2">
+            <Segmented
+              label={t.iconsCodeTargetLabel}
+              options={codeOptions}
+              value={target}
+              onValueChange={setTarget}
+            />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Tooltip content={copyLabel}>
+                <IconButton
+                  label={copyLabel}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void copyText(snippet, "code")}
+                >
+                  {copySlot === "code" ? <Check aria-hidden /> : <Copy aria-hidden />}
+                </IconButton>
+              </Tooltip>
+              <Tooltip content={t.iconsDownloadSvg}>
+                <IconButton
+                  label={t.iconsDownloadSvg}
+                  variant="primary"
+                  size="sm"
+                  onClick={saveSvg}
+                >
+                  <Download aria-hidden />
+                </IconButton>
+              </Tooltip>
+            </div>
           </div>
 
-          <Segmented
-            label={t.iconsCodeTargetLabel}
-            options={codeOptions}
-            value={target}
-            className="w-full"
-            onValueChange={setTarget}
-          />
-
           <div className="material-well max-h-24 overflow-auto rounded-continuous-xl">
-            <CodeBlock variant="flush" actions="none" className="px-3 py-2.5 text-[11px] leading-relaxed">
+            <CodeBlock
+              variant="flush"
+              actions="none"
+              className="px-3 py-2.5 text-[11px] leading-relaxed"
+            >
               <code>{snippet}</code>
             </CodeBlock>
           </div>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full"
-            onClick={() => void copyText(snippet, "code")}
-          >
-            {copySlot === "code" ? (
-              <Check aria-hidden className="size-4 shrink-0" />
-            ) : (
-              <Copy aria-hidden className="size-4 shrink-0" />
-            )}
-            <span className="whitespace-nowrap">{copyLabel}</span>
-          </Button>
         </div>
       </div>
     );

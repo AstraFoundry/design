@@ -149,6 +149,13 @@ spacing:
   card-inset-sm: "24px"
   card-inset-md: "40px"
   card-inset-lg: "56px"
+  icon-gap: "6px"
+  control-pad-sm: "12px"
+  control-pad-sm-icon: "8px"
+  control-pad-md: "16px"
+  control-pad-md-icon: "12px"
+  control-pad-lg: "20px"
+  control-pad-lg-icon: "16px"
 components:
   page:
     backgroundColor: "{colors.background}"
@@ -191,28 +198,28 @@ components:
     textColor: "{colors.primary-foreground}"
     typography: "{typography.label-md}"
     rounded: "{rounded.full}"
-    padding: "0 20px"
+    padding: "0 16px"
     height: "40px"
   button-primary-dark:
     backgroundColor: "{colors.dark-primary}"
     textColor: "{colors.dark-primary-foreground}"
     typography: "{typography.label-md}"
     rounded: "{rounded.full}"
-    padding: "0 20px"
+    padding: "0 16px"
     height: "40px"
   button-secondary:
     backgroundColor: "{colors.secondary}"
     textColor: "{colors.secondary-foreground}"
     typography: "{typography.label-md}"
     rounded: "{rounded.full}"
-    padding: "0 20px"
+    padding: "0 16px"
     height: "40px"
   button-secondary-dark:
     backgroundColor: "{colors.dark-secondary}"
     textColor: "{colors.dark-secondary-foreground}"
     typography: "{typography.label-md}"
     rounded: "{rounded.full}"
-    padding: "0 20px"
+    padding: "0 16px"
     height: "40px"
   chip-accent:
     backgroundColor: "{colors.accent}"
@@ -432,6 +439,23 @@ The component tokens are recipes: color pairs, type and shape for the parts ever
 - **Choices.** Checked, on and chosen are ink ({colors.foreground}), never yellow. A switch is a recessed track with a raised knob that fills with ink when on; a checkbox fills with ink and draws its mark; a slider fills its track with ink. Sets of choices (segmented controls, toggle groups, segmented tabs) are equal-width segments in a well.
 - **Floating layers.** Popovers, menus, selects, dialogs, drawers and toasts are raised layers, and so is every control inside them. A text field in a raised layer is recessed rather than solid. Tooltips are small ink labels with no material.
 - **Status.** Alerts, badges and toasts show status as a dot or icon in {colors.success}, {colors.danger} or {colors.info}; their text stays ink. Badges are never yellow.
+
+### Icon spacing
+
+Controls that pair an icon with a text label apply four optical adjustments so the icon sits visually balanced beside the text:
+
+1. **Less padding on the icon side.** Subtract 4px from the text-side padding (`sm` 12 → 8px, `md` 16 → 12px, `lg` 20 → 16px) using logical `ps-*` / `pe-*`. Never shrink both edges when only one side holds an icon.
+2. **Smaller icon.** Match the icon box to the control height (`sm` 14px, `md` 16px, `lg` 18px). `buttonClasses` sizes SVGs automatically; `Badge` uses 12px; `IconButton` keeps 16/18/20px.
+3. **Tighter gap.** Use {spacing.icon-gap} (`gap-1.5`) between icon and label.
+4. **Optical nudge for asymmetric glyphs.** Shift glyphs whose visual weight sits off-center inside the icon box (for example, `+1px` inline-end for a play triangle `▸`, `+1px` down for a downward chevron `∨`). Leave symmetrical icons at `0`.
+
+| Size | Height | Text side | Icon side | Icon | Gap |
+| --- | --- | --- | --- | --- | --- |
+| `sm` | 32px | {spacing.control-pad-sm} | {spacing.control-pad-sm-icon} | 14px | {spacing.icon-gap} |
+| `md` | 40px | {spacing.control-pad-md} | {spacing.control-pad-md-icon} | 16px | {spacing.icon-gap} |
+| `lg` | 48px | {spacing.control-pad-lg} | {spacing.control-pad-lg-icon} | 18px | {spacing.icon-gap} |
+
+Because CSS `:first-child` and `:last-child` ignore text nodes, controls pass `data-text-start` and `data-text-end` via `iconEdgeProps(children)` so asymmetric padding applies only on an edge that holds an icon. Sunbeam icons render a `<span data-sunbeam="..." style="display:contents">` wrapper around `<svg>`, so direct-child `:has()` selectors match `> :is(svg, [data-sunbeam])`. `Button` applies the leading icon padding while `loading` displays the spinner. `IconButton` and icon-only `Toggle` stay centered and symmetrical.
 
 ## Motion
 

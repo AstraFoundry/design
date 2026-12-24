@@ -25,7 +25,21 @@ Going to another page: use LinkButton or a link.
 
 <Demo name="button/with-icon" material />
 
+<Demo name="button/icon-spacing" material height={300} />
+
 <Demo name="button/loading" />
+
+## Icon spacing
+
+`Button` and `LinkButton` handle icon sizing, the 6px gap, and icon-side padding (`text − 4px`) automatically, so icons inside buttons need no manual `className="size-4"`. The `loading` spinner shares the leading icon edge.
+
+| Size | Height | Text side | Icon side | Icon | Gap |
+| ---- | ------ | --------- | --------- | ---- | --- |
+| sm   | 32px   | 12px      | 8px       | 14px | 6px |
+| md   | 40px   | 16px      | 12px      | 16px | 6px |
+| lg   | 48px   | 20px      | 16px      | 18px | 6px |
+
+Asymmetric glyphs (play triangle, downward chevron) nudge 1px toward their visual center inside the icon box; symmetrical icons stay centered. `IconButton` keeps symmetrical 16 / 18 / 20px icons.
 
 ## Material
 

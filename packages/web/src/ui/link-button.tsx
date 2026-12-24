@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { buttonClasses, type ButtonSize, type ButtonVariant } from "./button-styles.js";
+import { iconEdgeProps } from "./icon-edge.js";
 
 export type LinkButtonProps<C extends ElementType = "a"> = {
   /**
@@ -26,7 +27,12 @@ export function LinkButton<C extends ElementType = "a">({
 }: LinkButtonProps<C>) {
   const Component: ElementType = as ?? "a";
   return (
-    <Component href={href} className={buttonClasses(variant, size, className)} {...rest}>
+    <Component
+      href={href}
+      className={buttonClasses(variant, size, className)}
+      {...iconEdgeProps(children)}
+      {...rest}
+    >
       {children}
     </Component>
   );

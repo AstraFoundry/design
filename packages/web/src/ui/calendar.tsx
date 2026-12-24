@@ -119,12 +119,12 @@ export function DatePicker({
         aria-label={day ? `${label}: ${format(day)}` : label}
         className={cn(
           fieldClasses,
-          "inline-flex h-10 min-w-48 items-center gap-2 text-left",
+          "inline-flex h-10 min-w-48 items-center gap-1.5 ps-2.5 text-left",
           "data-popup-open:outline-2 data-popup-open:outline-offset-1 data-popup-open:outline-ring",
           className,
         )}
       >
-        <CalendarDays aria-hidden className="size-4 text-muted-foreground" />
+        <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <span className={cn("truncate", !day && "text-muted-foreground")}>
           {day ? format(day) : placeholder}
         </span>

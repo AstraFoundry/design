@@ -7,6 +7,7 @@ import avatarBasic from "./avatar/basic";
 import badgeBasic from "./badge/basic";
 import beuiAgent from "./beui/agent";
 import breadcrumbBasic from "./breadcrumb/basic";
+import buttonIconSpacing from "./button/icon-spacing";
 import buttonLoading from "./button/loading";
 import buttonSizes from "./button/sizes";
 import buttonVariants from "./button/variants";
@@ -78,6 +79,7 @@ export const demos: Record<string, ComponentType> = {
   "badge/basic": badgeBasic,
   "beui/agent": beuiAgent,
   "breadcrumb/basic": breadcrumbBasic,
+  "button/icon-spacing": buttonIconSpacing,
   "button/loading": buttonLoading,
   "button/sizes": buttonSizes,
   "button/variants": buttonVariants,

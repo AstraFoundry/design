@@ -25,7 +25,21 @@ import { Button } from "@astrafoundry/design/ui";
 
 <Demo name="button/with-icon" material />
 
+<Demo name="button/icon-spacing" material height={300} />
+
 <Demo name="button/loading" />
+
+## 图标间距
+
+`Button` 与 `LinkButton` 自动处理图标尺寸、6px 间距与图标侧减距（`text − 4px`），无需在图标上手动写 `className="size-4"`。`loading` 状态的转圈沿用前导图标侧内边距。
+
+| 尺寸 | 高度 | 文字侧 | 图标侧 | 图标 | 间距 |
+| ---- | ---- | ------ | ------ | ---- | ---- |
+| sm   | 32px | 12px   | 8px    | 14px | 6px  |
+| md   | 40px | 16px   | 12px   | 16px | 6px  |
+| lg   | 48px | 20px   | 16px   | 18px | 6px  |
+
+不对称图标（播放三角、向下箭头等）在图标框内做 +1px 光学微调，对称图标保持居中。纯图标的 `IconButton` 维持 16 / 18 / 20px 对称居中。
 
 ## 材质
 

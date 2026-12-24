@@ -47,15 +47,15 @@ export function SelectTrigger({
       className={cn(
         fieldClasses,
         TRIGGER_SIZE[size],
-        "inline-flex min-w-40 items-center justify-between gap-2 text-left select-none",
+        "inline-flex min-w-40 items-center justify-between gap-2 pe-2.5 text-left select-none",
         "data-popup-open:outline-2 data-popup-open:outline-offset-1 data-popup-open:outline-ring",
         className as string,
       )}
       {...rest}
     >
       {children}
-      <BaseSelect.Icon className="flex text-muted-foreground">
-        <ChevronsUpDown aria-hidden className="size-4" />
+      <BaseSelect.Icon className="flex shrink-0 text-muted-foreground">
+        <ChevronsUpDown aria-hidden className="size-4 shrink-0" />
       </BaseSelect.Icon>
     </BaseSelect.Trigger>
   );
