@@ -1,0 +1,47 @@
+---
+title: "GlossaryTerm"
+description: "带虚线下划线的行内术语，悬停、键盘触发或点击展开名词解释卡片。"
+---
+
+<Demo name="glossary-term/basic" />
+
+## 引入
+
+```tsx
+import { GlossaryTerm } from "@astrafoundry/design/ui";
+```
+
+## 何时使用
+
+长文或文档里的专业术语、双语概念。触发词保留行内阅读节奏；展开时用标题字体展示词条名，可附带别名、释义和来源链接。
+
+## 何时不用
+
+图标按钮的简短说明：用 `Tooltip`。
+
+## API
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    term: { type: "ReactNode", description: "卡片标题（display 字体）", required: true },
+    definition: { type: "ReactNode", description: "词条释义", required: true },
+    aliases: { type: "(string | { name, lang? })[]", description: "可选别名或其他语言译名" },
+    source: { type: "string", description: "可选来源链接" },
+    sourceLabel: { type: "string", description: "来源显示文案，默认解析域名" },
+    delay: { type: "number", description: "悬停打开延迟（ms）", default: "450" },
+    closeDelay: { type: "number", description: "移开关闭延迟（ms）", default: "220" },
+  }}
+/>
+
+## 动效
+
+<MotionTable
+  head={["时刻", "时长", "曲线", "变化"]}
+  rows={[
+    ["highlight", "toggle", "out", "background-color, text-decoration-color"],
+    ["open", "popup", "spring", "scale, fade"],
+  ]}
+/>
+
+开启减少动态效果时，所有过渡直接跳到终态。

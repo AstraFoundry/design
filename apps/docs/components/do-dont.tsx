@@ -30,13 +30,13 @@ export function DoDont({
   const column = (ok: boolean, label: string, text: ReactNode, example?: ReactNode) => (
     <div className="flex h-full flex-col overflow-hidden rounded-continuous-2xl border border-border bg-card">
       {example ? (
-        <div className="bg-dot-grid flex min-h-36 items-center justify-center gap-3 border-b border-border bg-canvas p-6">
+        <div className="prose-isolate bg-dot-grid flex min-h-36 items-center justify-center gap-3 border-b border-border bg-canvas p-6">
           {example}
         </div>
       ) : null}
       <div className="flex flex-1 gap-2.5 p-4 text-start text-sm">
         <span
-          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-flat-face ${
+          className={`flex size-5 shrink-0 items-center justify-center rounded-full bg-flat-face ${
             ok ? "text-success" : "text-danger"
           }`}
         >
@@ -47,8 +47,8 @@ export function DoDont({
           )}
         </span>
         <div className="min-w-0">
-          <p className="font-medium text-foreground">{label}</p>
-          <div className="mt-0.5 text-pretty text-muted-foreground">{text}</div>
+          <p className="font-medium leading-5 text-foreground">{label}</p>
+          <div className="mt-1 leading-relaxed text-pretty text-muted-foreground">{text}</div>
         </div>
       </div>
     </div>

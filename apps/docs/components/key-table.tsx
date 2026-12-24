@@ -40,14 +40,14 @@ export function KeyTable({
         <TableBody>
           {rows.map(([keys, action], rowIndex) => (
             <TableRow key={`${rowIndex}-${keys}`}>
-              <TableCell className="text-start">
+              <TableCell className="h-auto py-2.5 text-start">
                 <span className="flex flex-wrap gap-1">
                   {keys.split(" ").map((k, keyIndex) => (
                     <Kbd key={`${rowIndex}-${keyIndex}-${k}`}>{k}</Kbd>
                   ))}
                 </span>
               </TableCell>
-              <TableCell className="text-start text-foreground">{action}</TableCell>
+              <TableCell className="h-auto py-2.5 text-start text-foreground">{action}</TableCell>
             </TableRow>
           ))}
         </TableBody>

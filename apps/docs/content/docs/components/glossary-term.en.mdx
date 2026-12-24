@@ -1,0 +1,47 @@
+---
+title: "GlossaryTerm"
+description: "An inline term with a dotted underline that opens its explanation card on hover, keyboard, or tap."
+---
+
+<Demo name="glossary-term/basic" />
+
+## Import
+
+```tsx
+import { GlossaryTerm } from "@astrafoundry/design/ui";
+```
+
+## When to use
+
+Technical terms and bilingual concepts inside articles or docs. The trigger stays flush with running prose; the raised card sets the term in the display face with optional aliases, definition, and source link.
+
+## When not to use
+
+Short labels for icon-only controls: use `Tooltip`.
+
+## API
+
+<TypeTable
+  head={["Prop", "Type", "Default"]}
+  type={{
+    term: { type: "ReactNode", description: "Heading in the display face", required: true },
+    definition: { type: "ReactNode", description: "Term definition copy", required: true },
+    aliases: { type: "(string | { name, lang? })[]", description: "Optional alternate or translated names" },
+    source: { type: "string", description: "Optional reference URL" },
+    sourceLabel: { type: "string", description: "Link text; defaults to parsed source host" },
+    delay: { type: "number", description: "Hover open delay (ms)", default: "450" },
+    closeDelay: { type: "number", description: "Hover close delay (ms)", default: "220" },
+  }}
+/>
+
+## Motion
+
+<MotionTable
+  head={["Moment", "Duration", "Curve", "What moves"]}
+  rows={[
+    ["highlight", "toggle", "out", "background-color, text-decoration-color"],
+    ["open", "popup", "spring", "scale, fade"],
+  ]}
+/>
+
+With reduced motion enabled, every transition jumps to its end state.

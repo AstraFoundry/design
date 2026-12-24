@@ -1,10 +1,17 @@
 import { Hash } from "@astrafoundry/icons/hash";
-import { TableBody, TableHeader, TableRow } from "@astrafoundry/design/ui";
+import {
+  GlossaryTerm,
+  LinkPreview,
+  TableBody,
+  TableHeader,
+  TableRow,
+} from "@astrafoundry/design/ui";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import type { DocsLang } from "@/lib/lang";
 import { CodeBlock } from "./code-block";
-import { Demo } from "./demo";
+import { Demo, type DemoProps } from "./demo";
 import { DoDont } from "./do-dont";
 import { KeyTable } from "./key-table";
 import {
@@ -53,7 +60,7 @@ function Pre(props: ComponentProps<"pre"> & { "data-title"?: string }) {
   return <CodeBlock {...props} />;
 }
 
-export function getMDXComponents(components?: MDXComponents) {
+export function getMDXComponents(components?: MDXComponents, lang?: DocsLang) {
   return {
     h2: (props: ComponentProps<"h2">) => <Heading as="h2" {...props} />,
     h3: (props: ComponentProps<"h3">) => <Heading as="h3" {...props} />,
@@ -66,9 +73,11 @@ export function getMDXComponents(components?: MDXComponents) {
     th: MdxTableHead,
     td: MdxTableCell,
     Callout,
-    Demo,
+    Demo: (props: DemoProps) => <Demo lang={lang} {...props} />,
     DoDont,
+    GlossaryTerm,
     KeyTable,
+    LinkPreview,
     MotionTable,
     Step,
     Steps,

@@ -6,7 +6,7 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";
-import { popupClasses } from "./styles.js";
+import { inlineLinkClasses, popupClasses } from "./styles.js";
 
 interface PositionProps {
   side?: "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
@@ -156,14 +156,15 @@ export const PreviewCard = BasePreviewCard.Root;
 
 export function PreviewCardTrigger({
   className,
+  delay = 450,
+  closeDelay = 220,
   ...rest
 }: ComponentProps<typeof BasePreviewCard.Trigger>) {
   return (
     <BasePreviewCard.Trigger
-      className={cn(
-        "font-medium text-foreground underline decoration-border decoration-1 underline-offset-4 hover:decoration-foreground",
-        className as string,
-      )}
+      delay={delay}
+      closeDelay={closeDelay}
+      className={cn(inlineLinkClasses, className as string)}
       {...rest}
     />
   );

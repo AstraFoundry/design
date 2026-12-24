@@ -1,0 +1,49 @@
+---
+title: "LinkPreview"
+description: "悬停或聚焦正文链接时浮现目标站点、标题与摘要。"
+---
+
+<Demo name="link-preview/basic" />
+
+## 引入
+
+```tsx
+import { LinkPreview } from "@astrafoundry/design/ui";
+```
+
+## 何时使用
+
+正文中的外部参考链接，帮助读者在跳转前确认站点与摘要。默认悬停 450ms 打开，移开 220ms 收起；既无 `title` 也无 `description` 时退化为普通细线链接，不弹出空卡片。
+
+## 何时不用
+
+需要自定义卡片内部排版（例如头像、操作按钮）：改用 `PreviewCard`。
+
+## API
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    href: { type: "string", description: "目标链接地址", required: true },
+    title: { type: "string", description: "卡片标题（最多两行）" },
+    description: { type: "string", description: "卡片摘要（最多三行）" },
+    site: { type: "string", description: "站点名，默认从 href 解析域名" },
+    favicon: { type: "string", description: "可选站点图标地址" },
+    showInlineFavicon: { type: "boolean", description: "是否在正文链接前显示图标", default: "true" },
+    external: { type: "boolean", description: "新标签打开，http(s) 链接默认开启" },
+    delay: { type: "number", description: "悬停打开延迟（ms）", default: "450" },
+    closeDelay: { type: "number", description: "移开关闭延迟（ms）", default: "220" },
+  }}
+/>
+
+## 动效
+
+<MotionTable
+  head={["时刻", "时长", "曲线", "变化"]}
+  rows={[
+    ["underline", "toggle", "out", "text-decoration-color"],
+    ["open", "popup", "spring", "scale, fade"],
+  ]}
+/>
+
+开启减少动态效果时，所有过渡直接跳到终态。

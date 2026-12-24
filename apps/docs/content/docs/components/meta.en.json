@@ -30,6 +30,8 @@
     "popover",
     "tooltip",
     "preview-card",
+    "link-preview",
+    "glossary-term",
     "menu",
     "context-menu",
     "menubar",

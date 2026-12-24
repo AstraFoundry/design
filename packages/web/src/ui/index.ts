@@ -32,9 +32,18 @@ export * from "./field.js";
 export * from "./number-field.js";
 export * from "./select.js";
 export * from "./toggle.js";
-export { focusRing, fieldClasses, itemClasses, popupClasses } from "./styles.js";
+export {
+  focusRing,
+  fieldClasses,
+  glossaryTermClasses,
+  inlineLinkClasses,
+  itemClasses,
+  popupClasses,
+} from "./styles.js";
 export * from "./command.js";
 export * from "./dialog.js";
+export * from "./glossary-term.js";
+export * from "./link-preview.js";
 export * from "./menu.js";
 export * from "./popover.js";
 export * from "./toast.js";

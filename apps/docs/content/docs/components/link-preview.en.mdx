@@ -1,0 +1,49 @@
+---
+title: "LinkPreview"
+description: "Shows a raised card with the target site, title, and summary on link hover or focus."
+---
+
+<Demo name="link-preview/basic" />
+
+## Import
+
+```tsx
+import { LinkPreview } from "@astrafoundry/design/ui";
+```
+
+## When to use
+
+External reference links inside running prose, so readers see where a link goes before leaving. Opens after 450ms of hover and closes after 220ms; without `title` or `description`, it renders a plain hairline-underlined link with no empty card.
+
+## When not to use
+
+Custom card layouts with avatars or buttons: use `PreviewCard`.
+
+## API
+
+<TypeTable
+  head={["Prop", "Type", "Default"]}
+  type={{
+    href: { type: "string", description: "Destination URL", required: true },
+    title: { type: "string", description: "Page title (clamped to 2 lines)" },
+    description: { type: "string", description: "Short summary (clamped to 3 lines)" },
+    site: { type: "string", description: "Display hostname; defaults to parsed href host" },
+    favicon: { type: "string", description: "Optional site icon URL" },
+    showInlineFavicon: { type: "boolean", description: "Render the favicon before the inline link", default: "true" },
+    external: { type: "boolean", description: "Open in a new tab; true for http(s) URLs" },
+    delay: { type: "number", description: "Hover open delay (ms)", default: "450" },
+    closeDelay: { type: "number", description: "Hover close delay (ms)", default: "220" },
+  }}
+/>
+
+## Motion
+
+<MotionTable
+  head={["Moment", "Duration", "Curve", "What moves"]}
+  rows={[
+    ["underline", "toggle", "out", "text-decoration-color"],
+    ["open", "popup", "spring", "scale, fade"],
+  ]}
+/>
+
+With reduced motion enabled, every transition jumps to its end state.

@@ -1,10 +1,40 @@
 ---
 title: "Copy"
-description: "Say it once; all visible copy arrives through props."
+description: "Titles name the object, buttons name the action, components hardcode no text."
 ---
 
-- A title names what it is; a lead adds new information. Keep them distinct.
-- Status lines are short and present tense: “Syncing…”, “Synced”.
-- A destructive confirmation states the consequence in its title, “Delete Atlas?”, and names its buttons by action, “Delete” and “Keep it”; avoid “OK” and “Cancel”.
-- The brand is AstraFoundry, one word, in every language.
-- Every visible string and accessible name comes in through props, as `closeLabel`, `labels` or `characterLabel`; components carry no English defaults.
+## Titles and leads
+
+A title names the object; a lead adds what the title can't. If the lead only restates the title, cut it.
+
+<DoDont
+  do="Title “Environments”, lead “Changes to production reach users immediately.”"
+  dont="Title “Environments”, lead “Manage your environments here.”"
+/>
+
+## Status
+
+Status lines are present tense and two or three words long. Ongoing states end in an ellipsis.
+
+| State    | Copy        |
+| -------- | ----------- |
+| Ongoing  | Syncing…    |
+| Done     | Synced      |
+| Failed   | Sync failed |
+
+## Destructive confirmations
+
+The title states the consequence, the buttons name the action. A reader who only sees the buttons still knows what happens.
+
+<DoDont
+  do="Title “Delete Atlas?”, buttons “Delete” and “Keep”."
+  dont="Title “Confirm action”, buttons “OK” and “Cancel”."
+/>
+
+## Brand name
+
+AstraFoundry is one word, never split or translated.
+
+## Copy comes through props
+
+Every visible string and accessible name comes in through props, such as `closeLabel`, `labels` or `characterLabel`. Components carry no English defaults, so a Chinese page never shows stray English.

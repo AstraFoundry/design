@@ -35,6 +35,8 @@ const covers = {
   popover: ["Popover"],
   tooltip: ["Tooltip"],
   "preview-card": ["PreviewCard"],
+  "link-preview": ["LinkPreview"],
+  "glossary-term": ["GlossaryTerm"],
   menu: ["Menu"],
   "context-menu": ["ContextMenu"],
   menubar: ["Menubar"],

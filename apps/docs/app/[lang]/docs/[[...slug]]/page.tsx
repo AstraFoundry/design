@@ -80,7 +80,7 @@ export default async function Page({ params }: { params: Params }) {
           </header>
           <MobileToc toc={toc} className="mt-6 xl:hidden" />
           <Prose className="mt-8 lg:mt-10">
-            <MDX components={getMDXComponents()} />
+            <MDX components={getMDXComponents(undefined, lang)} />
           </Prose>
           <nav
             aria-label={`${t.previous} / ${t.next}`}

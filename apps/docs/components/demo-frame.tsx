@@ -98,7 +98,7 @@ export function DemoFrame({
   );
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-continuous-2xl border border-border bg-card">
+    <div className="not-prose prose-isolate my-6 overflow-hidden rounded-continuous-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
         <Segmented
           label={t.demoView}

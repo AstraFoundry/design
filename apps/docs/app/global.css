@@ -28,6 +28,125 @@
 }
 
 /*
+ * Docs prose. Block rules (margins, lists, headings) skip `.not-prose` and
+ * its subtree, so tables, callouts and cards keep their own layout. Inline
+ * rules (links, code, strong) still reach text inside those parts, and stop
+ * only at `.prose-isolate`: live demos and examples, which render components
+ * exactly as an app would. `:where()` keeps specificity at one class, so
+ * utilities on a component always win.
+ */
+@layer components {
+  .docs-prose > :first-child {
+    margin-top: 0;
+  }
+
+  .docs-prose :where(h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 500;
+    color: var(--color-foreground);
+    text-wrap: balance;
+  }
+
+  .docs-prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .docs-prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .docs-prose :where(h4):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .docs-prose > :where(p, ul, ol, blockquote) {
+    max-width: 68ch;
+  }
+
+  .docs-prose :where(p):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 1rem;
+    text-wrap: pretty;
+  }
+
+  .docs-prose :where(ul, ol):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 1rem;
+    padding-inline-start: 1.25rem;
+  }
+
+  .docs-prose :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style: disc;
+  }
+
+  .docs-prose :where(ol):not(:where(.not-prose, .not-prose *)) {
+    list-style: decimal;
+  }
+
+  .docs-prose :where(li):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 0.375rem;
+    padding-inline-start: 0.25rem;
+    text-wrap: pretty;
+  }
+
+  .docs-prose :where(li > p):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 0.375rem;
+  }
+
+  .docs-prose :where(li):not(:where(.not-prose, .not-prose *))::marker {
+    color: var(--color-faint);
+  }
+
+  .docs-prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 1.5rem;
+    border-inline-start: 2px solid var(--color-border);
+    padding-inline-start: 1rem;
+    color: var(--color-muted-foreground);
+  }
+
+  .docs-prose :where(strong):not(:where(.prose-isolate, .prose-isolate *)) {
+    font-weight: 500;
+    color: var(--color-foreground);
+  }
+
+  .docs-prose :where(a):not(:where([data-card], .prose-isolate, .prose-isolate *)) {
+    color: var(--color-foreground);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+    text-decoration-color: color-mix(in oklab, var(--color-foreground) 28%, transparent);
+    transition: text-decoration-color var(--duration-toggle, 200ms) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .docs-prose :where(a):not(:where([data-card], .prose-isolate, .prose-isolate *)):hover {
+      text-decoration-color: var(--color-foreground);
+    }
+  }
+
+  .docs-prose :where(:not(pre) > code):not(:where(.prose-isolate, .prose-isolate *)) {
+    border-radius: var(--radius-md);
+    background-color: var(--color-muted);
+    padding: 0.125rem 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--color-foreground);
+  }
+
+  .docs-prose :where(hr):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 2.5rem;
+    border-color: var(--color-border);
+  }
+}
+
+/*
  * Code is highlighted at build time with both of Shiki's GitHub themes
  * (defaultColor: false); each token carries both colors, and the scheme
  * picks one. The block itself is a Sunbeam card.

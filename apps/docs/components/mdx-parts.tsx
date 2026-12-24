@@ -47,7 +47,7 @@ export function MdxTableCell({
 }: ComponentProps<typeof TableCell>) {
   return (
     <TableCell
-      className={"text-start align-top " + (className ?? "")}
+      className={"h-auto py-3 text-start align-top leading-5 " + (className ?? "")}
       {...props}
     />
   );
@@ -139,7 +139,7 @@ export function TypeTable({
         <TableBody>
           {Object.entries(type).map(([name, node], rowIndex) => (
             <TableRow key={`${rowIndex}-${name}`}>
-              <TableCell className="text-start align-top font-mono text-[13px] font-medium whitespace-nowrap">
+              <TableCell className="h-auto py-3 text-start align-top font-mono text-[13px] leading-5 font-medium whitespace-nowrap">
                 <span className="inline-flex items-center">
                   <span>{name}</span>
                   {node.required ? (
@@ -149,18 +149,18 @@ export function TypeTable({
                   ) : null}
                 </span>
               </TableCell>
-              <TableCell className="text-start align-top">
-                <code className="font-mono text-[12px] text-muted-foreground">
+              <TableCell className="h-auto py-3 text-start align-top leading-5">
+                <code className="inline-block rounded-md bg-muted px-1.5 py-0.5 font-mono text-[12px] leading-4 text-muted-foreground">
                   {node.type}
                 </code>
                 {node.description ? (
-                  <p className="mt-1 text-[13px] text-pretty text-foreground">
+                  <p className="mt-1.5 text-[13px] leading-5 text-pretty text-foreground">
                     {node.description}
                   </p>
                 ) : null}
               </TableCell>
-              <TableCell className="text-start align-top font-mono text-[12px] whitespace-nowrap text-muted-foreground">
-                {node.default ?? "-"}
+              <TableCell className="h-auto py-3 text-start align-top font-mono text-[12px] leading-5 whitespace-nowrap text-muted-foreground">
+                {node.default ?? "—"}
               </TableCell>
             </TableRow>
           ))}

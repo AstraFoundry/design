@@ -55,3 +55,27 @@ export const separatorClasses = "material-groove -mx-1 my-1 h-px";
  */
 export const inkChecked =
   "data-checked:border-foreground data-checked:bg-foreground data-checked:text-background";
+
+/**
+ * An inline prose link: a hairline underline at 28% ink that sharpens to full
+ * ink on hover without shifting font weight.
+ */
+export const inlineLinkClasses = cn(
+  "text-foreground underline decoration-1 underline-offset-[0.24em] decoration-foreground/28",
+  "transition-[text-decoration-color] duration-(--duration-toggle) ease-out",
+  "hover:decoration-foreground",
+  focusRing,
+);
+
+/**
+ * A term explained by the glossary: a dotted underline that highlights with
+ * the soft accent wash while open or keyboard-focused.
+ */
+export const glossaryTermClasses = cn(
+  "inline cursor-help rounded-[2px] border-0 bg-transparent p-0 text-start align-baseline font-[inherit] text-inherit",
+  "underline decoration-dotted decoration-[1.5px] underline-offset-[0.26em] decoration-muted-foreground/70",
+  "transition-[background-color,text-decoration-color] duration-(--duration-toggle) ease-out",
+  "hover:bg-flat-face/70",
+  "data-popup-open:bg-accent data-popup-open:decoration-accent-foreground",
+  "focus-visible:bg-accent focus-visible:decoration-accent-foreground focus-visible:outline-none",
+);

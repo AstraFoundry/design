@@ -60,10 +60,10 @@ export function MotionTable({
             const width = durationPercent(value);
             return (
               <TableRow key={`${rowIndex}-${moment}-${token}`}>
-                <TableCell className="text-start font-medium text-foreground">
+                <TableCell className="h-auto py-2.5 text-start font-medium text-foreground">
                   {moment}
                 </TableCell>
-                <TableCell className="text-start font-mono text-xs whitespace-nowrap tabular-nums">
+                <TableCell className="h-auto py-2.5 text-start font-mono text-xs whitespace-nowrap tabular-nums">
                   <span className="inline-flex items-center">
                     {width !== null ? (
                       <span
@@ -80,10 +80,10 @@ export function MotionTable({
                     <span className="ms-2 text-muted-foreground">--duration-{token}</span>
                   </span>
                 </TableCell>
-                <TableCell className="text-start font-mono text-xs whitespace-nowrap text-muted-foreground">
+                <TableCell className="h-auto py-2.5 text-start font-mono text-xs whitespace-nowrap text-muted-foreground">
                   --ease-{curve}
                 </TableCell>
-                <TableCell className="text-start text-muted-foreground">{moves}</TableCell>
+                <TableCell className="h-auto py-2.5 text-start text-muted-foreground">{moves}</TableCell>
               </TableRow>
             );
           })}

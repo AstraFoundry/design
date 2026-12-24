@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import accordionBasic from "./accordion/basic";
 import alertDialogBasic from "./alert-dialog/basic";
 import alertTones from "./alert/tones";
+import alertTonesZh from "./alert/tones.zh";
 import autocompleteBasic from "./autocomplete/basic";
 import avatarBasic from "./avatar/basic";
 import badgeBasic from "./badge/basic";
@@ -22,6 +23,7 @@ import collapsibleBasic from "./collapsible/basic";
 import comboboxBasic from "./combobox/basic";
 import commandBasic from "./command/basic";
 import contextMenuBasic from "./context-menu/basic";
+import contextMenuBasicZh from "./context-menu/basic.zh";
 import datePickerBasic from "./date-picker/basic";
 import dialogBasic from "./dialog/basic";
 import drawerSides from "./drawer/sides";
@@ -32,18 +34,24 @@ import formBasic from "./form/basic";
 import foundationsBackdrop from "./foundations/backdrop";
 import foundationsMaterials from "./foundations/materials";
 import foundationsMotion from "./foundations/motion";
+import glossaryTermBasic from "./glossary-term/basic";
+import glossaryTermBasicZh from "./glossary-term/basic.zh";
 import inputGroupBasic from "./input-group/basic";
 import inputBasic from "./input/basic";
 import inputSizes from "./input/sizes";
 import kbdBasic from "./kbd/basic";
+import linkPreviewBasic from "./link-preview/basic";
+import linkPreviewBasicZh from "./link-preview/basic.zh";
 import menuBasic from "./menu/basic";
 import menubarBasic from "./menubar/basic";
 import motionTextReveal from "./motion/text-reveal";
 import motionTextShimmer from "./motion/text-shimmer";
 import navigationMenuBasic from "./navigation-menu/basic";
+import navigationMenuBasicZh from "./navigation-menu/basic.zh";
 import numberFieldBasic from "./number-field/basic";
 import otpFieldBasic from "./otp-field/basic";
 import paginationBasic from "./pagination/basic";
+import paginationBasicZh from "./pagination/basic.zh";
 import panelBasic from "./panel/basic";
 import popoverBasic from "./popover/basic";
 import previewCardBasic from "./preview-card/basic";
@@ -74,6 +82,7 @@ export const demos: Record<string, ComponentType> = {
   "accordion/basic": accordionBasic,
   "alert-dialog/basic": alertDialogBasic,
   "alert/tones": alertTones,
+  "alert/tones.zh": alertTonesZh,
   "autocomplete/basic": autocompleteBasic,
   "avatar/basic": avatarBasic,
   "badge/basic": badgeBasic,
@@ -94,6 +103,7 @@ export const demos: Record<string, ComponentType> = {
   "combobox/basic": comboboxBasic,
   "command/basic": commandBasic,
   "context-menu/basic": contextMenuBasic,
+  "context-menu/basic.zh": contextMenuBasicZh,
   "date-picker/basic": datePickerBasic,
   "dialog/basic": dialogBasic,
   "drawer/sides": drawerSides,
@@ -104,18 +114,24 @@ export const demos: Record<string, ComponentType> = {
   "foundations/backdrop": foundationsBackdrop,
   "foundations/materials": foundationsMaterials,
   "foundations/motion": foundationsMotion,
+  "glossary-term/basic": glossaryTermBasic,
+  "glossary-term/basic.zh": glossaryTermBasicZh,
   "input-group/basic": inputGroupBasic,
   "input/basic": inputBasic,
   "input/sizes": inputSizes,
   "kbd/basic": kbdBasic,
+  "link-preview/basic": linkPreviewBasic,
+  "link-preview/basic.zh": linkPreviewBasicZh,
   "menu/basic": menuBasic,
   "menubar/basic": menubarBasic,
   "motion/text-reveal": motionTextReveal,
   "motion/text-shimmer": motionTextShimmer,
   "navigation-menu/basic": navigationMenuBasic,
+  "navigation-menu/basic.zh": navigationMenuBasicZh,
   "number-field/basic": numberFieldBasic,
   "otp-field/basic": otpFieldBasic,
   "pagination/basic": paginationBasic,
+  "pagination/basic.zh": paginationBasicZh,
   "panel/basic": panelBasic,
   "popover/basic": popoverBasic,
   "preview-card/basic": previewCardBasic,
