@@ -4,12 +4,12 @@
 
 ## 主流头像库如何从种子生成头像
 
-| 库与源码 | 如何从输入得到结果 | 对晴日的启发 |
-| --- | --- | --- |
-| [DiceBear 11.x · Prng.ts](https://github.com/dicebear/dicebear/blob/11.x/src/js/core/src/Prng.ts) | 对 `seed:key` 做 FNV-1a，再用 Mulberry32 取随机值。普通选项去重、排序后抽取，也支持带权选择。 | 给每个属性一个独立的键，生成次序不会改变结果。 |
-| [Boring Avatars · Beam](https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/components/avatar-beam.tsx) 与 [utilities](https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/utilities.ts) | 将名字转为一个 32 位整数，用取余、十进制数位和奇偶控制颜色、旋转、位置与表情。 | 一个小函数即可复现抽象图形。多个细节依赖同一数位时会联动。 |
-| [Multiavatar · multiavatar.js](https://github.com/multiavatar/Multiavatar/blob/main/multiavatar.js#L691-L771) | 从 SHA-256 的十六进制结果中取前 12 个数字，两位一组，分别映射到背景、衣服、头部、嘴、眼和顶部造型，再选主题。 | 把部件和材质分开定义，给它们统一的空间坐标。 |
-| [Jdenticon · hashUtils](https://github.com/dmester/jdenticon/blob/master/src/common/hashUtils.js) 与 [iconGenerator](https://github.com/dmester/jdenticon/blob/master/src/renderer/iconGenerator.js) | 接收已有哈希或把输入值转为哈希，从不同位置读取形状、旋转、色相和配色，排除部分难以辨认的颜色组合。 | 随机选择后仍要检查相互遮挡、前景对比和小尺寸表现。 |
+| 库与源码                                                                                                                                                                                                                     | 如何从输入得到结果                                                                                            | 对晴日的启发                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [DiceBear 11.x · Prng.ts](https://github.com/dicebear/dicebear/blob/11.x/src/js/core/src/Prng.ts)                                                                                                                            | 对 `seed:key` 做 FNV-1a，再用 Mulberry32 取随机值。普通选项去重、排序后抽取，也支持带权选择。                 | 给每个属性一个独立的键，生成次序不会改变结果。             |
+| [Boring Avatars · Beam](https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/components/avatar-beam.tsx) 与 [utilities](https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/utilities.ts) | 将名字转为一个 32 位整数，用取余、十进制数位和奇偶控制颜色、旋转、位置与表情。                                | 一个小函数即可复现抽象图形。多个细节依赖同一数位时会联动。 |
+| [Multiavatar · multiavatar.js](https://github.com/multiavatar/Multiavatar/blob/main/multiavatar.js#L691-L771)                                                                                                                | 从 SHA-256 的十六进制结果中取前 12 个数字，两位一组，分别映射到背景、衣服、头部、嘴、眼和顶部造型，再选主题。 | 把部件和材质分开定义，给它们统一的空间坐标。               |
+| [Jdenticon · hashUtils](https://github.com/dmester/jdenticon/blob/master/src/common/hashUtils.js) 与 [iconGenerator](https://github.com/dmester/jdenticon/blob/master/src/renderer/iconGenerator.js)                         | 接收已有哈希或把输入值转为哈希，从不同位置读取形状、旋转、色相和配色，排除部分难以辨认的颜色组合。            | 随机选择后仍要检查相互遮挡、前景对比和小尺寸表现。         |
 
 ## 晴日的取舍
 
@@ -41,14 +41,14 @@ const edited = sundayURL(seed, { ...overrides, size: 96 });
 
 将 `src` 或 `edited` 传给 Sunbeam 的 `Avatar`。头像名称仍然用真实的可访问标签。生成是同步的，列表建议按种子、选项与尺寸缓存结果。大批量生成可在 Worker 里使用 `sundayPixels`。
 
-| 导出 | 用途 |
-| --- | --- |
-| `randomSeed()` | 生成新的可保存种子 |
-| `options`、`palettes` | 查看允许的选项 ID 和色值 |
-| `sundayTraits(seed, overrides?)` | 获取 12 个确定的选项 |
-| `sundayScene(seed, overrides?)` | 获取部件、材质与姿态 |
+| 导出                                                    | 用途                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------ |
+| `randomSeed()`                                          | 生成新的可保存种子                                     |
+| `options`、`palettes`                                   | 查看允许的选项 ID 和色值                               |
+| `sundayTraits(seed, overrides?)`                        | 获取 12 个确定的选项                                   |
+| `sundayScene(seed, overrides?)`                         | 获取部件、材质与姿态                                   |
 | `sundayPixels(seed, { size, antialias, ...overrides })` | 返回 RGBA 字节数组，可用于 Node 和 Worker。默认 384 px |
-| `sundayURL(seed, { size, antialias, ...overrides })` | 在浏览器中返回 PNG 数据地址。默认 128 px |
+| `sundayURL(seed, { size, antialias, ...overrides })`    | 在浏览器中返回 PNG 数据地址。默认 128 px               |
 
 尺寸支持 16 到 1024 的整数。128 px 及以下默认使用两倍采样。网页的下载按钮输出 768 × 768 方形 PNG，圆形裁切留给界面。
 
@@ -59,3 +59,24 @@ const edited = sundayURL(seed, { ...overrides, size: 96 });
 ```sh
 blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '初夏' --size 512 --out packages/avatars/dist/example
 ```
+
+## 服装与材质
+
+点击网页中的圆形主头像可放大查看方形原图。原有 `sunday:1` 配方继续选中相同的衣服、颜色和姿态。布料、轮廓和高光已更新，旧版图片需要用旧版生成器复现。
+
+| 服装 ID  | 细节                               |
+| -------- | ---------------------------------- |
+| `knit`   | V 形针目、翻折罗纹高领             |
+| `hoodie` | 双层帽沿、绒面、编织抽绳与金属扣眼 |
+| `crew`   | 细针棉布、对比色领边与插肩缝       |
+| `polo`   | 珠地纹、独立翻领、门襟与双孔纽扣   |
+
+[服装建模](../art/wardrobe.py)使用一圈圈闭合的控制点定义衣身和衣领。浏览器和 Blender 都会细分这些曲面。材质名中斜线前的部分指定色槽，后面指定织法。例如 `milk/cord` 表示使用奶白色的编织抽绳。衣身使用 `top/body`，随服装自动切换织法。针织帽和棒球帽跟随头部转动。网页按输出分辨率逐渐减弱细纹，避免小尺寸头像出现摩尔纹。[Cycles 材质](../art/textiles.py)用程序节点计算颜色、凹凸和绒面反光。
+
+如需编辑网格和材质，追加 `--wardrobe`。命令会同时生成 `portrait.webp` 和 `wardrobe.blend`。模型按正面半身构图制作，衣身在画面底边以下截断。
+
+```sh
+blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '初夏' --wardrobe --size 704 --samples 80 --out packages/avatars/dist/example
+```
+
+在 Blender 的大纲视图中保留 `Head`，在四个 `Wear · …` 集合中只开启一套。切换时同时调整显示器与相机图标，分别控制视口和最终渲染。若图标未显示，可通过大纲视图的过滤器开启。每套衣服在相同的姿态和配色下生成，材质和几何都可离线编辑。

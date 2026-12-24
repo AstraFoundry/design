@@ -95,3 +95,49 @@ test("ten thousand sequential user IDs cover all choices with few repeated combi
   assert.ok(seen.size >= 9900);
   console.log(seen.size + " unique Sunday trait combinations");
 });
+
+test("all four garments can be changed without recoloring the head or leaving gaps", () => {
+  const size = 152;
+  // The raised hood can change ambient occlusion below the eyes.
+  const upper = size * 4 * (size / 2);
+  const opts = { size, style: "twins", top: "jade", background: "butter" };
+  for (const pose of options.pose) {
+    const portraits = options.outfit.map((outfit) =>
+      sundayPixels("初夏", { ...opts, pose, outfit }),
+    );
+    for (const [i, pixels] of portraits.entries()) {
+      assert.deepEqual(pixels.subarray(0, upper), portraits[0].subarray(0, upper));
+      for (let j = 0; j < i; j++) assert.notDeepEqual(pixels, portraits[j]);
+      // A continuous bust should cover the central half of the bottom row.
+      for (let x = size / 4; x < (3 * size) / 4; x++) {
+        const k = 4 * ((size - 1) * size + x);
+        assert.ok(
+          pixels[k + 2] > 50 && pixels[k + 1] > pixels[k],
+          "missing torso: " + options.outfit[i] + " / " + pose,
+        );
+      }
+    }
+  }
+});
+
+test("knit stitches are reproducible and more pronounced than fine jersey", () => {
+  const size = 384;
+  const render = (outfit) =>
+    sundayPixels("初夏", { size, outfit, style: "beanie", pose: "center", top: "sky" });
+  const knit = render("knit");
+  const crew = render("crew");
+  assert.deepEqual(render("knit"), knit);
+  // Measure the yarn in the centre of the chest, away from seams and collars.
+  function contrast(data) {
+    let change = 0;
+    for (let y = 344; y < 380; y++)
+      for (let x = 161; x < 223; x++) {
+        const i = (size * y + x) * 4 + 1;
+        change += Math.abs(data[i] - data[i + 4]);
+      }
+    return change;
+  }
+  assert.ok(contrast(knit) > contrast(crew) * 1.25);
+  const top = size * size * 2;
+  assert.deepEqual(crew.subarray(0, top), knit.subarray(0, top));
+});

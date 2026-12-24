@@ -3,6 +3,8 @@
 import json
 from math import cos, pi, sin, sqrt
 
+from wardrobe import clothes
+
 # Material names and local transforms keep the parts independent of pose and palette.
 parts = {}
 
@@ -42,31 +44,6 @@ presets = {
 
 def surface(x, z):
     return 1.01 * sqrt(1 - (x / 1.071) ** 2 - (z / 1.098) ** 2)
-
-
-def clothes():
-    add = part("shoulders")
-    add("ball", "top", (0, -2.04, -0.175), (1.412, 0.998, 0.847))
-    add("disk", "skin", (0, -1, 0), 0.396, 0.84, 0.118, pitch=0)
-    add = part("knit")
-    for j in range(3):
-        add("disk", "top", (0, -1.29 + j * 0.122, 0), 0.626 - 0.03 * j, 0.172, 0.082, pitch=0)
-    for name in ("crew", "hoodie", "polo"):
-        add = part(name)
-        add(
-            "ball",
-            "top" if name == "hoodie" else "milk",
-            (0, -1.256, -0.122),
-            (0.717, 0.175, 0.644),
-        )
-        for i in (-1, 1):
-            if name == "hoodie":
-                add("ball", "top", (i * 0.546, -1.267, -0.268), (0.741, 0.36, 0.91), turn=-i * 17)
-                add("line", "milk", [(i * 0.396, -1.336, 0.518), (i * 0.411, -1.8, 0.674)], 0.045)
-            if name == "polo":
-                add("ball", "milk", (i * 0.32, -1.396, 0.44), (0.36, 0.154, 0.12), turn=-i * 27)
-        if name == "polo":
-            add("ball", "milk", (0, -1.7, 0.62), 0.065)
 
 
 def face():
@@ -233,14 +210,14 @@ def hair():
     add("ball", "hair", (-0.395, 0.85, 0.618), (0.883, 0.38, 0.402), turn=-32)
     add("ball", "hair", (0.746, 0.698, 0.473), (0.586, 0.334, 0.37), turn=48)
     add = part("beanie")
-    add("ball", "accent", (0, 0.824, -0.078), (1.171, 0.896, 1.103))
-    add("disk", "band", (0, 0.691, -0.033), 1.228, 0.432, 0.168, pitch=0)
-    add("ball", "sun", (0, 1.652, -0.121), 0.184)
+    add("ball", "accent/wool", (0, 0.824, -0.078), (1.171, 0.896, 1.103))
+    add("disk", "band/rib", (0, 0.691, -0.033), 1.228, 0.432, 0.168, pitch=0)
+    add("ball", "sun/wool", (0, 1.652, -0.121), 0.184)
     add = part("cap")
-    add("ball", "accent", (0, 0.721, -0.035), (1.194, 0.832, 1.158))
-    add("ball", "accent", (0, 0.574, 0.827), (1.163, 0.143, 0.807), pitch=6)
-    add("ball", "milk", (0, 1.552, -0.036), 0.103)
-    add("ball", "milk", (0, 1.021, 1.023), (0.187, 0.188, 0.067), pitch=-19)
+    add("ball", "accent/drill", (0, 0.721, -0.035), (1.194, 0.832, 1.158))
+    add("ball", "accent/drill", (0, 0.574, 0.827), (1.163, 0.143, 0.807), pitch=6)
+    add("ball", "milk/drill", (0, 1.552, -0.036), 0.103)
+    add("ball", "milk/drill", (0, 1.021, 1.023), (0.187, 0.188, 0.067), pitch=-19)
     add = part("phones")
     add(
         "line",
@@ -253,7 +230,7 @@ def hair():
         add("disk", "accent", (i * 1.392, -0.045, 0.03), 0.341, 0.301, 0.117, yaw=i * 90, pitch=90)
 
 
-clothes()
+clothes(part)
 face()
 spectacles()
 hair()
@@ -284,20 +261,38 @@ def draw(name, skin, hair_color, top, turn, yaw):
 
 def draw_scene(colors, turn, yaw, body_parts, head_parts):
     from studio import ball, disk, group, line, paint, ring
+    from textiles import cloth, shell
 
     colors = {
         **colors,
         "gold": paint(colors["gold"], 0.23, 0.75),
         "eye": paint(colors["eye"], 0.24),
+        "hair": paint(colors["hair"], 0.51),
+        "skin": paint(colors["skin"], 0.61),
         "rim": paint(colors["rim"], 0.23, 0.44),
     }
-    head = group((0, 0.016, 0), turn=turn, yaw=yaw, pitch=2)
+    head = group((0, 0.016, 0), turn=turn, yaw=yaw, pitch=2) if head_parts else None
     body = group(yaw=yaw / 2)
-    shapes = {"ball": ball, "line": line, "disk": disk, "ring": ring}
+    if head:
+        head.name = "Head"
+    body.name = "Outfit"
+    shapes = {"ball": ball, "line": line, "disk": disk, "ring": ring, "shell": shell}
+    fabrics = {}
     for key in body_parts + head_parts:
         parent = body if key in body_parts else head
         for shape, material, position, args, pose in parts[key]:
-            shapes[shape](colors[material], position, *args, parent=parent, **pose)
+            dye, _, weave = material.partition("/")
+            if weave == "body":
+                weave = body_parts[1]
+            color = colors[dye]
+            if weave:
+                fabric = (parent, color, weave)
+                if fabric not in fabrics:
+                    fabrics[fabric] = cloth(color, weave, parent, headwear=parent == head)
+                color = fabrics[fabric]
+            obj = shapes[shape](color, position, *args, parent=parent, **pose)
+            obj.name = f"{key} · {weave or dye}"
+    return head, body
 
 
 if __name__ == "__main__":

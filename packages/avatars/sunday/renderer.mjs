@@ -58,6 +58,49 @@ function circle(radius, depth, transform) {
   });
 }
 
+// A regular Catmull-Clark grid can be refined one axis at a time. Cache only
+// object-space geometry, so different poses, lights and dyes share a cage.
+const garments = new WeakMap();
+function garment(cage) {
+  if (garments.has(cage)) return garments.get(cage);
+  function refine(row, closed) {
+    const result = [];
+    for (let i = 0; i < row.length; i++) {
+      const point = row[i],
+        next = row[i + 1] ?? row[0];
+      if (!closed && (i === 0 || i === row.length - 1)) result.push(point);
+      else {
+        const prev = row[i - 1] ?? row.at(-1);
+        result.push(point.map((v, k) => (prev[k] + 6 * v + next[k]) / 8));
+      }
+      if (closed || i + 1 < row.length)
+        result.push(point.map((v, k) => (v + next[k]) / 2));
+    }
+    return result;
+  }
+  const transpose = (rows) => rows[0].map((_, i) => rows.map((row) => row[i]));
+  let grid = cage;
+  for (let i = 0; i < 2; i++) {
+    const columns = transpose(grid.map((row) => refine(row, true)));
+    grid = transpose(columns.map((column) => refine(column, false)));
+  }
+  const mesh = grid.map((row, j) =>
+    row.map((p, i) => {
+      const left = row[i - 1] ?? row.at(-1),
+        right = row[i + 1] ?? row[0];
+      const down = (grid[j - 1] ?? row)[i],
+        up = (grid[j + 1] ?? row)[i];
+      const [a, b, c] = right.map((v, k) => v - left[k]);
+      const [d, e, f] = up.map((v, k) => v - down[k]);
+      const normal = [b * f - c * e, c * d - a * f, a * e - b * d];
+      const length = Math.hypot(...normal) || 1;
+      return [p, normal.map((v) => v / length)];
+    }),
+  );
+  garments.set(cage, mesh);
+  return mesh;
+}
+
 // The key light is above and to the left. Its view supplies the shadow map.
 function keyView(x, y, z) {
   const right = 0.82 * x + 0.572 * z,
@@ -69,7 +112,8 @@ function surfaces(parts, scene, n, shadow = false) {
   const depth = new Float32Array(n * n).fill(-5);
   const normals = shadow ? null : new Float32Array(n * n * 3);
   const material = shadow ? null : new Uint8Array(n * n);
-  const colors = Object.keys(scene.colors);
+  const colors = [],
+    onHead = [];
   const step = 4 / n,
     origin = 2 - step / 2;
   let ink;
@@ -185,8 +229,60 @@ function surfaces(parts, scene, n, shadow = false) {
       stroke(circle(r - edge, sign * (half - edge), transform), edge + 0.0003);
   }
 
+  function triangle(a, b, c) {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      ex = c[0] - a[0],
+      ey = c[1] - a[1];
+    const det = dx * ey - ex * dy;
+    if (Math.abs(det) < 1e-10) return;
+    scan(
+      Math.min(a[0], b[0], c[0]),
+      Math.max(a[0], b[0], c[0]),
+      Math.min(a[1], b[1], c[1]),
+      Math.max(a[1], b[1], c[1]),
+      (i, x, y) => {
+        const v = ((x - a[0]) * ey - (y - a[1]) * ex) / det;
+        const w = ((y - a[1]) * dx - (x - a[0]) * dy) / det;
+        const u = 1 - v - w;
+        if (u < -1e-7 || v < -1e-7 || w < -1e-7) return;
+        const z = a[2] * u + b[2] * v + c[2] * w;
+        if (shadow) {
+          put(i, z);
+          return;
+        }
+        const nz = a[5] * u + b[5] * v + c[5] * w;
+        const side = nz < 0 ? -1 : 1;
+        put(
+          i,
+          z,
+          (a[3] * u + b[3] * v + c[3] * w) * side,
+          (a[4] * u + b[4] * v + c[4] * w) * side,
+          nz * side,
+        );
+      },
+    );
+  }
+
+  function shell(cage, place, rotate) {
+    let prev;
+    for (const row of garment(cage)) {
+      const curr = row.map(([point, normal]) =>
+        shadow ? place(point) : place(point).concat(rotate(normal)),
+      );
+      if (prev)
+        for (let i = 0; i < row.length; i++) {
+          const j = (i + 1) % row.length;
+          triangle(prev[i], prev[j], curr[j]);
+          triangle(prev[i], curr[j], curr[i]);
+        }
+      prev = curr;
+    }
+  }
+
   const [turn, yaw] = scene.pose;
   for (const group of ["head", "body"]) {
+    const slots = new Map();
     const orient =
       group === "head" ? rotation({ turn, yaw, pitch: 2 }) : rotation({ yaw: yaw / 2 });
     const move = shadow ? (p) => keyView(...orient(p)) : orient;
@@ -197,7 +293,17 @@ function surfaces(parts, scene, n, shadow = false) {
     }
     for (const key of scene[group]) {
       for (const [shape, slot, pos, args, pose] of parts[key]) {
-        ink = colors.indexOf(slot);
+        const paint = slot === "top/body" ? "top/" + scene.body[1] : slot;
+        ink = slots.get(paint);
+        if (ink === undefined) {
+          ink = colors.push(paint) - 1;
+          slots.set(paint, ink);
+          onHead.push(group === "head");
+        }
+        if (shape === "shell") {
+          shell(pos, place, move);
+          continue;
+        }
         if (shape === "line") {
           stroke((pose.smooth ? smoothPath(pos) : pos).map(place), args[0]);
           continue;
@@ -212,16 +318,93 @@ function surfaces(parts, scene, n, shadow = false) {
       }
     }
   }
-  return { depth, normals, material, colors };
+  return { depth, normals, material, colors, onHead };
 }
 
 function rgb(hex) {
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
 }
 
+// Use garment-local coordinates. The yarn follows the head or shoulders when
+// a pose changes, and does not jump when the export resolution changes.
+function fibre(x, y) {
+  let h = Math.imul(Math.floor(x), 0x1f1f1f1f) ^ Math.imul(Math.floor(y), 0x6b43a9b5);
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296 - 0.5;
+}
+
+function textile(slot, [turn, yaw], hat, n) {
+  const kind = slot.split("/")[1];
+  if (!kind) return null;
+  const a = (hat ? yaw : yaw / 2) * rad,
+    b = (hat ? turn : 0) * rad;
+  const sa = Math.sin(a),
+    ca = Math.cos(a),
+    sb = Math.sin(b),
+    cb = Math.cos(b);
+  const twopi = Math.PI * 2;
+  // Filter each scale separately. Fine yarn would alias in a 32px avatar.
+  const fine = Math.max(0, Math.min(1, (n - 160) / 420));
+  const medium = Math.max(0, Math.min(1, (n - 104) / 240));
+  const coarse = Math.max(0, Math.min(1, (n - 60) / 144));
+  return (px, py, z, nz) => {
+    const x = (4 * (px + 0.5)) / n - 2,
+      y = (4 * (py + 0.5)) / n - 2 - (hat ? 0.016 : 0);
+    const right = x * ca - z * sa,
+      forward = z * ca + x * sa;
+    const h = right * cb - y * sb;
+    const up = right * sb + y * cb;
+    const v = hat ? up * Math.cos(2 * rad) + forward * Math.sin(2 * rad) : up;
+    const depth = hat ? forward * Math.cos(2 * rad) - up * Math.sin(2 * rad) : forward;
+    const u = h * (1 + 0.135 * h * h) - 0.055 * h * depth;
+    const row = v - depth * 0.3 + 0.054 * h * h;
+    const lint = fibre(u * 148, row * 186);
+    const nep = fibre(u * 47 + row * 5, row * 110);
+    const nap = fibre(u * 23, row * 51);
+    let light = (0.178 * lint + 0.119 * nep) * fine + 0.079 * nap * medium;
+    if (kind === "knit" || kind === "wool" || kind === "rib") {
+      const rib = kind === "rib";
+      const around = Math.atan2(h, depth + (hat ? 0.04 : 0));
+      const s = rib ? (around * (hat ? 68 : 44)) / twopi : u * 11.7;
+      const t = (rib ? v - depth * 0.085 : row) * (rib ? 25 : 16.8);
+      const col = s - Math.floor(s) - 0.5;
+      // Two spun legs meeting in a V, shaded on opposite sides.
+      const loop = twopi * (t - 1.18 * Math.abs(col));
+      const ridge = twopi * (s + 0.043 * Math.sin(loop));
+      const groove = Math.cos(ridge);
+      light +=
+        coarse *
+        (-(rib ? 0.121 : 0.061) * groove - (rib ? 0.091 : 0.03) * Math.sin(ridge));
+      light +=
+        medium *
+        (0.092 * Math.cos(loop) -
+          0.066 * Math.cos(2 * ridge) +
+          0.054 * Math.sin(loop + ridge));
+      light += fine * (0.044 * Math.sin(loop * 2 + ridge));
+    } else if (kind === "cord") {
+      light +=
+        medium *
+        (0.102 * Math.cos(twopi * (v * 46 - 15 * Math.abs(h))) +
+          0.05 * Math.sin(twopi * (v * 52 + 12 * Math.abs(h))));
+    } else if (kind === "polo" || kind === "drill") {
+      light +=
+        fine *
+        0.106 *
+        Math.sin(twopi * 27 * (u + row)) *
+        Math.cos(twopi * 27 * (row - u));
+    } else {
+      light += fine * 0.063 * Math.sin(twopi * (u * 57 + row * 9));
+      if (kind === "fleece" || kind === "hoodie")
+        light += medium * (0.078 * fibre(15 * u, 36 * row) + 0.075 * nep);
+    }
+    return 1 + light * (0.5 + 0.5 * nz);
+  };
+}
+
 function light(buffers, scene, n, shadow, m) {
   const { depth, normals, material, colors } = buffers;
-  const palette = colors.map((key) => rgb(scene.colors[key]));
+  const palette = colors.map((key) => rgb(scene.colors[key.split("/")[0]]));
+  const fabrics = colors.map((key, i) => textile(key, scene.pose, buffers.onHead[i], n));
   const bg = rgb(scene.background);
   const out = new Uint8ClampedArray(n * n * 4);
   const patterns = [];
@@ -301,13 +484,24 @@ function light(buffers, scene, n, shadow, m) {
     const glossy = slot === "eye" || slot === "rim" || slot === "gold";
     const highlight = Math.max(0, -0.268 * nx + 0.36 * ny + 0.894 * nz);
     const edge = Math.max(0, 0.493 * nx + 0.746 * ny + 0.448 * nz);
-    const shine =
-      (glossy ? 215 : slot === "skin" ? 9 : 41) * highlight ** (glossy ? 92 : 26) +
-      112 * edge ** 10 +
-      14 * Math.max(0, 0.425 * nx + 0.129 * ny + 0.896 * nz) ** 19 +
-      13 * (1 - nz) ** 3;
+    const textileSample = fabrics[material[i]];
+    const thread = textileSample ? textileSample(x, y, z, nz) : 1;
+    const shine = textileSample
+      ? 9 * highlight ** 5 + 19 * edge ** 5 + 31 * (1 - nz) ** 3
+      : slot === "hair"
+        ? 32 * highlight ** 15 + 76 * edge ** 8 + 13 * (1 - nz) ** 2
+        : slot === "skin"
+          ? 10 * highlight ** 9 + 58 * edge ** 7 + 6 * (1 - nz) ** 2
+          : (glossy ? 215 : 41) * highlight ** (glossy ? 92 : 26) +
+            112 * edge ** 10 +
+            14 * Math.max(0, 0.425 * nx + 0.129 * ny + 0.896 * nz) ** 19 +
+            13 * (1 - nz) ** 3;
     for (let c = 0; c < 3; c++) {
       let value = (base[c] * diffuse + shine * (1 - 0.045 * c)) * shade;
+      if (textileSample) {
+        value = (value * 0.96 + 2) * thread;
+        if (value > 204) value = 204 + 51 * (1 - Math.exp((204 - value) / 51));
+      }
       if (value > 242) value = 242 + 13 * (1 - Math.exp((242 - value) / 13));
       out[p + c] = value;
     }

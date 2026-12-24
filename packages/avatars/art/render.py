@@ -27,6 +27,11 @@ parser.add_argument("--out", type=Path)
 parser.add_argument(
     "--sunday", metavar="SEED", help="Render a Sunday seed or recipe to portrait.webp"
 )
+parser.add_argument(
+    "--wardrobe",
+    action="store_true",
+    help="Save all four outfits as editable Blender collections for --sunday",
+)
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
 
@@ -36,13 +41,37 @@ def save(target):
     bpy.ops.render.render(write_still=True)
 
 
+def save_wardrobe(scene, head, body, output):
+    def collect(root, name, hidden=False):
+        collection = bpy.data.collections.new(name)
+        bpy.context.scene.collection.children.link(collection)
+        collection.hide_render = collection.hide_viewport = hidden
+        for obj in (root, *root.children_recursive):
+            for previous in list(obj.users_collection):
+                previous.objects.unlink(obj)
+            collection.objects.link(obj)
+
+    collect(head, "Head")
+    selected = scene["body"][1]
+    for name in ("hoodie", "knit", "polo", "crew"):
+        outfit = body
+        if name != selected:
+            _, outfit = sunday.draw_scene(scene["colors"], *scene["pose"], ["shoulders", name], [])
+        outfit.name = name.title()
+        collect(outfit, "Wear · " + name, hidden=name != selected)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.ops.wm.save_as_mainfile(filepath=str(output / "wardrobe.blend"), compress=True)
+
+
 def render_seed(seed, output):
     scene = json.loads(
         subprocess.check_output(["node", str(root.parent / "sunday/scene.mjs"), seed])
     )
     studio(scene["background"], args.size, args.samples or 32, adaptive=True)
-    sunday.draw_scene(scene["colors"], *scene["pose"], scene["body"], scene["head"])
+    head, body = sunday.draw_scene(scene["colors"], *scene["pose"], scene["body"], scene["head"])
     save(output.resolve() / "portrait.webp")
+    if args.wardrobe:
+        save_wardrobe(scene, head, body, output.resolve())
 
 
 def render_presets(selected, output):
@@ -60,6 +89,8 @@ def render_presets(selected, output):
             save(output.resolve() / collection.__name__ / (name + ".webp"))
 
 
+if args.wardrobe and args.sunday is None:
+    parser.error("--wardrobe requires --sunday")
 if args.sunday is not None:
     if args.selection:
         parser.error("Use either --sunday or the preset names")

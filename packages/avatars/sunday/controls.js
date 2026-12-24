@@ -21,7 +21,7 @@ const labels = {
     "短发",
   ],
   glasses: ["眼镜", "无", "圆框", "方框", "蜂蜜色圆框"],
-  outfit: ["衣领", "高领", "连帽衫", "圆领", "翻领"],
+  outfit: ["服装", "高领毛衣", "连帽卫衣", "圆领衫", "Polo 衫"],
   pose: ["姿态", "向左", "向右", "正面", "微侧", "歪头"],
   eyes: ["眼睛", "睁眼", "笑眼", "眨眼"],
   mouth: ["嘴型", "微笑", "张嘴", "抿嘴", "小胡子"],
@@ -214,11 +214,31 @@ $("#copy").onclick = async () => {
     notify("配方已复制，粘贴到种子栏即可还原");
   } catch {
     $("textarea").value = code;
-    $("dialog").showModal();
+    $("#recipe").showModal();
     $("textarea").select();
   }
 };
-$("dialog button").onclick = () => $("dialog").close();
+for (const dialog of document.querySelectorAll("dialog")) {
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close();
+  };
+}
+const garmentNames = {
+  knit: "高领毛衣 · 立体罗纹",
+  hoodie: "连帽卫衣 · 绒面与编织抽绳",
+  crew: "圆领衫 · 针织包边",
+  polo: "Polo 衫 · 珠地布与斜纹翻领",
+};
+$(".preview").onclick = () => {
+  const canvas = $("#detail canvas");
+  const size = canvas.width;
+  const pixels = sundayPixels(seed, { size, ...overrides });
+  canvas.getContext("2d").putImageData(new ImageData(pixels, size, size), 0, 0);
+  $("#garment").textContent = garmentNames[sundayTraits(seed, overrides).outfit];
+  $("#detail").showModal();
+};
+$("#detail canvas").onclick = () => $("#detail").close();
 $("#download").onclick = () => {
   const link = document.createElement("a");
   link.download =

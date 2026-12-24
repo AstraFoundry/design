@@ -156,6 +156,9 @@
         gap: 18px;
       }
       .preview {
+        cursor: zoom-in;
+        height: auto;
+        padding: 0;
         width: min(320px, 90%);
         aspect-ratio: 1;
         border-radius: 50%;
@@ -404,6 +407,17 @@
       dialog::backdrop {
         background: color-mix(in srgb, var(--scrim) 40%, transparent);
       }
+      #detail {
+        width: min(802px, 95vw, 100dvh - 108px);
+        max-height: calc(100dvh - 24px);
+        padding: 16px;
+      }
+      #detail canvas {
+        border-radius: 11px;
+        height: auto;
+        margin-top: 10px;
+        cursor: zoom-out;
+      }
       textarea {
         font: 14px/1.6 var(--font-stack-mono);
         padding: 10px;
@@ -562,9 +576,14 @@
     </header>
     <main>
       <section class="portrait" aria-label="预览">
-        <div class="preview picture">
+        <button
+          class="preview picture"
+          title="查看大图"
+          aria-label="查看大图"
+          aria-haspopup="dialog"
+        >
           <canvas id="main" width="512" height="512" role="img"></canvas>
-        </div>
+        </button>
         <div class="scale" aria-label="24、32、40 像素预览">
           <span class="picture" style="width: 24px"><img alt="" /></span>
           <span class="picture" style="width: 32px"><img alt="" /></span>
@@ -609,12 +628,19 @@
       <div id="gallery"></div>
     </aside>
     <div id="message" role="status"></div>
-    <dialog aria-label="复制配方">
+    <dialog id="recipe" aria-label="复制配方">
       <div class="heading">
         <h2>选中配方后复制</h2>
         <button class="icon soft" aria-label="关闭"><!-- icon:x --></button>
       </div>
       <textarea readonly rows="4" aria-label="配方"></textarea>
+    </dialog>
+    <dialog id="detail" aria-labelledby="garment">
+      <div class="heading">
+        <h2 id="garment"></h2>
+        <button class="icon soft" aria-label="关闭"><!-- icon:x --></button>
+      </div>
+      <canvas width="768" height="768" role="img" aria-label="晴日头像大图"></canvas>
     </dialog>
     <template id="row">
       <div class="line">
