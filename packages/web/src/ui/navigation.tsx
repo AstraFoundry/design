@@ -5,9 +5,9 @@ import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
-import { ChevronLeft } from "@astrafoundry/design/icons/chevron-left";
-import { ChevronRight } from "@astrafoundry/design/icons/chevron-right";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { ChevronLeft } from "@astrafoundry/icons/chevron-left";
+import { ChevronRight } from "@astrafoundry/icons/chevron-right";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import {

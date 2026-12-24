@@ -10,4 +10,4 @@ Backdrop loops in `assets/backdrops-ascii/` are generated from original nature p
 
 ## Sunbeam Icons
 
-The drawings include adapted work from Kubai, Tabler, Lucide and Lucide Lab. The package ships their notices in `icon-modules/LICENSE.txt` and the portable skill.
+The drawings include adapted work from Kubai, Tabler, Lucide and Lucide Lab. `@astrafoundry/icons` ships their notices in `dist/LICENSE.txt` and the portable skill.

@@ -1,7 +1,7 @@
 "use client";
 
-import { Menu } from "@astrafoundry/design/icons/menu";
-import { X } from "@astrafoundry/design/icons/x";
+import { Menu } from "@astrafoundry/icons/menu";
+import { X } from "@astrafoundry/icons/x";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";

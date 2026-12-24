@@ -1,9 +1,9 @@
 "use client";
 
 import { ToggleGroup, ToggleGroupItem } from "@astrafoundry/design/ui";
-import { AlignCenter } from "@astrafoundry/design/icons/align-center";
-import { AlignLeft } from "@astrafoundry/design/icons/align-left";
-import { AlignRight } from "@astrafoundry/design/icons/align-right";
+import { AlignCenter } from "@astrafoundry/icons/align-center";
+import { AlignLeft } from "@astrafoundry/icons/align-left";
+import { AlignRight } from "@astrafoundry/icons/align-right";
 
 export default function ToggleGroupBasic() {
   return (

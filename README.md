@@ -8,7 +8,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-14120e?style=flat-square" /></a>
   <a href="https://github.com/AstraFoundry/design/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/AstraFoundry/design/ci.yml?branch=main&color=14120e&style=flat-square" /></a>
-  <a href="https://github.com/AstraFoundry/design/pkgs/npm/design"><img alt="GitHub Packages" src="https://img.shields.io/badge/github%20packages-@astrafoundry%2Fdesign-14120e?style=flat-square" /></a>
+  <a href="https://www.npmjs.com/package/@astrafoundry/design"><img alt="npm" src="https://img.shields.io/badge/npm-@astrafoundry%2Fdesign-14120e?style=flat-square" /></a>
   <a href="https://pkg.go.dev/github.com/AstraFoundry/design/packages/mygo/sunbeam"><img alt="Go Reference" src="https://img.shields.io/badge/go-reference-14120e?style=flat-square" /></a>
 </p>
 
@@ -44,6 +44,7 @@ Sunbeam is one design language with two implementations that share every token: 
 
 | Package                          | For                                                                                | Install                                               |
 | -------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [`packages/icons`](packages/icons) | Sunbeam SVG icons and motion for React 19 | `npm install @astrafoundry/icons` |
 | [`packages/web`](packages/web)   | Next.js and React sites: Tailwind v4 tokens, components, mock demo stages          | `npm install @astrafoundry/design`                    |
 | [`packages/mygo`](packages/mygo) | Native apps with MyGo's `ui` package: the same tokens and components               | `go get github.com/AstraFoundry/design/packages/mygo` |
 | [`apps/docs`](apps/docs)         | The documentation site: every component with live demos, zh and en (not published) | `pnpm --filter docs dev`                              |
@@ -191,10 +192,12 @@ A component that both platforms have keeps the same name, rules and tokens in ea
 
 ## Icons
 
+Install `@astrafoundry/icons` directly to use icons with React 19. Design depends on this package and imports only the glyphs each component uses.
+
 Browse `/en/icons/` or `/zh/icons/` with `pnpm docs:dev`. Both clients use the [same drawings and motion](packages/icons/README.md). Select an icon to preview its motion, adjust weight, size and color, copy a snippet or download an SVG.
 
 ```tsx
-import { Globe } from "@astrafoundry/design/icons/globe";
+import { Globe } from "@astrafoundry/icons/globe";
 
 <Globe size={20} strokeWidth={1.3} animated />
 ```
@@ -207,8 +210,13 @@ sunbeam.GlyphButton(c, icons.Globe, "Language")
 
 ## Release
 
-- `@astrafoundry/design`: push a `vX.Y.Z` tag, and the release workflow publishes it to GitHub Packages.
-- The Go module: push a `packages/mygo/vX.Y.Z` tag.
+Icons and Design have independent npm versions and changelogs. Remove old GitHub Packages registry overrides for the `@astrafoundry` scope in consumer projects.
+
+1. Run `pnpm exec changeset` for a change, select the affected packages and commit the generated note.
+2. To prepare a release, run `pnpm exec changeset version` and `pnpm install`. Review and merge the versions, changelogs and lockfile together.
+3. Run [Release](.github/workflows/release.yml) on main. The default run checks both packages and the docs, then previews both tarballs. Enable `publish` to publish missing versions to npmjs in dependency order, Icons first. Configure npm trusted publishing for each package using `AstraFoundry/design` and `release.yml` before the first CI publish.
+
+Locally, run `make dry-run` to preview. For an interactive npmjs release use `make login` and `make publish`. The Go module still uses a separate `packages/mygo/vX.Y.Z` tag.
 
 ## License
 

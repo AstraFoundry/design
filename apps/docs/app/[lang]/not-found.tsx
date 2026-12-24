@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowLeft } from "@astrafoundry/design/icons/arrow-left";
-import { Compass } from "@astrafoundry/design/icons/compass";
+import { ArrowLeft } from "@astrafoundry/icons/arrow-left";
+import { Compass } from "@astrafoundry/icons/compass";
 import { Container, Empty, LinkButton } from "@astrafoundry/design/ui";
 import Link from "next/link";
 import { useDocsLang } from "@/components/lang";

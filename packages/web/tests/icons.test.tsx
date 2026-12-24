@@ -1,10 +1,10 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { IconProvider } from "@astrafoundry/design/icons/runtime";
-import { ActivityPlus } from "@astrafoundry/design/icons/activity-plus";
-import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
-import { Globe } from "@astrafoundry/design/icons/globe";
-import { items, loadPage, downloadSVG } from "@astrafoundry/design/icons/_catalog";
+import { IconProvider } from "@astrafoundry/icons/runtime";
+import { ActivityPlus } from "@astrafoundry/icons/activity-plus";
+import { CircleCheck } from "@astrafoundry/icons/circle-check";
+import { Globe } from "@astrafoundry/icons/globe";
+import { items, loadPage, downloadSVG } from "@astrafoundry/icons/_catalog";
 
 afterEach(cleanup);
 

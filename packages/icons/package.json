@@ -1,0 +1,30 @@
+{
+  "name": "@astrafoundry/icons",
+  "version": "0.1.0",
+  "description": "Sunbeam Icons for React, with animated SVGs and individual icon imports.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AstraFoundry/design.git",
+    "directory": "packages/icons"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "skills/sunbeam-icons"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./package.json": "./package.json",
+    "./*": { "types": "./dist/*.d.ts", "import": "./dist/*.js" }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "node generate.mjs",
+    "prepack": "node generate.mjs",
+    "test": "node --test skills/sunbeam-icons/scripts/regression.test.mjs"
+  },
+  "peerDependencies": { "react": "^19.0.0" },
+  "devDependencies": { "react": "^19.3.0" }
+}

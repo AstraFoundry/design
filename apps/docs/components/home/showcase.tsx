@@ -1,17 +1,17 @@
 "use client";
 
-import { AlignCenter } from "@astrafoundry/design/icons/align-center";
-import { AlignLeft } from "@astrafoundry/design/icons/align-left";
-import { AlignRight } from "@astrafoundry/design/icons/align-right";
-import { Bell } from "@astrafoundry/design/icons/bell";
-import { Camera } from "@astrafoundry/design/icons/camera";
-import { Command as CommandIcon } from "@astrafoundry/design/icons/command";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Mail } from "@astrafoundry/design/icons/mail";
-import { MoreHorizontal } from "@astrafoundry/design/icons/more-horizontal";
-import { Search } from "@astrafoundry/design/icons/search";
-import { Trash } from "@astrafoundry/design/icons/trash";
-import { Upload } from "@astrafoundry/design/icons/upload";
+import { AlignCenter } from "@astrafoundry/icons/align-center";
+import { AlignLeft } from "@astrafoundry/icons/align-left";
+import { AlignRight } from "@astrafoundry/icons/align-right";
+import { Bell } from "@astrafoundry/icons/bell";
+import { Camera } from "@astrafoundry/icons/camera";
+import { Command as CommandIcon } from "@astrafoundry/icons/command";
+import { Download } from "@astrafoundry/icons/download";
+import { Mail } from "@astrafoundry/icons/mail";
+import { MoreHorizontal } from "@astrafoundry/icons/more-horizontal";
+import { Search } from "@astrafoundry/icons/search";
+import { Trash } from "@astrafoundry/icons/trash";
+import { Upload } from "@astrafoundry/icons/upload";
 import {
   Alert,
   AlertDescription,

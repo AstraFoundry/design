@@ -1,9 +1,9 @@
 "use client";
 
 import { Toggle } from "@astrafoundry/design/ui";
-import { Bold } from "@astrafoundry/design/icons/bold";
-import { Italic } from "@astrafoundry/design/icons/italic";
-import { Underline } from "@astrafoundry/design/icons/underline";
+import { Bold } from "@astrafoundry/icons/bold";
+import { Italic } from "@astrafoundry/icons/italic";
+import { Underline } from "@astrafoundry/icons/underline";
 
 export default function ToggleBasic() {
   return (

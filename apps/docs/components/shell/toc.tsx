@@ -5,7 +5,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from "@astrafoundry/design/ui";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
 import { AnchorProvider, TOCItem, type TOCItemType } from "fumadocs-core/toc";
 import { useState, type ReactNode } from "react";
 import { UI } from "@/lib/i18n-ui";

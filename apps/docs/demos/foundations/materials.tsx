@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, IconButton, Panel, Segmented, Switch } from "@astrafoundry/design/ui";
-import { Download } from "@astrafoundry/design/icons/download";
+import { Download } from "@astrafoundry/icons/download";
 
 function Controls() {
   return (

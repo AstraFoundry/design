@@ -24,12 +24,11 @@
     "styles.css",
     "assets/backdrops.json",
     "assets/backdrops-ascii",
-    "skills",
+    "skills/sunbeam",
     "DESIGN.md",
     "scripts/build-backdrops.mjs",
     "scripts/build-ascii-backdrops.py",
-    "docs",
-    "icon-modules"
+    "docs"
   ],
   "bin": {
     "astrafoundry-backdrops": "./scripts/build-backdrops.mjs"
@@ -77,19 +76,11 @@
     "./assets/backdrops.json": "./assets/backdrops.json",
     "./skills/*": "./skills/*",
     "./DESIGN.md": "./DESIGN.md",
-    "./package.json": "./package.json",
-    "./icons": {
-      "types": "./icon-modules/index.d.ts",
-      "import": "./icon-modules/index.js"
-    },
-    "./icons/*": {
-      "types": "./icon-modules/*.d.ts",
-      "import": "./icon-modules/*.js"
-    }
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public",
-    "registry": "https://npm.pkg.github.com",
+    "registry": "https://registry.npmjs.org/",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
@@ -133,15 +124,7 @@
       "./assets/backdrops.json": "./assets/backdrops.json",
       "./skills/*": "./skills/*",
       "./DESIGN.md": "./DESIGN.md",
-      "./package.json": "./package.json",
-      "./icons": {
-        "types": "./icon-modules/index.d.ts",
-        "import": "./icon-modules/index.js"
-      },
-      "./icons/*": {
-        "types": "./icon-modules/*.d.ts",
-        "import": "./icon-modules/*.js"
-      }
+      "./package.json": "./package.json"
     }
   },
   "scripts": {
@@ -151,10 +134,10 @@
     "lint": "eslint . --max-warnings=0",
     "test": "node scripts/tokens.mjs --check && node --test ../icons/skills/sunbeam-icons/scripts/regression.test.mjs && vitest run",
     "tokens:build": "node scripts/tokens.mjs",
-    "assets:build": "node scripts/build-backdrops.mjs --update-data",
-    "prepack": "node ../icons/generate.mjs"
+    "assets:build": "node scripts/build-backdrops.mjs --update-data"
   },
   "dependencies": {
+    "@astrafoundry/icons": "workspace:^",
     "@base-ui/react": "^1.9.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.0"

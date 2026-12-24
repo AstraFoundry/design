@@ -35,20 +35,20 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "apps/docs"
 CONTENT = DOCS / "content/docs"
 POSTERS = ROOT / "packages/web/assets/backdrops-ascii/posters"
-ICON_MODULES = ROOT / "packages/web/icon-modules"
+ICON_MODULES = ROOT / "packages/icons/dist"
 OUT_DIR = DOCS / "public/og"
 SITE_DOMAIN = "design.astrafoundry.si"
 
 W, H = 1200, 630
 JPEG_QUALITY = 90
 
-# Read real icon/category counts from packages/web/icon-modules/_catalog.js
+# Read real icon/category counts from packages/icons/dist/_catalog.js
 def get_icon_counts() -> Tuple[int, int]:
     out = subprocess.check_output(
         [
             "node",
             "-e",
-            'import("./packages/web/icon-modules/_catalog.js").then(m=>console.log(m.items.length+","+m.categories.length))',
+            'import("./packages/icons/dist/_catalog.js").then(m=>console.log(m.items.length+","+m.categories.length))',
         ],
         cwd=ROOT,
         text=True,

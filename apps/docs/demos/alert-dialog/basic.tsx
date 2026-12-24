@@ -10,7 +10,7 @@ import {
   Button,
   DialogFooter,
 } from "@astrafoundry/design/ui";
-import { Trash as Trash2 } from "@astrafoundry/design/icons/trash";
+import { Trash as Trash2 } from "@astrafoundry/icons/trash";
 
 export default function AlertDialogBasic() {
   return (

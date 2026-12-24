@@ -1,9 +1,9 @@
 "use client";
 
-import { BookOpenText } from "@astrafoundry/design/icons/book-open-text";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
-import { ExternalLink } from "@astrafoundry/design/icons/external-link";
-import { Globe as Globe2 } from "@astrafoundry/design/icons/globe";
+import { BookOpenText } from "@astrafoundry/icons/book-open-text";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { ExternalLink } from "@astrafoundry/icons/external-link";
+import { Globe as Globe2 } from "@astrafoundry/icons/globe";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

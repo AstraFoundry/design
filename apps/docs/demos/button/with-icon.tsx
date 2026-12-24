@@ -1,10 +1,10 @@
 "use client";
 
 import { Button, IconButton } from "@astrafoundry/design/ui";
-import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Plus } from "@astrafoundry/design/icons/plus";
-import { Share } from "@astrafoundry/design/icons/share";
+import { ArrowRight } from "@astrafoundry/icons/arrow-right";
+import { Download } from "@astrafoundry/icons/download";
+import { Plus } from "@astrafoundry/icons/plus";
+import { Share } from "@astrafoundry/icons/share";
 
 export default function ButtonWithIcon() {
   return (

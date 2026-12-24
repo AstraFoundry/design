@@ -1,7 +1,7 @@
 "use client";
 
 import { Sidebar, SidebarItem } from "@astrafoundry/design/ui";
-import { Shapes } from "@astrafoundry/design/icons/shapes";
+import { Shapes } from "@astrafoundry/icons/shapes";
 import type * as PageTree from "fumadocs-core/page-tree";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

@@ -1,11 +1,11 @@
 "use client";
 
 import { Button, Label, Segmented, Separator, Switch } from "@astrafoundry/design/ui";
-import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Play } from "@astrafoundry/design/icons/play";
-import { Plus } from "@astrafoundry/design/icons/plus";
+import { ArrowRight } from "@astrafoundry/icons/arrow-right";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { Download } from "@astrafoundry/icons/download";
+import { Play } from "@astrafoundry/icons/play";
+import { Plus } from "@astrafoundry/icons/plus";
 import { useState, type CSSProperties } from "react";
 
 type Step = "0" | "1" | "2" | "3" | "4";

@@ -1,4 +1,4 @@
-import { categories, items } from "@astrafoundry/design/icons/_catalog";
+import { categories, items } from "@astrafoundry/icons/_catalog";
 import type { Metadata } from "next";
 import { UI } from "@/lib/i18n-ui";
 import { toLang } from "@/lib/lang";

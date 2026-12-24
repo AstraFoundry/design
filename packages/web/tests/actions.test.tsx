@@ -1,4 +1,4 @@
-import { Plus } from "@astrafoundry/design/icons/plus";
+import { Plus } from "@astrafoundry/icons/plus";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -181,7 +181,7 @@ describe("iconEdgeProps and optical button spacing", () => {
     );
   });
 
-  it("matches real @astrafoundry/design/icons wrappers ([data-sunbeam]) as well as raw svgs", () => {
+  it("matches real @astrafoundry/icons wrappers ([data-sunbeam]) as well as raw svgs", () => {
     render(
       <>
         <Button>

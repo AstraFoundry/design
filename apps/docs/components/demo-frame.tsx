@@ -1,11 +1,11 @@
 "use client";
 
 import { IconButton, Panel, Segmented, Tooltip } from "@astrafoundry/design/ui";
-import { Layers } from "@astrafoundry/design/icons/layers";
-import { Moon } from "@astrafoundry/design/icons/moon";
-import { RotateCcw } from "@astrafoundry/design/icons/rotate-ccw";
-import { Square } from "@astrafoundry/design/icons/square";
-import { Sun } from "@astrafoundry/design/icons/sun";
+import { Layers } from "@astrafoundry/icons/layers";
+import { Moon } from "@astrafoundry/icons/moon";
+import { RotateCcw } from "@astrafoundry/icons/rotate-ccw";
+import { Square } from "@astrafoundry/icons/square";
+import { Sun } from "@astrafoundry/icons/sun";
 import {
   createContext,
   useContext,

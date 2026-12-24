@@ -1,9 +1,9 @@
 "use client";
 // beui.dev/components/agents/chat-app
 
-import { ArrowUp } from "@astrafoundry/design/icons/arrow-up";
-import { Plus } from "@astrafoundry/design/icons/plus";
-import { Square } from "@astrafoundry/design/icons/square";
+import { ArrowUp } from "@astrafoundry/icons/arrow-up";
+import { Plus } from "@astrafoundry/icons/plus";
+import { Square } from "@astrafoundry/icons/square";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

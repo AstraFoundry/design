@@ -1,6 +1,6 @@
-import { Minus } from "@astrafoundry/design/icons/minus";
-import { Square } from "@astrafoundry/design/icons/square";
-import { X } from "@astrafoundry/design/icons/x";
+import { Minus } from "@astrafoundry/icons/minus";
+import { Square } from "@astrafoundry/icons/square";
+import { X } from "@astrafoundry/icons/x";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { MockFrame } from "./mock-frame.js";

@@ -1,7 +1,7 @@
 "use client";
 // beui.dev/components/agents/chat-app
 
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
 import { type HTMLMotionProps, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

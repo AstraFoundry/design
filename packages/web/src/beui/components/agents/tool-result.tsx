@@ -2,17 +2,17 @@
 // beui.dev/components/agents/chat-app
 // Local change: `statusLabel` overrides the built-in English status text.
 
-import { Ban } from "@astrafoundry/design/icons/ban";
-import { Braces } from "@astrafoundry/design/icons/braces";
-import { Check } from "@astrafoundry/design/icons/check";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
-import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
-import { CircleX } from "@astrafoundry/design/icons/circle-x";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { LoaderCircle } from "@astrafoundry/design/icons/loader-circle";
-import { RotateCcw } from "@astrafoundry/design/icons/rotate-ccw";
-import { SquareTerminal } from "@astrafoundry/design/icons/square-terminal";
-import { Wrench } from "@astrafoundry/design/icons/wrench";
+import { Ban } from "@astrafoundry/icons/ban";
+import { Braces } from "@astrafoundry/icons/braces";
+import { Check } from "@astrafoundry/icons/check";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { CircleCheck } from "@astrafoundry/icons/circle-check";
+import { CircleX } from "@astrafoundry/icons/circle-x";
+import { Copy } from "@astrafoundry/icons/copy";
+import { LoaderCircle } from "@astrafoundry/icons/loader-circle";
+import { RotateCcw } from "@astrafoundry/icons/rotate-ccw";
+import { SquareTerminal } from "@astrafoundry/icons/square-terminal";
+import { Wrench } from "@astrafoundry/icons/wrench";
 import { motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

@@ -10,7 +10,7 @@ import {
   LinkButton,
   iconButtonClasses,
 } from "@astrafoundry/design/ui";
-import { Menu } from "@astrafoundry/design/icons/menu";
+import { Menu } from "@astrafoundry/icons/menu";
 import type * as PageTree from "fumadocs-core/page-tree";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

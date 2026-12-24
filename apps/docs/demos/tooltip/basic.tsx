@@ -1,9 +1,9 @@
 "use client";
 
 import { IconButton, Tooltip, TooltipProvider } from "@astrafoundry/design/ui";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Trash as Trash2 } from "@astrafoundry/design/icons/trash";
+import { Copy } from "@astrafoundry/icons/copy";
+import { Download } from "@astrafoundry/icons/download";
+import { Trash as Trash2 } from "@astrafoundry/icons/trash";
 
 const actions = [
   { label: "Copy", icon: Copy },

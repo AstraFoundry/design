@@ -1,7 +1,7 @@
 "use client";
 
-import { Check } from "@astrafoundry/design/icons/check";
-import { X } from "@astrafoundry/design/icons/x";
+import { Check } from "@astrafoundry/icons/check";
+import { X } from "@astrafoundry/icons/x";
 import type { ReactNode } from "react";
 import { UI } from "@/lib/i18n-ui";
 import { useDocsLang } from "./lang";

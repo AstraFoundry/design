@@ -1,31 +1,31 @@
 "use client";
 
-import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
-import { Bell } from "@astrafoundry/design/icons/bell";
-import { Bookmark } from "@astrafoundry/design/icons/bookmark";
-import { Calendar } from "@astrafoundry/design/icons/calendar";
-import { Camera } from "@astrafoundry/design/icons/camera";
-import { Check } from "@astrafoundry/design/icons/check";
-import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
-import { Clock } from "@astrafoundry/design/icons/clock";
-import { Cloud } from "@astrafoundry/design/icons/cloud";
-import { Code } from "@astrafoundry/design/icons/code";
-import { ColorSwatch } from "@astrafoundry/design/icons/color-swatch";
-import { Command } from "@astrafoundry/design/icons/command";
-import { Compass } from "@astrafoundry/design/icons/compass";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Folder } from "@astrafoundry/design/icons/folder";
-import { Globe } from "@astrafoundry/design/icons/globe";
-import { Heart } from "@astrafoundry/design/icons/heart";
-import { Key } from "@astrafoundry/design/icons/key";
-import { Layers } from "@astrafoundry/design/icons/layers";
-import { Moon } from "@astrafoundry/design/icons/moon";
-import { Palette } from "@astrafoundry/design/icons/palette";
-import { Search } from "@astrafoundry/design/icons/search";
-import { Sliders } from "@astrafoundry/design/icons/sliders";
-import { Sun } from "@astrafoundry/design/icons/sun";
-import type { SunbeamIcon } from "@astrafoundry/design/icons/runtime";
+import { ArrowRight } from "@astrafoundry/icons/arrow-right";
+import { Bell } from "@astrafoundry/icons/bell";
+import { Bookmark } from "@astrafoundry/icons/bookmark";
+import { Calendar } from "@astrafoundry/icons/calendar";
+import { Camera } from "@astrafoundry/icons/camera";
+import { Check } from "@astrafoundry/icons/check";
+import { CircleCheck } from "@astrafoundry/icons/circle-check";
+import { Clock } from "@astrafoundry/icons/clock";
+import { Cloud } from "@astrafoundry/icons/cloud";
+import { Code } from "@astrafoundry/icons/code";
+import { ColorSwatch } from "@astrafoundry/icons/color-swatch";
+import { Command } from "@astrafoundry/icons/command";
+import { Compass } from "@astrafoundry/icons/compass";
+import { Copy } from "@astrafoundry/icons/copy";
+import { Download } from "@astrafoundry/icons/download";
+import { Folder } from "@astrafoundry/icons/folder";
+import { Globe } from "@astrafoundry/icons/globe";
+import { Heart } from "@astrafoundry/icons/heart";
+import { Key } from "@astrafoundry/icons/key";
+import { Layers } from "@astrafoundry/icons/layers";
+import { Moon } from "@astrafoundry/icons/moon";
+import { Palette } from "@astrafoundry/icons/palette";
+import { Search } from "@astrafoundry/icons/search";
+import { Sliders } from "@astrafoundry/icons/sliders";
+import { Sun } from "@astrafoundry/icons/sun";
+import type { SunbeamIcon } from "@astrafoundry/icons/runtime";
 import {
   Badge,
   Label,
@@ -107,7 +107,7 @@ export function IconsPreviewBand({
     .replace("{categories}", categoryCount.toLocaleString(locale));
 
   async function onCopyIcon(slug: string, name: string) {
-    const snippet = `import { ${name} } from "@astrafoundry/design/icons/${slug}";`;
+    const snippet = `import { ${name} } from "@astrafoundry/icons/${slug}";`;
     try {
       await navigator.clipboard.writeText(snippet);
       setCopiedSlug(slug);

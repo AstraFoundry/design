@@ -5,8 +5,8 @@ import {
   useThemeToggle,
   type RectStart,
 } from "@astrafoundry/design/beui/motion/theme-toggle";
-import { Moon } from "@astrafoundry/design/icons/moon";
-import { Sun } from "@astrafoundry/design/icons/sun";
+import { Moon } from "@astrafoundry/icons/moon";
+import { Sun } from "@astrafoundry/icons/sun";
 import { IconButton, Tooltip } from "@astrafoundry/design/ui";
 import { UI } from "@/lib/i18n-ui";
 import { useDocsLang } from "../lang";

@@ -14,11 +14,11 @@ import {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from "@astrafoundry/design/ui";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { Pencil } from "@astrafoundry/design/icons/pencil";
-import { Share } from "@astrafoundry/design/icons/share";
-import { Trash as Trash2 } from "@astrafoundry/design/icons/trash";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { Copy } from "@astrafoundry/icons/copy";
+import { Pencil } from "@astrafoundry/icons/pencil";
+import { Share } from "@astrafoundry/icons/share";
+import { Trash as Trash2 } from "@astrafoundry/icons/trash";
 
 export default function MenuBasic() {
   return (

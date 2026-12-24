@@ -3,8 +3,8 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { Check } from "@astrafoundry/design/icons/check";
-import { ChevronRight } from "@astrafoundry/design/icons/chevron-right";
+import { Check } from "@astrafoundry/icons/check";
+import { ChevronRight } from "@astrafoundry/icons/chevron-right";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";

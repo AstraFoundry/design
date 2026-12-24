@@ -8,17 +8,17 @@ import {
   Kbd,
   Spinner,
 } from "@astrafoundry/design/ui";
-import { AlignLeft } from "@astrafoundry/design/icons/align-left";
-import { BookOpen } from "@astrafoundry/design/icons/book-open";
-import { FileText } from "@astrafoundry/design/icons/file-text";
-import { Hash } from "@astrafoundry/design/icons/hash";
-import { Layers } from "@astrafoundry/design/icons/layers";
-import { LayoutGrid } from "@astrafoundry/design/icons/layout-grid";
-import { Move } from "@astrafoundry/design/icons/move";
-import { Palette } from "@astrafoundry/design/icons/palette";
-import { Search as SearchIcon } from "@astrafoundry/design/icons/search";
-import { Shapes } from "@astrafoundry/design/icons/shapes";
-import { Type } from "@astrafoundry/design/icons/type";
+import { AlignLeft } from "@astrafoundry/icons/align-left";
+import { BookOpen } from "@astrafoundry/icons/book-open";
+import { FileText } from "@astrafoundry/icons/file-text";
+import { Hash } from "@astrafoundry/icons/hash";
+import { Layers } from "@astrafoundry/icons/layers";
+import { LayoutGrid } from "@astrafoundry/icons/layout-grid";
+import { Move } from "@astrafoundry/icons/move";
+import { Palette } from "@astrafoundry/icons/palette";
+import { Search as SearchIcon } from "@astrafoundry/icons/search";
+import { Shapes } from "@astrafoundry/icons/shapes";
+import { Type } from "@astrafoundry/icons/type";
 import { useStaticSearch } from "fumadocs-core/search/client";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";

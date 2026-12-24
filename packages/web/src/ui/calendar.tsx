@@ -1,8 +1,8 @@
 "use client";
 
-import { CalendarDays } from "@astrafoundry/design/icons/calendar-days";
-import { ChevronLeft } from "@astrafoundry/design/icons/chevron-left";
-import { ChevronRight } from "@astrafoundry/design/icons/chevron-right";
+import { CalendarDays } from "@astrafoundry/icons/calendar-days";
+import { ChevronLeft } from "@astrafoundry/icons/chevron-left";
+import { ChevronRight } from "@astrafoundry/icons/chevron-right";
 import { useState, type ComponentProps } from "react";
 import { DayPicker, type DayPickerProps, type Locale } from "react-day-picker";
 import { cn } from "../lib/cn.js";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Empty } from "@astrafoundry/design/ui";
-import { FolderPlus } from "@astrafoundry/design/icons/folder-plus";
+import { FolderPlus } from "@astrafoundry/icons/folder-plus";
 
 export default function EmptyBasic() {
   return (

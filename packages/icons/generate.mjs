@@ -7,8 +7,7 @@ import { categories, filterIcons } from "./skills/sunbeam-icons/scripts/library.
 import { motionCSS } from "./skills/sunbeam-icons/scripts/motion.mjs";
 const here = fileURLToPath(new URL(".", import.meta.url));
 const skill = join(here, "skills/sunbeam-icons");
-const web = join(here, "../web");
-const out = join(web, "icon-modules");
+const out = join(here, "dist");
 import { weightScale } from "./skills/sunbeam-icons/scripts/lib/appearance.mjs";
 const snapshot = process.argv[2];
 const native = [];
@@ -35,12 +34,10 @@ const license = [
   .map((f) => readFileSync(join(skill, f), "utf8"))
   .join("\n");
 const write = (file, text) => writeFileSync(join(out, file), text);
+rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(here, "react"), out, { recursive: true });
 cpSync(join(skill, "scripts/lib/appearance.mjs"), join(out, "_appearance.js"));
-const portable = join(web, "skills/sunbeam-icons");
-rmSync(portable, { recursive: true, force: true });
-cpSync(skill, portable, { recursive: true });
 write("_motion.js", "export const shared=" + json(shared) + ";\n");
 write("LICENSE.txt", license);
 const used = new Set();

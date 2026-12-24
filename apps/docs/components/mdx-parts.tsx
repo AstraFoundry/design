@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
-import { Info } from "@astrafoundry/design/icons/info";
-import { TriangleAlert } from "@astrafoundry/design/icons/triangle-alert";
+import { CircleCheck } from "@astrafoundry/icons/circle-check";
+import { Info } from "@astrafoundry/icons/info";
+import { TriangleAlert } from "@astrafoundry/icons/triangle-alert";
 import {
   Alert,
   AlertDescription,

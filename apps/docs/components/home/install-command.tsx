@@ -1,7 +1,7 @@
 "use client";
 
-import { Check } from "@astrafoundry/design/icons/check";
-import { Copy } from "@astrafoundry/design/icons/copy";
+import { Check } from "@astrafoundry/icons/check";
+import { Copy } from "@astrafoundry/icons/copy";
 import { IconButton, Segmented, Tooltip, useToast } from "@astrafoundry/design/ui";
 import { useEffect, useRef, useState } from "react";
 import { UI } from "@/lib/i18n-ui";

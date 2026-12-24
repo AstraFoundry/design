@@ -1,10 +1,10 @@
 "use client";
 
 import { Sidebar, SidebarItem, SidebarSection } from "@astrafoundry/design/ui";
-import { Folder } from "@astrafoundry/design/icons/folder";
-import { Home } from "@astrafoundry/design/icons/home";
-import { Inbox } from "@astrafoundry/design/icons/inbox";
-import { Settings } from "@astrafoundry/design/icons/settings";
+import { Folder } from "@astrafoundry/icons/folder";
+import { Home } from "@astrafoundry/icons/home";
+import { Inbox } from "@astrafoundry/icons/inbox";
+import { Settings } from "@astrafoundry/icons/settings";
 
 export default function SidebarBasic() {
   return (

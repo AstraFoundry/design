@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@astrafoundry/design/icons/arrow-up-right";
+import { ArrowUpRight } from "@astrafoundry/icons/arrow-up-right";
 import Link from "next/link";
 import { UI } from "@/lib/i18n-ui";
 import type { DocsLang } from "@/lib/lang";

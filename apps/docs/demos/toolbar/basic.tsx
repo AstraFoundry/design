@@ -7,11 +7,11 @@ import {
   Tooltip,
   TooltipProvider,
 } from "@astrafoundry/design/ui";
-import { Bold } from "@astrafoundry/design/icons/bold";
-import { Code } from "@astrafoundry/design/icons/code";
-import { Italic } from "@astrafoundry/design/icons/italic";
-import { Link } from "@astrafoundry/design/icons/link";
-import { List } from "@astrafoundry/design/icons/list";
+import { Bold } from "@astrafoundry/icons/bold";
+import { Code } from "@astrafoundry/icons/code";
+import { Italic } from "@astrafoundry/icons/italic";
+import { Link } from "@astrafoundry/icons/link";
+import { List } from "@astrafoundry/icons/list";
 
 const tools = [
   { label: "Bold", icon: Bold },

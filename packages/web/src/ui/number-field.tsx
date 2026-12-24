@@ -2,8 +2,8 @@
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
-import { Minus } from "@astrafoundry/design/icons/minus";
-import { Plus } from "@astrafoundry/design/icons/plus";
+import { Minus } from "@astrafoundry/icons/minus";
+import { Plus } from "@astrafoundry/icons/plus";
 import type { ComponentProps } from "react";
 import { cn } from "../lib/cn.js";
 import { fieldClasses } from "./styles.js";

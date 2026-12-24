@@ -1,19 +1,19 @@
 "use client";
 
-import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
-import { Bell } from "@astrafoundry/design/icons/bell";
-import { Check } from "@astrafoundry/design/icons/check";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Globe } from "@astrafoundry/design/icons/globe";
-import { Layers } from "@astrafoundry/design/icons/layers";
-import { Link as LinkIcon } from "@astrafoundry/design/icons/link";
-import { Lock } from "@astrafoundry/design/icons/lock";
-import { Moon } from "@astrafoundry/design/icons/moon";
-import { Search } from "@astrafoundry/design/icons/search";
-import { Send } from "@astrafoundry/design/icons/send";
-import { Sparkles } from "@astrafoundry/design/icons/sparkles";
-import type { SunbeamIcon } from "@astrafoundry/design/icons/runtime";
+import { ArrowRight } from "@astrafoundry/icons/arrow-right";
+import { Bell } from "@astrafoundry/icons/bell";
+import { Check } from "@astrafoundry/icons/check";
+import { Copy } from "@astrafoundry/icons/copy";
+import { Download } from "@astrafoundry/icons/download";
+import { Globe } from "@astrafoundry/icons/globe";
+import { Layers } from "@astrafoundry/icons/layers";
+import { Link as LinkIcon } from "@astrafoundry/icons/link";
+import { Lock } from "@astrafoundry/icons/lock";
+import { Moon } from "@astrafoundry/icons/moon";
+import { Search } from "@astrafoundry/icons/search";
+import { Send } from "@astrafoundry/icons/send";
+import { Sparkles } from "@astrafoundry/icons/sparkles";
+import type { SunbeamIcon } from "@astrafoundry/icons/runtime";
 import {
   Badge,
   Button,

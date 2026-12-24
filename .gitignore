@@ -5,5 +5,3 @@ coverage
 *.tsbuildinfo
 .DS_Store
 .wrangler
-/packages/web/icon-modules/
-/packages/web/skills/sunbeam-icons/

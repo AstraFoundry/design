@@ -1,5 +1,5 @@
-import { categories, items } from "@astrafoundry/design/icons/_catalog";
-import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
+import { categories, items } from "@astrafoundry/icons/_catalog";
+import { ArrowRight } from "@astrafoundry/icons/arrow-right";
 import { Backdrop } from "@astrafoundry/design/mock";
 import { Container, LinkButton } from "@astrafoundry/design/ui";
 import type { Metadata } from "next";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useReducedMotion } from "@astrafoundry/design";
-import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
-import { Check } from "@astrafoundry/design/icons/check";
+import { ArrowRight } from "@astrafoundry/icons/arrow-right";
+import { Check } from "@astrafoundry/icons/check";
 import { Backdrop } from "@astrafoundry/design/mock";
 import {
   Button,

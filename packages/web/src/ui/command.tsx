@@ -2,7 +2,7 @@
 
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { Search } from "@astrafoundry/design/icons/search";
+import { Search } from "@astrafoundry/icons/search";
 import { useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { useSchemeClass } from "./scheme.js";

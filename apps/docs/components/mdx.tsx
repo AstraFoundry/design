@@ -1,4 +1,4 @@
-import { Hash } from "@astrafoundry/design/icons/hash";
+import { Hash } from "@astrafoundry/icons/hash";
 import { TableBody, TableHeader, TableRow } from "@astrafoundry/design/ui";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";

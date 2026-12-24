@@ -1,12 +1,12 @@
 "use client";
 // beui.dev/components/agents/chat-app
 
-import { Check } from "@astrafoundry/design/icons/check";
-import { ChevronDown } from "@astrafoundry/design/icons/chevron-down";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { RotateCcw } from "@astrafoundry/design/icons/rotate-ccw";
-import { ThumbsDown } from "@astrafoundry/design/icons/thumbs-down";
-import { ThumbsUp } from "@astrafoundry/design/icons/thumbs-up";
+import { Check } from "@astrafoundry/icons/check";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { Copy } from "@astrafoundry/icons/copy";
+import { RotateCcw } from "@astrafoundry/icons/rotate-ccw";
+import { ThumbsDown } from "@astrafoundry/icons/thumbs-down";
+import { ThumbsUp } from "@astrafoundry/icons/thumbs-up";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {

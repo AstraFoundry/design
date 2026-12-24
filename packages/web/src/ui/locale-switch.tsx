@@ -1,7 +1,7 @@
 "use client";
 
-import { Check } from "@astrafoundry/design/icons/check";
-import { Languages } from "@astrafoundry/design/icons/languages";
+import { Check } from "@astrafoundry/icons/check";
+import { Languages } from "@astrafoundry/icons/languages";
 import { cn } from "../lib/cn.js";
 import { Popover, PopoverPopup, PopoverTrigger } from "./popover.js";
 

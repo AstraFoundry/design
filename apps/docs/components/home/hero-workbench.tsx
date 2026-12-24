@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "@astrafoundry/design/icons/search";
+import { Search } from "@astrafoundry/icons/search";
 import {
   Avatar,
   AvatarGroup,

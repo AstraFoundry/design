@@ -8,18 +8,18 @@ import {
   items,
   loadPage,
   type Drawing,
-} from "@astrafoundry/design/icons/_catalog";
-import { Check } from "@astrafoundry/design/icons/check";
-import { ChevronLeft } from "@astrafoundry/design/icons/chevron-left";
-import { ChevronRight } from "@astrafoundry/design/icons/chevron-right";
-import { Copy } from "@astrafoundry/design/icons/copy";
-import { Download } from "@astrafoundry/design/icons/download";
-import { Moon } from "@astrafoundry/design/icons/moon";
-import { RotateCcw } from "@astrafoundry/design/icons/rotate-ccw";
-import { Search } from "@astrafoundry/design/icons/search";
-import { Sun } from "@astrafoundry/design/icons/sun";
-import { TriangleAlert } from "@astrafoundry/design/icons/triangle-alert";
-import { X } from "@astrafoundry/design/icons/x";
+} from "@astrafoundry/icons/_catalog";
+import { Check } from "@astrafoundry/icons/check";
+import { ChevronLeft } from "@astrafoundry/icons/chevron-left";
+import { ChevronRight } from "@astrafoundry/icons/chevron-right";
+import { Copy } from "@astrafoundry/icons/copy";
+import { Download } from "@astrafoundry/icons/download";
+import { Moon } from "@astrafoundry/icons/moon";
+import { RotateCcw } from "@astrafoundry/icons/rotate-ccw";
+import { Search } from "@astrafoundry/icons/search";
+import { Sun } from "@astrafoundry/icons/sun";
+import { TriangleAlert } from "@astrafoundry/icons/triangle-alert";
+import { X } from "@astrafoundry/icons/x";
 import {
   Alert,
   AlertTitle,
@@ -248,7 +248,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
     if (!current) return "";
     if (target === "React") {
       const colorProp = color ? ` color="${color}"` : "";
-      return `import { ${current.symbol} } from "@astrafoundry/design/icons/${current.name}";\n\n<${current.symbol} size={${size}} strokeWidth={${weight}}${colorProp} animated />`;
+      return `import { ${current.symbol} } from "@astrafoundry/icons/${current.name}";\n\n<${current.symbol} size={${size}} strokeWidth={${weight}}${colorProp} animated />`;
     }
     if (target === "Go") {
       const tintCode = color ? formatRgbCall(color) : "";

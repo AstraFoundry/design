@@ -34,10 +34,12 @@ The package contains no user-facing copy. Every label, title and accessible name
 
 ## Sunbeam Icons
 
+Design imports individual components from `@astrafoundry/icons`. If your app imports icons directly, add `npm install @astrafoundry/icons` to your setup.
+
 ```tsx
-import { IconProvider } from "@astrafoundry/design/icons";
-import { Globe } from "@astrafoundry/design/icons/globe";
-import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
+import { IconProvider } from "@astrafoundry/icons";
+import { Globe } from "@astrafoundry/icons/globe";
+import { CircleCheck } from "@astrafoundry/icons/circle-check";
 
 <IconProvider size={20} strokeWidth={1.3} color="currentColor">
   <Globe title="Language" />
@@ -45,7 +47,7 @@ import { CircleCheck } from "@astrafoundry/design/icons/circle-check";
 </IconProvider>
 ```
 
-Use individual paths for predictable loading. Bundlers with tree shaking can also import named icons from `@astrafoundry/design/icons`. React 19 installs the styles for mounted icons. Hover or focus the parent button or link to play a preview. Set `active` to play it programmatically, `animated={false}` to opt out, and `open` on Folder to hold its open pose. Check and X families trace strokes on `complete` and `error` respectively. CircleCheck and CircleX also accept `pending`. Motion respects the system preference.
+Use individual paths for predictable loading. Bundlers with tree shaking can also import named icons from `@astrafoundry/icons`. React 19 installs the styles for mounted icons. Hover or focus the parent button or link to play a preview. Set `active` to play it programmatically, `animated={false}` to opt out, and `open` on Folder to hold its open pose. Check and X families trace strokes on `complete` and `error` respectively. CircleCheck and CircleX also accept `pending`. Motion respects the system preference.
 
 The nominal stroke range is 0.85–1.5 with a default of 1.25. Color inherits from text by default. Decorative icons are hidden from assistive technology. Give an icon-only button an accessible name.
 
@@ -61,28 +63,9 @@ npm install @astrafoundry/design
 { "dependencies": { "@astrafoundry/design": "0.3.0" } }
 ```
 
-`0.3.0` is the package version in this repository. The [release workflow](../../.github/workflows/release.yml) publishes it to GitHub Packages (`https://npm.pkg.github.com`) by running `make publish` when a `v*.*.*` tag is pushed. The workflow authenticates with `GITHUB_TOKEN`. Install from that registry:
+Both packages are public on npmjs. Remove any old `@astrafoundry:registry=https://npm.pkg.github.com` mapping before installation.
 
-```sh
-npm install @astrafoundry/design --registry https://npm.pkg.github.com
-```
-
-GitHub Packages asks for a token with `read:packages` even for this public package. A site maps the scope in its committed `.npmrc` and keeps the token in the user-level config, because pnpm ignores tokens in a project `.npmrc`:
-
-```ini
-# .npmrc (committed)
-@astrafoundry:registry=https://npm.pkg.github.com
-```
-
-```sh
-pnpm config set "//npm.pkg.github.com/:_authToken" "<token with read:packages>"
-```
-
-In GitHub Actions, `actions/setup-node` with `registry-url: https://npm.pkg.github.com` and `scope: "@astrafoundry"` writes that line; pass the job's `GITHUB_TOKEN` as `NODE_AUTH_TOKEN` and grant `packages: read`.
-
-To test an unpublished change, run `pnpm install`, `pnpm build` and `pnpm --filter @astrafoundry/design pack` in a workspace checkout. Install the local tarball in your app. This includes the generated icon modules that a raw Git subdirectory lacks.
-
-Peer dependencies: `react`, `react-dom` 19, `motion` 13, `tailwindcss` 4; optionally `next-themes` (theme toggle), `shiki` (code blocks) and `sharp` (backdrop build). GitHub Packages drops `peerDependenciesMeta` from the registry metadata, so pnpm installs the optional three as well when the package comes from there.
+Peer dependencies: `react`, `react-dom` 19, `motion` 13, `tailwindcss` 4; optionally `next-themes` (theme toggle), `shiki` (code blocks) and `sharp` (backdrop build).
 
 **Transpile.** Workspace installs resolve TypeScript sources. The npm tarball's `publishConfig` points `exports` at compiled ESM in `dist/`. Add the package to `transpilePackages` either way:
 
@@ -219,7 +202,7 @@ const [ref, inView] = useInViewOnce<HTMLDivElement>(0.4);
 
 `skills/sunbeam/SKILL.md` is the Sunbeam specification for people and coding agents: principles, tokens, type, materials, backdrop cards, feature tiles, 3D demonstration figures, motion, copy and a review checklist. Its token tables are generated; edit the prose, then run `pnpm tokens:build`. Install it with the skills CLI (`npx skills add https://github.com/AstraFoundry/design/tree/main/packages/web/skills/sunbeam`), download it from `https://astrafoundry.si/design/skill.md`, or read `skills/sunbeam/SKILL.md` from the installed package.
 
-For icon work, install the entire [sunbeam-icons](../icons/skills/sunbeam-icons/SKILL.md) directory. It includes 5,964 icons across 26 [categories](../icons/skills/sunbeam-icons/references/coverage.md), SVG export, geometry checks for new drawings and optional motion CSS. Run `node skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html` with Node 24 for an interactive preview in both themes. See the [motion guide](../icons/skills/sunbeam-icons/references/motion.md) for hover, toggles and task feedback. Run `node skills/sunbeam-icons/scripts/icons.mjs categories` to list category IDs. The original candidate sheets still use their own data. Product components still use Lucide.
+For icon work, install the entire [sunbeam-icons](../icons/skills/sunbeam-icons/SKILL.md) directory. It includes 5,964 icons across 26 [categories](../icons/skills/sunbeam-icons/references/coverage.md), SVG export, geometry checks for new drawings and optional motion CSS. Run `node skills/sunbeam-icons/scripts/icons.mjs demo --out motion.html` with Node 24 for an interactive preview in both themes. See the [motion guide](../icons/skills/sunbeam-icons/references/motion.md) for hover, toggles and task feedback. Run `node skills/sunbeam-icons/scripts/icons.mjs categories` to list category IDs. The original candidate sheets still use their own data. Product components import the React modules from `@astrafoundry/icons`.
 
 ## DESIGN.md
 
@@ -265,29 +248,8 @@ pnpm test          # token, skill, DESIGN.md and Go drift check + vitest
 pnpm tokens:build  # regenerate tokens/sunbeam.css, the skill's token tables, DESIGN.md and ../mygo/sunbeam/tokens_gen.go
 pnpm assets:build <outDir>
 pnpm check
-make login         # npm login for the @astrafoundry scope
-make whoami
-make publish       # whoami, pnpm check, then publish to npm (from the repository root)
 ```
-
-To release from CI, bump `version` in this package.json, merge, and push a matching tag. Actions publishes with its own `GITHUB_TOKEN`; do not add an npmjs token:
-
-```sh
-git tag v0.3.0 && git push origin v0.3.0
-```
-
-The [release workflow](../../.github/workflows/release.yml) refuses a tag that does not match the version, runs `make publish`, then creates the GitHub release. Run it by hand from the Actions tab for a dry run. Where a tag cannot be pushed, run it by hand on `main` with `publish` checked: it publishes the version in this package.json, then creates the `vX.Y.Z` tag and the GitHub release (and refuses a version whose tag exists).
 
 ## Publishing
 
-`publishConfig.access` is `public` and `publishConfig.exports` swaps the entry points to `dist/` on npm. `files` ships `dist`, `src` (for Tailwind's `@source` and source maps), tokens, fonts, the manifest, originals, the skill, DESIGN.md and the backdrop script. Examples are not part of the tarball.
-
-The project [`.npmrc`](.npmrc) sends the `@astrafoundry` scope to GitHub Packages. `make login` writes a GitHub personal access token (`write:packages`) to your user npm config. Do not commit a token.
-
-```sh
-make login     # npm login --scope=@astrafoundry --registry=https://npm.pkg.github.com
-make whoami    # the logged-in GitHub Packages user
-make publish   # confirm login, run pnpm check, then pnpm publish --access public
-```
-
-`make publish` keeps npm's git checks on a local publish. When `CI` is set, as it is on GitHub Actions, it passes `--no-git-checks` so a tag checkout can publish. Pushing a `v*.*.*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which runs `make publish` with `GITHUB_TOKEN` for `https://npm.pkg.github.com`.
+Follow the [monorepo release guide](../../README.md#release). The pnpm tarball points JavaScript and type exports at `dist/` and includes the sources for Tailwind. Icons ship separately.

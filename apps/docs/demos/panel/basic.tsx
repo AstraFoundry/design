@@ -1,8 +1,8 @@
 "use client";
 
 import { Button, IconButton, Panel, Segmented } from "@astrafoundry/design/ui";
-import { Camera } from "@astrafoundry/design/icons/camera";
-import { Download } from "@astrafoundry/design/icons/download";
+import { Camera } from "@astrafoundry/icons/camera";
+import { Download } from "@astrafoundry/icons/download";
 
 export default function PanelBasic() {
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Input, InputGroup, InputGroupAddon } from "@astrafoundry/design/ui";
-import { Search } from "@astrafoundry/design/icons/search";
+import { Search } from "@astrafoundry/icons/search";
 
 export default function InputGroupBasic() {
   return (

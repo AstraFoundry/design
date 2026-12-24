@@ -3,9 +3,9 @@
 // without reduced motion and only swaps variants; `useReducedMotion()` is null
 // on the server, so branching the markup broke hydration for those users.
 
-import { Check } from "@astrafoundry/design/icons/check";
-import { LoaderCircle as Loader2 } from "@astrafoundry/design/icons/loader-circle";
-import { X } from "@astrafoundry/design/icons/x";
+import { Check } from "@astrafoundry/icons/check";
+import { LoaderCircle as Loader2 } from "@astrafoundry/icons/loader-circle";
+import { X } from "@astrafoundry/icons/x";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useReducedMotion } from "../../../lib/hooks/use-reduced-motion.js";
 import {
