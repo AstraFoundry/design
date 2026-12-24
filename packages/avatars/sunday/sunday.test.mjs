@@ -424,3 +424,24 @@ test("previous versions restore the old stvlynn portrait and ignore hidden new c
     }),
   );
 });
+
+test("the Bob lining follows both cheeks without cutting a notch in the jaw", () => {
+  // Warm skin against cool hair and sky isolates the cheek below the frames.
+  // A lock crossing back through the jaw makes this span widen again.
+  const size = 512;
+  const pixels = sundayPixels("stvlynn", { size, skin: "peach", antialias: false });
+  for (const side of [-1, 1]) {
+    let previous = size;
+    for (let y = 315; y < 380; y++) {
+      let width = 0;
+      while (width < size / 2) {
+        const i = 4 * (y * size + size / 2 + side * width);
+        if (pixels[i] - pixels[i + 2] < 25) break;
+        width++;
+      }
+      assert.ok(width > 50 && width < 120);
+      assert.ok(width <= previous, `cheek bulge on side ${side} at y=${y}`);
+      previous = width;
+    }
+  }
+});

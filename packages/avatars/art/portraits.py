@@ -55,28 +55,39 @@ def fringes(part, lock):
                     offset=0.92 * j,
                     streaks=((-0.16, 0.224),) if j == 1 else (),
                 )
-    # A second colour peeks out under the two face-framing pieces.
+    # Keep the lining behind the jaw. The front streak ends a little
+    # higher so its tip does not notch the silhouette of the cheek.
     add = part("undercolor")
     for i in (-1, 1):
         lock(
             add,
-            (i * 0.826, -0.305, 0.349),
-            (0.182, 0.715, 0.231),
-            turn=i * 5,
-            bend=i * 0.11,
-            twist=-i * 0.15,
-            offset=i * 0.6,
-            cut=-0.818,
+            (i * 0.821, -0.174, 0.088),
+            (0.383, 0.786, 0.153),
+            turn=i * 2,
+            bend=i * 0.14,
+            twist=-i * 0.2,
+            offset=i * 0.73,
+            curl=-i * 0.16,
             lining=True,
         )
         lock(
             add,
-            (i * 0.61, -0.576, 0.069),
-            (0.319, 0.546, 0.199),
-            turn=-i * 10,
-            bend=-0.24 * i,
-            twist=i * 0.26,
-            cut=-0.70,
+            (i * 0.888, -0.143, 0.14),
+            (0.221, 0.803, 0.168),
+            bend=i * 0.17,
+            twist=-i * 0.18,
+            offset=i * 0.32,
+            curl=-i * 0.321,
+            lining=True,
+        )
+        lock(
+            add,
+            (i * 0.923, -0.155, 0.257),
+            (0.126, 0.761, 0.157),
+            bend=i * 0.19,
+            twist=-i * 0.34,
+            offset=i * 0.42,
+            curl=-i * 0.243,
             lining=True,
         )
 

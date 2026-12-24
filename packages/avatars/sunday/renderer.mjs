@@ -101,6 +101,31 @@ function garment(cage) {
   return mesh;
 }
 
+// Sweep the lower half of a vertical lock inwards. Share the mesh between
+// the light and camera passes. The derivative of the sweep tilts the normals.
+const curledLocks = new WeakMap();
+function curledLock([w, h, d], flow) {
+  if (curledLocks.has(flow)) return curledLocks.get(flow);
+  const mesh = Array.from({ length: 25 }, (_, j) => {
+    const a = Math.PI * (j / 24 - 0.5);
+    const t = Math.sin(a),
+      r = Math.cos(a),
+      lower = Math.min(0, t);
+    const x = flow.curl * lower * lower;
+    const slope = (2 * flow.curl * lower) / h;
+    return Array.from({ length: 32 }, (_, i) => {
+      const phi = (Math.PI * i) / 16;
+      const u = r * Math.sin(phi),
+        v = r * Math.cos(phi);
+      const normal = [u / w, t / h - (slope * u) / w, v / d];
+      const length = Math.hypot(...normal);
+      return [[w * u + x, h * t, d * v], normal.map((value) => value / length)];
+    });
+  });
+  curledLocks.set(flow, mesh);
+  return mesh;
+}
+
 // The key light is above and to the left. Its view supplies the shadow map.
 function keyView(x, y, z) {
   const right = 0.82 * x + 0.572 * z,
@@ -275,9 +300,9 @@ function surfaces(parts, scene, n, shadow = false) {
     );
   }
 
-  function shell(cage, place, rotate) {
+  function shell(mesh, place, rotate) {
     let prev;
-    for (const row of garment(cage)) {
+    for (const row of mesh) {
       const curr = row.map(([point, normal]) =>
         shadow ? place(point) : place(point).concat(rotate(normal)),
       );
@@ -314,7 +339,7 @@ function surfaces(parts, scene, n, shadow = false) {
           onHead.push(group === "head");
         }
         if (shape === "shell") {
-          shell(pos, place, move);
+          shell(garment(pos), place, move);
           continue;
         }
         if (shape === "line") {
@@ -334,7 +359,9 @@ function surfaces(parts, scene, n, shadow = false) {
             n,
             scene.colors.highlights && (!args[1].scalp || scene.showScalpHighlights),
           );
-        if (shape === "ball" || shape === "lock")
+        if (shape === "lock" && args[1].curl)
+          shell(curledLock(args[0], args[1]), transform, rotate);
+        else if (shape === "ball" || shape === "lock")
           ball(center, args[0], rotate, args[1]?.cut);
         if (shape === "ring") stroke(circle(args[0], 0, transform), args[1]);
         if (shape === "disk") disk(center, args, rotate, transform);
@@ -436,7 +463,7 @@ function halfLight(x, y, z) {
 // t measures length. Points on one strand have the same longitude after
 // removing the twist and the bow of the lock. All frequencies wrap at 2π.
 function comb(center, rotate, radius, flow, n, highlights) {
-  const { axis, bend, twist, offset, count } = flow;
+  const { axis, bend, twist, offset, count, curl = 0 } = flow;
   const ca = Math.cos(axis * rad),
     sa = Math.sin(axis * rad);
   const along = rotate([ca / radius[0], sa / radius[1], 0]);
@@ -454,7 +481,14 @@ function comb(center, rotate, radius, flow, n, highlights) {
       py = ((y + 0.5) * 4) / n - 2 - cy,
       pz = z - cz;
     const t = px * along[0] + py * along[1] + pz * along[2];
-    const s = px * across[0] + py * across[1] + pz * across[2];
+    // Invert the sweep before looking up strand longitude, then bend
+    // the tangent used by the specular band along the same curve.
+    const lower = curl ? Math.min(t, 0) : 0;
+    const s =
+      px * across[0] +
+      py * across[1] +
+      pz * across[2] +
+      (curl * lower * lower) / radius[0];
     const d = px * front[0] + py * front[1] + pz * front[2];
     const r2 = s * s + d * d,
       r = Math.sqrt(r2);
@@ -463,7 +497,7 @@ function comb(center, rotate, radius, flow, n, highlights) {
     // The tangent to a swept strand determines the direction of its glint.
     const ds = -s * t + d * r2 * turn,
       dd = -d * t - s * r2 * turn;
-    const tx = ca * r2 - sa * ds,
+    const tx = ca * r2 - sa * ds + (2 * curl * lower * r2) / radius[0],
       ty = sa * r2 + ca * ds;
     const dot =
       (tx * light[0] + ty * light[1] + dd * light[2]) /

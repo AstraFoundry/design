@@ -92,6 +92,7 @@ def combed_lock(color, position, radii, flow, *, show_scalp=False, **pose):
     dyes = []
     streaks = flow.get("streaks", ()) if show_scalp or not flow["scalp"] else ()
     cut = flow.get("cut")
+    curl = flow.get("curl", 0)
     for j in range(steps + 1):
         # A cut starts with a flat fan and a full ring at the same height.
         if cut is not None:
@@ -100,6 +101,7 @@ def combed_lock(color, position, radii, flow, *, show_scalp=False, **pose):
         else:
             a = pi * (j / steps - 0.5)
         t, r = sin(a), cos(a) if j else 0
+        shift = curl * min(0, t) ** 2
         for i in range(1 if j in (0, steps) else width):
             longitude = tau * (i / width - 0.5)
             phi = longitude + flow["twist"] * t + flow["bend"] * r * r
@@ -120,7 +122,7 @@ def combed_lock(color, position, radii, flow, *, show_scalp=False, **pose):
             verts.append(
                 xyz(
                     (
-                        (ca * t - sa * s) * radii[0],
+                        (ca * t - sa * s) * radii[0] + shift,
                         (sa * t + ca * s) * radii[1],
                         r * cos(phi) * ridge * radii[2],
                     )

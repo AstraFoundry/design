@@ -186,6 +186,7 @@ def lock(
     scalp=False,
     streaks=(),
     cut=None,
+    curl=0,
     lining=False,
 ):
     # The flow is specified in each lock's own frame. A round curl can turn
@@ -205,6 +206,11 @@ def lock(
         flow["streaks"] = streaks
     if cut is not None:
         flow["cut"] = cut
+    if curl:
+        # Signed lateral travel of the tip, in the lock's local coordinates.
+        if axis != 90 or cut is not None:
+            raise ValueError("Only uncut vertical locks support curved tips")
+        flow["curl"] = curl
     add("lock", "lining" if lining else "hair", position, radii, flow, turn=turn)
 
 
@@ -250,26 +256,48 @@ def hair():
     add = part("bobCut")
     lock(add, (0, 0.116, -0.425), (1.383, 1.386, 0.881), bend=0.14, cut=-0.76)
     for i in (-1, 1):
+        # Only the backing layer is blunt. Stagger the ends above it and
+        # sweep the shorter temple pieces inwards, clear of the spectacles.
         lock(
             add,
-            (i * 1.041, -0.27, -0.016),
-            (0.355, 1.06, 0.611),
-            turn=-i * 2,
+            (i * 1.08, -0.27, -0.016),
+            (0.276, 0.931, 0.561),
+            turn=i * 6,
             bend=-0.18 * i,
             twist=0.04 * i,
             offset=i * 0.92,
-            cut=-0.611,
+            cut=-0.645,
         )
         lock(
             add,
-            (i * 1.041, -0.109, 0.295),
-            (0.257, 0.918, 0.386),
-            turn=-i * 1.5,
+            (i * 1.163, -0.116, 0.292),
+            (0.185, 0.807, 0.327),
+            turn=-i * 4,
             bend=0.11 * i,
             twist=0.13 * i,
-            cut=-0.843,
             offset=-i * 0.47,
-            streaks=((i * 0.12, 0.242),) if i == 1 else ((i * 0.57, 0.173),),
+            curl=-i * 0.148,
+        )
+        lock(
+            add,
+            (i * 1.078, -0.119, 0.503),
+            (0.174, 0.816, 0.216),
+            turn=-i * 4,
+            bend=-i * 0.23,
+            twist=i * 0.19,
+            offset=i * 0.4,
+            curl=-i * 0.197,
+            streaks=((-0.19 if i == 1 else 0.27, 0.243),),
+        )
+        lock(
+            add,
+            (i * 0.948, -0.091, 0.56),
+            (0.11, 0.748, 0.169),
+            turn=-i * 6,
+            bend=i * 0.08,
+            twist=i * 0.29,
+            offset=-i * 0.37,
+            curl=-i * 0.22,
         )
     parts["bobSides"] = parts["bobCut"].copy()
     parts["tucked-bobCut"] = parts["bobCut"].copy()
