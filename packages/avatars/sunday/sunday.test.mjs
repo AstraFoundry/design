@@ -16,7 +16,7 @@ import {
 execFileSync(process.execPath, [join(import.meta.dirname, "build.mjs")]);
 const { sundayPixels } = await import("../dist/sunday.mjs");
 
-test("v4 seed, Unicode normalization, and one-field edits", () => {
+test("v5 seed, Unicode normalization, and one-field edits", () => {
   const original = {
     style: "twins",
     fringe: "airy",
@@ -224,7 +224,7 @@ test("Bob Cut, highlights and independent metal frames survive copying and recol
     glassesColor: "gold",
   };
   const recipe = sundayCode(seed, overrides);
-  assert.match(recipe, /^sunday:4\?/);
+  assert.match(recipe, /^sunday:5\?/);
   assert.deepEqual(parseSundayCode(recipe), { seed, overrides });
   const portrait = (extra) => sundayPixels(seed, { ...overrides, size: 164, ...extra });
   const first = portrait();
@@ -355,11 +355,11 @@ test("stvlynn uses the shared round face, editable parts and the same recipe pat
   const t = sundayTraits(seed);
   assert.deepEqual(
     [t.style, t.hair, t.highlights, t.dye, t.hat, t.hatColor],
-    ["bobCut", "frost", "sky", "inner", "beret", "midnight"],
+    ["bobCut", "frost", "sky", "both", "beret", "midnight"],
   );
   assert.deepEqual(
     [t.outfit, t.top, t.glassesColor, t.eyeColor],
-    ["polo", "snow", "gold", "ocean"],
+    ["crew", "snow", "gold", "ocean"],
   );
   const scene = sundayScene(seed);
   assert.ok(
@@ -368,7 +368,7 @@ test("stvlynn uses the shared round face, editable parts and the same recipe pat
       scene.head.includes("undercolor") &&
       scene.head.includes("fine-round"),
   );
-  assert.deepEqual(scene.body, ["shoulders", "polo"]);
+  assert.deepEqual(scene.body, ["shoulders", "crew"]);
   assert.deepEqual(sundayScene("other", t), scene);
   assert.deepEqual(
     sundayPixels("other", { size: 120, ...t }),
@@ -393,6 +393,27 @@ test("stvlynn uses the shared round face, editable parts and the same recipe pat
     }
     assert.equal(images.size, options[key].length, key);
   }
+});
+
+test("stvlynn defaults to Mint and saved v4 portraits retain their edits", () => {
+  const seed = "stvlynn";
+  const mint = parseSundayCode(
+    "sunday:4?seed=stvlynn&outfit=crew&fringe=swept&dye=both&pose=left&eyes=wink&mouth=smile&background=mint",
+  );
+  assert.deepEqual(sundayTraits(seed), sundayTraits(seed, mint.overrides));
+  const original = parseSundayCode("sunday:4?seed=stvlynn");
+  const t = sundayTraits(seed, original.overrides);
+  assert.deepEqual(
+    [t.outfit, t.fringe, t.dye, t.pose, t.eyes, t.mouth, t.background],
+    ["polo", "airy", "inner", "center", "open", "quiet", "mist"],
+  );
+  const edited = parseSundayCode("sunday:4?seed=stvlynn&pose=right&outfit=knit");
+  assert.deepEqual(sundayTraits(seed, edited.overrides), {
+    ...t,
+    pose: "right",
+    outfit: "knit",
+  });
+  assert.deepEqual(parseSundayCode("sunday:4?seed=知禾").overrides, {});
 });
 
 test("previous versions restore the old stvlynn portrait and ignore hidden new choices", () => {
@@ -429,7 +450,16 @@ test("the Bob lining follows both cheeks without cutting a notch in the jaw", ()
   // Warm skin against cool hair and sky isolates the cheek below the frames.
   // A lock crossing back through the jaw makes this span widen again.
   const size = 512;
-  const pixels = sundayPixels("stvlynn", { size, skin: "peach", antialias: false });
+  const pixels = sundayPixels("stvlynn", {
+    size,
+    skin: "peach",
+    antialias: false,
+    pose: "center",
+    background: "mist",
+    dye: "inner",
+    fringe: "airy",
+    mouth: "quiet",
+  });
   for (const side of [-1, 1]) {
     let previous = size;
     for (let y = 315; y < 380; y++) {

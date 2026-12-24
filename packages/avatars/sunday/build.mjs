@@ -10,7 +10,7 @@ mkdirSync(out, { recursive: true });
 const parts = execFileSync("python3", [join(import.meta.dirname, "../art/sunday.py")], {
   encoding: "utf8",
 });
-const moduleText = `/*! Sunday v4 · AstraFoundry · MIT */
+const moduleText = `/*! Sunday v5 · AstraFoundry · MIT */
 ${read("traits.mjs")}
 ${read("renderer.mjs")}
 const renderPortrait=createRenderer(${parts.trim()});

@@ -1,4 +1,4 @@
-// Sunday v4. Public IDs are also random keys. Keep these stable across translations.
+// Sunday v5. Public IDs are also random keys. Keep these stable across translations.
 const clothingColors = {
   poppy: "ff5633",
   sun: "ffbe05",
@@ -137,28 +137,38 @@ const portraits = new Map([
     "stvlynn",
     {
       style: "bobCut",
-      fringe: "airy",
+      fringe: "swept",
       hair: "frost",
       highlights: "sky",
-      dye: "inner",
+      dye: "both",
       hat: "beret",
       hatColor: "midnight",
       skin: "ivory",
-      eyes: "open",
+      eyes: "wink",
       eyeColor: "ocean",
-      mouth: "quiet",
+      mouth: "smile",
       cheeks: "none",
       glasses: "round",
       frame: "fine",
       glassesColor: "gold",
       earrings: "none",
-      outfit: "polo",
+      outfit: "crew",
       top: "snow",
-      pose: "center",
-      background: "mist",
+      pose: "left",
+      background: "mint",
     },
   ],
 ]);
+
+const v4Portrait = {
+  fringe: "airy",
+  dye: "inner",
+  pose: "center",
+  eyes: "open",
+  mouth: "quiet",
+  outfit: "polo",
+  background: "mist",
+};
 
 const weights = {
   eyeColor: { dark: 20 },
@@ -331,11 +341,11 @@ export function sundayCode(seed, overrides = {}) {
   const args = new URLSearchParams({ seed });
   for (const key of Object.keys(options))
     if (Object.hasOwn(overrides, key)) args.set(key, overrides[key]);
-  return "sunday:4?" + args.toString();
+  return "sunday:5?" + args.toString();
 }
 
 export function isSundayCode(input) {
-  return /^sunday:[1234]\?/.test(input);
+  return /^sunday:[12345]\?/.test(input);
 }
 
 export function parseSundayCode(input) {
@@ -346,8 +356,13 @@ export function parseSundayCode(input) {
   const { seed, ...fields } = Object.fromEntries(new URLSearchParams(input.slice(9)));
   const overrides = separateAccessories(fields);
   const current = sundayTraits(seed, overrides);
-  if (input.startsWith("sunday:4?")) return { seed, overrides };
+  if (input.startsWith("sunday:5?")) return { seed, overrides };
   const id = seed.normalize("NFC");
+  if (input.startsWith("sunday:4?")) {
+    // Only the named portrait changed. Keep explicit edits from saved variants.
+    if (id === "stvlynn") return { seed, overrides: { ...v4Portrait, ...overrides } };
+    return { seed, overrides };
+  }
   // For a newly named seed, recover every v3 draw, including its old frames.
   for (const key of Object.keys(options)) {
     if (Object.hasOwn(overrides, key)) continue;
