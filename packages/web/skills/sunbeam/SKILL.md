@@ -236,11 +236,27 @@ On the web: `Panel`, or `data-material="raised"` on any layer, and the `material
 
 A backdrop card is a rounded card whose base is a motion-blurred natural photograph, with a few interface elements laid out on it. It is the signature surface of Sunbeam: heroes, product demos, social cards, feature highlights.
 
-**The photograph**
+**The backdrop (Living-ASCII looping video)**
 
-- Natural subjects (flowers, foliage, grass, night sky) with real camera motion: pans, swirls, long exposures. Never a stock gradient, never AI-generated abstraction, never a screenshot.
-- From the backdrop manifest (`packages/web/assets/backdrops.json`): licensed, credited, rendered to AVIF and WebP, never hotlinked. The dominant color and a blur placeholder show until it loads.
-- Used as is: no tint layer, no blur filter, no vignette. Choose a darker photo instead of darkening a bright one; add the ink scrim only behind text.
+- Atmosphere comes from seamless blurred living-ASCII looping videos under `packages/web/assets/backdrops-ascii/` (no Unsplash photographs, no stock gradients, no external hotlinking).
+- Every entry in `packages/web/assets/backdrops.json` references both its frame-0 JPG poster (`source`) and seamless H.264 MP4 loop (`video`). Run `pnpm assets:build <outDir>` to render AVIF/WebP/JPEG responsive poster crops (`wide-1200`, `wide-2400`, `tall-900`, `desktop.jpg`), copy deduplicated MP4s into `<outDir>/videos/`, and refresh `src/mock/backdrops.generated.ts`.
+- `<Backdrop>` paints the dominant color and blurred placeholder underneath, renders the `<picture>` poster fallback, and layers a muted looping `<video>` (`playsInline`, `motion-reduce:hidden`, `preload="auto"` when `priority` else `"metadata"`). Never add tint layers or vignette filters; add the ink scrim (up to 55%) only behind foreground text.
+
+**Living-ASCII generation standard** (`packages/web/scripts/build-ascii-backdrops.py`)
+
+1. **Base plate** — original `16:9` natural subject (`source/<id>.jpg`, e.g. meadow, flowers, canopy, night pines, reeds). Dark enough in the lower zone for light caption text when used on `BackdropCard`.
+2. **Engine** — MIT-licensed [`yusen-dev/living-ascii`](https://github.com/yusen-dev/living-ascii) WebGL2 strand-and-glyph renderer, driven via headless Chrome (Playwright) with `density: 0.65`, `amp: 1.25–1.35`, `light: 115–150°`, `antialias: false` (`samples: 0`, no continuous `rAF`).
+3. **Resolution & frame timing** — render at `960×540` and upscale bicubic to `1280×720`. Output `16 fps`, `96` unique frames + exact raw frame `0` duplicated as frame `96` (`97` frames total, `6.06s` duration).
+4. **Optical blur blend** — soften the oriented `5×7` ASCII strokes so text remains readable above them: Gaussian `sigma = 2.4`, blended `sharpMix = 0.35` / `softMix = 0.65`.
+5. **Encoding & poster** — `ffmpeg` `libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart` (keep each MP4 ≤ `4.5 MB`, well under CDN asset limits). Export the matching blurred frame `0` poster with `-frames:v 1 -q:v 3` as `posters/<id>-poster.jpg`.
+6. **Quality gates** — verify `exactFirstLastRaw: true`, `loopSeamPsnrDb >= typicalStepPsnrDb - 1.0 dB` (decoded last frame vs frame `0`), visible ambient motion (`motionHalfSec360PsnrDb`), and record all metrics plus `dominantColor` in `assets/backdrops-ascii/manifest.json`.
+7. **Regenerate** — requires `ffmpeg`, Python `playwright`, and a local checkout of `yusen-dev/living-ascii` with `three` installed:
+
+   ```sh
+   python3 packages/web/scripts/build-ascii-backdrops.py --living-ascii /path/to/living-ascii
+   ```
+
+   Then update `packages/web/assets/backdrops.json` if adding a new ID and run `pnpm --filter @astrafoundry/design assets:build ../../apps/docs/public/backdrops` (from `packages/web`) to refresh `backdrops.generated.ts` and site outputs.
 
 **Anatomy** (one inset `p` shared by every zone: 24px on phones, 48–64px from 1024px)
 

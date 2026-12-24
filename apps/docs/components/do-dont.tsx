@@ -29,10 +29,6 @@ export function DoDont({
 
   const column = (ok: boolean, label: string, text: ReactNode, example?: ReactNode) => (
     <div className="flex h-full flex-col overflow-hidden rounded-continuous-2xl border border-border bg-card">
-      <div
-        aria-hidden
-        className={`h-px w-full ${ok ? "bg-success/45" : "bg-danger/45"}`}
-      />
       {example ? (
         <div className="bg-dot-grid flex min-h-36 items-center justify-center gap-3 border-b border-border bg-canvas p-6">
           {example}
@@ -40,7 +36,7 @@ export function DoDont({
       ) : null}
       <div className="flex flex-1 gap-2.5 p-4 text-start text-sm">
         <span
-          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-flat-face ${
+          className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-flat-face ${
             ok ? "text-success" : "text-danger"
           }`}
         >

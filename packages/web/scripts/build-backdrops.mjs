@@ -14,6 +14,7 @@
 // A ready entry whose original is missing or too small fails the build;
 // `pending-source` entries are reported and skipped.
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -81,6 +82,11 @@ export function readyEntries(manifest, root = assetsDir) {
           `Add the file or set its status to "pending-source".`,
       );
     }
+    if (entry.video && !existsSync(path.join(root, entry.video))) {
+      fail(
+        `backdrop "${entry.id}" is ready but its video ${entry.video} is missing.`,
+      );
+    }
     ready.push(entry);
   }
   return ready;
@@ -104,7 +110,7 @@ async function loadSharp() {
   }
 }
 
-async function renderEntry(sharp, entry, outDir) {
+async function renderEntry(sharp, entry, outDir, copiedVideos) {
   const source = sharp(path.join(assetsDir, entry.source), { failOn: "error" }).rotate();
   const { width, height } = await source.metadata();
   const crop = (aspect) => focalCrop(width, height, aspect, entry.focalPoint);
@@ -112,15 +118,29 @@ async function renderEntry(sharp, entry, outDir) {
   const wide = crop(WIDE_ASPECT);
   const tall = crop(TALL_ASPECT);
   const desktop = crop(DESKTOP.width / DESKTOP.height);
-  if (wide.width < Math.max(...WIDE_WIDTHS)) {
-    fail(
-      `backdrop "${entry.id}": the wide crop is ${wide.width}px; it needs ${Math.max(...WIDE_WIDTHS)}px.`,
-    );
+  if (!entry.video) {
+    if (wide.width < Math.max(...WIDE_WIDTHS)) {
+      fail(
+        `backdrop "${entry.id}": the wide crop is ${wide.width}px; it needs ${Math.max(...WIDE_WIDTHS)}px.`,
+      );
+    }
+    if (tall.width < TALL_WIDTH || desktop.width < DESKTOP.width) {
+      fail(
+        `backdrop "${entry.id}": the original is too small for the tall or desktop crop.`,
+      );
+    }
   }
-  if (tall.width < TALL_WIDTH || desktop.width < DESKTOP.width) {
-    fail(
-      `backdrop "${entry.id}": the original is too small for the tall or desktop crop.`,
-    );
+
+  let videoRel;
+  if (entry.video) {
+    const fileName = path.basename(entry.video);
+    videoRel = `videos/${fileName}`;
+    if (!copiedVideos.has(videoRel)) {
+      const target = path.join(outDir, videoRel);
+      mkdirSync(path.dirname(target), { recursive: true });
+      copyFileSync(path.join(assetsDir, entry.video), target);
+      copiedVideos.add(videoRel);
+    }
   }
 
   const dir = path.join(outDir, entry.id);
@@ -199,6 +219,7 @@ async function renderEntry(sharp, entry, outDir) {
         height: wideHeights[index],
       })),
       tall: { width: TALL_WIDTH, height: Math.round(TALL_WIDTH / TALL_ASPECT) },
+      ...(videoRel ? { video: videoRel } : {}),
     },
   };
 }
@@ -237,13 +258,14 @@ async function main() {
   const sharp = await loadSharp();
 
   const images = {};
+  const copiedVideos = new Set();
   for (const entry of manifest.backdrops) {
     if (!ready.includes(entry)) {
       console.warn(`assets:build: skipping "${entry.id}" (pending-source).`);
       entry.dominantColor = null;
       continue;
     }
-    const result = await renderEntry(sharp, entry, outDir);
+    const result = await renderEntry(sharp, entry, outDir, copiedVideos);
     entry.dominantColor = result.color;
     images[entry.id] = result.data;
     console.log(`assets:build: ${entry.id} -> ${path.join(outDir, entry.id)}`);

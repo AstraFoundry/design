@@ -57,9 +57,24 @@ describe("Backdrop", () => {
     expect(color).toMatch(/^#[0-9a-f]{6}$/);
   });
 
+  it("layers a muted looping ASCII video with reduced-motion fallback", () => {
+    const video = host.querySelector("video") as HTMLVideoElement;
+    expect(video).not.toBeNull();
+    expect(video.getAttribute("aria-hidden")).toBe("true");
+    expect(video.getAttribute("src")).toBe("/bg/videos/wildflower-meadow.mp4");
+    expect(video.getAttribute("poster")).toBe("/bg/field/wide-1200.webp");
+    expect(video.hasAttribute("loop")).toBe(true);
+    expect(video.hasAttribute("muted")).toBe(true);
+    expect(video.hasAttribute("autoplay")).toBe(true);
+    expect(video.hasAttribute("playsinline")).toBe(true);
+    expect(video.getAttribute("preload")).toBe("auto");
+    expect(video.className).toContain("motion-reduce:hidden");
+  });
+
   it("lazy-loads when not a priority", () => {
     const lazy = parse(renderToStaticMarkup(<Backdrop id="field" />));
     expect(lazy.querySelector("img")?.getAttribute("loading")).toBe("lazy");
+    expect(lazy.querySelector("video")?.getAttribute("preload")).toBe("metadata");
     expect(lazy.querySelector("source")?.getAttribute("srcset")).toBe(
       "/backdrops/field/tall-900.avif",
     );

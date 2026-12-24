@@ -82,6 +82,23 @@ export function Backdrop({
           style={{ objectPosition: image.position }}
         />
       </picture>
+      {"video" in image && image.video ? (
+        <video
+          aria-hidden="true"
+          src={`${basePath}/${image.video}`}
+          poster={url(`wide-${fallback.width}.webp`)}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload={priority ? "auto" : "metadata"}
+          disablePictureInPicture
+          disableRemotePlayback
+          tabIndex={-1}
+          className="pointer-events-none absolute inset-0 size-full object-cover motion-reduce:hidden"
+          style={{ objectPosition: image.position }}
+        />
+      ) : null}
     </div>
   );
 }

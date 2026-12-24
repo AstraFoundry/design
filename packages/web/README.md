@@ -227,9 +227,9 @@ For icon work, install the entire [sunbeam-icons](../icons/skills/sunbeam-icons/
 
 ## Backdrops
 
-`assets/backdrops.json` lists every backdrop: `id`, `status`, `source` (original under `assets/`), `sourceUrl`, `author`, `license`, `focalPoint`, `dominantColor`, `usage`, `notes`. Originals are committed as optimized JPEGs (about 1 MB at most, at least 2400 px wide) in `assets/source/`; nothing is hotlinked at runtime.
+`assets/backdrops.json` lists every backdrop: `id`, `status`, `source` (frame-0 JPG poster under `assets/backdrops-ascii/posters/`), `video` (seamless MP4 loop under `assets/backdrops-ascii/videos/`), `sourceUrl`, `author`, `license`, `focalPoint`, `dominantColor`, `usage`, `notes`. All assets are committed locally; nothing is hotlinked at runtime, and no Unsplash assets remain.
 
-Render a site's images into its public directory:
+Render a site's backdrops into its public directory:
 
 ```sh
 # in this repository (paths are relative to where you run the command)
@@ -239,20 +239,21 @@ pnpm assets:build <outDir>
 pnpm exec astrafoundry-backdrops public/backdrops
 ```
 
-For each `ready` entry it writes `<id>/wide-1200`, `wide-2400` (1.62:1) and `tall-900` (2:3) as AVIF and WebP, plus `desktop.jpg` (800 × 1000, under 200 KB) for native apps. Crops are centered on the focal point. In this repository the script also regenerates `src/mock/backdrops.generated.ts` (blur placeholder, average color, object position) and the manifest's `dominantColor`; commit those with any manifest or original change. The build fails, naming the entry, when a ready original is missing or too small. `pending-source` entries are skipped with a warning.
+For each `ready` entry it writes `<id>/wide-1200`, `wide-2400` (1.62:1) and `tall-900` (2:3) as AVIF and WebP, plus `desktop.jpg` (800 × 1000, under 200 KB) for native apps, and copies each referenced MP4 once into `<outDir>/videos/`. In this repository the script also regenerates `src/mock/backdrops.generated.ts` (blur placeholder, average color, object position, video path) and the manifest's `dominantColor`.
 
-`<Backdrop id="field" />` then renders a decorative `<picture>` (portrait crop on narrow portrait screens, AVIF before WebP) over the placeholder, served from `/backdrops/<id>/` (`basePath` to change). Only ready ids type-check. `backdropCredits` lists every entry's source, author and license for a credits page.
+`<Backdrop id="field" />` renders a decorative `<picture>` (portrait crop on narrow portrait screens, AVIF before WebP) over the placeholder, layered beneath a muted looping `<video>` (`motion-reduce:hidden`, `playsInline`, `preload` tied to `priority`), served from `/backdrops/` (`basePath` to change). Only ready ids type-check.
 
-| id             | Status         | Use          | Source                                                                                                                                  |
-| -------------- | -------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `field`        | ready          | Lyra         | Lyra's sign-in photo (`lyra` `apps/web/public/brand/login-hero.jpg`); photographer not recorded                                         |
-| `arion-meadow` | pending-source | Arion        | [Unsplash `FTbxkhiPPKM`](https://unsplash.com/photos/motion-blurred-flowers-in-meadow-FTbxkhiPPKM)                                      |
-| `telo`         | ready          | Telo         | [Unsplash `IpcLnWfa4Mo`](https://unsplash.com/photos/yellow-flowers-and-green-leaves-swirl-in-motion-IpcLnWfa4Mo), DL314 Lin            |
-| `brand-hero`   | ready          | astrafoundry | [Unsplash `0EggWy3ac68`](https://unsplash.com/photos/star-trails-over-silhouetted-trees-at-night-0EggWy3ac68), Travis Fish              |
-| `gladiolus`    | ready          | design       | [Unsplash `Jk_9EwoLXnY`](https://unsplash.com/photos/pink-gladiolus-flowers-with-green-foliage-in-motion-Jk_9EwoLXnY), Eugene Golovesov |
-| `pink-motion`  | ready          | design       | [Unsplash `DjZ5xwr1cq4`](https://unsplash.com/photos/pink-flowers-with-motion-blur-effect-DjZ5xwr1cq4), Raphael Nicolas                 |
+| id             | Status | Use          | ASCII Asset (`assets/backdrops-ascii/`) |
+| -------------- | ------ | ------------ | --------------------------------------- |
+| `field`        | ready  | Lyra         | `wildflower-meadow`                     |
+| `arion-meadow` | ready  | Arion        | `wildflower-meadow`                     |
+| `telo`         | ready  | Telo         | `sunlit-canopy`                         |
+| `brand-hero`   | ready  | astrafoundry | `night-pines`                           |
+| `gladiolus`    | ready  | design       | `pink-gladiolus`                        |
+| `pink-motion`  | ready  | design       | `rose-drift`                            |
+| `ocean-reed`   | ready  | design       | `ocean-reed`                            |
 
-To finish a pending entry: save the original as `assets/source/<id>.jpg`, fill in `author`, `license` and `focalPoint`, set `status` to `ready`, run `assets:build`, and commit the original, manifest and generated module together.
+Regenerate the ASCII loops with `python3 packages/web/scripts/build-ascii-backdrops.py --living-ascii /path/to/living-ascii` (see section 5 of `skills/sunbeam/SKILL.md` for the generation standard).
 
 ## Scripts
 

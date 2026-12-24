@@ -23,7 +23,7 @@ export function DocsToc({ toc, children }: { toc: TOCItemType[]; children: React
   );
 }
 
-/** Desktop right-rail table of contents with a subtle ink active indicator. */
+/** Desktop right-rail table of contents with active heading emphasis. */
 export function TocList({ toc }: { toc: TOCItemType[] }) {
   const t = UI[useDocsLang()];
   if (toc.length === 0) return null;
@@ -37,8 +37,7 @@ export function TocList({ toc }: { toc: TOCItemType[] }) {
           className={
             "relative block rounded-sm py-1 text-start text-muted-foreground transition-colors duration-(--duration-press) hover:text-foreground " +
             "focus-visible:outline-2 focus-visible:outline-ring " +
-            "before:absolute before:top-1/2 before:-start-3 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-foreground before:opacity-0 before:transition-opacity before:duration-(--duration-indicator) " +
-            "data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:before:opacity-100"
+            "data-[active=true]:font-medium data-[active=true]:text-foreground"
           }
           style={{ paddingInlineStart: `${Math.max(0, item.depth - 2) * 12}px` }}
         >

@@ -3,28 +3,14 @@ import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
 import { Backdrop } from "@astrafoundry/design/mock";
 import { Container, LinkButton } from "@astrafoundry/design/ui";
 import Link from "next/link";
-import { Fragment } from "react";
 import { DirectoryIndex } from "@/components/home/directory-index";
 import { FoundationsBand } from "@/components/home/foundations-band";
-import { HeroWorkbench } from "@/components/home/hero-workbench";
+import { HeroReel } from "@/components/home/hero-reel";
 import { IconsPreviewBand } from "@/components/home/icons-preview-band";
 import { InstallCommand } from "@/components/home/install-command";
 import { Showcase } from "@/components/home/showcase";
 import { UI } from "@/lib/i18n-ui";
 import { toLang } from "@/lib/lang";
-
-const HERO_COPY = {
-  zh: {
-    titleParts: ["清晰，", "明快，", "精确。"],
-    titleSep: "",
-    lead: "AstraFoundry 的设计系统。基于 Base UI 提供 60 多个组件，区分平面与浮起两种材质，交互在 100ms 内给出反馈。",
-  },
-  en: {
-    titleParts: ["Clear,", "quick,", "and exact."],
-    titleSep: " ",
-    lead: "AstraFoundry's design system: over 60 Base UI components with flat and raised materials and feedback within 100ms.",
-  },
-} as const;
 
 export default async function Home({
   params,
@@ -34,14 +20,13 @@ export default async function Home({
   const { lang: raw } = await params;
   const lang = toLang(raw);
   const t = UI[lang];
-  const hero = HERO_COPY[lang];
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* Hero: 12-col split on a real Sunbeam Backdrop photograph.
-          Left typographic column sits over a restrained --scrim (<=55%);
-          right column is the single solid crisp focus surface.
-          ONE yellow accent in the viewport: the primary LinkButton. */}
+      {/* Hero: 5/7 split on a real Sunbeam Backdrop photograph.
+          Left typographic column sits over a restrained --scrim (<=55%) with
+          title -> install command -> actions; right column hosts the looping
+          HeroReel stage. ONE yellow accent in the viewport: primary LinkButton. */}
       <section className="px-4 pt-4 sm:px-6">
         <Container
           size="wide"
@@ -61,25 +46,17 @@ export default async function Home({
             className="pointer-events-none absolute inset-0 hidden lg:block"
             style={{
               background:
-                "linear-gradient(100deg, color-mix(in srgb, var(--scrim) 55%, transparent) 0%, color-mix(in srgb, var(--scrim) 52%, transparent) 50%, color-mix(in srgb, var(--scrim) 34%, transparent) 66%, transparent 92%)",
+                "linear-gradient(100deg, color-mix(in srgb, var(--scrim) 55%, transparent) 0%, color-mix(in srgb, var(--scrim) 50%, transparent) 38%, color-mix(in srgb, var(--scrim) 28%, transparent) 54%, transparent 80%)",
             }}
           />
 
-          <div className="relative grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
-            <div className="dark flex flex-col gap-6 lg:col-span-7">
-              <div className="flex flex-col gap-4">
-                <h1 className="font-display text-4xl leading-[1.08] font-normal text-balance text-substrate-hi sm:text-5xl lg:text-6xl">
-                  {hero.titleParts.map((part, i) => (
-                    <Fragment key={part}>
-                      {i > 0 ? hero.titleSep : null}
-                      <span className="whitespace-nowrap">{part}</span>
-                    </Fragment>
-                  ))}
-                </h1>
-                <p className="max-w-xl text-base leading-relaxed text-pretty text-substrate-ink sm:text-lg">
-                  {hero.lead}
-                </p>
-              </div>
+          <div className="relative grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-12 xl:gap-12 xl:p-14">
+            <div className="dark flex flex-col gap-6 lg:col-span-5 lg:gap-7">
+              <h1 className="font-display text-5xl leading-[1.04] font-normal tracking-tight text-substrate-hi sm:text-6xl lg:text-7xl">
+                Sunbeam
+              </h1>
+
+              <InstallCommand lang={lang} />
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <LinkButton
@@ -103,12 +80,10 @@ export default async function Home({
                   {t.homeReadGuide}
                 </LinkButton>
               </div>
-
-              <InstallCommand lang={lang} />
             </div>
 
-            <div className="lg:col-span-5">
-              <HeroWorkbench lang={lang} />
+            <div className="lg:col-span-7">
+              <HeroReel lang={lang} />
             </div>
           </div>
         </Container>

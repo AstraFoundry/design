@@ -5,8 +5,7 @@ export const UI = {
   zh: {
     langName: "简体中文",
     skip: "跳到正文",
-    metaDescription:
-      "AstraFoundry 的设计系统。基于 Base UI 提供 60 多个组件，区分平面与浮起两种材质，交互在 100ms 内给出反馈。",
+    metaDescription: "Web 与 MyGo 共用的组件库、图标和设计令牌。",
     docs: "文档",
     foundations: "基础规范",
     components: "组件",
@@ -69,7 +68,7 @@ export const UI = {
     typeTableProp: "属性",
     typeTableType: "类型",
     typeTableDefault: "默认值",
-    footerTagline: "AstraFoundry 的设计系统，暖墨色中性阶与单一点缀黄。",
+    footerTagline: "Web 与 MyGo 共用的组件与图标。",
     footerDocs: "文档",
     footerResources: "资源",
     footerSystem: "设计系统",
@@ -82,7 +81,7 @@ export const UI = {
     homeDirectoryTitle: "目录",
     homeDirectoryLead: "基础规范、全部组件与图标库。",
     homeFoundationsTitle: "基础规范",
-    homeFoundationsLead: "色彩、排版、材质、圆角、动效与摄影规范。",
+    homeFoundationsLead: "色彩、排版、材质、圆角、动效与背景。",
     homeIconsTitle: "图标库",
     homeIconsLead: "16px 网格上的单色线性图标，支持按需导入与动效预览。",
     homeShowcaseTitle: "可交互示例",
@@ -123,8 +122,7 @@ export const UI = {
   en: {
     langName: "English",
     skip: "Skip to content",
-    metaDescription:
-      "AstraFoundry's design system: over 60 Base UI components with flat and raised materials and feedback within 100ms.",
+    metaDescription: "UI components, icons, and tokens shared across Web and MyGo.",
     docs: "Docs",
     foundations: "Foundations",
     components: "Components",
@@ -187,7 +185,7 @@ export const UI = {
     typeTableProp: "Prop",
     typeTableType: "Type",
     typeTableDefault: "Default",
-    footerTagline: "AstraFoundry's design system in warm ink neutrals and one yellow.",
+    footerTagline: "Components and icons for Web and MyGo.",
     footerDocs: "Documentation",
     footerResources: "Resources",
     footerSystem: "System",
@@ -201,7 +199,7 @@ export const UI = {
     homeDirectoryLead: "Foundations, components, and the icon library.",
     homeFoundationsTitle: "Foundations",
     homeFoundationsLead:
-      "Color, typography, material, shape, motion, and photography rules.",
+      "Color, typography, material, shape, motion, and backdrops.",
     homeIconsTitle: "Icon library",
     homeIconsLead:
       "Monochrome stroke icons on a 16px grid with tree-shakeable imports and motion previews.",

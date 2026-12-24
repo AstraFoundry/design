@@ -2,9 +2,9 @@
 
 export const backdropImages = {
   field: {
-    color: "#57551e",
+    color: "#736f2b",
     placeholder:
-      "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASoYAA8APu1iqU2ppaOiMAgBMB2JZAC7ABkW0CkvtofY77aAAP45hCJCWjV8JU+DZI0qUpqpnllNXi19MHsXsG0AAAA=",
+      "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoYAA8APu1iqU2ppaOiMAgBMB2JYgCsAArPS38WErJu7AD1KqSrQ0nn3hzWDOB/r109fkA6mh01hoHzXBEuT0wf1U2VKTttm8cbAAAA",
     position: "50% 50%",
     wide: [
       {
@@ -20,11 +20,33 @@ export const backdropImages = {
       width: 900,
       height: 1350,
     },
+    video: "videos/wildflower-meadow.mp4",
+  },
+  "arion-meadow": {
+    color: "#736f2b",
+    placeholder:
+      "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoYAA8APu1iqU2ppaOiMAgBMB2JYgCsAArPS38WErJu7AD1KqSrQ0nn3hzWDOB/r109fkA6mh01hoHzXBEuT0wf1U2VKTttm8cbAAAA",
+    position: "50% 50%",
+    wide: [
+      {
+        width: 1200,
+        height: 741,
+      },
+      {
+        width: 2400,
+        height: 1481,
+      },
+    ],
+    tall: {
+      width: 900,
+      height: 1350,
+    },
+    video: "videos/wildflower-meadow.mp4",
   },
   telo: {
-    color: "#5f8d13",
+    color: "#746a30",
     placeholder:
-      "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAwCdASoYAA8APu1iqU2ppaOiMAgBMB2JbACdMoKBWAVYfTty71HEAP2rmTZgI1hJ8/s1yr+1MBsYI/76zorla+HYLZvbe2plh4UmTcEX9G1FFoDNIhgYdMl9B5j0zF+V/7R3FtHSelEwAAA=",
+      "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQBACdASoYAA8APu1kqU2ppaOiMAgBMB2JYgCw7CFUAKiW3E+WqRUcgAD+EHLdgM2bJvIedcbm16vBP7YIy2vlh8/iSWWMCJMgAA==",
     position: "50% 50%",
     wide: [
       {
@@ -40,11 +62,12 @@ export const backdropImages = {
       width: 900,
       height: 1350,
     },
+    video: "videos/sunlit-canopy.mp4",
   },
   "brand-hero": {
-    color: "#19201f",
+    color: "#263733",
     placeholder:
-      "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASoYAA8APu1kqU2ppaQiMAgBMB2JZwDKAC0kAAD+7y+zFZzcWno06kFDPuAAAA==",
+      "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABwAwCdASoYAA8APu1oqk6ppiQiMAgBMB2JZQAASFDaYteTaYAA/r99+FXMmUmbMzJMGnVGH53vaE7lRjMrrOsk39ANZN3gAAA=",
     position: "50% 50%",
     wide: [
       {
@@ -60,31 +83,12 @@ export const backdropImages = {
       width: 900,
       height: 1350,
     },
+    video: "videos/night-pines.mp4",
   },
   gladiolus: {
-    color: "#214738",
+    color: "#715340",
     placeholder:
-      "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoYAA8APu1iqU2ppaQiMAgBMB2JaAC7AB9g6n3jxPh6XrBFiAD+z3FLTeZO6PXp5Y7B55kK8ebGhMZsu7bcwAIXvLPXtPAFwdMlQc90oZnn95fNmmefXHwGfrhR/cAA",
-    position: "45% 50%",
-    wide: [
-      {
-        width: 1200,
-        height: 741,
-      },
-      {
-        width: 2400,
-        height: 1481,
-      },
-    ],
-    tall: {
-      width: 900,
-      height: 1350,
-    },
-  },
-  "pink-motion": {
-    color: "#6e3235",
-    placeholder:
-      "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwBACdASoYAA8APu1kqU2ppaQiMAgBMB2JagCdMoACa6J8GvJT9PUfP8AA/sujkFh691P97HSJNsm38XX6dlgo1QLugRVHyYKkoEHP2e+7bRvYCAA=",
+      "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQBACdASoYAA8APu1kqU4ppaOiMAgBMB2JQBOmUABhZdRGfH3GmNz1S6QAAP46mQgl8k1oyVBjYqTZst+11sBxobqwuGStr33zyyQ1KW53yNuZLlal8xFVqXE413PKkDY3T4AA",
     position: "50% 50%",
     wide: [
       {
@@ -100,6 +104,49 @@ export const backdropImages = {
       width: 900,
       height: 1350,
     },
+    video: "videos/pink-gladiolus.mp4",
+  },
+  "pink-motion": {
+    color: "#824d3c",
+    placeholder:
+      "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQBACdASoYAA8APu1iqk2ppaQiMAgBMB2JZACxGwABj/uBluEpI+cmEnzkAP2B9JoK4vwcBZ9irFOhIPUL76b1vAb1UTVze8hSR7gx1sm7QEsKHiTifgAA",
+    position: "50% 50%",
+    wide: [
+      {
+        width: 1200,
+        height: 741,
+      },
+      {
+        width: 2400,
+        height: 1481,
+      },
+    ],
+    tall: {
+      width: 900,
+      height: 1350,
+    },
+    video: "videos/rose-drift.mp4",
+  },
+  "ocean-reed": {
+    color: "#9eaa98",
+    placeholder:
+      "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoYAA8APu1mqk2ppaQiMAgBMB2JZQCsAB5qWjHXWzLgAP6WqinxxhuFHVT9eec7hnd1ZQ+oSIHXYjr7/0VmAAAA",
+    position: "50% 50%",
+    wide: [
+      {
+        width: 1200,
+        height: 741,
+      },
+      {
+        width: 2400,
+        height: 1481,
+      },
+    ],
+    tall: {
+      width: 900,
+      height: 1350,
+    },
+    video: "videos/ocean-reed.mp4",
   },
 } as const;
 
@@ -107,53 +154,57 @@ export const backdropCredits = [
   {
     id: "field",
     status: "ready",
-    sourceUrl: null,
-    author: null,
-    license: null,
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
     usage: ["lyra"],
   },
   {
     id: "arion-meadow",
-    status: "pending-source",
-    sourceUrl: "https://unsplash.com/photos/motion-blurred-flowers-in-meadow-FTbxkhiPPKM",
-    author: null,
-    license: "Unsplash License",
+    status: "ready",
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
     usage: ["arion"],
   },
   {
     id: "telo",
     status: "ready",
-    sourceUrl:
-      "https://unsplash.com/photos/yellow-flowers-and-green-leaves-swirl-in-motion-IpcLnWfa4Mo",
-    author: "DL314 Lin",
-    license: "Unsplash License",
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
     usage: ["telo"],
   },
   {
     id: "brand-hero",
     status: "ready",
-    sourceUrl:
-      "https://unsplash.com/photos/star-trails-over-silhouetted-trees-at-night-0EggWy3ac68",
-    author: "Travis Fish",
-    license: "Unsplash License",
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
     usage: ["astrafoundry"],
   },
   {
     id: "gladiolus",
     status: "ready",
-    sourceUrl:
-      "https://unsplash.com/photos/pink-gladiolus-flowers-with-green-foliage-in-motion-Jk_9EwoLXnY",
-    author: "Eugene Golovesov",
-    license: "Unsplash License",
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
     usage: ["design"],
   },
   {
     id: "pink-motion",
     status: "ready",
-    sourceUrl:
-      "https://unsplash.com/photos/pink-flowers-with-motion-blur-effect-DjZ5xwr1cq4",
-    author: "Raphael Nicolas",
-    license: "Unsplash License",
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
+    usage: ["design"],
+  },
+  {
+    id: "ocean-reed",
+    status: "ready",
+    sourceUrl: "https://github.com/yusen-dev/living-ascii",
+    author: "AstraFoundry",
+    license: "AstraFoundry Original (Generated base + MIT living-ascii)",
     usage: ["design"],
   },
 ] as const;

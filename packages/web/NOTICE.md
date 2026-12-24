@@ -4,9 +4,9 @@
 
 `src/beui/` is vendored from [beUI](https://beui.dev) by Saurabh Chauhan and remains under the MIT License. Local modifications are listed in [`docs/beui.md`](docs/beui.md).
 
-## Photographs
+## Backdrops
 
-Backdrop originals in `assets/source/` keep the author and license recorded in `assets/backdrops.json`. Unsplash photographs are used under the Unsplash License. Do not hotlink them.
+Backdrop loops in `assets/backdrops-ascii/` are generated from original nature plates through the MIT-licensed [yusen-dev/living-ascii](https://github.com/yusen-dev/living-ascii) WebGL2 engine, with metadata recorded in `assets/backdrops.json`. No Unsplash assets are bundled or hotlinked.
 
 ## Sunbeam Icons
 

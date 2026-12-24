@@ -68,8 +68,8 @@ function buildGroups(nodes: PageTree.Node[], prefix = "root"): SidebarGroup[] {
 
 /**
  * The docs' side navigation built from the page tree: flat Sunbeam chrome,
- * distinct folder headings vs. muted section separators, a crisp ink active
- * indicator bar, and a cross-link to the icon library.
+ * distinct folder headings vs. muted section separators, and a cross-link to
+ * the icon library.
  */
 export function DocsSidebar({
   tree,
@@ -118,10 +118,7 @@ export function DocsSidebar({
     }
   }, [path]);
 
-  const itemClassName =
-    "relative ps-3 pe-2.5 text-start " +
-    "before:pointer-events-none before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground before:opacity-0 before:transition-opacity before:duration-(--duration-indicator) " +
-    "aria-[current=page]:before:opacity-100";
+  const itemClassName = "ps-3 pe-2.5 text-start";
 
   return (
     <Sidebar ref={ref} aria-label={t.nav} className={className}>

@@ -23,10 +23,11 @@
     "fonts",
     "styles.css",
     "assets/backdrops.json",
-    "assets/source",
+    "assets/backdrops-ascii",
     "skills",
     "DESIGN.md",
     "scripts/build-backdrops.mjs",
+    "scripts/build-ascii-backdrops.py",
     "docs",
     "icon-modules"
   ],
