@@ -10,6 +10,12 @@ Five original collections for review. Each image is a square, opaque 384 × 384 
 | D · Loop 回环 | <img src="images/loop/clover.webp" width="64" alt="Clover"> <img src="images/loop/twist.webp" width="64" alt="Twist"> <img src="images/loop/petal.webp" width="64" alt="Petal"> | Simple silhouettes for teams and anonymous accounts |
 | E · Horizon 远景 | <img src="images/horizon/summit.webp" width="64" alt="Summit"> <img src="images/horizon/sail.webp" width="64" alt="Sail"> <img src="images/horizon/orchard.webp" width="64" alt="Orchard"> | Layered landscapes for groups and workspaces |
 
+## Generate a Sunday portrait
+
+Run `node packages/avatars/sunday/build.mjs` from the repo root with Node 24 and Python 3. Open `packages/avatars/dist/sunday.html` to enter a seed, lock individual features and export a PNG. The standalone `dist/sunday.mjs` module renders new portraits without any image files. The eight Sunday studies remain available as fixed presets.
+
+See [Sunday generation and API](sunday/README.md) for the seed algorithm, references, browser and Blender examples, and tests.
+
 ## Review
 
 From the repository root, run `node packages/avatars/review.mjs` with Node 24. Open `packages/avatars/review.html` in a browser. The file includes the images, Sunbeam tokens and icons and works offline. An optional output path lets you write the file elsewhere.

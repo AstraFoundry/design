@@ -1,0 +1,61 @@
+# 晴日 Sunday · 种子头像
+
+输入一个名字或账户 ID 即可得到一张头像。同一版本中，相同种子和相同手动选项会选出同一套部件。点击「随机」会换一个种子，已锁定的部件会保留。「按种子还原」清除手动调整。「复制配方」包含种子和锁定项，粘贴回种子栏即可重现。
+
+## 主流头像库如何从种子生成头像
+
+| 库与源码 | 如何从输入得到结果 | 对晴日的启发 |
+| --- | --- | --- |
+| [DiceBear 11.x · Prng.ts](https://github.com/dicebear/dicebear/blob/11.x/src/js/core/src/Prng.ts) | 对 `seed:key` 做 FNV-1a，再用 Mulberry32 取随机值。普通选项去重、排序后抽取，也支持带权选择。 | 给每个属性一个独立的键，生成次序不会改变结果。 |
+| [Boring Avatars · Beam](https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/components/avatar-beam.tsx) 与 [utilities](https://github.com/boringdesigners/boring-avatars/blob/master/src/lib/utilities.ts) | 将名字转为一个 32 位整数，用取余、十进制数位和奇偶控制颜色、旋转、位置与表情。 | 一个小函数即可复现抽象图形。多个细节依赖同一数位时会联动。 |
+| [Multiavatar · multiavatar.js](https://github.com/multiavatar/Multiavatar/blob/main/multiavatar.js#L691-L771) | 从 SHA-256 的十六进制结果中取前 12 个数字，两位一组，分别映射到背景、衣服、头部、嘴、眼和顶部造型，再选主题。 | 把部件和材质分开定义，给它们统一的空间坐标。 |
+| [Jdenticon · hashUtils](https://github.com/dmester/jdenticon/blob/master/src/common/hashUtils.js) 与 [iconGenerator](https://github.com/dmester/jdenticon/blob/master/src/renderer/iconGenerator.js) | 接收已有哈希或把输入值转为哈希，从不同位置读取形状、旋转、色相和配色，排除部分难以辨认的颜色组合。 | 随机选择后仍要检查相互遮挡、前景对比和小尺寸表现。 |
+
+## 晴日的取舍
+
+1. **按属性独立抽取。** `traits.mjs` 把种子规范化为 Unicode NFC，保留大小写和空格。对「版本、属性 ID、候选 ID、种子」分别计算 FNV-1a，再混合高低位，得到 0 到 1 之间的值 U。每个候选以 `−ln(U) / 权重` 计分，最低分获选。同分时按候选 ID 决定。这样，调整排列、翻译名称或插入其他属性都不影响现有选择。增加候选只会改变选中新候选的那部分种子。
+2. **先抽取，后搭配。** 12 个属性包括造型、眼镜、衣领、姿态、眼睛、嘴型、脸颊、耳饰、肤色、发色、衣服颜色和背景。眼睛与微笑等有权重，常规表情出现得更多。短波波头、双辫和耳机遮住耳饰，切换到其他造型会恢复原来的选择。深肤色适配唇色和腮红。帽子跟随衣服颜色。
+3. **实时组合立体部件。** Python 建模源导出局部坐标、材质槽和姿态。浏览器计算曲面、深度、遮挡、光照和阴影，在本地画出新头像。生成器不读取八张预设图，也不向网络发送种子。Blender 读取同一份部件清单和姿态，使用 Cycles 渲染，光影和网页预览略有差异。
+4. **复现和唯一性是两件事。** 在 v1 中，用 `user-0` 到 `user-9999` 逐一测试，得到 9,999 种不同的属性组合，所有候选都被选中过。这个数字统计的是配置，不能保证每张缩略图在视觉上都不同。产品里建议使用稳定的内部 ID，避免昵称变更导致换脸。配方可读，请勿将邮箱等个人信息写进要公开的配方。
+5. **长期保存。** 固定版本时可以只存种子和覆盖项。如果要跨版本保留外观，保存全部选项并保留对应版本的生成器。要求逐像素一致时保存导出的图片。
+
+## 接入
+
+在仓库根目录用 Node 24 和 Python 3 执行以下命令。浏览器运行时不需要 Python、Blender 或外部服务。
+
+```sh
+node packages/avatars/sunday/build.mjs
+node --test packages/avatars/sunday/sunday.test.mjs
+```
+
+打开 `packages/avatars/dist/sunday.html` 即可离线试用。把生成的 `dist/sunday.mjs` 复制到站点，直接导入即可。以下示例在浏览器中运行。
+
+```js
+import { sundayURL, sundayCode, parseSundayCode } from "./sunday.mjs";
+
+const src = sundayURL("member-42", { size: 96 });
+const code = sundayCode("member-42", { glasses: "round", top: "jade" });
+const { seed, overrides } = parseSundayCode(code);
+const edited = sundayURL(seed, { ...overrides, size: 96 });
+```
+
+将 `src` 或 `edited` 传给 Sunbeam 的 `Avatar`。头像名称仍然用真实的可访问标签。生成是同步的，列表建议按种子、选项与尺寸缓存结果。大批量生成可在 Worker 里使用 `sundayPixels`。
+
+| 导出 | 用途 |
+| --- | --- |
+| `randomSeed()` | 生成新的可保存种子 |
+| `options`、`palettes` | 查看允许的选项 ID 和色值 |
+| `sundayTraits(seed, overrides?)` | 获取 12 个确定的选项 |
+| `sundayScene(seed, overrides?)` | 获取部件、材质与姿态 |
+| `sundayPixels(seed, { size, antialias, ...overrides })` | 返回 RGBA 字节数组，可用于 Node 和 Worker。默认 384 px |
+| `sundayURL(seed, { size, antialias, ...overrides })` | 在浏览器中返回 PNG 数据地址。默认 128 px |
+
+尺寸支持 16 到 1024 的整数。128 px 及以下默认使用两倍采样。网页的下载按钮输出 768 × 768 方形 PNG，圆形裁切留给界面。
+
+## Blender 成图
+
+用 Blender 4.3.2 与 Node 24 从仓库根目录运行。将 `初夏` 换成种子或从网页复制的整段配方。配方包含特殊字符，请用引号包住。文件写入指定目录的 `portrait.webp`，重复使用同一目录会覆盖上次输出。
+
+```sh
+blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '初夏' --size 512 --out packages/avatars/dist/example
+```
