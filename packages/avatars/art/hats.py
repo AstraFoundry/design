@@ -6,10 +6,12 @@ from wardrobe import shell
 
 
 def beret(add):
-    # A snug binding holds the crown above the fringe. Both layers lean over
-    # the right temple, with a deeper fold where the loose felt doubles back.
+    # Flatten the crown about the brow, lifting the binding above the fringe.
+    def height(y):
+        return 0.686 + 0.792 * (y - 0.58)
+
     def binding(x, y, z, angle):
-        return x * 1.049, y - 0.073 * x + 0.058 * x * x, z - 0.015
+        return x, height(y - 0.073 * x + 0.058 * x * x), z - 0.015
 
     shell(
         add,
@@ -29,10 +31,12 @@ def beret(add):
         drop = max(0, sin(angle)) ** 2
         loose = max(0, 1 - abs(y - 0.99) * 1.24)
         ripple = 0.029 * sin(5 * angle + 1.8 * y) + 0.024 * cos(3 * angle)
+        # Leave room for a full bob at the back while tapering the right temple.
+        back = max(0, y - 1.04) * (0.105 + 0.16 * x - 0.175 * z)
         return (
-            x + loose * 0.192 - 0.19 * max(0, y - 1),
-            y - 0.152 * x + loose * (ripple - 0.26 * drop),
-            z - 0.049 + 0.8 * loose * ripple,
+            0.92 * x + loose * 0.121 - 0.13 * max(0, y - 1),
+            height(y - 0.152 * x + loose * (ripple - 0.26 * drop)) + back,
+            0.96 * z - 0.049 + 0.8 * loose * ripple,
         )
 
     shell(
@@ -58,8 +62,12 @@ def beret(add):
     add(
         "line",
         "hat/felt",
-        [(-0.114, 1.566, -0.049), (-0.107, 1.701, -0.049), (-0.048, 1.787, -0.04)],
-        0.058,
+        [
+            (-0.078, height(1.566), -0.049),
+            (-0.071, height(1.701), -0.049),
+            (-0.019, height(1.787), -0.04),
+        ],
+        0.051,
         smooth=True,
     )
 
