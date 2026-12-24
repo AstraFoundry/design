@@ -84,10 +84,10 @@ const labels = {
   top: ["衣服", ...clothingNames, "雪白", "墨黑"],
   background: ["背景", "奶黄", "杏橙", "蔷薇", "丁香", "晴空", "薄荷", "青柠", "燕麦"],
 };
-let seed = "stvlynn",
+let gallery = ["初夏", "知禾", "蓝山", "月心", "小雨", "南瓜", "青希", "薄茶"],
+  seed = gallery[0],
   overrides = {},
-  tab = "style",
-  gallery = ["stvlynn", "知禾", "蓝山", "初夏", "小雨", "南瓜", "青希", "薄茶"];
+  tab = "style";
 let messageTimer;
 function notify(text) {
   $("#message").textContent = text;
