@@ -1,14 +1,15 @@
 // The builder embeds this script after the Sunday module in the offline file.
 const $ = (selector) => document.querySelector(selector);
 const groups = {
-  style: ["style", "glasses", "outfit", "pose"],
+  style: ["style", "glasses", "glassesColor", "outfit", "pose"],
   face: ["eyes", "mouth", "cheeks", "earrings"],
-  palette: ["skin", "hair", "top", "background"],
+  palette: ["skin", "hair", "highlights", "top", "background"],
 };
 const labels = {
   style: [
     "发型",
-    "波波头",
+    "齐刘海波波头",
+    "齐切 Bob Cut",
     "卷发",
     "发髻",
     "双丸子",
@@ -20,7 +21,29 @@ const labels = {
     "耳机",
     "短发",
   ],
-  glasses: ["眼镜", "无", "圆框", "方框", "蜂蜜色圆框"],
+  glasses: ["眼镜", "无", "圆框", "方框"],
+  glassesColor: [
+    "镜色",
+    "曜黑",
+    "蜂蜜棕",
+    "金色",
+    "银色",
+    "蔷薇粉",
+    "酒红",
+    "松绿",
+    "藏蓝",
+  ],
+  highlights: [
+    "挑染",
+    "无挑染",
+    "蜜糖金",
+    "珍珠白",
+    "樱花粉",
+    "樱红",
+    "薰衣草紫",
+    "晴空蓝",
+    "薄荷绿",
+  ],
   outfit: ["服装", "高领毛衣", "连帽卫衣", "圆领衫", "Polo 衫"],
   pose: ["姿态", "向左", "向右", "正面", "微侧", "歪头"],
   eyes: ["眼睛", "睁眼", "笑眼", "眨眼"],
@@ -35,7 +58,7 @@ const labels = {
 let seed = "初夏",
   overrides = {},
   tab = "style",
-  gallery = ["日向", "薄荷", "小雨", "南瓜", "秋分", "喵喵", "桃酥", "晴天"];
+  gallery = ["日向", "蓝山", "薄荷", "小雨", "南瓜", "秋分", "青希", "桃酥"];
 let messageTimer;
 function notify(text) {
   $("#message").textContent = text;
@@ -75,9 +98,14 @@ function controls(traits) {
           dot.id = key + "-" + value;
           dot.title = names[i];
           dot.setAttribute("aria-label", names[i]);
-          dot.setAttribute("aria-pressed", active === i);
-          dot.style.setProperty("--tone", "#" + palettes[key][value]);
-          dot.onclick = () => edit(key, value);
+          const addFrame = key === "glassesColor" && traits.glasses === "none";
+          dot.setAttribute("aria-pressed", !addFrame && active === i);
+          const color = palettes[key][value];
+          if (color) dot.style.setProperty("--tone", "#" + color);
+          dot.onclick = () => {
+            if (addFrame) overrides.glasses = "round";
+            edit(key, value);
+          };
           return dot;
         }),
       );
@@ -103,6 +131,10 @@ function controls(traits) {
     return row;
   });
   $("#controls").replaceChildren(...rows);
+  $(".hint").textContent =
+    tab === "style" && traits.glasses === "none"
+      ? "点镜色即可戴上圆框。随机时保留锁定项。"
+      : "随机时保留手动调整的选项，点锁即可解开。";
   if (focus && $("#controls").contains(document.getElementById(focus)))
     document.getElementById(focus).focus({ preventScroll: true });
   $("#reset").disabled = !Object.keys(overrides).length;
@@ -154,7 +186,7 @@ function refresh(redrawGallery) {
 function apply(text) {
   try {
     if (text === seed) return;
-    if (text.startsWith("sunday:1?")) {
+    if (/^sunday:[12]\?/.test(text)) {
       ({ seed, overrides } = parseSundayCode(text));
       refresh(true);
     } else {
@@ -182,7 +214,7 @@ $("form").onsubmit = (e) => {
 $("#seed").onchange = (e) => apply(e.target.value);
 $("#seed").onpaste = (e) => {
   const code = e.clipboardData.getData("text").trim();
-  if (code.startsWith("sunday:1?")) {
+  if (/^sunday:[12]\?/.test(code)) {
     e.preventDefault();
     apply(code);
   }

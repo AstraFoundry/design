@@ -68,7 +68,14 @@ def render_seed(seed, output):
         subprocess.check_output(["node", str(root.parent / "sunday/scene.mjs"), seed])
     )
     studio(scene["background"], args.size, args.samples or 32, adaptive=True)
-    head, body = sunday.draw_scene(scene["colors"], *scene["pose"], scene["body"], scene["head"])
+    head, body = sunday.draw_scene(
+        scene["colors"],
+        *scene["pose"],
+        scene["body"],
+        scene["head"],
+        metal=scene["rimMetal"],
+        show_scalp=scene["showScalpHighlights"],
+    )
     save(output.resolve() / "portrait.webp")
     if args.wardrobe:
         save_wardrobe(scene, head, body, output.resolve())

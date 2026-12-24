@@ -139,7 +139,7 @@ function surfaces(parts, scene, n, shadow = false) {
   }
 
   // Intersect each camera ray with a rotated ellipsoid using its quadratic form.
-  function ball([cx, cy, cz], radius, rotate) {
+  function ball([cx, cy, cz], radius, rotate, cut) {
     const [w, h, d] = typeof radius === "number" ? [radius, radius, radius] : radius;
     const axes = [rotate([w, 0, 0]), rotate([0, h, 0]), rotate([0, 0, d])];
     const extent = (k) => Math.sqrt(axes.reduce((sum, v) => sum + v[k] * v[k], 0));
@@ -162,6 +162,16 @@ function surfaces(parts, scene, n, shadow = false) {
       if (disc < 0) return;
       const nz = Math.sqrt(disc),
         z = (nz - b) / zz;
+      // Intersect the slanted lower plane of a blunt bob with the same ray.
+      if (cut !== undefined) {
+        const [ax, ay, az] = axes[1];
+        const plane = cut * h * h - ax * x - ay * y;
+        if (az * z < plane) {
+          if (az < 0 && plane / az >= (-nz - b) / zz)
+            put(i, cz + plane / az, -ax, -ay, -az);
+          return;
+        }
+      }
       put(i, cz + z, xx * x + xy * y + xz * z, xy * x + yy * y + yz * z, nz);
     });
   }
@@ -316,8 +326,16 @@ function surfaces(parts, scene, n, shadow = false) {
         const center = place(pos);
         const transform = (p) => rotate(p).map((v, i) => v + center[i]);
         if (shape === "lock" && !shadow)
-          locks[ink] = comb(center, rotate, args[0], args[1], n);
-        if (shape === "ball" || shape === "lock") ball(center, args[0], rotate);
+          locks[ink] = comb(
+            center,
+            rotate,
+            args[0],
+            args[1],
+            n,
+            scene.colors.highlights && (!args[1].scalp || scene.showScalpHighlights),
+          );
+        if (shape === "ball" || shape === "lock")
+          ball(center, args[0], rotate, args[1]?.cut);
         if (shape === "ring") stroke(circle(args[0], 0, transform), args[1]);
         if (shape === "disk") disk(center, args, rotate, transform);
       }
@@ -413,7 +431,7 @@ function halfLight(x, y, z) {
 // Parameterise a lock on the unit sphere before it is stretched and posed.
 // t measures length. Points on one strand have the same longitude after
 // removing the twist and the bow of the lock. All frequencies wrap at 2π.
-function comb(center, rotate, radius, flow, n) {
+function comb(center, rotate, radius, flow, n, highlights) {
   const { axis, bend, twist, offset, count } = flow;
   const ca = Math.cos(axis * rad),
     sa = Math.sin(axis * rad);
@@ -478,10 +496,25 @@ function comb(center, rotate, radius, flow, n) {
         (0.5 + 0.5 * Math.cos(split + 0.65 * Math.sin(wave))) ** 9 *
         (0.5 + 0.5 * Math.sin(7 * t + wave)) ** 5;
     }
+    // A broad ribbon and a fine companion follow the combed longitude.
+    // Both soften at the edges and pick up the underlying strands.
+    let dye = 0;
+    if (highlights && flow.streaks) {
+      const longitude = angle - offset;
+      for (const [centre, width] of flow.streaks) {
+        const delta = longitude - centre;
+        const q = (delta - 2 * Math.PI * Math.round(delta / (2 * Math.PI))) / width;
+        const ribbon = Math.max(0, Math.min(1, (1.14 - Math.abs(q)) * 2.35));
+        const accent = Math.max(0, 1 - Math.abs(q - 1.64) * 2.9);
+        dye = Math.max(dye, ribbon, 0.78 * accent);
+      }
+      dye *= fade * (0.803 + 0.158 * coarse * Math.cos(split));
+    }
     const glint = (8 + 39 * band) * highlight ** 3 + 65 * edge ** 8 + 10 * (1 - nz) ** 2;
     return [
       1 + texture,
       glint * (1 + 2.4 * texture) + 42 * streaks * (0.3 + 0.7 * highlight),
+      dye,
     ];
   };
 }
@@ -490,6 +523,7 @@ function light(buffers, scene, n, shadow, m) {
   const { depth, normals, material, colors } = buffers;
   const palette = colors.map((key) => rgb(scene.colors[key.split("/")[0]]));
   const fabrics = colors.map((key, i) => textile(key, scene.pose, buffers.onHead[i], n));
+  const highlights = scene.colors.highlights && rgb(scene.colors.highlights);
   const bg = rgb(scene.background);
   const out = new Uint8ClampedArray(n * n * 4);
   const patterns = [];
@@ -573,9 +607,17 @@ function light(buffers, scene, n, shadow, m) {
     const thread = textileSample ? textileSample(x, y, z, nz) : 1;
     const hair = buffers.locks[material[i]];
     let tint = 1,
+      dye = 0,
       shine;
-    if (hair) [tint, shine] = hair(x, y, z, nz, highlight, edge);
-    else if (textileSample)
+    if (hair) [tint, shine, dye] = hair(x, y, z, nz, highlight, edge);
+    else if (slot === "rim" && scene.rimMetal) {
+      // Narrow reflections from the two softboxes, with a darker underside.
+      tint = 0.59 + 0.42 * nz + 0.27 * ny;
+      shine =
+        230 * highlight ** 54 +
+        135 * edge ** 7 +
+        83 * Math.max(0, 0.52 * nx - 0.27 * ny + 0.81 * nz) ** 38;
+    } else if (textileSample)
       shine = 9 * highlight ** 5 + 19 * edge ** 5 + 31 * (1 - nz) ** 3;
     else if (slot === "hair")
       shine = 32 * highlight ** 15 + 76 * edge ** 8 + 13 * (1 - nz) ** 2;
@@ -588,8 +630,9 @@ function light(buffers, scene, n, shadow, m) {
         14 * Math.max(0, 0.425 * nx + 0.129 * ny + 0.896 * nz) ** 19 +
         13 * (1 - nz) ** 3;
     for (let c = 0; c < 3; c++) {
+      const pigment = dye ? base[c] + dye * (highlights[c] - base[c]) : base[c];
       let value =
-        (base[c] * diffuse * tint + shine * (1 - (hair ? 0.125 : 0.045) * c)) * shade;
+        (pigment * diffuse * tint + shine * (1 - (hair ? 0.125 : 0.045) * c)) * shade;
       if (hair && value > 193) value = 193 + 62 * (1 - Math.exp((193 - value) / 62));
       if (textileSample) {
         value = (value * 0.96 + 2) * thread;

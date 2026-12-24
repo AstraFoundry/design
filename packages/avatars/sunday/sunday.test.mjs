@@ -16,7 +16,7 @@ import {
 execFileSync(process.execPath, [join(import.meta.dirname, "build.mjs")]);
 const { sundayPixels } = await import("../dist/sunday.mjs");
 
-test("v1 seed, Unicode normalization, and one-field edits", () => {
+test("v2 seed, Unicode normalization, and one-field edits", () => {
   const original = {
     style: "twins",
     outfit: "hoodie",
@@ -28,6 +28,8 @@ test("v1 seed, Unicode normalization, and one-field edits", () => {
     earrings: "drops",
     skin: "peach",
     hair: "chestnut",
+    highlights: "none",
+    glassesColor: "black",
     top: "iris",
     background: "lime",
   };
@@ -59,7 +61,7 @@ test("recipe round trip preserves edits, raw seeds, spaces, emoji and reserved c
 });
 
 test("excluded ear accessories stay in the recipe and return with compatible hair", () => {
-  for (const style of ["phones", "braids", "bob"]) {
+  for (const style of ["phones", "braids", "bob", "bobCut"]) {
     const overrides = { style, earrings: "drops" };
     assert.ok(!sundayScene("demo", overrides).head.includes("drops"));
     assert.ok(sundayScene("demo", { ...overrides, style: "bun" }).head.includes("drops"));
@@ -174,5 +176,84 @@ test("strand detail follows each lock's local direction and rotates with it", ()
   assert.ok(horizontal.dy > horizontal.dx * 2);
   for (const vertical of [contrast(90, 0), contrast(0, -90)]) {
     assert.ok(vertical.dx > vertical.dy * 2);
+  }
+});
+
+test("v1 recipes restore legacy style, dye and amber glasses when the expanded pool differs", () => {
+  const old = parseSundayCode("sunday:1?seed=user-130");
+  assert.equal(sundayTraits(old.seed).style, "bobCut");
+  assert.deepEqual(old.overrides, {
+    style: "phones",
+    highlights: "none",
+    glassesColor: "black",
+  });
+  const { seed, overrides } = parseSundayCode(
+    "sunday:1?seed=初夏&glasses=amber&style=bob",
+  );
+  const scene = sundayScene(seed, overrides);
+  assert.ok(scene.head.includes("bob") && scene.head.includes("round"));
+  assert.equal(scene.colors.rim, "9c5125");
+  assert.equal(scene.colors.highlights, null);
+  assert.deepEqual(sundayScene(seed, { style: "bob", glasses: "amber" }), scene);
+  assert.deepEqual(parseSundayCode(sundayCode(seed, overrides)), { seed, overrides });
+});
+
+test("Bob Cut, highlights and independent metal frames survive copying and recoloring", () => {
+  const blue = sundayTraits("蓝山");
+  assert.equal(blue.style, "bobCut");
+  assert.equal(blue.highlights, "pearl");
+  assert.equal(blue.glasses, "round");
+  assert.equal(blue.glassesColor, "gold");
+  const seed = "青希";
+  const overrides = {
+    style: "bobCut",
+    highlights: "lilac",
+    glasses: "square",
+    glassesColor: "gold",
+  };
+  const recipe = sundayCode(seed, overrides);
+  assert.match(recipe, /^sunday:2\?/);
+  assert.deepEqual(parseSundayCode(recipe), { seed, overrides });
+  const portrait = (extra) => sundayPixels(seed, { ...overrides, size: 164, ...extra });
+  const first = portrait();
+  for (const edit of [
+    { highlights: "none" },
+    { style: "bob" },
+    { glassesColor: "silver" },
+    { glasses: "round" },
+  ])
+    assert.notDeepEqual(first, portrait(edit));
+  assert.deepEqual(
+    portrait({ glasses: "none" }),
+    portrait({ glasses: "none", glassesColor: "jade" }),
+  );
+  assert.deepEqual(first, portrait());
+  for (const glasses of ["round", "square"]) {
+    const colors = new Set();
+    for (const glassesColor of options.glassesColor) {
+      const scene = sundayScene(seed, { ...overrides, glasses, glassesColor });
+      assert.ok(scene.head.includes(glasses));
+      assert.equal(scene.rimMetal, ["gold", "silver"].includes(glassesColor));
+      colors.add(scene.colors.rim);
+    }
+    assert.equal(colors.size, 8);
+  }
+});
+
+test("highlights are visible across hairstyles without dyeing the outfit", () => {
+  for (const style of options.style) {
+    const render = (highlights) =>
+      sundayPixels("初夏", {
+        style,
+        hair: "ink",
+        pose: "center",
+        glasses: "none",
+        highlights,
+        size: 144,
+      });
+    const plain = render("none"),
+      dyed = render("rose");
+    assert.notDeepEqual(dyed, plain, style);
+    assert.deepEqual(dyed.slice(-144 * 4 * 14), plain.slice(-144 * 4 * 14), style);
   }
 });

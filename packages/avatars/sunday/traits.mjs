@@ -1,4 +1,4 @@
-// Sunday v1. Public IDs are also random keys. Keep these stable across translations.
+// Sunday v2. Public IDs are also random keys. Keep these stable across translations.
 export const palettes = {
   skin: {
     porcelain: "ffcfac",
@@ -18,6 +18,26 @@ export const palettes = {
     silver: "dfded9",
     plum: "7a4788",
     ocean: "214864",
+  },
+  highlights: {
+    none: null,
+    honey: "ffc865",
+    pearl: "f5efdd",
+    rose: "ff91b6",
+    cherry: "ed405f",
+    lilac: "bc9bff",
+    sky: "70c8ff",
+    mint: "5de2b5",
+  },
+  glassesColor: {
+    black: "25212a",
+    amber: "9c5125",
+    gold: "e9a72b",
+    silver: "bec9d6",
+    rose: "da7093",
+    wine: "962a4b",
+    jade: "117168",
+    navy: "30487c",
   },
   top: {
     poppy: "ff5633",
@@ -55,6 +75,7 @@ const poses = {
 const choices = {
   style: [
     "bob",
+    "bobCut",
     "curls",
     "bun",
     "twins",
@@ -71,7 +92,7 @@ const choices = {
   eyes: ["open", "happy", "wink"],
   mouth: ["smile", "grin", "quiet", "moustache"],
   cheeks: ["none", "freckles", "blush"],
-  glasses: ["none", "round", "square", "amber"],
+  glasses: ["none", "round", "square"],
   earrings: ["none", "studs", "drops"],
   ...Object.fromEntries(
     Object.entries(palettes).map(([key, palette]) => [key, Object.keys(palette)]),
@@ -88,6 +109,8 @@ const weights = {
   mouth: { smile: 10, grin: 2 },
   cheeks: { blush: 3, none: 2 },
   glasses: { none: 7, round: 2 },
+  highlights: { none: 23 },
+  glassesColor: { black: 8, gold: 3, silver: 2 },
   earrings: { none: 6, studs: 3 },
   hair: { ink: 4, coffee: 4, chestnut: 2, ginger: 2 },
 };
@@ -103,10 +126,10 @@ function unit(key) {
 
 // A separate weighted race for each trait. Sorting or evaluating another trait first
 // can't change the winner. Adding a choice only affects seeds that pick that choice.
-function pick(seed, key) {
+function pick(seed, key, candidates = options[key]) {
   let winner,
     best = Infinity;
-  for (const value of options[key]) {
+  for (const value of candidates) {
     const score =
       -Math.log(unit("sunday/v1/" + key + "/" + value + "/" + seed)) /
       (weights[key]?.[value] ?? 1);
@@ -118,17 +141,30 @@ function pick(seed, key) {
   return winner;
 }
 
+// Keep the old weighted draw for frame shapes. Amber used to be a fourth
+// option that bundled round lenses and a specific colour.
+const originalFrames = [...options.glasses, "amber"];
+function separateFrame(overrides) {
+  if (overrides.glasses !== "amber") return overrides;
+  return { glassesColor: "amber", ...overrides, glasses: "round" };
+}
+
 export function sundayTraits(seed, overrides = {}) {
   if (typeof seed !== "string" || seed.length === 0)
     throw new TypeError("Expected a non-empty seed string");
   seed = seed.normalize("NFC");
+  overrides = separateFrame(overrides);
   for (const [key, value] of Object.entries(overrides)) {
     if (!Object.hasOwn(options, key) || !options[key].includes(value))
       throw new RangeError("Unknown Sunday option: " + key + "=" + value);
   }
   const traits = {};
   for (const key of Object.keys(options)) {
-    traits[key] = Object.hasOwn(overrides, key) ? overrides[key] : pick(seed, key);
+    if (Object.hasOwn(overrides, key)) traits[key] = overrides[key];
+    else if (key === "glasses") {
+      const shape = pick(seed, key, originalFrames);
+      traits[key] = shape === "amber" ? "round" : shape;
+    } else traits[key] = pick(seed, key);
   }
   return traits;
 }
@@ -139,7 +175,7 @@ export function randomSeed() {
 }
 
 export function hidesEars(style) {
-  return ["phones", "bob", "braids"].includes(style);
+  return ["phones", "bob", "bobCut", "braids"].includes(style);
 }
 
 // This is also the portable scene description for the original Blender studio.
@@ -157,7 +193,8 @@ export function sundayScene(seed, overrides = {}) {
     lip: dark ? "351a20" : "622d28",
     eye: "241a1d",
     gold: "ffc148",
-    rim: t.glasses === "amber" ? "9c5125" : "25212a",
+    rim: palettes.glassesColor[t.glassesColor],
+    highlights: palettes.highlights[t.highlights],
     rose: dark ? "ce5446" : "f78274",
     freckle: dark ? "6b3225" : "be6039",
     brow: ["silver", "wheat"].includes(t.hair) ? "805746" : hair,
@@ -174,9 +211,11 @@ export function sundayScene(seed, overrides = {}) {
   ];
   if (!["bob", "curls"].includes(t.style)) head.push("brows");
   if (!hidesEars(t.style)) head.push(t.earrings);
-  head.push(t.glasses === "amber" ? "round" : t.glasses);
+  head.push(t.glasses);
   return {
     colors,
+    showScalpHighlights: ["base", "phones", "cap", "beanie"].includes(t.style),
+    rimMetal: ["gold", "silver"].includes(t.glassesColor),
     background: palettes.background[t.background],
     pose: poses[t.pose].slice(),
     head: head.filter((key) => key !== "none"),
@@ -186,19 +225,37 @@ export function sundayScene(seed, overrides = {}) {
 
 // Keep the seed and explicit edits together. A raw seed remains a plain string.
 export function sundayCode(seed, overrides = {}) {
+  overrides = separateFrame(overrides);
   sundayTraits(seed, overrides);
   const args = new URLSearchParams({ seed });
   for (const key of Object.keys(options))
     if (Object.hasOwn(overrides, key)) args.set(key, overrides[key]);
-  return "sunday:1?" + args.toString();
+  return "sunday:2?" + args.toString();
 }
 
 export function parseSundayCode(input) {
-  if (!input.startsWith("sunday:1?")) {
+  if (!/^sunday:[12]\?/.test(input)) {
     sundayTraits(input);
     return { seed: input, overrides: {} };
   }
-  const { seed, ...overrides } = Object.fromEntries(new URLSearchParams(input.slice(9)));
-  sundayTraits(seed, overrides);
+  const { seed, ...fields } = Object.fromEntries(new URLSearchParams(input.slice(9)));
+  const overrides = separateFrame(fields);
+  const current = sundayTraits(seed, overrides);
+  if (input.startsWith("sunday:1?")) {
+    // Pin only values that would change when an old recipe is replayed.
+    const id = seed.normalize("NFC");
+    if (!overrides.style && current.style === "bobCut")
+      overrides.style = pick(
+        id,
+        "style",
+        options.style.filter((s) => s !== "bobCut"),
+      );
+    const frame = fields.glasses ?? pick(id, "glasses", originalFrames);
+    const color = frame === "amber" ? "amber" : "black";
+    if (!overrides.glassesColor && current.glassesColor !== color)
+      overrides.glassesColor = color;
+    if (!overrides.highlights && current.highlights !== "none")
+      overrides.highlights = "none";
+  }
   return { seed, overrides };
 }

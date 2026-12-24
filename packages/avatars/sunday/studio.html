@@ -260,7 +260,7 @@
       }
       .line {
         gap: 12px;
-        min-height: 62px;
+        min-height: 50px;
       }
       .line label {
         width: 54px;
@@ -321,6 +321,34 @@
         padding: 0;
         background: var(--tone);
         box-shadow: inset 0 0 0 1px var(--image-outline);
+      }
+      #highlights-none {
+        --tone: linear-gradient(
+          135deg,
+          var(--card) 46%,
+          var(--muted-foreground) 47% 53%,
+          var(--card) 54%
+        );
+      }
+      #glassesColor-gold {
+        background-image: linear-gradient(
+          135deg,
+          #9f5a0a,
+          #f1b539 27%,
+          #fff1a9 47%,
+          #df971f 66%,
+          #bd7216
+        );
+      }
+      #glassesColor-silver {
+        background-image: linear-gradient(
+          135deg,
+          #697385,
+          #c9d2df 27%,
+          #fafcff 47%,
+          #a5afc0 66%,
+          #747e90
+        );
       }
       .dots button[aria-pressed="true"] {
         outline: 2px solid var(--foreground);
@@ -496,7 +524,7 @@
           padding: 12px 14px 16px;
         }
         .line {
-          min-height: 53px;
+          min-height: 47px;
         }
         .line label {
           font-size: 13px;

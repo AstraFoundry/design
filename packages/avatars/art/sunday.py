@@ -151,7 +151,20 @@ def spectacles():
         )
 
 
-def lock(add, position, radius, *, axis=90, bend=0, twist=0, offset=0, turn=0, scalp=False):
+def lock(
+    add,
+    position,
+    radius,
+    *,
+    axis=90,
+    bend=0,
+    twist=0,
+    offset=0,
+    turn=0,
+    scalp=False,
+    streaks=(),
+    cut=None,
+):
     # The flow is specified in each lock's own frame. A round curl can turn
     # through a much larger angle than the fringe without moving its outline.
     radii = (radius,) * 3 if isinstance(radius, (int, float)) else radius
@@ -164,6 +177,11 @@ def lock(add, position, radius, *, axis=90, bend=0, twist=0, offset=0, turn=0, s
         "offset": offset,
         "count": round(6 + 14 * width),
     }
+    # Each streak follows a longitude on this lock. Widths are in radians.
+    if streaks:
+        flow["streaks"] = streaks
+    if cut is not None:
+        flow["cut"] = cut
     add("lock", "hair", position, radii, flow, turn=turn)
 
 
@@ -176,6 +194,7 @@ def hair():
         bend=0.27,
         twist=0.45,
         scalp=True,
+        streaks=((-1.29, 0.116), (-0.65, 0.12), (1.09, 0.125)),
     )
     add = part("bob")
     lock(add, (0, 0.026, -0.538), (1.317, 1.416, 0.786), bend=0.19)
@@ -188,6 +207,7 @@ def hair():
             bend=-i * 0.38,
             twist=i * 0.31,
             offset=i * 0.7,
+            streaks=((i * 0.46, 0.223),),
         )
     for j in range(-2, 3):
         x = 0.341 * j
@@ -199,7 +219,55 @@ def hair():
             bend=-0.18 * j,
             twist=0.24 + 0.09 * j,
             offset=j * 0.76,
+            streaks=((-0.27, 0.24),) if j == -1 else (),
         )
+    # A side-parted chin-length cut with a straight lower edge and a
+    # shorter face-framing layer, distinct from the full fringe of "bob".
+    add = part("bobCut")
+    lock(add, (0, 0.116, -0.425), (1.383, 1.386, 0.881), bend=0.14, cut=-0.76)
+    for i in (-1, 1):
+        lock(
+            add,
+            (i * 1.041, -0.27, -0.016),
+            (0.355, 1.06, 0.611),
+            turn=-i * 2,
+            bend=-0.18 * i,
+            twist=0.04 * i,
+            offset=i * 0.92,
+            cut=-0.611,
+        )
+        lock(
+            add,
+            (i * 1.041, -0.109, 0.295),
+            (0.257, 0.918, 0.386),
+            turn=-i * 1.5,
+            bend=0.11 * i,
+            twist=0.13 * i,
+            cut=-0.843,
+            offset=-i * 0.47,
+            streaks=((i * 0.12, 0.242),) if i == 1 else ((i * 0.57, 0.173),),
+        )
+    lock(
+        add,
+        (-0.46, 0.878, 0.56),
+        (0.96, 0.402, 0.431),
+        turn=-35,
+        axis=0,
+        bend=0.36,
+        twist=0.26,
+        offset=1.3,
+        streaks=((-0.21, 0.192),),
+    )
+    lock(
+        add,
+        (0.753, 0.765, 0.442),
+        (0.718, 0.381, 0.45),
+        turn=51,
+        axis=0,
+        bend=0.25,
+        twist=-0.37,
+        offset=0.5,
+    )
     add = part("curls")
     for j in range(10):
         a = j * pi / 9
@@ -212,6 +280,7 @@ def hair():
             bend=0.55,
             twist=1.43 + 0.29 * sin(j),
             offset=j * 1.31,
+            streaks=((-0.49, 0.21),) if j in (1, 5, 8) else (),
         )
     for j in range(5):
         x = (j - 2) * 0.403
@@ -223,11 +292,20 @@ def hair():
             bend=0.41,
             twist=1.22 + 0.31 * cos(j),
             offset=1.79 * j,
+            streaks=((-0.44, 0.215),) if j in (1, 4) else (),
         )
     for name in ("bun", "twins", "braids"):
         add = part(name)
         if name == "bun":
-            lock(add, (-0.402, 1.19, -0.288), 0.564, axis=27, bend=-0.32, twist=1.32)
+            lock(
+                add,
+                (-0.402, 1.19, -0.288),
+                0.564,
+                axis=27,
+                bend=-0.32,
+                twist=1.32,
+                streaks=((0.42, 0.19),),
+            )
         for i in (-1, 1):
             if name == "twins":
                 lock(
@@ -238,6 +316,7 @@ def hair():
                     bend=i * 0.01,
                     twist=i * 0.83,
                     offset=0.46 * i,
+                    streaks=((-0.21 * i, 0.193),),
                 )
                 lock(
                     add,
@@ -258,6 +337,7 @@ def hair():
                         bend=0.29 * i,
                         twist=-0.44 * i,
                         offset=j * 0.9,
+                        streaks=((-i * 0.15, 0.243),),
                     )
                 add("ball", "accent", (i * 0.947, -1.05, 0.017), 0.138)
             lock(
@@ -279,6 +359,7 @@ def hair():
                 bend=0.29,
                 twist=-0.37 * i,
                 offset=0.73 * i,
+                streaks=((-0.22, 0.195),) if i == -1 else ((-0.68, 0.122),),
             )
     add = part("wave")
     for j in range(4):
@@ -291,6 +372,7 @@ def hair():
             bend=0.38,
             twist=-0.29,
             offset=1.26 * j,
+            streaks=((-0.34, 0.228),) if j in (1, 3) else (),
         )
     add = part("parted")
     lock(add, (-0.832, 0.598, 0.369), (0.575, 0.282, 0.368), turn=-57, axis=0, bend=0.31, twist=0.2)
@@ -304,7 +386,16 @@ def hair():
         twist=-0.26,
         offset=1.25,
     )
-    lock(add, (-0.395, 0.85, 0.618), (0.883, 0.38, 0.402), turn=-32, axis=0, bend=0.38, twist=0.26)
+    lock(
+        add,
+        (-0.395, 0.85, 0.618),
+        (0.883, 0.38, 0.402),
+        turn=-32,
+        axis=0,
+        bend=0.38,
+        twist=0.26,
+        streaks=((-0.33, 0.225),),
+    )
     lock(
         add,
         (0.746, 0.698, 0.473),
@@ -314,6 +405,7 @@ def hair():
         bend=0.26,
         twist=-0.44,
         offset=1.53,
+        streaks=((-0.49, 0.14),),
     )
     add = part("beanie")
     add("ball", "accent/wool", (0, 0.824, -0.078), (1.171, 0.896, 1.103))
@@ -365,19 +457,19 @@ def draw(name, skin, hair_color, top, turn, yaw):
     draw_scene(colors, turn, yaw, ["shoulders", outfit], ["face", "open", *features, "base", style])
 
 
-def draw_scene(colors, turn, yaw, body_parts, head_parts):
+def draw_scene(colors, turn, yaw, body_parts, head_parts, *, metal=False, show_scalp=False):
     from strands import combed_lock, satin
     from studio import ball, disk, group, line, paint, ring
     from textiles import cloth, shell
 
-    hair_mat = satin(colors["hair"]) if head_parts else None
+    hair_mat = satin(colors["hair"], colors.get("highlights")) if head_parts else None
     colors = {
         **colors,
         "gold": paint(colors["gold"], 0.23, 0.75),
         "eye": paint(colors["eye"], 0.24),
         "hair": paint(colors["hair"], 0.51),
         "skin": paint(colors["skin"], 0.61),
-        "rim": paint(colors["rim"], 0.23, 0.44),
+        "rim": paint(colors["rim"], 0.2, 0.76) if metal else paint(colors["rim"], 0.23, 0.44),
     }
     head = group((0, 0.016, 0), turn=turn, yaw=yaw, pitch=2) if head_parts else None
     body = group(yaw=yaw / 2)
@@ -405,6 +497,8 @@ def draw_scene(colors, turn, yaw, body_parts, head_parts):
                 if fabric not in fabrics:
                     fabrics[fabric] = cloth(color, weave, parent, headwear=parent == head)
                 color = fabrics[fabric]
+            if shape == "lock":
+                pose = {**pose, "show_scalp": show_scalp}
             obj = shapes[shape](color, position, *args, parent=parent, **pose)
             obj.name = f"{key} · {weave or dye}"
     return head, body

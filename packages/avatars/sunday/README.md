@@ -2,6 +2,16 @@
 
 输入一个名字或账户 ID 即可得到一张头像。同一版本中，相同种子和相同手动选项会选出同一套部件。点击「随机」会换一个种子，已锁定的部件会保留。「按种子还原」清除手动调整。「复制配方」包含种子和锁定项，粘贴回种子栏即可重现。
 
+## 齐切 Bob、挑染和眼镜
+
+试试种子「蓝山」，可以看到栗棕齐切 Bob、珍珠白挑染和金色圆框。「青希」则是黑发配樱红挑染。
+
+- 在「造型」里选「齐切 Bob Cut」(`bobCut`)，侧分露额，发尾齐下颌。原来的「齐刘海波波头」(`bob`) 也保留了。
+- 在「配色」里单独选「挑染」(`highlights`)。12 款造型各有沿发束走向的挑染位置。选 `none` 可恢复纯色，另有蜜糖金 `honey`、珍珠白 `pearl`、樱花粉 `rose`、樱红 `cherry`、薰衣草紫 `lilac`、晴空蓝 `sky` 和薄荷绿 `mint`。
+- 在「造型」里选圆框 `round` 或方框 `square`，再选「镜色」(`glassesColor`)。两款镜框都可选曜黑 `black`、蜂蜜棕 `amber`、金色 `gold`、银色 `silver`、蔷薇粉 `rose`、酒红 `wine`、松绿 `jade` 和藏蓝 `navy`。金色与银色带金属反光。未戴眼镜时点镜色会自动戴上圆框。
+
+新版复制的配方以 `sunday:2?` 开头。直接输入种子会抽取新选项。要复现上一版的搭配，请粘贴完整的 `sunday:1?` 配方，生成器会补上需要固定的旧选项。旧的 `glasses: "amber"` 会转为蜂蜜棕圆框。
+
 ## 主流头像库如何从种子生成头像
 
 | 库与源码                                                                                                                                                                                                                     | 如何从输入得到结果                                                                                            | 对晴日的启发                                               |
@@ -14,9 +24,9 @@
 ## 晴日的取舍
 
 1. **按属性独立抽取。** `traits.mjs` 把种子规范化为 Unicode NFC，保留大小写和空格。对「版本、属性 ID、候选 ID、种子」分别计算 FNV-1a，再混合高低位，得到 0 到 1 之间的值 U。每个候选以 `−ln(U) / 权重` 计分，最低分获选。同分时按候选 ID 决定。这样，调整排列、翻译名称或插入其他属性都不影响现有选择。增加候选只会改变选中新候选的那部分种子。
-2. **先抽取，后搭配。** 12 个属性包括造型、眼镜、衣领、姿态、眼睛、嘴型、脸颊、耳饰、肤色、发色、衣服颜色和背景。眼睛与微笑等有权重，常规表情出现得更多。短波波头、双辫和耳机遮住耳饰，切换到其他造型会恢复原来的选择。深肤色适配唇色和腮红。帽子跟随衣服颜色。
+2. **先抽取，后搭配。** 14 个属性包括造型、眼镜、镜框颜色、衣领、姿态、眼睛、嘴型、脸颊、耳饰、肤色、发色、挑染、衣服颜色和背景。眼睛与微笑等有权重，常规表情出现得更多。两款波波头、双辫和耳机遮住耳饰，切换到其他造型会恢复原来的选择。深肤色适配唇色和腮红。帽子跟随衣服颜色。
 3. **实时组合立体部件。** Python 建模源导出局部坐标、材质槽和姿态。浏览器计算曲面、深度、遮挡、光照和阴影，在本地画出新头像。生成器不读取八张预设图，也不向网络发送种子。Blender 读取同一份部件清单和姿态，使用 Cycles 渲染，光影和网页预览略有差异。
-4. **复现和唯一性是两件事。** 在 v1 中，用 `user-0` 到 `user-9999` 逐一测试，得到 9,999 种不同的属性组合，所有候选都被选中过。这个数字统计的是配置，不能保证每张缩略图在视觉上都不同。产品里建议使用稳定的内部 ID，避免昵称变更导致换脸。配方可读，请勿将邮箱等个人信息写进要公开的配方。
+4. **复现和唯一性是两件事。** 在 v2 中，用 `user-0` 到 `user-9999` 逐一测试，得到 10,000 种不同的属性组合，所有候选都被选中过。这个数字统计的是配置，不能保证每张缩略图在视觉上都不同。产品里建议使用稳定的内部 ID，避免昵称变更导致换脸。配方可读，请勿将邮箱等个人信息写进要公开的配方。
 5. **长期保存。** 固定版本时可以只存种子和覆盖项。如果要跨版本保留外观，保存全部选项并保留对应版本的生成器。要求逐像素一致时保存导出的图片。
 
 ## 接入
@@ -34,7 +44,12 @@ node --test packages/avatars/sunday/sunday.test.mjs
 import { sundayURL, sundayCode, parseSundayCode } from "./sunday.mjs";
 
 const src = sundayURL("member-42", { size: 96 });
-const code = sundayCode("member-42", { glasses: "round", top: "jade" });
+const code = sundayCode("蓝山", {
+  style: "bobCut",
+  highlights: "rose",
+  glasses: "square",
+  glassesColor: "gold",
+});
 const { seed, overrides } = parseSundayCode(code);
 const edited = sundayURL(seed, { ...overrides, size: 96 });
 ```
@@ -45,7 +60,7 @@ const edited = sundayURL(seed, { ...overrides, size: 96 });
 | ------------------------------------------------------- | ------------------------------------------------------ |
 | `randomSeed()`                                          | 生成新的可保存种子                                     |
 | `options`、`palettes`                                   | 查看允许的选项 ID 和色值                               |
-| `sundayTraits(seed, overrides?)`                        | 获取 12 个确定的选项                                   |
+| `sundayTraits(seed, overrides?)`                        | 获取 14 个确定的选项                                   |
 | `sundayScene(seed, overrides?)`                         | 获取部件、材质与姿态                                   |
 | `sundayPixels(seed, { size, antialias, ...overrides })` | 返回 RGBA 字节数组，可用于 Node 和 Worker。默认 384 px |
 | `sundayURL(seed, { size, antialias, ...overrides })`    | 在浏览器中返回 PNG 数据地址。默认 128 px               |
@@ -76,15 +91,15 @@ blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '�
 如需编辑网格和材质，追加 `--wardrobe`。命令会同时生成 `portrait.webp` 和 `wardrobe.blend`。模型按正面半身构图制作，衣身在画面底边以下截断。
 
 ```sh
-blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '初夏' --wardrobe --size 704 --samples 80 --out packages/avatars/dist/example
+blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '蓝山' --wardrobe --size 704 --samples 80 --out packages/avatars/dist/example
 ```
 
 在 Blender 的大纲视图中保留 `Head`，在四个 `Wear · …` 集合中只开启一套。切换时同时调整显示器与相机图标，分别控制视口和最终渲染。若图标未显示，可通过大纲视图的过滤器开启。每套衣服在相同的姿态和配色下生成，材质和几何都可离线编辑。
 
 ## 发束与高光
 
-[发型建模](../art/sunday.py)为每束头发指定独立的方向、弯曲、扭转和起始位置。短发贴合发际线，分缝处的刘海向两边铺开，编发逐节改变方向。发色仍然通过 `hair` 选项控制，原有种子和配方继续选中相同的造型。新版渲染会改变头发的像素和局部轮廓。
+[发型建模](../art/sunday.py)为每束头发指定独立的方向、弯曲、扭转和起始位置。短发贴合发际线，分缝处的刘海向两边铺开，编发逐节改变方向。`hair` 控制底色，`highlights` 控制挑染。每束头发的 `streaks` 指定挑染中心和半宽，单位为弧度。每条主色带旁配一条细束，两者随发丝一起弯曲。
 
 [浏览器渲染器](renderer.mjs)在发束的局部坐标中计算发丝和带状高光，随姿态一起转动。发丝间距缩到像素大小时，细纹逐渐淡出。点击主头像可放大查看。
 
-[Blender 发束](../art/strands.py)使用独立网格。打开 `wardrobe.blend` 的 `Head` 集合，选择名称含 `hair` 的发束。`Flow` UV 控制细丝和高光方向，`Strands` 顶点属性控制发束明暗。材质的各向异性、底色和凹凸可在着色器编辑器内调整。
+[Blender 发束](../art/strands.py)使用独立网格。打开 `wardrobe.blend` 的 `Head` 集合，选择名称含 `hair` 的发束。`Flow` UV 控制细丝和高光方向，`Strands` 顶点属性控制发束明暗。带挑染的发束用 `Highlights` 顶点属性控制颜色的混合比例。材质的各向异性、底色和凹凸可在着色器编辑器内调整。

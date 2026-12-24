@@ -1,12 +1,12 @@
 """Swept, rounded hair locks for Sunday. The browser follows the same flow."""
 
-from math import cos, pi, radians, sin, tau
+from math import asin, cos, pi, radians, sin, tau
 
 import bpy
 from studio import finish, place, rgb, xyz
 
 
-def satin(color):
+def satin(color, highlights=None):
     """Break up the sheen in the direction of the combed UVs."""
     mat = bpy.data.materials.new("Hair · " + color)
     mat.use_nodes = True
@@ -53,12 +53,32 @@ def satin(color):
     tint = node("VectorMath", -510, 280)
     tint.operation = "SCALE"
     tint.inputs[0].default_value = rgb(color)[:3]
+    if highlights:
+        mask = node("Attribute", -1080, 580)
+        mask.attribute_name = "Highlights"
+        dye = node("MixRGB", -803, 565)
+        dye.label = "Highlights"
+        dye.inputs[1].default_value = rgb(color)
+        dye.inputs[2].default_value = rgb(highlights)
+        wire(mask.outputs["Fac"], dye.inputs[0])
+        wire(dye.outputs[0], tint.inputs[0])
     wire(gain.outputs[0], tint.inputs["Scale"])
     wire(tint.outputs[0], shader.inputs["Base Color"])
     return mat
 
 
-def combed_lock(color, position, radii, flow, **pose):
+def dye_mask(longitude, streaks):
+    # Match the soft main ribbon and its smaller companion in the browser.
+    weight = 0
+    for center, width in streaks:
+        q = ((longitude - center + pi) % tau - pi) / width
+        ribbon = min(1, (1.14 - abs(q)) * 2.35)
+        accent = 1 - abs(q - 1.64) * 2.9
+        weight = max(weight, ribbon, 0.78 * accent)
+    return weight
+
+
+def combed_lock(color, position, radii, flow, *, show_scalp=False, **pose):
     """Sweep a cross section from root to tip. Recess each groove into
     the mesh and fade it out at the poles to preserve a soft silhouette.
     """
@@ -69,9 +89,17 @@ def combed_lock(color, position, radii, flow, **pose):
     verts = []
     tones = []
     coords = []
+    dyes = []
+    streaks = flow.get("streaks", ()) if show_scalp or not flow["scalp"] else ()
+    cut = flow.get("cut")
     for j in range(steps + 1):
-        a = pi * (j / steps - 0.5)
-        t, r = sin(a), cos(a)
+        # A cut starts with a flat fan and a full ring at the same height.
+        if cut is not None:
+            start = asin(cut)
+            a = start + (pi / 2 - start) * max(0, j - 1) / (steps - 1)
+        else:
+            a = pi * (j / steps - 0.5)
+        t, r = sin(a), cos(a) if j else 0
         for i in range(1 if j in (0, steps) else width):
             longitude = tau * (i / width - 0.5)
             phi = longitude + flow["twist"] * t + flow["bend"] * r * r
@@ -83,6 +111,8 @@ def combed_lock(color, position, radii, flow, **pose):
             fade = min(1, r * 1.65)
             tone = depth * (0.046 * sin(wave) + 0.032 - 0.205 * hollow) + 0.055 * cos(split)
             tones.append(0.37 + fade * tone * 2.2)
+            if streaks:
+                dyes.append(dye_mask(longitude, streaks) * fade * (0.803 + 0.158 * cos(split)))
             coords.append((split / tau, t))
             # The hairline intersects the forehead, so keep its surface flush.
             ridge = 1 if flow["scalp"] else 1 + fade * depth * (0.005 - 0.017 * hollow)
@@ -113,6 +143,9 @@ def combed_lock(color, position, radii, flow, **pose):
     mesh.update()
     tone = mesh.attributes.new("Strands", "FLOAT", "POINT")
     tone.data.foreach_set("value", tones)
+    if dyes:
+        mask = mesh.attributes.new("Highlights", "FLOAT", "POINT")
+        mask.data.foreach_set("value", dyes)
     uv = mesh.uv_layers.new(name="Flow")
     # Unwrap the seam per face. The two polar fans use the longitude
     # of a neighbouring vertex so that the strands taper instead of fanning out.
@@ -128,4 +161,9 @@ def combed_lock(color, position, radii, flow, **pose):
     uv.data.foreach_set("uv", data)
     obj = bpy.data.objects.new("Lock", mesh)
     bpy.context.collection.objects.link(obj)
-    return finish(place(obj, position, **pose), color)
+    finish(place(obj, position, **pose), color)
+    if cut is not None:
+        for face in mesh.polygons:
+            if face.vertices[0] == 0:
+                face.use_smooth = False
+    return obj
