@@ -9,7 +9,7 @@
     "start": "serve out",
     "backdrops": "node ../../packages/web/scripts/build-backdrops.mjs public/backdrops",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "node scripts/demos-index.mjs --check && node scripts/coverage.mjs"
+    "check": "node scripts/demos-index.mjs --check && node scripts/coverage.mjs && node scripts/check-og.mjs"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

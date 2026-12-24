@@ -1,11 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { toLang } from "@/lib/lang";
 import { Providers } from "@/components/shell/providers";
 import { display, mono, sans } from "@/lib/fonts";
 import { i18n } from "@/lib/i18n";
 import { UI } from "@/lib/i18n-ui";
+import { getOgImagePath, OG_HEIGHT, OG_TYPE, OG_WIDTH } from "@/lib/seo";
+import { siteName, siteOrg, siteOrgUrl, siteUrl } from "@/lib/site";
 import "../global.css";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110f" },
+  ],
+};
 
 export async function generateMetadata({
   params,
@@ -13,9 +22,44 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const lang = toLang((await params).lang);
+  const description = UI[lang].metaDescription;
+  const ogUrl = `${siteUrl}${getOgImagePath(lang, "home")}`;
+
   return {
-    title: { default: "Sunbeam", template: "%s · Sunbeam" },
-    description: UI[lang].metaDescription,
+    metadataBase: new URL(siteUrl),
+    title: { default: siteName, template: `%s · ${siteName}` },
+    description,
+    applicationName: siteName,
+    authors: [{ name: siteOrg, url: siteOrgUrl }],
+    creator: siteOrg,
+    publisher: siteOrg,
+    openGraph: {
+      type: "website",
+      siteName,
+      locale: lang === "zh" ? "zh_CN" : "en_US",
+      alternateLocale: [lang === "zh" ? "en_US" : "zh_CN"],
+      title: siteName,
+      description,
+      images: [
+        {
+          url: ogUrl,
+          width: OG_WIDTH,
+          height: OG_HEIGHT,
+          alt: siteName,
+          type: OG_TYPE,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: siteName,
+      description,
+      images: [{ url: ogUrl, alt: siteName }],
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
   };
 }
 

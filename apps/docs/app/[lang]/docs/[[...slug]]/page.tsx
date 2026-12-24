@@ -14,8 +14,10 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import { Prose } from "@/components/prose";
 import { DocsToc, MobileToc, TocList } from "@/components/shell/toc";
+import { getDocsSection } from "@/lib/docs-meta";
 import { UI } from "@/lib/i18n-ui";
 import { toLang } from "@/lib/lang";
+import { buildPageMetadata, getDocsOgKey } from "@/lib/seo";
 import { source } from "@/lib/source";
 
 type Params = Promise<{ lang: string; slug?: string[] }>;
@@ -132,8 +134,19 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const { lang, slug } = await params;
+  const { lang: raw, slug } = await params;
+  const lang = toLang(raw);
   const page = source.getPage(slug, lang);
   if (!page) notFound();
-  return { title: page.data.title, description: page.data.description };
+  const rel =
+    page.slugs.length === 0 ? "/docs/" : `/docs/${page.slugs.join("/")}/`;
+  return buildPageMetadata({
+    lang,
+    path: rel,
+    title: page.data.title,
+    description: page.data.description ?? UI[lang].metaDescription,
+    ogKey: getDocsOgKey(page.slugs),
+    type: page.slugs.length === 0 ? "website" : "article",
+    section: getDocsSection(page.slugs, lang),
+  });
 }

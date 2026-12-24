@@ -2,6 +2,7 @@ import { categories, items } from "@astrafoundry/design/icons/_catalog";
 import { ArrowRight } from "@astrafoundry/design/icons/arrow-right";
 import { Backdrop } from "@astrafoundry/design/mock";
 import { Container, LinkButton } from "@astrafoundry/design/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DirectoryIndex } from "@/components/home/directory-index";
 import { FoundationsBand } from "@/components/home/foundations-band";
@@ -11,6 +12,25 @@ import { InstallCommand } from "@/components/home/install-command";
 import { Showcase } from "@/components/home/showcase";
 import { UI } from "@/lib/i18n-ui";
 import { toLang } from "@/lib/lang";
+import { buildPageMetadata } from "@/lib/seo";
+import { siteName } from "@/lib/site";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const lang = toLang((await params).lang);
+  return buildPageMetadata({
+    lang,
+    path: "/",
+    title: siteName,
+    description: UI[lang].metaDescription,
+    ogKey: "home",
+    type: "website",
+    isHome: true,
+  });
+}
 
 export default async function Home({
   params,
