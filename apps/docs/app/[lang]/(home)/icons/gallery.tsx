@@ -348,18 +348,31 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
     const categoryLabel = categoryMap.get(current.category) ?? current.category;
     return (
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-2">
+        <div className={cn("flex items-start justify-between gap-2", inDrawer && "pe-10")}>
           <div className="min-w-0">
-            {inDrawer ? (
-              <DrawerTitle className="font-mono text-base font-medium break-all text-foreground">
-                {chosen.name}
-              </DrawerTitle>
-            ) : (
-              <h2 className="font-mono text-base font-medium break-all text-foreground">
-                {chosen.name}
-              </h2>
-            )}
-            <div className="mt-1 flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1">
+              {inDrawer ? (
+                <DrawerTitle className="truncate pr-0 font-mono text-base font-medium text-foreground">
+                  {chosen.name}
+                </DrawerTitle>
+              ) : (
+                <h2 className="truncate font-mono text-base font-medium text-foreground">
+                  {chosen.name}
+                </h2>
+              )}
+              <Tooltip content={copyNameLabel}>
+                <IconButton
+                  label={copyNameLabel}
+                  variant="ghost"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => void copyText(current.name, "name")}
+                >
+                  {copySlot === "name" ? <Check aria-hidden /> : <Copy aria-hidden />}
+                </IconButton>
+              </Tooltip>
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
               <Badge variant="soft">{categoryLabel}</Badge>
               {current.zh && lang === "zh" ? (
                 inDrawer ? (
@@ -376,30 +389,19 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
               ) : null}
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-0.5">
-            <Tooltip content={copyNameLabel}>
+          {!inDrawer ? (
+            <Tooltip content={t.iconsReplay}>
               <IconButton
-                label={copyNameLabel}
+                label={t.iconsReplay}
                 variant="ghost"
                 size="sm"
-                onClick={() => void copyText(current.name, "name")}
+                className="-me-2 shrink-0"
+                onClick={() => setReplay((n) => n + 1)}
               >
-                {copySlot === "name" ? <Check aria-hidden /> : <Copy aria-hidden />}
+                <RotateCcw aria-hidden />
               </IconButton>
             </Tooltip>
-            {!inDrawer ? (
-              <Tooltip content={t.iconsReplay}>
-                <IconButton
-                  label={t.iconsReplay}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setReplay((n) => n + 1)}
-                >
-                  <RotateCcw aria-hidden />
-                </IconButton>
-              </Tooltip>
-            ) : null}
-          </div>
+          ) : null}
         </div>
 
         <div
@@ -431,7 +433,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
                 <IconButton
                   label={t.iconsReplay}
                   variant="secondary"
-                  size="sm"
+                  size="md"
                   onClick={() => setReplay((n) => n + 1)}
                 >
                   <RotateCcw aria-hidden />
@@ -499,45 +501,56 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-foreground">{t.iconsColorLabel}</span>
-              <Button variant="ghost" size="sm" onClick={resetInspector}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-me-3"
+                onClick={resetInspector}
+              >
                 {t.iconsReset}
               </Button>
             </div>
             <div
               role="radiogroup"
               aria-label={t.iconsColorLabel}
-              className="flex flex-wrap items-center gap-1"
+              className="-ms-1 flex flex-wrap items-center gap-0.5"
             >
               {COLOR_SWATCHES.map((swatch) => {
                 const active = color === swatch.value;
                 const label = swatch.value ? swatch.value : t.iconsColorAuto;
                 return (
                   <Tooltip key={swatch.key} content={label}>
-                    <IconButton
+                    <button
+                      type="button"
                       role="radio"
                       aria-checked={active}
-                      label={label}
-                      size="sm"
-                      variant={active ? "secondary" : "ghost"}
-                      className={active ? "ring-1 ring-foreground" : undefined}
+                      aria-label={label}
                       onClick={() => {
                         setColor(swatch.value);
                         setHexDraft(swatch.value ? swatch.value.slice(1) : "");
                       }}
-                    >
-                      {swatch.value ? (
-                        <span
-                          aria-hidden
-                          className="size-4 rounded-full shadow-[inset_0_0_0_1px_var(--image-outline)]"
-                          style={{ backgroundColor: swatch.value }}
-                        />
-                      ) : (
-                        <span
-                          aria-hidden
-                          className="size-4 rounded-full border border-border bg-foreground"
-                        />
+                      className={cn(
+                        "relative flex size-8 items-center justify-center rounded-full outline-none",
+                        "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring",
                       )}
-                    </IconButton>
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "flex size-6 items-center justify-center rounded-full transition-[box-shadow] duration-(--duration-press)",
+                          active && "ring-[1.5px] ring-foreground",
+                        )}
+                      >
+                        {swatch.value ? (
+                          <span
+                            className="size-4 rounded-full shadow-[inset_0_0_0_1px_var(--image-outline)]"
+                            style={{ backgroundColor: swatch.value }}
+                          />
+                        ) : (
+                          <span className="size-4 rounded-full border border-border bg-foreground" />
+                        )}
+                      </span>
+                    </button>
                   </Tooltip>
                 );
               })}
@@ -580,7 +593,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
                 <IconButton
                   label={copyLabel}
                   variant="secondary"
-                  size="sm"
+                  size="md"
                   onClick={() => void copyText(snippet, "code")}
                 >
                   {copySlot === "code" ? <Check aria-hidden /> : <Copy aria-hidden />}
@@ -590,7 +603,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
                 <IconButton
                   label={t.iconsDownloadSvg}
                   variant="primary"
-                  size="sm"
+                  size="md"
                   onClick={saveSvg}
                 >
                   <Download aria-hidden />

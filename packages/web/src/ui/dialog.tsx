@@ -14,14 +14,16 @@ import { iconButtonClasses } from "./button-styles.js";
 function CloseButton({
   label,
   Close,
+  className,
 }: {
   label: string;
   Close: typeof BaseDialog.Close;
+  className?: string;
 }) {
   return (
     <Close
       aria-label={label}
-      className={iconButtonClasses("ghost", "sm", "absolute top-3 right-3")}
+      className={iconButtonClasses("ghost", "sm", cn("absolute top-3 right-3", className))}
     >
       <X aria-hidden />
     </Close>
@@ -263,6 +265,7 @@ export function DrawerPopup({
             <CloseButton
               label={closeLabel}
               Close={BaseDrawer.Close as typeof BaseDialog.Close}
+              className={side === "bottom" ? "top-8 right-4" : undefined}
             />
           ) : null}
         </BaseDrawer.Popup>
