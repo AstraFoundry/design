@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { createRenderer } from "./renderer.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -140,4 +141,38 @@ test("knit stitches are reproducible and more pronounced than fine jersey", () =
   assert.ok(contrast(knit) > contrast(crew) * 1.25);
   const top = size * size * 2;
   assert.deepEqual(crew.subarray(0, top), knit.subarray(0, top));
+});
+
+test("strand detail follows each lock's local direction and rotates with it", () => {
+  // A sphere keeps the outline and lighting fixed when the flow is rotated.
+  // The largest intensity changes should run across the strands in each pose.
+  const size = 320;
+  function contrast(axis, turn) {
+    const flow = { axis, bend: 0, twist: 0, offset: 0, count: 20 };
+    const lock = ["lock", "hair", [0, 0, 0], [[1, 1, 1], flow], { turn }];
+    const pixels = createRenderer({ swatch: [lock] })(
+      {
+        colors: { hair: "823e2c" },
+        head: ["swatch"],
+        body: [],
+        background: "cbe892",
+        pose: [0, 0],
+      },
+      size,
+    );
+    let dx = 0,
+      dy = 0;
+    for (let y = 120; y < 200; y++)
+      for (let x = 120; x < 200; x++) {
+        const k = 4 * (y * size + x);
+        dx += Math.abs(pixels[k + 4] - pixels[k]);
+        dy += Math.abs(pixels[k + size * 4] - pixels[k]);
+      }
+    return { dx, dy };
+  }
+  const horizontal = contrast(0, 0);
+  assert.ok(horizontal.dy > horizontal.dx * 2);
+  for (const vertical of [contrast(90, 0), contrast(0, -90)]) {
+    assert.ok(vertical.dx > vertical.dy * 2);
+  }
 });

@@ -113,7 +113,8 @@ function surfaces(parts, scene, n, shadow = false) {
   const normals = shadow ? null : new Float32Array(n * n * 3);
   const material = shadow ? null : new Uint8Array(n * n);
   const colors = [],
-    onHead = [];
+    onHead = [],
+    locks = [];
   const step = 4 / n,
     origin = 2 - step / 2;
   let ink;
@@ -294,10 +295,12 @@ function surfaces(parts, scene, n, shadow = false) {
     for (const key of scene[group]) {
       for (const [shape, slot, pos, args, pose] of parts[key]) {
         const paint = slot === "top/body" ? "top/" + scene.body[1] : slot;
-        ink = slots.get(paint);
+        // Each lock has its own local frame even when the dye is shared.
+        const id = shape === "lock" ? args : paint;
+        ink = slots.get(id);
         if (ink === undefined) {
           ink = colors.push(paint) - 1;
-          slots.set(paint, ink);
+          slots.set(id, ink);
           onHead.push(group === "head");
         }
         if (shape === "shell") {
@@ -312,13 +315,15 @@ function surfaces(parts, scene, n, shadow = false) {
         const rotate = (p) => move(local(p));
         const center = place(pos);
         const transform = (p) => rotate(p).map((v, i) => v + center[i]);
-        if (shape === "ball") ball(center, args[0], rotate);
+        if (shape === "lock" && !shadow)
+          locks[ink] = comb(center, rotate, args[0], args[1], n);
+        if (shape === "ball" || shape === "lock") ball(center, args[0], rotate);
         if (shape === "ring") stroke(circle(args[0], 0, transform), args[1]);
         if (shape === "disk") disk(center, args, rotate, transform);
       }
     }
   }
-  return { depth, normals, material, colors, onHead };
+  return { depth, normals, material, colors, onHead, locks };
 }
 
 function rgb(hex) {
@@ -398,6 +403,86 @@ function textile(slot, [turn, yaw], hat, n) {
         light += medium * (0.078 * fibre(15 * u, 36 * row) + 0.075 * nep);
     }
     return 1 + light * (0.5 + 0.5 * nz);
+  };
+}
+
+function halfLight(x, y, z) {
+  return -0.268 * x + 0.36 * y + 0.894 * z;
+}
+
+// Parameterise a lock on the unit sphere before it is stretched and posed.
+// t measures length. Points on one strand have the same longitude after
+// removing the twist and the bow of the lock. All frequencies wrap at 2π.
+function comb(center, rotate, radius, flow, n) {
+  const { axis, bend, twist, offset, count } = flow;
+  const ca = Math.cos(axis * rad),
+    sa = Math.sin(axis * rad);
+  const along = rotate([ca / radius[0], sa / radius[1], 0]);
+  const across = rotate([-sa / radius[0], ca / radius[1], 0]);
+  const front = rotate([0, 0, 1 / radius[2]]);
+  const light = [
+    halfLight(...rotate([radius[0], 0, 0])),
+    halfLight(...rotate([0, radius[1], 0])),
+    halfLight(...rotate([0, 0, radius[2]])),
+  ];
+  const scale = (Math.min(...radius) * n) / 4;
+  const [cx, cy, cz] = center;
+  return (x, y, z, nz, highlight, edge) => {
+    const px = ((x + 0.5) * 4) / n - 2 - cx,
+      py = ((y + 0.5) * 4) / n - 2 - cy,
+      pz = z - cz;
+    const t = px * along[0] + py * along[1] + pz * along[2];
+    const s = px * across[0] + py * across[1] + pz * across[2];
+    const d = px * front[0] + py * front[1] + pz * front[2];
+    const r2 = s * s + d * d,
+      r = Math.sqrt(r2);
+    const angle = Math.atan2(s, d) - twist * t - bend * r2 + offset;
+    const turn = twist - 2 * bend * t;
+    // The tangent to a swept strand determines the direction of its glint.
+    const ds = -s * t + d * r2 * turn,
+      dd = -d * t - s * r2 * turn;
+    const tx = ca * r2 - sa * ds,
+      ty = sa * r2 + ca * ds;
+    const dot =
+      (tx * light[0] + ty * light[1] + dd * light[2]) /
+      Math.sqrt(
+        (tx * radius[0]) ** 2 + (ty * radius[1]) ** 2 + (dd * radius[2]) ** 2 + 1e-6,
+      );
+    const band = Math.exp(-13 * (dot + 0.09) ** 2);
+    // Fade fine strands as their spacing approaches the pixel size.
+    const footprint = (scale * r * (0.33 + 0.67 * nz)) / Math.sqrt(1 + turn * turn * r2);
+    const fade = Math.min(1, r * 1.65);
+    const coarse = fade * Math.min(1, (footprint * 1.45) / count);
+    const fine = fade * Math.min(1, Math.max(0, (footprint / count - 0.8) / 3.4));
+    const wave =
+      count * angle +
+      0.82 * Math.sin(3 * angle + 1.5 * t) +
+      0.39 * Math.sin(5 * angle - 2 * t);
+    const hollow = (0.5 + 0.5 * Math.cos(wave)) ** 5;
+    const depth =
+      0.62 + 0.27 * Math.sin(5 * angle + 3 * t) + 0.11 * Math.sin(11 * angle - 3 * t);
+    const sweep = depth * (0.046 * Math.sin(wave) + 0.032 - 0.205 * hollow);
+    const split = wave * 3 + 0.84 * Math.sin(5 * angle + 4 * t) + 2.8 * t;
+    const wisps = 0.037 * Math.cos(split) + 0.023 * Math.sin(2 * split + 1.6 * t);
+    let texture = coarse * (sweep + 0.65 * wisps),
+      streaks = 0;
+    if (fine > 0) {
+      const thread =
+        split * 3 + 2.32 * Math.sin(wave + 2.9 * t) + 0.4 * Math.cos(8 * t + 3 * angle);
+      const grain =
+        0.035 * Math.cos(thread) +
+        0.033 * Math.cos(2 * thread + 3 * Math.sin(wave - 2 * t));
+      texture += fine * (grain + 0.35 * wisps);
+      streaks =
+        fine *
+        (0.5 + 0.5 * Math.cos(split + 0.65 * Math.sin(wave))) ** 9 *
+        (0.5 + 0.5 * Math.sin(7 * t + wave)) ** 5;
+    }
+    const glint = (8 + 39 * band) * highlight ** 3 + 65 * edge ** 8 + 10 * (1 - nz) ** 2;
+    return [
+      1 + texture,
+      glint * (1 + 2.4 * texture) + 42 * streaks * (0.3 + 0.7 * highlight),
+    ];
   };
 }
 
@@ -482,22 +567,30 @@ function light(buffers, scene, n, shadow, m) {
     const slot = colors[material[i]],
       base = palette[material[i]];
     const glossy = slot === "eye" || slot === "rim" || slot === "gold";
-    const highlight = Math.max(0, -0.268 * nx + 0.36 * ny + 0.894 * nz);
+    const highlight = Math.max(0, halfLight(nx, ny, nz));
     const edge = Math.max(0, 0.493 * nx + 0.746 * ny + 0.448 * nz);
     const textileSample = fabrics[material[i]];
     const thread = textileSample ? textileSample(x, y, z, nz) : 1;
-    const shine = textileSample
-      ? 9 * highlight ** 5 + 19 * edge ** 5 + 31 * (1 - nz) ** 3
-      : slot === "hair"
-        ? 32 * highlight ** 15 + 76 * edge ** 8 + 13 * (1 - nz) ** 2
-        : slot === "skin"
-          ? 10 * highlight ** 9 + 58 * edge ** 7 + 6 * (1 - nz) ** 2
-          : (glossy ? 215 : 41) * highlight ** (glossy ? 92 : 26) +
-            112 * edge ** 10 +
-            14 * Math.max(0, 0.425 * nx + 0.129 * ny + 0.896 * nz) ** 19 +
-            13 * (1 - nz) ** 3;
+    const hair = buffers.locks[material[i]];
+    let tint = 1,
+      shine;
+    if (hair) [tint, shine] = hair(x, y, z, nz, highlight, edge);
+    else if (textileSample)
+      shine = 9 * highlight ** 5 + 19 * edge ** 5 + 31 * (1 - nz) ** 3;
+    else if (slot === "hair")
+      shine = 32 * highlight ** 15 + 76 * edge ** 8 + 13 * (1 - nz) ** 2;
+    else if (slot === "skin")
+      shine = 10 * highlight ** 9 + 58 * edge ** 7 + 6 * (1 - nz) ** 2;
+    else
+      shine =
+        (glossy ? 215 : 41) * highlight ** (glossy ? 92 : 26) +
+        112 * edge ** 10 +
+        14 * Math.max(0, 0.425 * nx + 0.129 * ny + 0.896 * nz) ** 19 +
+        13 * (1 - nz) ** 3;
     for (let c = 0; c < 3; c++) {
-      let value = (base[c] * diffuse + shine * (1 - 0.045 * c)) * shade;
+      let value =
+        (base[c] * diffuse * tint + shine * (1 - (hair ? 0.125 : 0.045) * c)) * shade;
+      if (hair && value > 193) value = 193 + 62 * (1 - Math.exp((193 - value) / 62));
       if (textileSample) {
         value = (value * 0.96 + 2) * thread;
         if (value > 204) value = 204 + 51 * (1 - Math.exp((204 - value) / 51));

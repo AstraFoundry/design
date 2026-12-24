@@ -151,64 +151,170 @@ def spectacles():
         )
 
 
+def lock(add, position, radius, *, axis=90, bend=0, twist=0, offset=0, turn=0, scalp=False):
+    # The flow is specified in each lock's own frame. A round curl can turn
+    # through a much larger angle than the fringe without moving its outline.
+    radii = (radius,) * 3 if isinstance(radius, (int, float)) else radius
+    width = min(radii[0], radii[1])
+    flow = {
+        "axis": axis,
+        "scalp": scalp,
+        "bend": bend,
+        "twist": twist,
+        "offset": offset,
+        "count": round(6 + 14 * width),
+    }
+    add("lock", "hair", position, radii, flow, turn=turn)
+
+
 def hair():
-    part("base")("ball", "hair", (0, 0.379, -0.243), (1.197, 1.006, 1.118))
+    lock(
+        part("base"),
+        (0, 0.379, -0.243),
+        (1.197, 1.006, 1.118),
+        axis=62,
+        bend=0.27,
+        twist=0.45,
+        scalp=True,
+    )
     add = part("bob")
-    add("ball", "hair", (0, 0.026, -0.538), (1.317, 1.416, 0.786))
+    lock(add, (0, 0.026, -0.538), (1.317, 1.416, 0.786), bend=0.19)
     for i in (-1, 1):
-        add("ball", "hair", (i * 0.992, 0.04, 0.11), (0.298, 1.02, 0.453), turn=-i * 9)
+        lock(
+            add,
+            (i * 0.992, 0.04, 0.11),
+            (0.298, 1.02, 0.453),
+            turn=-i * 9,
+            bend=-i * 0.38,
+            twist=i * 0.31,
+            offset=i * 0.7,
+        )
     for j in range(-2, 3):
         x = 0.341 * j
-        add(
-            "ball",
-            "hair",
+        lock(
+            add,
             (x, 0.746 - x * 0.09, 0.813 - 0.479 * x * x),
             (0.289, 0.578, 0.291),
             turn=8,
+            bend=-0.18 * j,
+            twist=0.24 + 0.09 * j,
+            offset=j * 0.76,
         )
     add = part("curls")
     for j in range(10):
         a = j * pi / 9
         r = (0.34, 0.397, 0.328, 0.382, 0.366)[j % 5]
-        add("ball", "hair", (1.037 * cos(a), 0.397 + 0.849 * sin(a), -0.042), r)
+        lock(
+            add,
+            (1.037 * cos(a), 0.397 + 0.849 * sin(a), -0.042),
+            r,
+            axis=j * 20 + 45,
+            bend=0.55,
+            twist=1.43 + 0.29 * sin(j),
+            offset=j * 1.31,
+        )
     for j in range(5):
         x = (j - 2) * 0.403
-        add(
-            "ball",
-            "hair",
+        lock(
+            add,
             (x, 0.792 - 0.294 * x * x + sin(j) * 0.084, 0.725 - 0.599 * x * x),
             0.36 + 0.037 * cos(j * 4),
+            axis=43 + 29 * sin(j),
+            bend=0.41,
+            twist=1.22 + 0.31 * cos(j),
+            offset=1.79 * j,
         )
     for name in ("bun", "twins", "braids"):
         add = part(name)
         if name == "bun":
-            add("ball", "hair", (-0.402, 1.19, -0.288), 0.564)
+            lock(add, (-0.402, 1.19, -0.288), 0.564, axis=27, bend=-0.32, twist=1.32)
         for i in (-1, 1):
             if name == "twins":
-                add("ball", "hair", (i * 0.922, 0.975, -0.205), 0.552)
+                lock(
+                    add,
+                    (i * 1.037, 1.038, -0.024),
+                    (0.457, 0.421, 0.417),
+                    axis=i * 34,
+                    bend=i * 0.01,
+                    twist=i * 0.83,
+                    offset=0.46 * i,
+                )
+                lock(
+                    add,
+                    (i * 0.922, 0.975, -0.205),
+                    0.552,
+                    axis=i * 42,
+                    bend=0.34 * i,
+                    twist=i * 1.1,
+                    offset=1.4 * i,
+                )
             if name == "braids":
                 for j in range(5):
-                    add(
-                        "ball",
-                        "hair",
+                    lock(
+                        add,
                         (i * (1.01 + 0.082 * sin(j)), 0.074 - j * 0.30, -0.13),
                         0.319 - j * 0.027,
+                        axis=i * (-1) ** j * 44,
+                        bend=0.29 * i,
+                        twist=-0.44 * i,
+                        offset=j * 0.9,
                     )
                 add("ball", "accent", (i * 0.947, -1.05, 0.017), 0.138)
-            add("ball", "hair", (i * 0.531, 0.842, 0.544), (0.735, 0.437, 0.519), turn=i * 32)
+            lock(
+                add,
+                (i * 0.826, 0.608, 0.389),
+                (0.546, 0.244, 0.348),
+                turn=i * 57,
+                axis=0,
+                bend=0.36,
+                twist=-i * 0.17,
+                offset=i * 0.59,
+            )
+            lock(
+                add,
+                (i * 0.531, 0.842, 0.544),
+                (0.735, 0.437, 0.519),
+                turn=i * 32,
+                axis=0,
+                bend=0.29,
+                twist=-0.37 * i,
+                offset=0.73 * i,
+            )
     add = part("wave")
     for j in range(4):
         x = j * 0.406 - 0.584
-        add(
-            "ball",
-            "hair",
+        lock(
+            add,
             (x, 0.978 - 0.35 * x * x, 0.571),
             (0.43, 0.648 - 0.052 * j, 0.446),
             turn=38,
+            bend=0.38,
+            twist=-0.29,
+            offset=1.26 * j,
         )
     add = part("parted")
-    add("ball", "hair", (-0.395, 0.85, 0.618), (0.883, 0.38, 0.402), turn=-32)
-    add("ball", "hair", (0.746, 0.698, 0.473), (0.586, 0.334, 0.37), turn=48)
+    lock(add, (-0.832, 0.598, 0.369), (0.575, 0.282, 0.368), turn=-57, axis=0, bend=0.31, twist=0.2)
+    lock(
+        add,
+        (0.921, 0.562, 0.341),
+        (0.534, 0.278, 0.355),
+        turn=65,
+        axis=0,
+        bend=0.39,
+        twist=-0.26,
+        offset=1.25,
+    )
+    lock(add, (-0.395, 0.85, 0.618), (0.883, 0.38, 0.402), turn=-32, axis=0, bend=0.38, twist=0.26)
+    lock(
+        add,
+        (0.746, 0.698, 0.473),
+        (0.586, 0.334, 0.37),
+        turn=48,
+        axis=0,
+        bend=0.26,
+        twist=-0.44,
+        offset=1.53,
+    )
     add = part("beanie")
     add("ball", "accent/wool", (0, 0.824, -0.078), (1.171, 0.896, 1.103))
     add("disk", "band/rib", (0, 0.691, -0.033), 1.228, 0.432, 0.168, pitch=0)
@@ -260,9 +366,11 @@ def draw(name, skin, hair_color, top, turn, yaw):
 
 
 def draw_scene(colors, turn, yaw, body_parts, head_parts):
+    from strands import combed_lock, satin
     from studio import ball, disk, group, line, paint, ring
     from textiles import cloth, shell
 
+    hair_mat = satin(colors["hair"]) if head_parts else None
     colors = {
         **colors,
         "gold": paint(colors["gold"], 0.23, 0.75),
@@ -276,7 +384,14 @@ def draw_scene(colors, turn, yaw, body_parts, head_parts):
     if head:
         head.name = "Head"
     body.name = "Outfit"
-    shapes = {"ball": ball, "line": line, "disk": disk, "ring": ring, "shell": shell}
+    shapes = {
+        "lock": combed_lock,
+        "ball": ball,
+        "line": line,
+        "disk": disk,
+        "ring": ring,
+        "shell": shell,
+    }
     fabrics = {}
     for key in body_parts + head_parts:
         parent = body if key in body_parts else head
@@ -284,7 +399,7 @@ def draw_scene(colors, turn, yaw, body_parts, head_parts):
             dye, _, weave = material.partition("/")
             if weave == "body":
                 weave = body_parts[1]
-            color = colors[dye]
+            color = hair_mat if shape == "lock" else colors[dye]
             if weave:
                 fabric = (parent, color, weave)
                 if fabric not in fabrics:
