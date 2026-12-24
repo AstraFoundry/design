@@ -1,12 +1,18 @@
 // The builder embeds this script after the Sunday module in the offline file.
 const $ = (selector) => document.querySelector(selector);
 const groups = {
-  style: ["style", "hat", "hatColor", "glasses", "glassesColor", "outfit"],
-  face: ["pose", "eyes", "mouth", "cheeks", "earrings"],
-  palette: ["skin", "hair", "highlights", "top", "background"],
+  style: ["style", "fringe", "hat", "hatColor", "pose"],
+  face: ["eyes", "eyeColor", "mouth", "cheeks", "skin"],
+  outfit: ["outfit", "top", "glasses", "frame", "glassesColor", "earrings"],
+  palette: ["hair", "highlights", "dye", "background"],
 };
 const clothingNames = ["朱红", "明黄", "松绿", "天蓝", "鸢尾", "藏青", "奶油", "莓粉"];
 const labels = {
+  fringe: ["刘海", "斜分", "空气刘海", "齐刘海", "中分"],
+  dye: ["染法", "发束挑染", "内层染", "内层与发束"],
+  frame: ["框型", "经典框", "细框"],
+  eyeColor: ["瞳色", "墨黑", "海蓝", "榛棕", "松绿", "琥珀", "紫罗兰", "玫瑰", "灰蓝"],
+
   style: [
     "发型",
     "齐刘海波波头",
@@ -26,6 +32,8 @@ const labels = {
     "跟随衣服颜色",
     ...clothingNames,
     "墨黑",
+    "午夜蓝",
+    "珊瑚橘",
     "酒红",
     "焦糖",
     "鼠尾草绿",
@@ -59,20 +67,41 @@ const labels = {
   mouth: ["嘴型", "微笑", "张嘴", "抿嘴", "小胡子"],
   cheeks: ["脸颊", "无", "雀斑", "腮红"],
   earrings: ["耳饰", "无", "金豆", "珍珠"],
-  skin: ["肤色", "瓷白", "蜜桃", "浅杏", "蜂蜜", "赭石", "可可", "深棕"],
-  hair: ["发色", "墨黑", "咖啡", "栗棕", "姜橘", "麦金", "银白", "梅紫", "深海"],
-  top: ["衣服", ...clothingNames],
+  skin: ["肤色", "瓷白", "蜜桃", "浅杏", "蜂蜜", "赭石", "可可", "深棕", "象牙白"],
+  hair: [
+    "发色",
+    "墨黑",
+    "咖啡",
+    "栗棕",
+    "姜橘",
+    "麦金",
+    "银白",
+    "梅紫",
+    "深海",
+    "霜白",
+    "樱粉",
+  ],
+  top: ["衣服", ...clothingNames, "雪白", "墨黑"],
   background: ["背景", "奶黄", "杏橙", "蔷薇", "丁香", "晴空", "薄荷", "青柠", "燕麦"],
 };
-let seed = "初夏",
+let seed = "stvlynn",
   overrides = {},
   tab = "style",
-  gallery = ["知禾", "蓝山", "月心", "小雨", "南瓜", "秋分", "青希", "薄茶"];
+  gallery = ["stvlynn", "知禾", "蓝山", "初夏", "小雨", "南瓜", "青希", "薄茶"];
 let messageTimer;
 function notify(text) {
   $("#message").textContent = text;
   clearTimeout(messageTimer);
   messageTimer = setTimeout(() => ($("#message").textContent = ""), 3000);
+}
+// A dependent option is inactive until the corresponding part is worn.
+// Keep saved overrides intact when it is hidden, just like earrings.
+function unavailable(key, t) {
+  if (key === "fringe" && t.style !== "bobCut") return "仅齐切 Bob";
+  if (key === "dye" && (t.style !== "bobCut" || t.highlights === "none"))
+    return "需 Bob 和挑染";
+  if (key === "frame" && t.glasses === "none") return "未戴眼镜";
+  if (key === "earrings" && hidesEars(t.style)) return "造型遮挡";
 }
 function edit(key, value) {
   if (value === undefined) delete overrides[key];
@@ -99,6 +128,7 @@ function controls(traits) {
     const choice = row.querySelector(".choice");
     if (Object.hasOwn(palettes, key)) {
       choice.className = key === "hatColor" ? "dots hat-colors" : "dots";
+      if (values.length === 10) choice.classList.add("ten-colors");
       choice.setAttribute("role", "group");
       choice.setAttribute("aria-label", title);
       choice.replaceChildren(
@@ -133,8 +163,9 @@ function controls(traits) {
         button.onclick = () =>
           edit(key, values[(active + (i ? 1 : -1) + values.length) % values.length]);
       });
-      if (key === "earrings" && hidesEars(traits.style)) {
-        select.add(new Option("造型遮挡", "hidden"));
+      const reason = unavailable(key, traits);
+      if (reason) {
+        select.add(new Option(reason, "hidden"));
         select.value = "hidden";
         row.querySelectorAll("button,select").forEach((el) => (el.disabled = true));
         lock.disabled = !locked;
@@ -143,12 +174,15 @@ function controls(traits) {
     return row;
   });
   $("#controls").replaceChildren(...rows);
-  $(".hint").textContent =
-    tab === "style" && traits.hat === "none"
-      ? "点帽色可戴上贝雷帽，选「随衣」与衣服同色。"
-      : tab === "style" && traits.glasses === "none"
-        ? "点镜色即可戴上圆框。随机时保留锁定项。"
-        : "随机时保留手动调整的选项，点锁即可解开。";
+  const help = {
+    style: "选齐切 Bob 可调刘海。点帽色戴上贝雷帽。",
+    outfit: "点镜色即可试戴。选好眼镜后可以切换框型。",
+    palette: "齐切 Bob 可选内层染。先选挑染色，再选染法。",
+    face: "笑眼会隐藏瞳色，切换回睁眼即可看到。",
+  };
+  $(".hint").textContent = Object.keys(overrides).length
+    ? "随机时保留手动调整的选项，点锁即可解开。"
+    : help[tab];
   if (focus && $("#controls").contains(document.getElementById(focus)))
     document.getElementById(focus).focus({ preventScroll: true });
   $("#reset").disabled = !Object.keys(overrides).length;

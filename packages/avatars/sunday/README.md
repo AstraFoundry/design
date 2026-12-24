@@ -2,29 +2,42 @@
 
 输入一个名字或账户 ID 即可得到一张头像。同一版本中，相同种子和相同手动选项会选出同一套部件。点击「随机」会换一个种子，已锁定的部件会保留。「按种子还原」清除手动调整。「复制配方」包含种子和锁定项，粘贴回种子栏即可重现。
 
+## stvlynn
+
+打开生成器时默认显示 `stvlynn`。这个区分大小写的种子使用一组可编辑的选项，沿用晴日的圆脸、半身构图和白色 Polo 衫。霜白齐切 Bob 配空气刘海和晴空蓝内层染，搭配午夜蓝贝雷帽和细金圆框。修改后点「按种子还原」即可回到这组搭配。
+
+| 面板 | 选项                   | 可选值                                                                                                                          |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 造型 | 齐切 Bob 刘海 `fringe` | 斜分 `swept`、空气刘海 `airy`、齐刘海 `straight`、中分 `parted`                                                                 |
+| 配色 | 齐切 Bob 染法 `dye`    | 发束挑染 `streaks`、内层染 `inner`、内层与发束 `both`。先选一种挑染色。                                                         |
+| 表情 | 瞳色 `eyeColor`        | 墨黑 `dark`、海蓝 `ocean`、榛棕 `hazel`、松绿 `jade`、琥珀 `honey`、紫罗兰 `lilac`、玫瑰 `rose`、灰蓝 `slate`。笑眼会隐藏瞳色。 |
+| 穿搭 | 框型 `frame`           | 经典框 `classic`、细框 `fine`，圆框和方框均可选。                                                                               |
+
+其他种子也能使用这些部件。发色新增霜白 `frost` 和樱粉 `sakura`，肤色新增象牙白 `ivory`，四款衣服都可选雪白 `snow` 和墨黑 `ink`。
+
 ## 帽子与帽色
 
-在「造型」里分别选择发型、帽子和帽色。试试「知禾」的酒红贝雷帽、薄荷绿挑染和金色圆框，或用「薄茶」看奶油色贝雷帽搭配松绿高领毛衣。未戴帽时点帽色会戴上贝雷帽。选「无」即可摘帽，发型与挑染会保留。姿态可在「表情」里调整。
+在「造型」里分别选择发型、帽子和帽色。试试「知禾」的酒红贝雷帽、薄荷绿挑染和金色圆框，或用「薄茶」看奶油色贝雷帽搭配高领毛衣。未戴帽时点帽色会戴上贝雷帽。选「无」即可摘帽，发型与挑染会保留。姿态可在「造型」里调整。
 
-| 选项                     | 取值                                                                                                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 帽子 `hat`               | 无 `none`、贝雷帽 `beret`、棒球帽 `cap`、针织帽 `beanie`                                                                                                       |
-| 帽色 `hatColor`          | 朱红 `poppy`、明黄 `sun`、松绿 `jade`、天蓝 `sky`、鸢尾 `iris`、藏青 `navy`、奶油 `cream`、莓粉 `pink`、墨黑 `ink`、酒红 `wine`、焦糖 `camel`、鼠尾草绿 `sage` |
-| 随衣 `hatColor: "match"` | 戴帽时帽身跟随上衣颜色。棒球帽保留奶白色顶扣与徽章，针织帽保留黄色绒球。                                                                                       |
+| 选项                     | 取值                                                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 帽子 `hat`               | 无 `none`、贝雷帽 `beret`、棒球帽 `cap`、针织帽 `beanie`                                                                                                                                          |
+| 帽色 `hatColor`          | 朱红 `poppy`、明黄 `sun`、松绿 `jade`、天蓝 `sky`、鸢尾 `iris`、藏青 `navy`、奶油 `cream`、莓粉 `pink`、墨黑 `ink`、午夜蓝 `midnight`、珊瑚橘 `coral`、酒红 `wine`、焦糖 `camel`、鼠尾草绿 `sage` |
+| 随衣 `hatColor: "match"` | 戴帽时帽身跟随上衣颜色。棒球帽保留奶白色顶扣与徽章，针织帽保留黄色绒球。                                                                                                                          |
 
-[帽子模型](../art/hats.py)与[发型](../art/sunday.py)共用头部坐标。贝雷帽有向一侧垂下的毛毡帽身、包边和短柄。棒球帽和针织帽有两种帽围，按发型自动选择。戴帽后会收起刘海，把丸子头挪到耳后。十款造型都可配三种帽子。
+[帽子模型](../art/hats.py)与[发型](../art/sunday.py)共用头部坐标。贝雷帽有向一侧垂下的毛毡帽身、包边和短柄。棒球帽和针织帽有两种帽围，按发型自动选择。戴帽后按发型调整刘海和丸子头。十款造型都可配三种帽子。
 
 ## 齐切 Bob、挑染和眼镜
 
-试试种子「蓝山」，可以看到栗棕齐切 Bob、珍珠白挑染和金色圆框。「青希」则是黑发配樱红挑染。
+试试种子「蓝山」，可以看到霜白齐切 Bob、珍珠白内层染和金色圆框。「青希」则是黑发配樱红挑染。
 
-- 在「造型」里选「齐切 Bob Cut」(`bobCut`)，侧分露额，发尾齐下颌。原来的「齐刘海波波头」(`bob`) 也保留了。
+- 在「造型」里选「齐切 Bob Cut」(`bobCut`)，发尾齐下颌，可单独选择刘海。原来的「齐刘海波波头」(`bob`) 也保留了。
 - 在「配色」里单独选「挑染」(`highlights`)。挑染沿各款造型的发束走向延伸。选 `none` 可恢复纯色，另有蜜糖金 `honey`、珍珠白 `pearl`、樱花粉 `rose`、樱红 `cherry`、薰衣草紫 `lilac`、晴空蓝 `sky` 和薄荷绿 `mint`。
-- 在「造型」里选圆框 `round` 或方框 `square`，再选「镜色」(`glassesColor`)。两款镜框都可选曜黑 `black`、蜂蜜棕 `amber`、金色 `gold`、银色 `silver`、蔷薇粉 `rose`、酒红 `wine`、松绿 `jade` 和藏蓝 `navy`。金色与银色带金属反光。未戴眼镜时点镜色会自动戴上圆框。
+- 在「穿搭」里选圆框 `round` 或方框 `square`，再选「镜色」(`glassesColor`)。两款镜框都可选曜黑 `black`、蜂蜜棕 `amber`、金色 `gold`、银色 `silver`、蔷薇粉 `rose`、酒红 `wine`、松绿 `jade` 和藏蓝 `navy`。金色与银色带金属反光。未戴眼镜时点镜色会自动戴上圆框。
 
 ## 旧配方
 
-新版复制的配方以 `sunday:3?` 开头。直接输入种子会独立抽取发型、帽子和帽色。要复现之前的搭配，请粘贴完整的 `sunday:1?` 或 `sunday:2?` 配方。旧版的 `style: "cap"` 和 `style: "beanie"` 会转成短发、对应帽子和随衣配色。旧的 `glasses: "amber"` 会转为蜂蜜棕圆框。
+新版复制的配方以 `sunday:4?` 开头。要复现之前的搭配，请粘贴完整的 `sunday:1?`、`sunday:2?` 或 `sunday:3?` 配方。例如 `sunday:3?seed=stvlynn` 仍会生成旧版的栗棕双辫。旧版的 `style: "cap"` 和 `style: "beanie"` 会转成短发、对应帽子和随衣配色。旧的 `glasses: "amber"` 会转为蜂蜜棕圆框。
 
 ## 主流头像库如何从种子生成头像
 
@@ -38,9 +51,9 @@
 ## 晴日的取舍
 
 1. **按属性独立抽取。** `traits.mjs` 把种子规范化为 Unicode NFC，保留大小写和空格。对「版本、属性 ID、候选 ID、种子」分别计算 FNV-1a，再混合高低位，得到 0 到 1 之间的值 U。每个候选以 `−ln(U) / 权重` 计分，最低分获选。同分时按候选 ID 决定。这样，调整排列、翻译名称或插入其他属性都不影响现有选择。增加候选只会改变选中新候选的那部分种子。
-2. **先抽取，后搭配。** 16 个属性包括造型、帽子、帽色、眼镜、镜框颜色、衣领、姿态、眼睛、嘴型、脸颊、耳饰、肤色、发色、挑染、衣服颜色和背景。眼睛与微笑等有权重，常规表情出现得更多。两款波波头、双辫和耳机遮住耳饰，切换到其他造型会恢复原来的选择。深肤色适配唇色和腮红。只有选「随衣」时，帽色才随衣服一起改变。
+2. **先抽取，后搭配。** 20 个属性分为造型、表情、穿搭和配色四组。手动选项优先，其次使用指定种子的预设，其余属性按权重抽取。眼睛与微笑等有权重，常规表情出现得更多。两款波波头、双辫和耳机遮住耳饰，切换到其他造型会恢复原来的选择。深肤色适配唇色和腮红。只有选「随衣」时，帽色才随衣服一起改变。
 3. **实时组合立体部件。** Python 建模源导出局部坐标、材质槽和姿态。浏览器计算曲面、深度、遮挡、光照和阴影，在本地画出新头像。生成器不读取八张预设图，也不向网络发送种子。Blender 读取同一份部件清单和姿态，使用 Cycles 渲染，光影和网页预览略有差异。
-4. **复现和唯一性是两件事。** 在 v3 中，用 `user-0` 到 `user-9999` 逐一测试，得到 10,000 种不同的属性组合，所有候选都被选中过。这个数字统计的是配置，不能保证每张缩略图在视觉上都不同。产品里建议使用稳定的内部 ID，避免昵称变更导致换脸。配方可读，请勿将邮箱等个人信息写进要公开的配方。
+4. **复现和唯一性是两件事。** 在 v4 中，用 `user-0` 到 `user-9999` 逐一测试，得到 10,000 种不同的属性组合，所有候选都被选中过。这个数字统计的是配置，不能保证每张缩略图在视觉上都不同。产品里建议使用稳定的内部 ID，避免昵称变更导致换脸。配方可读，请勿将邮箱等个人信息写进要公开的配方。
 5. **长期保存。** 固定版本时可以只存种子和覆盖项。如果要跨版本保留外观，保存全部选项并保留对应版本的生成器。要求逐像素一致时保存导出的图片。
 
 ## 接入
@@ -58,14 +71,7 @@ node --test packages/avatars/sunday/sunday.test.mjs
 import { sundayURL, sundayCode, parseSundayCode } from "./sunday.mjs";
 
 const src = sundayURL("member-42", { size: 96 });
-const code = sundayCode("知禾", {
-  style: "bobCut",
-  hat: "beret",
-  hatColor: "wine",
-  highlights: "rose",
-  glasses: "square",
-  glassesColor: "gold",
-});
+const code = sundayCode("stvlynn", { mouth: "smile", outfit: "knit" });
 const { seed, overrides } = parseSundayCode(code);
 const edited = sundayURL(seed, { ...overrides, size: 96 });
 ```
@@ -76,7 +82,7 @@ const edited = sundayURL(seed, { ...overrides, size: 96 });
 | ------------------------------------------------------- | ------------------------------------------------------ |
 | `randomSeed()`                                          | 生成新的可保存种子                                     |
 | `options`、`palettes`                                   | 查看允许的选项 ID 和色值                               |
-| `sundayTraits(seed, overrides?)`                        | 获取 16 个确定的选项                                   |
+| `sundayTraits(seed, overrides?)`                        | 获取 20 个确定的选项                                   |
 | `sundayScene(seed, overrides?)`                         | 获取部件、材质与姿态                                   |
 | `sundayPixels(seed, { size, antialias, ...overrides })` | 返回 RGBA 字节数组，可用于 Node 和 Worker。默认 384 px |
 | `sundayURL(seed, { size, antialias, ...overrides })`    | 在浏览器中返回 PNG 数据地址。默认 128 px               |
@@ -85,10 +91,10 @@ const edited = sundayURL(seed, { ...overrides, size: 96 });
 
 ## Blender 成图
 
-用 Blender 4.3.2 与 Node 24 从仓库根目录运行。将 `初夏` 换成种子或从网页复制的整段配方。配方包含特殊字符，请用引号包住。文件写入指定目录的 `portrait.webp`，重复使用同一目录会覆盖上次输出。
+用 Blender 4.3.2 与 Node 24 从仓库根目录运行。将 `stvlynn` 换成种子或从网页复制的整段配方。配方包含特殊字符，请用引号包住。文件写入指定目录的 `portrait.webp`，重复使用同一目录会覆盖上次输出。
 
 ```sh
-blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '初夏' --size 512 --out packages/avatars/dist/example
+blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday 'stvlynn' --size 512 --out packages/avatars/dist/example
 ```
 
 ## 服装与材质
@@ -107,7 +113,7 @@ blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '�
 如需编辑网格和材质，追加 `--wardrobe`。命令会同时生成 `portrait.webp` 和 `wardrobe.blend`。模型按正面半身构图制作，衣身在画面底边以下截断。
 
 ```sh
-blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday '知禾' --wardrobe --size 704 --samples 80 --out packages/avatars/dist/example
+blender -b --python-exit-code 1 -P packages/avatars/art/render.py -- --sunday 'stvlynn' --wardrobe --size 704 --samples 80 --out packages/avatars/dist/example
 ```
 
 在 Blender 的大纲视图中保留 `Head`，在四个 `Wear · …` 集合中只开启一套。切换时同时调整显示器与相机图标，分别控制视口和最终渲染。若图标未显示，可通过大纲视图的过滤器开启。每套衣服在相同的姿态和配色下生成，材质和几何都可离线编辑。

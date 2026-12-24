@@ -614,7 +614,10 @@ function light(buffers, scene, n, shadow, m) {
       dye = 0,
       shine;
     if (hair) [tint, shine, dye] = hair(x, y, z, nz, highlight, edge);
-    else if (slot === "rim" && scene.rimMetal) {
+    else if (slot === "iris") {
+      tint = 0.54 - 0.38 * ny;
+      shine = 50 * highlight ** 32 + 25 * edge ** 8;
+    } else if (slot === "rim" && scene.rimMetal) {
       // Narrow reflections from the two softboxes, with a darker underside.
       tint = 0.59 + 0.42 * nz + 0.27 * ny;
       shine =

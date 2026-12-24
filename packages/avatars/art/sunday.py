@@ -4,6 +4,7 @@ import json
 from math import cos, pi, sin, sqrt
 
 from hats import hats
+from portraits import portraits
 from wardrobe import clothes
 
 # Material names and local transforms keep the parts independent of pose and palette.
@@ -129,27 +130,47 @@ def face():
 
 def spectacles():
     for name in ("round", "square"):
-        add = part(name)
-        for i in (-1, 1):
-            if name == "round":
-                add("ring", "rim", (i * 0.432, -0.071, 1.007), 0.352, 0.041, yaw=i * 13)
-            else:
-                path = []
-                for j in range(65):
-                    angle = j * pi / 32
-                    x, z = cos(angle), sin(angle)
-                    u = 0.345 * (1 if x > 0 else -1) * sqrt(abs(x))
-                    v = 0.252 * (1 if z > 0 else -1) * sqrt(abs(z))
-                    path.append((i * (0.432 + u), v - 0.072, 1.015 - 0.226 * u))
-                add("line", "rim", path, 0.042)
-            add("line", "rim", [(i * 0.754, 0, 0.961), (i * 1.059, 0, 0.084)], 0.038)
+        frame(name, 1)
+        frame(name, 0.51)
+
+
+def frame(name, thickness):
+    add = part(name if thickness == 1 else "fine-" + name)
+    fine_round = thickness < 1 and name == "round"
+    bridge = 0.126 if fine_round else 0.102
+    temple = 0.724 if fine_round else 0.754
+    for i in (-1, 1):
+        if name == "round":
+            add(
+                "ring",
+                "rim",
+                (i * 0.432, -0.071, 1.007),
+                0.315 if fine_round else 0.352,
+                0.041 * thickness,
+                yaw=i * 13,
+            )
+        else:
+            path = []
+            for j in range(65):
+                angle = j * pi / 32
+                x, z = cos(angle), sin(angle)
+                u = 0.345 * (1 if x > 0 else -1) * sqrt(abs(x))
+                v = 0.252 * (1 if z > 0 else -1) * sqrt(abs(z))
+                path.append((i * (0.432 + u), v - 0.072, 1.015 - 0.226 * u))
+            add("line", "rim", path, 0.042 * thickness)
         add(
             "line",
             "rim",
-            [(-0.102, -0.023, 1.083), (0, 0.015, 1.098), (0.102, -0.023, 1.083)],
-            0.039,
-            smooth=True,
+            [(i * temple, 0, 0.936 if fine_round else 0.961), (i * 1.059, 0, 0.084)],
+            0.038 * thickness,
         )
+    add(
+        "line",
+        "rim",
+        [(-bridge, -0.023, 1.083), (0, 0.015, 1.098), (bridge, -0.023, 1.083)],
+        0.039 * thickness,
+        smooth=True,
+    )
 
 
 def lock(
@@ -165,6 +186,7 @@ def lock(
     scalp=False,
     streaks=(),
     cut=None,
+    lining=False,
 ):
     # The flow is specified in each lock's own frame. A round curl can turn
     # through a much larger angle than the fringe without moving its outline.
@@ -183,7 +205,7 @@ def lock(
         flow["streaks"] = streaks
     if cut is not None:
         flow["cut"] = cut
-    add("lock", "hair", position, radii, flow, turn=turn)
+    add("lock", "lining" if lining else "hair", position, radii, flow, turn=turn)
 
 
 def hair():
@@ -249,6 +271,7 @@ def hair():
             offset=-i * 0.47,
             streaks=((i * 0.12, 0.242),) if i == 1 else ((i * 0.57, 0.173),),
         )
+    parts["bobSides"] = parts["bobCut"].copy()
     parts["tucked-bobCut"] = parts["bobCut"].copy()
     lock(
         add,
@@ -509,6 +532,7 @@ spectacles()
 hair()
 tucked_hair()
 hats(part)
+portraits(part, parts, lock)
 
 
 def draw(name, skin, hair_color, top, turn, yaw):
@@ -549,6 +573,8 @@ def draw_scene(colors, turn, yaw, body_parts, head_parts, *, metal=False, show_s
         "skin": paint(colors["skin"], 0.61),
         "rim": paint(colors["rim"], 0.2, 0.76) if metal else paint(colors["rim"], 0.23, 0.44),
     }
+    if "iris" in colors:
+        colors["iris"] = paint(colors["iris"], 0.24)
     head = group((0, 0.016, 0), turn=turn, yaw=yaw, pitch=2) if head_parts else None
     body = group(yaw=yaw / 2)
     if head:
@@ -563,13 +589,19 @@ def draw_scene(colors, turn, yaw, body_parts, head_parts, *, metal=False, show_s
         "shell": shell,
     }
     fabrics = {}
+    lining = None
     for key in body_parts + head_parts:
         parent = body if key in body_parts else head
         for shape, material, position, args, pose in parts[key]:
             dye, _, weave = material.partition("/")
             if weave == "body":
                 weave = body_parts[1]
-            color = hair_mat if shape == "lock" else colors[dye]
+            if dye == "lining":
+                if lining is None:
+                    lining = satin(colors["lining"])
+                color = lining
+            else:
+                color = hair_mat if shape == "lock" else colors[dye]
             if weave:
                 fabric = (parent, color, weave)
                 if fabric not in fabrics:

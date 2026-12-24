@@ -244,6 +244,9 @@
         margin: 12px 0 10px;
       }
       .tabs button {
+        padding: 0;
+        min-width: 0;
+        white-space: nowrap;
         flex: 1;
         color: var(--muted-foreground);
         height: 34px;
@@ -324,12 +327,19 @@
       }
       .hat-colors {
         display: grid;
-        grid-template-columns: auto repeat(6, auto);
+        grid-template-columns: auto repeat(7, auto);
         gap: 8px 4px;
         padding-block: 9px;
       }
       .hat-colors button {
         width: clamp(18px, 2.5vw, 25px);
+      }
+      .ten-colors {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        justify-items: center;
+        padding-block: 8px;
+        row-gap: 9px;
       }
       #hatColor-match {
         grid-row: span 2;
@@ -570,6 +580,31 @@
           gap: 18px;
         }
       }
+      @media (max-width: 960px) {
+        .tabs button {
+          font-size: 13px;
+        }
+        .hat-colors {
+          column-gap: 3px;
+        }
+        .hat-colors button {
+          width: clamp(16px, 2.2vw, 21px);
+        }
+        #hatColor-match {
+          padding: 0 5px;
+        }
+        .ten-colors {
+          row-gap: 9px;
+        }
+        .choice select {
+          min-width: 0;
+        }
+      }
+      @media (max-width: 740px) {
+        .hat-colors button {
+          width: min(5vw, 24px);
+        }
+      }
       @media (max-width: 374px) {
         .dots button {
           width: 17px;
@@ -578,8 +613,11 @@
           font-size: 12px;
           padding: 0 5px;
         }
+        .hat-colors button {
+          width: 15px;
+        }
         .hat-colors {
-          column-gap: 3px;
+          column-gap: 2px;
         }
         .choice button {
           width: 30px;
@@ -671,6 +709,7 @@
         <div class="tabs" role="group" aria-label="属性类型">
           <button value="style" aria-pressed="true">造型</button>
           <button value="face" aria-pressed="false">表情</button>
+          <button value="outfit" aria-pressed="false">穿搭</button>
           <button value="palette" aria-pressed="false">配色</button>
         </div>
         <div id="controls"></div>

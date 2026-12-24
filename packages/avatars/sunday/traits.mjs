@@ -1,4 +1,4 @@
-// Sunday v3. Public IDs are also random keys. Keep these stable across translations.
+// Sunday v4. Public IDs are also random keys. Keep these stable across translations.
 const clothingColors = {
   poppy: "ff5633",
   sun: "ffbe05",
@@ -11,6 +11,16 @@ const clothingColors = {
 };
 
 export const palettes = {
+  eyeColor: {
+    dark: "241a1d",
+    ocean: "279ce3",
+    hazel: "ad6038",
+    jade: "1d997b",
+    honey: "df9625",
+    lilac: "9664db",
+    rose: "ce5778",
+    slate: "6989a5",
+  },
   skin: {
     porcelain: "ffcfac",
     peach: "ffbc8e",
@@ -19,6 +29,7 @@ export const palettes = {
     sienna: "b96b45",
     cocoa: "924b34",
     espresso: "68362a",
+    ivory: "ffe0cd",
   },
   hair: {
     ink: "252128",
@@ -29,6 +40,8 @@ export const palettes = {
     silver: "dfded9",
     plum: "7a4788",
     ocean: "214864",
+    frost: "f7f4ff",
+    sakura: "f69fb7",
   },
   highlights: {
     none: null,
@@ -50,11 +63,13 @@ export const palettes = {
     jade: "117168",
     navy: "30487c",
   },
-  top: clothingColors,
+  top: { ...clothingColors, snow: "fbfaff", ink: "29273b" },
   hatColor: {
     match: null,
     ...clothingColors,
     ink: "302d36",
+    midnight: "35394f",
+    coral: "ff8572",
     wine: "ac2849",
     camel: "c28752",
     sage: "80b590",
@@ -97,6 +112,9 @@ const choices = {
   ],
   hat: ["none", "beret", "cap", "beanie"],
   outfit: ["knit", "hoodie", "crew", "polo"],
+  fringe: ["swept", "airy", "straight", "parted"],
+  dye: ["streaks", "inner", "both"],
+  frame: ["classic", "fine"],
   pose: Object.keys(poses),
   eyes: ["open", "happy", "wink"],
   mouth: ["smile", "grin", "quiet", "moustache"],
@@ -113,7 +131,40 @@ export const options = Object.freeze(
   ),
 );
 
+// Named portraits use the same editable parts as any other seed.
+const portraits = new Map([
+  [
+    "stvlynn",
+    {
+      style: "bobCut",
+      fringe: "airy",
+      hair: "frost",
+      highlights: "sky",
+      dye: "inner",
+      hat: "beret",
+      hatColor: "midnight",
+      skin: "ivory",
+      eyes: "open",
+      eyeColor: "ocean",
+      mouth: "quiet",
+      cheeks: "none",
+      glasses: "round",
+      frame: "fine",
+      glassesColor: "gold",
+      earrings: "none",
+      outfit: "polo",
+      top: "snow",
+      pose: "center",
+      background: "mist",
+    },
+  ],
+]);
+
 const weights = {
+  eyeColor: { dark: 20 },
+  frame: { classic: 3 },
+  fringe: { swept: 4 },
+  dye: { streaks: 3 },
   hat: { none: 10 },
   hatColor: { match: 4 },
   eyes: { open: 7, happy: 2 },
@@ -164,6 +215,20 @@ function separateAccessories(overrides) {
   return { glassesColor: "amber", ...overrides, glasses: "round" };
 }
 
+// The first three versions share the old candidate sets and geometry.
+const originalPools = {
+  hatColor: options.hatColor.filter((k) => !["midnight", "coral"].includes(k)),
+  top: Object.keys(clothingColors),
+  skin: options.skin.filter((k) => k !== "ivory"),
+  hair: options.hair.filter((k) => !["frost", "sakura"].includes(k)),
+};
+const originalLook = {
+  fringe: "swept",
+  dye: "streaks",
+  frame: "classic",
+  eyeColor: "dark",
+};
+
 export function sundayTraits(seed, overrides = {}) {
   if (typeof seed !== "string" || seed.length === 0)
     throw new TypeError("Expected a non-empty seed string");
@@ -173,9 +238,11 @@ export function sundayTraits(seed, overrides = {}) {
     if (!Object.hasOwn(options, key) || !options[key].includes(value))
       throw new RangeError("Unknown Sunday option: " + key + "=" + value);
   }
+  const portrait = portraits.get(seed);
   const traits = {};
   for (const key of Object.keys(options)) {
     if (Object.hasOwn(overrides, key)) traits[key] = overrides[key];
+    else if (portrait?.[key]) traits[key] = portrait[key];
     else if (key === "glasses") {
       const shape = pick(seed, key, originalFrames);
       traits[key] = shape === "amber" ? "round" : shape;
@@ -200,7 +267,11 @@ export function sundayScene(seed, overrides = {}) {
   const hair = palettes.hair[t.hair],
     top = palettes.top[t.top];
   const hat = palettes.hatColor[t.hatColor] ?? top;
+  const lined = t.style === "bobCut" && t.highlights !== "none" && t.dye !== "streaks";
+  const highlights = palettes.highlights[t.highlights];
   const colors = {
+    iris: palettes.eyeColor[t.eyeColor],
+    lining: lined ? highlights : hair,
     hair,
     top,
     skin: palettes.skin[t.skin],
@@ -209,30 +280,39 @@ export function sundayScene(seed, overrides = {}) {
     lip: dark ? "351a20" : "622d28",
     eye: "241a1d",
     gold: "ffc148",
-    rim: palettes.glassesColor[t.glassesColor],
-    highlights: palettes.highlights[t.highlights],
+    rim:
+      t.frame === "fine" && t.glassesColor === "gold"
+        ? "d4a066"
+        : palettes.glassesColor[t.glassesColor],
+    highlights: lined && t.dye === "inner" ? null : highlights,
     rose: dark ? "ce5446" : "f78274",
     freckle: dark ? "6b3225" : "be6039",
-    brow: ["silver", "wheat"].includes(t.hair) ? "805746" : hair,
+    brow:
+      t.hair === "frost"
+        ? "93828d"
+        : ["silver", "wheat"].includes(t.hair)
+          ? "805746"
+          : hair,
     accent: t.style === "phones" && t.top === "cream" ? "ffbe05" : top,
     hat,
     band: hat,
   };
   const wearingHat = t.hat !== "none";
+  const customFringe = t.style === "bobCut" && t.fringe !== "swept";
+  const eyes = t.eyeColor !== "dark" && t.eyes !== "happy" ? "bright-" + t.eyes : t.eyes;
   const cropped = ["base", "phones"].includes(t.style);
   const wide = !cropped && ["cap", "beanie"].includes(t.hat);
-  const head = [
-    "face",
-    "base",
-    t.style === "base" ? "none" : wearingHat ? "tucked-" + t.style : t.style,
-    wide ? "wide-" + t.hat : t.hat,
-    t.eyes,
-    t.mouth,
-    t.cheeks,
-  ];
-  if (!["bob", "curls"].includes(t.style)) head.push("brows");
+  const head = ["face", "base"];
+  if (customFringe) head.push("bobSides", (wearingHat ? "short-" : "long-") + t.fringe);
+  else if (t.style !== "base") head.push(wearingHat ? "tucked-" + t.style : t.style);
+  if (lined) head.push("undercolor");
+  if (wearingHat) head.push(wide ? "wide-" + t.hat : t.hat);
+  head.push(eyes, t.mouth);
+  head.push(t.cheeks);
+  if (!["bob", "curls"].includes(t.style) && !customFringe) head.push("brows");
   if (!hidesEars(t.style)) head.push(t.earrings);
-  head.push(t.glasses);
+  if (t.glasses !== "none")
+    head.push(t.frame === "fine" ? "fine-" + t.glasses : t.glasses);
   return {
     colors,
     showScalpHighlights: cropped,
@@ -251,11 +331,11 @@ export function sundayCode(seed, overrides = {}) {
   const args = new URLSearchParams({ seed });
   for (const key of Object.keys(options))
     if (Object.hasOwn(overrides, key)) args.set(key, overrides[key]);
-  return "sunday:3?" + args.toString();
+  return "sunday:4?" + args.toString();
 }
 
 export function isSundayCode(input) {
-  return /^sunday:[123]\?/.test(input);
+  return /^sunday:[1234]\?/.test(input);
 }
 
 export function parseSundayCode(input) {
@@ -266,24 +346,38 @@ export function parseSundayCode(input) {
   const { seed, ...fields } = Object.fromEntries(new URLSearchParams(input.slice(9)));
   const overrides = separateAccessories(fields);
   const current = sundayTraits(seed, overrides);
+  if (input.startsWith("sunday:4?")) return { seed, overrides };
+  const id = seed.normalize("NFC");
+  // For a newly named seed, recover every v3 draw, including its old frames.
+  for (const key of Object.keys(options)) {
+    if (Object.hasOwn(overrides, key)) continue;
+    if (!portraits.has(id) && !originalPools[key] && !originalLook[key]) continue;
+    const pool = key === "glasses" ? originalFrames : originalPools[key];
+    const value = originalLook[key] ?? pick(id, key, pool);
+    const restored = key === "glasses" && value === "amber" ? "round" : value;
+    if (current[key] !== restored) overrides[key] = restored;
+  }
   if (!input.startsWith("sunday:3?")) {
     // Replay the original candidate pool before the split. Pin only the
     // choices that would change, so unrelated attributes stay unlocked.
     const v1 = input.startsWith("sunday:1?");
-    const id = seed.normalize("NFC");
     const styles = v1 ? oldStyles.filter((s) => s !== "bobCut") : oldStyles;
     const oldStyle = fields.style ?? pick(id, "style", styles);
     const hat = oldStyle === "cap" || oldStyle === "beanie" ? oldStyle : "none";
     const hair = hat === "none" ? oldStyle : "base";
-    if (current.style !== hair) overrides.style = hair;
-    if (current.hat !== hat) overrides.hat = hat;
-    if (hat !== "none" && current.hatColor !== "match") overrides.hatColor = "match";
+    if ((overrides.style ?? current.style) !== hair) overrides.style = hair;
+    if ((overrides.hat ?? current.hat) !== hat) overrides.hat = hat;
+    if (hat !== "none" && (overrides.hatColor ?? current.hatColor) !== "match")
+      overrides.hatColor = "match";
     if (v1) {
       const frame = fields.glasses ?? pick(id, "glasses", originalFrames);
       const color = frame === "amber" ? "amber" : "black";
-      if (!overrides.glassesColor && current.glassesColor !== color)
+      if (
+        !fields.glassesColor &&
+        (overrides.glassesColor ?? current.glassesColor) !== color
+      )
         overrides.glassesColor = color;
-      if (!overrides.highlights && current.highlights !== "none")
+      if (!fields.highlights && (overrides.highlights ?? current.highlights) !== "none")
         overrides.highlights = "none";
     }
   }

@@ -16,9 +16,13 @@ import {
 execFileSync(process.execPath, [join(import.meta.dirname, "build.mjs")]);
 const { sundayPixels } = await import("../dist/sunday.mjs");
 
-test("v3 seed, Unicode normalization, and one-field edits", () => {
+test("v4 seed, Unicode normalization, and one-field edits", () => {
   const original = {
     style: "twins",
+    fringe: "airy",
+    dye: "streaks",
+    frame: "fine",
+    eyeColor: "dark",
     hat: "none",
     outfit: "hoodie",
     pose: "left",
@@ -84,6 +88,8 @@ test("seeded portraits are procedural, reproducible, and resize without changing
     }
   }
   const html = readFileSync(new URL("../dist/sunday.html", import.meta.url), "utf8");
+  const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+  execFileSync(process.execPath, ["--input-type=module", "--check"], { input: script });
   assert.doesNotMatch(html, /\.webp|data:image\/|<script[^>]+src=/);
 });
 
@@ -186,6 +192,7 @@ test("v1 recipes restore legacy style, dye and amber glasses when the expanded p
   assert.equal(sundayTraits(old.seed).style, "bobCut");
   assert.deepEqual(old.overrides, {
     style: "phones",
+    eyeColor: "dark",
     highlights: "none",
     glassesColor: "black",
   });
@@ -196,7 +203,10 @@ test("v1 recipes restore legacy style, dye and amber glasses when the expanded p
   assert.ok(scene.head.includes("bob") && scene.head.includes("round"));
   assert.equal(scene.colors.rim, "9c5125");
   assert.equal(scene.colors.highlights, null);
-  assert.deepEqual(sundayScene(seed, { style: "bob", glasses: "amber" }), scene);
+  assert.deepEqual(
+    sundayScene(seed, { style: "bob", glasses: "amber", frame: "classic" }),
+    scene,
+  );
   assert.deepEqual(parseSundayCode(sundayCode(seed, overrides)), { seed, overrides });
 });
 
@@ -214,7 +224,7 @@ test("Bob Cut, highlights and independent metal frames survive copying and recol
     glassesColor: "gold",
   };
   const recipe = sundayCode(seed, overrides);
-  assert.match(recipe, /^sunday:3\?/);
+  assert.match(recipe, /^sunday:4\?/);
   assert.deepEqual(parseSundayCode(recipe), { seed, overrides });
   const portrait = (extra) => sundayPixels(seed, { ...overrides, size: 164, ...extra });
   const first = portrait();
@@ -267,10 +277,17 @@ test("v1 and v2 recipes restore bundled hats and leave bare heads uncovered", ()
       const { seed, overrides } = parseSundayCode(
         prefix + "小雨&style=" + hat + "&top=sky",
       );
-      assert.deepEqual(overrides, { style: "base", hat, hatColor: "match", top: "sky" });
+      assert.deepEqual(overrides, {
+        style: "base",
+        hat,
+        hatColor: "match",
+        top: "sky",
+        dye: "streaks",
+        eyeColor: "dark",
+      });
       assert.deepEqual(
         sundayScene(seed, overrides),
-        sundayScene(seed, { style: hat, top: "sky" }),
+        sundayScene(seed, { style: hat, top: "sky", eyeColor: "dark" }),
       );
       assert.deepEqual(parseSundayCode(sundayCode(seed, overrides)), { seed, overrides });
     }
@@ -301,7 +318,7 @@ test("all three hats keep their dye independent from the outfit and support matc
       assert.equal(dye.hat, dye.band);
       if (hatColor !== "match") colors.add(dye.hat);
     }
-    assert.equal(colors.size, 12);
+    assert.equal(colors.size, 14);
     const wine = render(hat, "wine");
     const sky = render(hat, "sky");
     const half = wine.length / 2;
@@ -331,4 +348,79 @@ test("every tucked hairstyle renders with each hat and retains visible highlight
       assert.notDeepEqual(draw("none"), draw("pearl"), style + " + " + hat);
     }
   }
+});
+
+test("stvlynn uses the shared round face, editable parts and the same recipe path as any seed", () => {
+  const seed = "stvlynn";
+  const t = sundayTraits(seed);
+  assert.deepEqual(
+    [t.style, t.hair, t.highlights, t.dye, t.hat, t.hatColor],
+    ["bobCut", "frost", "sky", "inner", "beret", "midnight"],
+  );
+  assert.deepEqual(
+    [t.outfit, t.top, t.glassesColor, t.eyeColor],
+    ["polo", "snow", "gold", "ocean"],
+  );
+  const scene = sundayScene(seed);
+  assert.ok(
+    scene.head.includes("face") &&
+      scene.head.includes("beret") &&
+      scene.head.includes("undercolor") &&
+      scene.head.includes("fine-round"),
+  );
+  assert.deepEqual(scene.body, ["shoulders", "polo"]);
+  assert.deepEqual(sundayScene("other", t), scene);
+  assert.deepEqual(
+    sundayPixels("other", { size: 120, ...t }),
+    sundayPixels(seed, { size: 120 }),
+  );
+  assert.deepEqual(parseSundayCode(sundayCode(seed)), { seed, overrides: {} });
+  assert.notDeepEqual(sundayTraits("STVLYNN"), t);
+  for (const key of ["dye", "fringe", "frame", "eyeColor"]) {
+    const images = new Set();
+    for (const value of options[key]) {
+      const edits = { [key]: value };
+      assert.deepEqual(sundayTraits(seed, edits), { ...t, ...edits });
+      assert.deepEqual(parseSundayCode(sundayCode(seed, edits)), {
+        seed,
+        overrides: edits,
+      });
+      images.add(
+        Buffer.from(
+          sundayPixels(seed, { ...edits, size: 86, antialias: false }),
+        ).toString("base64"),
+      );
+    }
+    assert.equal(images.size, options[key].length, key);
+  }
+});
+
+test("previous versions restore the old stvlynn portrait and ignore hidden new choices", () => {
+  for (const version of [1, 2, 3]) {
+    const { seed, overrides } = parseSundayCode("sunday:" + version + "?seed=stvlynn");
+    const t = sundayTraits(seed, overrides);
+    assert.deepEqual(
+      [t.style, t.hat, t.outfit, t.glasses, t.hair],
+      ["braids", "none", "polo", "none", "chestnut"],
+    );
+    assert.deepEqual(parseSundayCode(sundayCode(seed, overrides)), { seed, overrides });
+  }
+  const settings = {
+    hat: "none",
+    style: "wave",
+    outfit: "knit",
+    glasses: "none",
+    eyes: "happy",
+    size: 96,
+  };
+  assert.deepEqual(
+    sundayPixels("stvlynn", settings),
+    sundayPixels("stvlynn", {
+      ...settings,
+      fringe: "straight",
+      dye: "both",
+      frame: "classic",
+      eyeColor: "rose",
+    }),
+  );
 });
