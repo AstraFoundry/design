@@ -59,6 +59,11 @@
     var(--when-flat, 0 0 #0000);
   text-shadow: var(--when-raised, var(--raised-text-shadow)) var(--when-flat, none);
 
+  & svg {
+    filter: var(--when-raised, drop-shadow(var(--raised-text-shadow)))
+      var(--when-flat, none);
+  }
+
   @media (hover: hover) {
     &:hover {
       background-color: var(--when-raised, var(--raised-face-to))
@@ -103,6 +108,7 @@
       var(--raised-shadow)
     )
     var(--when-flat, 0 0 #0000);
+  text-shadow: none;
 
   @media (hover: hover) {
     &:hover {
@@ -128,7 +134,9 @@
   border-color: var(--raised-edge);
   background-clip: padding-box;
   background-color: var(--raised-face-to);
-  background-image: linear-gradient(var(--raised-face-from), var(--raised-face-to));
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% 0%, var(--panel-sheen), transparent 72%),
+    linear-gradient(var(--raised-face-from), var(--raised-face-to));
   box-shadow:
     inset 0 1px 0 var(--raised-highlight),
     var(--shadow-3);
@@ -154,13 +162,24 @@
     )
     var(--when-flat, 0 0 #0000);
   text-shadow: var(--when-raised, var(--raised-text-shadow)) var(--when-flat, none);
+
+  & svg {
+    filter: var(--when-raised, drop-shadow(var(--raised-text-shadow)))
+      var(--when-flat, none);
+  }
 }
 
 /* A recessed track that holds choices: a segmented control's, a switch's. */
 @utility material-well {
   background-color: var(--when-raised, var(--well-face))
     var(--when-flat, var(--flat-face));
-  box-shadow: var(--when-raised, var(--well-shadow)) var(--when-flat, 0 0 #0000);
+  box-shadow: var(
+      --when-raised,
+      inset 0 -1px 0 var(--groove-light),
+      var(--well-shadow)
+    )
+    var(--when-flat, 0 0 #0000);
+  text-shadow: none;
 }
 
 /* A 1px engraved groove on raised layers (dark seam + 1px light edge), plain border on flat. */
@@ -174,6 +193,48 @@
     box-shadow: var(--when-raised, 1px 0 0 var(--groove-light))
       var(--when-flat, 0 0 #0000);
   }
+}
+
+/* Bottom engraved groove on raised layers; plain hairline border on flat. */
+@utility material-groove-b {
+  box-shadow:
+    var(
+      --when-raised,
+      inset 0 -1px 0 var(--groove-dark),
+      0 1px 0 var(--groove-light)
+    )
+    var(--when-flat, inset 0 -1px 0 var(--border));
+}
+
+/* Top engraved groove on raised layers; plain hairline border on flat. */
+@utility material-groove-t {
+  box-shadow:
+    var(
+      --when-raised,
+      inset 0 1px 0 var(--groove-dark),
+      inset 0 2px 0 var(--groove-light)
+    )
+    var(--when-flat, inset 0 1px 0 var(--border));
+}
+
+/* Tactile keycap: top-lit gradient, hairline edge, bottom lip, letterpress glyph. */
+@utility material-kbd {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--raised-edge);
+  background-clip: padding-box;
+  background-color: var(--raised-face-to);
+  background-image: linear-gradient(var(--raised-face-from), var(--raised-face-to));
+  box-shadow:
+    inset 0 1px 0 var(--raised-highlight),
+    0 1px 0 var(--border);
+  text-shadow: var(--raised-text-shadow);
+}
+
+/* Machined indicator bar with a faint top catchlight inside raised layers. */
+@utility material-bar {
+  box-shadow: var(--when-raised, inset 0 1px 0 rgb(255 255 255 / 0.22))
+    var(--when-flat, 0 0 #0000);
 }
 
 /* Subtle letterpress highlight for text sitting on a raised surface. */
@@ -222,7 +283,13 @@
   border-style: solid;
   border-color: var(--when-raised, transparent) var(--when-flat, var(--input));
   background-color: var(--when-raised, var(--well-face)) var(--when-flat, var(--card));
-  box-shadow: var(--when-raised, var(--well-shadow)) var(--when-flat, 0 0 #0000);
+  box-shadow: var(
+      --when-raised,
+      inset 0 -1px 0 var(--groove-light),
+      var(--well-shadow)
+    )
+    var(--when-flat, 0 0 #0000);
+  text-shadow: none;
 }
 
 /*

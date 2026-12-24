@@ -30,7 +30,8 @@ function CloseButton({
   );
 }
 
-const titleClasses = "text-lg leading-snug font-medium text-balance text-foreground";
+const titleClasses =
+  "material-text text-lg leading-snug font-medium text-balance text-foreground";
 const descriptionClasses =
   "mt-1.5 text-sm leading-relaxed text-pretty text-muted-foreground";
 

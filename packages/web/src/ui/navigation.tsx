@@ -62,7 +62,7 @@ export function TabsList({
           "relative z-0",
           segmented
             ? "material-well inline-grid shrink-0 auto-cols-fr grid-flow-col gap-1 rounded-full p-1"
-            : "flex items-center gap-5 border-b border-border",
+            : "material-groove-b flex items-center gap-5",
           className as string,
         )}
         activateOnFocus={activateOnFocus}
@@ -98,7 +98,7 @@ export function Tab({
         "transition-colors duration-(--duration-press) ease-out hover:text-foreground data-active:text-foreground",
         "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
         segmented
-          ? "h-8 rounded-full px-3 not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2"
+          ? "h-8 rounded-full px-3 data-active:material-text not-data-text-start:has-[>:is(svg,[data-sunbeam]):first-child]:ps-2 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-2"
           : "h-10 rounded-sm",
         focusRing,
         className as string,
@@ -143,7 +143,7 @@ export function AccordionItem({
 }: ComponentProps<typeof BaseAccordion.Item>) {
   return (
     <BaseAccordion.Item
-      className={cn("border-b border-border", className as string)}
+      className={cn("material-groove-b", className as string)}
       {...rest}
     />
   );

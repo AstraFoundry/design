@@ -48,6 +48,7 @@ export function Card({ emphasis = "plain", className, ...rest }: CardProps) {
   return (
     <div
       data-emphasis={emphasis === "plain" ? undefined : emphasis}
+      data-material={emphasis === "focus" ? "raised" : undefined}
       className={cn(
         "rounded-continuous-3xl p-6 text-card-foreground",
         "transition-[background-color,border-color,box-shadow] duration-(--duration-toggle) ease-out",
@@ -63,7 +64,7 @@ export function CardTitle({ className, ...rest }: ComponentPropsWithoutRef<"h3">
   return (
     <h3
       className={cn(
-        "text-base leading-snug font-medium text-balance text-foreground",
+        "material-text text-base leading-snug font-medium text-balance text-foreground",
         className,
       )}
       {...rest}
@@ -102,7 +103,11 @@ export function StatusDot({
   return (
     <span
       aria-hidden
-      className={cn("size-2 shrink-0 rounded-full", DOT[tone], className)}
+      className={cn(
+        "size-2 shrink-0 rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.32),inset_0_-1px_0_rgb(0_0_0/0.16)]",
+        DOT[tone],
+        className,
+      )}
     />
   );
 }
@@ -321,7 +326,7 @@ export function Progress({
       <BaseProgress.Track className="material-well h-1.5 w-full overflow-hidden rounded-full">
         <BaseProgress.Indicator
           className={cn(
-            "block h-full rounded-full transition-[width] duration-(--duration-indicator) ease-out",
+            "material-bar block h-full rounded-full transition-[width] duration-(--duration-indicator) ease-out",
             "data-indeterminate:w-1/3 data-indeterminate:animate-pulse",
             tone === "result" ? "bg-primary" : "bg-foreground",
           )}
@@ -336,7 +341,7 @@ export function Meter({ className, ...rest }: ComponentProps<typeof BaseMeter.Ro
   return (
     <BaseMeter.Root className={cn("w-full", className as string)} {...rest}>
       <BaseMeter.Track className="material-well h-1.5 w-full overflow-hidden rounded-full">
-        <BaseMeter.Indicator className="block h-full rounded-full bg-foreground transition-[width] duration-(--duration-indicator) ease-out" />
+        <BaseMeter.Indicator className="material-bar block h-full rounded-full bg-foreground transition-[width] duration-(--duration-indicator) ease-out" />
       </BaseMeter.Track>
     </BaseMeter.Root>
   );
@@ -357,13 +362,16 @@ export function Table({ className, ...rest }: ComponentPropsWithoutRef<"table">)
 }
 
 export function TableHeader({ className, ...rest }: ComponentPropsWithoutRef<"thead">) {
-  return (
-    <thead className={cn("[&_tr]:border-b [&_tr]:border-border", className)} {...rest} />
-  );
+  return <thead className={cn("[&_tr]:material-groove-b", className)} {...rest} />;
 }
 
 export function TableBody({ className, ...rest }: ComponentPropsWithoutRef<"tbody">) {
-  return <tbody className={cn("[&_tr:last-child]:border-0", className)} {...rest} />;
+  return (
+    <tbody
+      className={cn("[&_tr:last-child]:border-0 [&_tr:last-child]:shadow-none", className)}
+      {...rest}
+    />
+  );
 }
 
 /**
@@ -375,9 +383,9 @@ export function TableRow({ className, ...rest }: ComponentPropsWithoutRef<"tr">)
   return (
     <tr
       className={cn(
-        "group/row border-b border-border transition-colors duration-(--duration-press)",
-        "hover:border-transparent has-[+tr:hover]:border-transparent",
-        "data-[state=selected]:border-transparent has-[+tr[data-state=selected]]:border-transparent",
+        "group/row material-groove-b transition-colors duration-(--duration-press)",
+        "hover:border-transparent hover:shadow-none has-[+tr:hover]:border-transparent has-[+tr:hover]:shadow-none",
+        "data-[state=selected]:border-transparent data-[state=selected]:shadow-none has-[+tr[data-state=selected]]:border-transparent has-[+tr[data-state=selected]]:shadow-none",
         className,
       )}
       {...rest}

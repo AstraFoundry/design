@@ -174,7 +174,7 @@ export function Slider({
     <BaseSlider.Root className={cn("w-full touch-none", className as string)} {...rest}>
       <BaseSlider.Control className="flex h-6 w-full items-center data-disabled:opacity-50">
         <BaseSlider.Track className="material-well relative h-1.5 w-full rounded-full">
-          <BaseSlider.Indicator className="rounded-full bg-foreground" />
+          <BaseSlider.Indicator className="material-bar rounded-full bg-foreground" />
           {Array.from({ length: count }, (_, index) => (
             <BaseSlider.Thumb
               key={index}

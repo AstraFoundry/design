@@ -44,7 +44,7 @@ export const itemClasses = cn(
 
 /** Small grey text that labels a group of items. */
 export const groupLabelClasses =
-  "px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground";
+  "material-text px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground";
 
 /** A hairline between groups of items. */
 export const separatorClasses = "material-groove -mx-1 my-1 h-px";

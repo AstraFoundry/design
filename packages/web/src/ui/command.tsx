@@ -68,7 +68,7 @@ export function Command<Item>({
               keepHighlight
               {...rest}
             >
-              <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border px-4">
+              <div className="material-groove-b flex h-12 shrink-0 items-center gap-2.5 px-4">
                 <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 <BaseAutocomplete.Input
                   ref={inputRef}
@@ -84,7 +84,7 @@ export function Command<Item>({
               ) : null}
               {children}
               {footer ? (
-                <div className="flex h-10 shrink-0 items-center gap-3 border-t border-border px-4 text-xs text-muted-foreground">
+                <div className="material-groove-t flex h-10 shrink-0 items-center gap-3 px-4 text-xs text-muted-foreground">
                   {footer}
                 </div>
               ) : null}
