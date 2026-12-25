@@ -26,15 +26,21 @@ description: "同心圆角，4px 网格，1px 细线。"
 
 ## 同心
 
-内圆角 = 外圆角 − 内边距。面板 28px、内边距 8px，里面 40px 高的胶囊正好 20px；弹层 14px、内边距 4px，行是 10px。内边距大于外圆角时，内部元素保留自己的圆角。
+内圆角 = 外圆角 − 内边距。内边距大于外圆角时，内部元素保留自己的圆角。
+
+<Demo name="foundations/concentric" height={280} />
 
 ## 连续曲率
 
-`rounded-continuous-*` 在支持 `corner-shape: squircle` 的浏览器上画出苹果式的连续曲率圆角，其它浏览器保持四分之一圆。仅用于面板和卡片；胶囊保留常规全圆角。
+`rounded-continuous-*` 在支持 `corner-shape: squircle` 的浏览器上画出连续曲率圆角，其它浏览器自动回退为四分之一圆弧。仅用于面板和卡片；胶囊保留常规全圆角。
+
+<Demo name="foundations/curvature" height={250} />
 
 ## 间距与线
 
-尺寸以 4px 为步长。线都是 1px `--border`：单元格之间留 1px 间隙露出底色，线宽始终保持 1px，转角连续。
+尺寸以 4px 为步长。线都是 1px `--border`：单元格之间留 1px 间隙露出底色，避免相邻描边叠加成 2px。
+
+<Demo name="foundations/grid-lines" height={220} />
 
 ## 控件高度
 

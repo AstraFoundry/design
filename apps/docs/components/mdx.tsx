@@ -10,6 +10,7 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import type { DocsLang } from "@/lib/lang";
+import { resolveLinkPreview } from "@/lib/link-previews";
 import { CodeBlock } from "./code-block";
 import { Demo, type DemoProps } from "./demo";
 import { DoDont } from "./do-dont";
@@ -48,11 +49,34 @@ function Heading({
   );
 }
 
-function A({ href = "", ...rest }: ComponentProps<"a">) {
+function renderLink(
+  { href = "", children, ...rest }: ComponentProps<"a">,
+  lang: DocsLang = "zh",
+) {
+  const preview = resolveLinkPreview(href, lang);
+  if (preview) {
+    return (
+      <LinkPreview
+        href={href}
+        title={preview.title}
+        description={preview.description}
+        site={preview.site}
+        favicon={preview.favicon}
+        showInlineFavicon={false}
+        external={preview.external}
+      >
+        {children}
+      </LinkPreview>
+    );
+  }
   return href.startsWith("/") || href.startsWith("#") || href.startsWith(".") ? (
-    <Link href={href} {...rest} />
+    <Link href={href} {...rest}>
+      {children}
+    </Link>
   ) : (
-    <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />
+    <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>
+      {children}
+    </a>
   );
 }
 
@@ -64,7 +88,7 @@ export function getMDXComponents(components?: MDXComponents, lang?: DocsLang) {
   return {
     h2: (props: ComponentProps<"h2">) => <Heading as="h2" {...props} />,
     h3: (props: ComponentProps<"h3">) => <Heading as="h3" {...props} />,
-    a: A,
+    a: (props: ComponentProps<"a">) => renderLink(props, lang),
     pre: Pre,
     table: MdxTable,
     thead: TableHeader,

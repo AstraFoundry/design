@@ -33,8 +33,24 @@ import fieldBasic from "./field/basic";
 import fieldInvalid from "./field/invalid";
 import formBasic from "./form/basic";
 import foundationsBackdrop from "./foundations/backdrop";
+import foundationsBackdropZh from "./foundations/backdrop.zh";
+import foundationsColorRoles from "./foundations/color-roles";
+import foundationsColorRolesZh from "./foundations/color-roles.zh";
+import foundationsConcentric from "./foundations/concentric";
+import foundationsConcentricZh from "./foundations/concentric.zh";
+import foundationsCurvature from "./foundations/curvature";
+import foundationsCurvatureZh from "./foundations/curvature.zh";
+import foundationsGridLines from "./foundations/grid-lines";
+import foundationsGridLinesZh from "./foundations/grid-lines.zh";
 import foundationsMaterials from "./foundations/materials";
+import foundationsMaterialsZh from "./foundations/materials.zh";
 import foundationsMotion from "./foundations/motion";
+import foundationsMotionFeedback from "./foundations/motion-feedback";
+import foundationsMotionFeedbackZh from "./foundations/motion-feedback.zh";
+import foundationsMotionTempo from "./foundations/motion-tempo";
+import foundationsMotionTempoZh from "./foundations/motion-tempo.zh";
+import foundationsTypography from "./foundations/typography";
+import foundationsTypographyZh from "./foundations/typography.zh";
 import glossaryTermBasic from "./glossary-term/basic";
 import glossaryTermBasicZh from "./glossary-term/basic.zh";
 import inputGroupBasic from "./input-group/basic";
@@ -114,8 +130,24 @@ export const demos: Record<string, ComponentType> = {
   "field/invalid": fieldInvalid,
   "form/basic": formBasic,
   "foundations/backdrop": foundationsBackdrop,
+  "foundations/backdrop.zh": foundationsBackdropZh,
+  "foundations/color-roles": foundationsColorRoles,
+  "foundations/color-roles.zh": foundationsColorRolesZh,
+  "foundations/concentric": foundationsConcentric,
+  "foundations/concentric.zh": foundationsConcentricZh,
+  "foundations/curvature": foundationsCurvature,
+  "foundations/curvature.zh": foundationsCurvatureZh,
+  "foundations/grid-lines": foundationsGridLines,
+  "foundations/grid-lines.zh": foundationsGridLinesZh,
   "foundations/materials": foundationsMaterials,
+  "foundations/materials.zh": foundationsMaterialsZh,
   "foundations/motion": foundationsMotion,
+  "foundations/motion-feedback": foundationsMotionFeedback,
+  "foundations/motion-feedback.zh": foundationsMotionFeedbackZh,
+  "foundations/motion-tempo": foundationsMotionTempo,
+  "foundations/motion-tempo.zh": foundationsMotionTempoZh,
+  "foundations/typography": foundationsTypography,
+  "foundations/typography.zh": foundationsTypographyZh,
   "glossary-term/basic": glossaryTermBasic,
   "glossary-term/basic.zh": glossaryTermBasicZh,
   "input-group/basic": inputGroupBasic,

@@ -2,8 +2,12 @@
 
 import { Button, IconButton, Panel, Segmented, Switch } from "@astrafoundry/design/ui";
 import { Download } from "@astrafoundry/icons/download";
+import { useState } from "react";
 
 function Controls() {
+  const [mode, setMode] = useState<"photo" | "video">("photo");
+  const [timer, setTimer] = useState(true);
+
   return (
     <div className="flex flex-col items-start gap-3">
       <div className="flex flex-wrap gap-2">
@@ -16,14 +20,14 @@ function Controls() {
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
           label="Mode"
-          value="photo"
-          onValueChange={() => {}}
+          value={mode}
+          onValueChange={setMode}
           options={[
             { value: "photo", label: "Photo" },
             { value: "video", label: "Video" },
           ]}
         />
-        <Switch aria-label="Timer" defaultChecked />
+        <Switch aria-label="Timer" checked={timer} onCheckedChange={setTimer} />
       </div>
     </div>
   );

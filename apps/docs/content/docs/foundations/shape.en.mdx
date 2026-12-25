@@ -26,15 +26,21 @@ description: "Concentric corners, a 4px grid, 1px hairlines."
 
 ## Concentric
 
-Inner radius = outer radius − inset. A 28px panel with an 8px inset holds 40px pills at 20px; a 14px popup with a 4px inset holds 10px rows. When the inset is larger than the outer radius, the inner element keeps its own radius.
+Inner radius = outer radius − inset. When the inset exceeds the outer radius, the inner element keeps its own radius.
+
+<Demo name="foundations/concentric" height={280} />
 
 ## Continuous corners
 
-`rounded-continuous-*` draws Apple-style continuous corners where the browser supports `corner-shape: squircle`, and quarter circles elsewhere. Reserve it for panels and cards; pills keep standard full rounding.
+`rounded-continuous-*` draws continuous squircle corners where supported and falls back to quarter circles elsewhere. Reserve it for panels and cards; pills keep full rounding.
+
+<Demo name="foundations/curvature" height={250} />
 
 ## Spacing and lines
 
-Sizes step by 4px. Lines are 1px `--border`: leave a 1px gap between cells to expose the border color underneath, keeping every line 1px and every corner intact.
+Sizes step by 4px. Expose a 1px `--border` background through `gap-px` between cells so seams stay 1px instead of doubling to 2px.
+
+<Demo name="foundations/grid-lines" height={220} />
 
 ## Control heights
 
