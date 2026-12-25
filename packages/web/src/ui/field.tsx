@@ -68,7 +68,7 @@ export function FieldDescription({ className, ...rest }: FieldDescriptionProps) 
   return (
     <BaseField.Description
       className={cn(
-        "text-[13px] leading-snug text-muted-foreground",
+        "text-[13px] leading-snug text-pretty text-muted-foreground",
         className as string,
       )}
       {...rest}
@@ -89,7 +89,7 @@ export function FieldError({ className, children, ...rest }: FieldErrorProps) {
   return (
     <BaseField.Error
       className={cn(
-        "flex items-center gap-1.5 text-[13px] leading-snug text-foreground",
+        "flex items-center gap-1.5 text-[13px] leading-snug text-pretty text-foreground",
         "before:size-1.5 before:shrink-0 before:rounded-full before:bg-danger before:content-['']",
         className as string,
       )}
@@ -115,7 +115,10 @@ export type FieldsetLegendProps = ComponentProps<typeof BaseFieldset.Legend>;
 export function FieldsetLegend({ className, ...rest }: FieldsetLegendProps) {
   return (
     <BaseFieldset.Legend
-      className={cn("text-base font-medium text-foreground", className as string)}
+      className={cn(
+        "text-base font-medium text-balance text-foreground",
+        className as string,
+      )}
       {...rest}
     />
   );

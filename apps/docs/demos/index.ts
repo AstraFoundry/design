@@ -50,6 +50,10 @@ import foundationsMotionFeedbackZh from "./foundations/motion-feedback.zh";
 import foundationsMotionTempo from "./foundations/motion-tempo";
 import foundationsMotionTempoZh from "./foundations/motion-tempo.zh";
 import foundationsTypography from "./foundations/typography";
+import foundationsTypographyCjk from "./foundations/typography-cjk";
+import foundationsTypographyCjkZh from "./foundations/typography-cjk.zh";
+import foundationsTypographyProximity from "./foundations/typography-proximity";
+import foundationsTypographyProximityZh from "./foundations/typography-proximity.zh";
 import foundationsTypographyZh from "./foundations/typography.zh";
 import glossaryTermBasic from "./glossary-term/basic";
 import glossaryTermBasicZh from "./glossary-term/basic.zh";
@@ -147,6 +151,10 @@ export const demos: Record<string, ComponentType> = {
   "foundations/motion-tempo": foundationsMotionTempo,
   "foundations/motion-tempo.zh": foundationsMotionTempoZh,
   "foundations/typography": foundationsTypography,
+  "foundations/typography-cjk": foundationsTypographyCjk,
+  "foundations/typography-cjk.zh": foundationsTypographyCjkZh,
+  "foundations/typography-proximity": foundationsTypographyProximity,
+  "foundations/typography-proximity.zh": foundationsTypographyProximityZh,
   "foundations/typography.zh": foundationsTypographyZh,
   "glossary-term/basic": glossaryTermBasic,
   "glossary-term/basic.zh": glossaryTermBasicZh,

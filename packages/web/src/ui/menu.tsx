@@ -98,7 +98,7 @@ export function MenuLinkItem({
 
 function MenuShortcut({ children }: { children: ReactNode }) {
   return (
-    <span className="ml-auto pl-4 text-xs tracking-wide text-muted-foreground">
+    <span className="ml-auto pl-4 text-xs tracking-wide tabular-nums text-muted-foreground">
       {children}
     </span>
   );

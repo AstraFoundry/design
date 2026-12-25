@@ -38,11 +38,26 @@
 }
 
 /*
+ * Automatically insert narrow spacing between CJK ideographs and Latin letters
+ * or numerals (CSS Text Level 4), without mutating copyable text.
+ */
+:is(:lang(zh), :lang(ja)) {
+  text-autospace: normal;
+}
+
+/* Disable automatic ideograph-Latin spacing inside monospace and literal code runs. */
+:is(:lang(zh), :lang(ja)):is(code, pre, kbd, samp),
+:is(:lang(zh), :lang(ja)) :is(code, pre, kbd, samp),
+:is(code, pre, kbd, samp) :is(:lang(zh), :lang(ja)) {
+  text-autospace: no-autospace;
+}
+
+/*
  * Negative tracking tuned for Latin display type crowds CJK characters. In the
  * utilities layer so it outranks `tracking-*`.
  */
 @layer utilities {
-  :is(:lang(zh), :lang(ja)):is(h1, h2, h3, .font-display) {
+  :is(:lang(zh), :lang(ja)):is(h1, h2, h3, h4, .font-display) {
     letter-spacing: 0;
   }
 }

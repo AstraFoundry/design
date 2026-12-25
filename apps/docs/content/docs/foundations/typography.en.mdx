@@ -4,9 +4,65 @@ description: "Fraunces for display, IBM Plex Sans for everything else, JetBrains
 ogDescription: "Fraunces for display, IBM Plex Sans for UI and body, JetBrains Mono for code, plus CJK fallback rules."
 ---
 
-<Demo name="foundations/typography" height={280} />
+<Demo name="foundations/typography" height={420} />
 
-- Headlines are set in Fraunces 400, upright only. The display size scales across 48–96px.
-- Chinese and Japanese fall back to system faces with zero tracking on headings.
-- Numbers that change or line up use `tabular-nums`. Titles use `text-balance`, paragraphs use `text-pretty`, capped at about 65 characters per line.
-- Sentence case, no exclamation marks, no emoji.
+## Typefaces and fine UI scale
+
+Three faces divide the work. Display titles use upright `Fraunces` at weight `400` only (never bold, never italic). UI chrome and body text use `IBM Plex Sans` across a fine desktop scale (`12 / 13 / 14 / 15 / 16px`). Code and identifiers use `JetBrains Mono`.
+
+| Role               | Token                  | Family         | Weight    | Size / leading                    | Tracking (Latin) |
+| ------------------ | ---------------------- | -------------- | --------- | --------------------------------- | ---------------- |
+| Display            | `headline-display`     | Fraunces       | 400       | `clamp(3rem, 7vw, 6rem)` / `0.98` | `-0.03em`        |
+| Page title         | `headline-lg`          | Fraunces       | 400       | `36–48px` / `1.05`                | `-0.02em`        |
+| Section heading    | `headline-md`          | IBM Plex Sans  | 500       | `20–24px` / `1.3`                 | `-0.01em`        |
+| Lead               | `body-lg`              | IBM Plex Sans  | 400       | `18–20px` / `1.6`                 | `0`              |
+| Body               | `body-md`              | IBM Plex Sans  | 400       | `16px` / `1.6`                    | `0`              |
+| Long-form prose    | `body-prose`           | IBM Plex Sans  | 400       | `15px` / `1.65`                   | `0`              |
+| Dense UI / control | `body-sm` / `label-md` | IBM Plex Sans  | 400 / 500 | `14px` / `1.5`                    | `0`              |
+| Caption            | `caption`              | IBM Plex Sans  | 400       | `13px` / `1.4`                    | `0`              |
+| Micro label        | `label-xs`             | IBM Plex Sans  | 500       | `12px` / `1.4`                    | `0`              |
+| Code               | `code-md`              | JetBrains Mono | 400       | `13–14px` / `1.6`                 | `0`              |
+
+- **12px floor**: Prose and UI labels never drop below `12px`. Only symbolic micro elements — `Kbd` keycap legends and `24px` `Avatar` initials — may sit smaller.
+- **Inline code optical scaling**: Monospace faces read wider and heavier at the same nominal pixel size. Scale inline `<code>` inside `IBM Plex Sans` prose to roughly `0.85em` (`13.5–14px` inside `16px` body) so x-height and typographic color stay even.
+
+## Proximity over dividers
+
+Hierarchy comes from spatial grouping first, then size, weight, and rules. Place related elements close and separate distinct groups with space:
+
+- **Tight inside, loose outside**: Keep `4–6px` between a setting title and its description, and `20–24px` between adjacent groups.
+- **Headings loose above, tight below**: Give a subheading `20–24px` above and `4–6px` below so ownership is clear without a hairline rule.
+- **Skip redundant dividers**: Do not scatter `<Separator />` or `divide-y` rules between settings rows, card sections, or list items when whitespace already groups them. Reserve `1px` hairlines for toolbars, menu action groups, and structural chrome boundaries.
+
+<Demo name="foundations/typography-proximity" height={340} />
+
+## Measure, line-height, and wrapping
+
+- **Line measure**: Cap Latin prose at `45–65ch` and CJK prose at `40ic` (declare `max-width: 65ch; max-width: 40ic;` so older browsers fall back cleanly, or apply the `measure-prose` utility). Wider lines demand looser line-height so the eye returns to the start of the next line without skipping.
+- **Optical scaling by size**: Tighten line-height as type grows (`1.5–1.65` in body to `0.98–1.05` in display) and apply negative Latin tracking (`-0.02em` to `-0.03em`) on large display titles. Open tracking slightly on uppercase micro labels.
+- **Balanced vs phrase-intentional breaks**: Use `text-balance` on UI and documentation titles; break landing-page hero headlines by phrase meaning so related words stay together even when line lengths differ. Use `text-pretty` on body paragraphs to curb single-word runts.
+- **Avoid blind justification**: Responsive columns vary in width; `text-align: justify` opens uneven rivers between words. Keep prose flush left.
+- **Protect descenders**: Never combine tight `leading-none` with `overflow-hidden` or `truncate`, which clips `g`, `y`, `p`, `q`, and `j`. Give truncated or clipped single lines at least `leading-snug` or `leading-[1.15]`.
+
+## CJK and mixed-script rules
+
+<Demo name="foundations/typography-cjk" height={380} />
+
+- **System fallbacks**: Chinese and Japanese fall back to local system faces by `<html lang>` (PingFang SC, Hiragino, Microsoft YaHei, Noto); Japanese enables `word-break: auto-phrase`.
+- **Automatic CJK–Latin spacing**: Enable `text-autospace: normal` on `:lang(zh)` and `:lang(ja)` so browsers add quarter-em spacing between CJK glyphs and Latin letters or digits without polluting copied text. Disable it inside `code`, `pre`, `kbd`, and `samp` (`text-autospace: no-autospace`).
+- **Heading tracking and `lang="en"`**: CJK headings (`h1`–`h4`, `.font-display`) reset `letter-spacing` to `0`. Mark pure-Latin display titles inside CJK pages (such as `Sunbeam`, `Button`, or `Dialog`) with `lang="en"` so Fraunces keeps its negative tracking.
+- **Values and units**: Join numbers and units with a non-breaking space (`&nbsp;` / `\u00A0`), such as `128\u00A0GB` or `16\u00A0px`, so units never wrap alone.
+- **No-wrap restraint**: Apply `whitespace-nowrap` only to short fixed labels or curated CJK phrases that would split awkwardly — never to dynamic prose.
+- **Centered short headings**: Omit trailing full-width periods (`。`) on centered CJK headings; the blank half-em built into a full-width period shifts optical centering to the left.
+
+## Numbers and font loading
+
+- **Tabular figures**: Apply `tabular-nums` on proportional sans (`IBM Plex Sans`) whenever numbers change live or align in columns (counters, metrics, prices, tables, badges) so digits do not jitter between narrow `1`s and wide `8`s.
+- **Pinned weights and optical size**: Load only the weights and styles used (`Fraunces` upright `400`, with `opsz` when loading the variable font; `JetBrains Mono` `400` / `500`) to avoid synthetic bolding and unused font payloads.
+- **Fallback metric calibration**: Outside `next/font`, import `@astrafoundry/design/fonts/fallbacks.css` (calibrated with `size-adjust`, `ascent-override`, and `descent-override`) to minimize layout shift while web fonts load.
+- **Locale switcher hygiene**: Render language switchers that display CJK labels (`简体中文`) with an icon or explicit `system-ui` stack so English pages never trigger CJK webfont subset downloads.
+
+<DoDont
+  do="Group settings with 4px inner and 24px outer spacing, mark pure-Latin titles lang='en' inside CJK pages, and join values to units with &nbsp;."
+  dont="Bold or italicize Fraunces, scatter dividers between evenly spaced rows, or pair leading-none with overflow-hidden."
+/>

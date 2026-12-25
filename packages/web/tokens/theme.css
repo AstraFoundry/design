@@ -124,3 +124,50 @@
   background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+/* Reading measure tokens: ~65ch for Latin prose, ~40ic for CJK ideographs. */
+@layer base {
+  :root {
+    --measure-latin: 65ch;
+    --measure-cjk: 40ic;
+  }
+}
+
+@utility measure-latin {
+  max-width: var(--measure-latin);
+}
+
+@utility measure-cjk {
+  max-width: var(--measure-cjk);
+}
+
+/* Language-aware prose column width: 65ch in Latin, 40ic in Chinese and Japanese. */
+@utility measure-prose {
+  max-width: var(--measure-latin);
+
+  &:is(:lang(zh), :lang(ja)) {
+    max-width: var(--measure-cjk);
+  }
+}
+
+/* Fine UI typography roles from sunbeam.json not covered by Tailwind's default steps. */
+@utility type-body-prose {
+  font-family: var(--font-stack-sans);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+@utility type-caption {
+  font-family: var(--font-stack-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+@utility type-label-xs {
+  font-family: var(--font-stack-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}

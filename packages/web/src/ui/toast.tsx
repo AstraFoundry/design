@@ -102,7 +102,7 @@ function ToastList({ closeLabel, top }: { closeLabel: string; top: boolean }) {
           />
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <BaseToast.Title className="text-sm font-medium text-foreground" />
+          <BaseToast.Title className="text-sm font-medium text-balance text-foreground" />
           <BaseToast.Description className="text-sm text-pretty text-muted-foreground" />
           {toast.actionProps ? (
             <BaseToast.Action

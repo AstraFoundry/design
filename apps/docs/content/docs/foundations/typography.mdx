@@ -3,9 +3,67 @@ title: "字体"
 description: "标题 Fraunces、正文 IBM Plex Sans、代码 JetBrains Mono，及中文排版规范。"
 ---
 
-<Demo name="foundations/typography" height={280} />
+<Demo name="foundations/typography" height={420} />
 
-- 标题固定用 Fraunces 400（常规字重、正体）。展示字号随视口在 48–96px 间缩放。
-- 中文和日文回落到系统字体（苹方、冬青、Noto），标题字距设为 0。
-- 变化或需要对齐的数字用 `tabular-nums`。标题 `text-balance`，段落 `text-pretty`，行宽上限约 65 个字符。
-- 英文用句首大写，禁用感叹号和 emoji。
+## 字体与精细 UI 字阶
+
+Sunbeam 用三套字体分工：展示标题用 `Fraunces` 常规正体（仅 `400`，绝不加粗或倾斜）；界面和正文用 `IBM Plex Sans`，桌面端提供 `12 / 13 / 14 / 15 / 16px` 精细阶梯；代码和标识符用 `JetBrains Mono`。
+
+| 角色           | Token                  | 字体           | 字重      | 字号 / 行高                       | 字距（西文） |
+| -------------- | ---------------------- | -------------- | --------- | --------------------------------- | ------------ |
+| 展示大标       | `headline-display`     | Fraunces       | 400       | `clamp(3rem, 7vw, 6rem)` / `0.98` | `-0.03em`    |
+| 页面与节标题   | `headline-lg`          | Fraunces       | 400       | `36–48px` / `1.05`                | `-0.02em`    |
+| 区块标题       | `headline-md`          | IBM Plex Sans  | 500       | `20–24px` / `1.3`                 | `-0.01em`    |
+| 导语           | `body-lg`              | IBM Plex Sans  | 400       | `18–20px` / `1.6`                 | `0`          |
+| 常规正文       | `body-md`              | IBM Plex Sans  | 400       | `16px` / `1.6`                    | `0`          |
+| 阅读长文       | `body-prose`           | IBM Plex Sans  | 400       | `15px` / `1.65`                   | `0`          |
+| 紧凑 UI / 控件 | `body-sm` / `label-md` | IBM Plex Sans  | 400 / 500 | `14px` / `1.5`                    | `0`          |
+| 辅助说明       | `caption`              | IBM Plex Sans  | 400       | `13px` / `1.4`                    | `0`          |
+| 微标签         | `label-xs`             | IBM Plex Sans  | 500       | `12px` / `1.4`                    | `0`          |
+| 代码           | `code-md`              | JetBrains Mono | 400       | `13–14px` / `1.6`                 | `0`          |
+
+- **12px 下限**：正文与界面标签不低于 `12px`；仅 `Kbd` 键帽文字、24px `Avatar` 缩写这类符号性微标允许例外。
+- **行内代码光学缩放**：等宽字体字宽与 x 字高偏大，放在 `IBM Plex Sans` 正文里按 `~0.85em` 缩放（例如 `16px` 正文中用 `13.5–14px`），让视觉大小与版面灰度保持一致。
+
+## 亲密性优先于分隔线
+
+层级首先来自空间归属，其次才是字号、字重与线条。相关元素靠近，无关区块拉远（内紧外松）：
+
+- **组内紧、组间松**：设置项标题与说明相距 `4–6px`，相邻设置组之间拉大到 `20–24px`。
+- **标题上松下紧**：小标题上方留足空间（`20–24px`），下方紧贴所属正文（`4–6px`），不用分隔线就能看出归属。
+- **克制分隔线**：间距已经分清归属时，不要在设置行、列表项或卡片小节之间反复插入 `<Separator />` 或 `divide-y`；把 1px 细线留给工具栏、菜单动作组和外框边界。
+
+<Demo name="foundations/typography-proximity" height={340} />
+
+## 行宽、行高与断行
+
+- **行宽上限**：西文正文控制在 `45–65ch`，中文和日文正文控制在 `40ic`（CSS 中先写 `max-width: 65ch;` 再写 `max-width: 40ic;` 以兼容旧浏览器，或直接使用 `measure-prose` 工具类）。一行越宽，目光折返越远，行高需要随之放宽。
+- **按字号调节行高与字距**：字号越大，行高越紧凑（正文 `1.5–1.65`，展示标题 `0.98–1.05`），西文字距向负方向收紧（`-0.02em` 到 `-0.03em`）；全大写微标签适当放宽字距。
+- **平衡断行与按句意断行**：界面和文档标题用 `text-balance` 让多行长度接近；落地页英雄区大标题按语义短语断行，不把完整词组拆到两行。正文段落用 `text-pretty` 减少末行孤字。
+- **避免盲目两端对齐**：响应式网页栏宽不定，直接套用 `text-align: justify` 会在窄行里拉出难看的词间空洞，默认保持左对齐。
+- **保护降部**：绝不同时给同一元素设置紧凑行高（`leading-none`）和 `overflow-hidden` / `truncate`，避免 `g`、`y`、`p`、`q`、`j` 的降部被裁切；单行截断至少留 `leading-snug` 或 `leading-[1.15]`。
+
+## 中日文与混排
+
+<Demo name="foundations/typography-cjk" height={380} />
+
+- **系统回落字体**：中文和日文不下载大体积中文字体，按 `<html lang>` 回落到系统字体（苹方、冬青、微软雅黑、Noto；日文开启 `word-break: auto-phrase`）。
+- **自动中西文留白**：`:lang(zh)` 与 `:lang(ja)` 全局开启 `text-autospace: normal`，由浏览器在汉字与西文/数字之间自动留出约四分之一字宽的空隙，不污染复制出来的原文；`code`、`pre`、`kbd`、`samp` 内显式关闭（`text-autospace: no-autospace`）。
+- **标题字距与 `lang="en"` 标注**：中日文标题（`h1`–`h4`、`.font-display`）将 `letter-spacing` 重置为 `0`；中文页面里出现的纯西文展示标题（如 `Sunbeam`、`Button`、`Dialog`）标上 `lang="en"`，保留 Fraunces 的负字距。
+- **数值与单位**：数值与单位之间用不换行空格（`&nbsp;` / `\u00A0`），例如 `128\u00A0GB`、`16\u00A0px`，防止单位独自换行。
+- **固定短词防拆分**：仅对固定短文案或关键短语按需使用 `whitespace-nowrap`，不在动态正文里滥用。
+- **居中短标题省略句号**：居中排版的短标题不加末尾全角句号（`。`），避免全角句号右侧自带的空白把视觉重心推向左方。
+
+## 数字与字体加载
+
+- **等宽数字**：在比例字体（`IBM Plex Sans`）中展示会变化或需纵向对齐的数字（计时、指标、金额、表格列、徽章计数）时，加上 `tabular-nums`，防止数字在窄的 `1` 与宽的 `8` 之间跳动。
+- **锁定字重与光学尺寸**：Web 字体只加载实际用到的字重与样式（`Fraunces` 固定正体 `400`，可变字型场景下启用 `opsz`；`JetBrains Mono` 仅加载 `400` / `500`），避免浏览器合成假粗体或下载多余字重。
+- **回退字体度量校准**：脱离 `next/font` 使用时，引入 `@astrafoundry/design/fonts/fallbacks.css`（基于 `size-adjust`、`ascent-override`、`descent-override` 校准回退系统字体度量），降低字体就绪前后的版面偏移（CLS）。
+- **语言切换器隔离**：展示 `"简体中文"` 等跨脚本名称的语言切换器使用图标或显式 `system-ui` 系统字体栈，确保英文页面不会因为切换器里的几个汉字触发 CJK 字体分片下载。
+
+<DoDont
+  doLabel="这样做"
+  dontLabel="不要这样"
+  do="用内紧外松的间距拉开层次，英文标题标 lang='en' 保留负字距，数值与单位之间用 &nbsp;。"
+  dont="给 Fraunces 加粗或斜体，在每个设置项之间插分隔线，或在 leading-none 容器上加 overflow-hidden。"
+/>

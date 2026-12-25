@@ -78,7 +78,7 @@ export function Command<Item>({
                 />
               </div>
               {empty ? (
-                <BaseAutocomplete.Empty className="px-4 py-6 text-center text-sm text-muted-foreground empty:hidden">
+                <BaseAutocomplete.Empty className="px-4 py-6 text-center text-sm text-pretty text-muted-foreground empty:hidden">
                   {empty}
                 </BaseAutocomplete.Empty>
               ) : null}
@@ -128,7 +128,7 @@ export function CommandItem({
     >
       {children}
       {shortcut ? (
-        <span className="ml-auto pl-4 text-xs tracking-wide text-muted-foreground">
+        <span className="ml-auto pl-4 text-xs tracking-wide tabular-nums text-muted-foreground">
           {shortcut}
         </span>
       ) : null}

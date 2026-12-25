@@ -73,7 +73,7 @@ export function Kbd({ className, ...rest }: KbdProps) {
   return (
     <kbd
       className={cn(
-        "material-kbd inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 font-sans text-[11px] font-medium text-muted-foreground",
+        "material-kbd inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 font-sans text-[11px] font-medium whitespace-nowrap tabular-nums text-muted-foreground select-none",
         className,
       )}
       {...rest}
@@ -170,11 +170,7 @@ export function ToggleGroup({
 
 export type ToggleGroupItemProps = ComponentProps<typeof BaseToggle>;
 
-export function ToggleGroupItem({
-  className,
-  children,
-  ...rest
-}: ToggleGroupItemProps) {
+export function ToggleGroupItem({ className, children, ...rest }: ToggleGroupItemProps) {
   const { sliding } = useContext(GroupContext);
   return (
     <BaseToggle

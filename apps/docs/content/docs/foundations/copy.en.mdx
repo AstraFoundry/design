@@ -16,11 +16,11 @@ A title names the object; a lead adds what the title can't. If the lead only res
 
 Status lines are present tense and two or three words long. Ongoing states end in an ellipsis.
 
-| State    | Copy        |
-| -------- | ----------- |
-| Ongoing  | Syncing…    |
-| Done     | Synced      |
-| Failed   | Sync failed |
+| State   | Copy        |
+| ------- | ----------- |
+| Ongoing | Syncing…    |
+| Done    | Synced      |
+| Failed  | Sync failed |
 
 ## Destructive confirmations
 
@@ -30,6 +30,12 @@ The title states the consequence, the buttons name the action. A reader who only
   do="Title “Delete Atlas?”, buttons “Delete” and “Keep”."
   dont="Title “Confirm action”, buttons “OK” and “Cancel”."
 />
+
+## Line breaks and punctuation
+
+- **Values and units**: Separate numbers and units with a non-breaking space (`&nbsp;` / `\u00A0`) — `128\u00A0GB`, `16\u00A0px` — so a unit never wraps onto the next line alone.
+- **Centered short headings**: Omit trailing full-width periods (`。`) on centered CJK headings and hero titles; the trailing half-em of blank space inside a full-width period shifts optical centering to the left.
+- **Hero headline breaks**: Leave UI and documentation titles to `text-balance`, but break landing-page hero headlines by phrase meaning so complete phrases stay intact even when line lengths differ.
 
 ## Brand name
 

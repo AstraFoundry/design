@@ -70,11 +70,14 @@ export default async function Page({ params }: { params: Params }) {
                 <BreadcrumbPage>{page.data.title}</BreadcrumbPage>
               </BreadcrumbItem>
             </Breadcrumb>
-            <h1 className="mt-4 font-display text-3xl tracking-tight text-balance sm:text-[2.5rem] sm:leading-[1.15]">
+            <h1
+              lang={/^[\x20-\x7E]+$/.test(page.data.title) ? "en" : undefined}
+              className="mt-4 font-display text-3xl tracking-tight text-balance sm:text-[2.5rem] sm:leading-[1.15]"
+            >
               {page.data.title}
             </h1>
             {page.data.description ? (
-              <p className="mt-3 max-w-[68ch] text-base leading-relaxed text-pretty text-muted-foreground sm:text-[17px]">
+              <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-pretty text-muted-foreground sm:text-[17px] [&:is(:lang(zh),:lang(ja))]:max-w-[40ic]">
                 {page.data.description}
               </p>
             ) : null}

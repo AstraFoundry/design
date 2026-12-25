@@ -564,6 +564,9 @@ var TypeBodyLG = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "san
 // TypeBodyMD is the body-md text style.
 var TypeBodyMD = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "sans-serif"}, Size: 16, Weight: 400, LineHeight: 1.6, LetterSpacing: 0}
 
+// TypeBodyProse is the body-prose text style.
+var TypeBodyProse = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "sans-serif"}, Size: 15, Weight: 400, LineHeight: 1.65, LetterSpacing: 0}
+
 // TypeBodySM is the body-sm text style.
 var TypeBodySM = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "sans-serif"}, Size: 14, Weight: 400, LineHeight: 1.5, LetterSpacing: 0}
 
@@ -572,6 +575,9 @@ var TypeLabelMD = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "sa
 
 // TypeCaption is the caption text style.
 var TypeCaption = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "sans-serif"}, Size: 13, Weight: 400, LineHeight: 1.4, LetterSpacing: 0}
+
+// TypeLabelXS is the label-xs text style.
+var TypeLabelXS = TextStyle{Families: []string{"IBM Plex Sans", "system-ui", "sans-serif"}, Size: 12, Weight: 500, LineHeight: 1.4, LetterSpacing: 0}
 
 // TypeCodeMD is the code-md text style.
 var TypeCodeMD = TextStyle{Families: []string{"JetBrains Mono", "ui-monospace", "monospace"}, Size: 14, Weight: 400, LineHeight: 1.6, LetterSpacing: 0}

@@ -125,7 +125,7 @@ export function DatePicker({
         )}
       >
         <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <span className={cn("truncate", !day && "text-muted-foreground")}>
+        <span className={cn("truncate tabular-nums", !day && "text-muted-foreground")}>
           {day ? format(day) : placeholder}
         </span>
       </PopoverTrigger>

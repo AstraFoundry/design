@@ -69,7 +69,12 @@
   }
 
   .docs-prose > :where(p, ul, ol, blockquote) {
-    max-width: 68ch;
+    max-width: 65ch;
+  }
+
+  .docs-prose > :where(p, ul, ol, blockquote):is(:lang(zh), :lang(ja)) {
+    max-width: 65ch;
+    max-width: 40ic;
   }
 
   .docs-prose :where(p):not(:where(.not-prose, .not-prose *)) {
@@ -138,6 +143,7 @@
     font-family: var(--font-mono);
     font-size: 0.85em;
     color: var(--color-foreground);
+    text-autospace: no-autospace;
   }
 
   .docs-prose :where(hr):not(:where(.not-prose, .not-prose *)) {
@@ -163,6 +169,7 @@
 
 .shiki {
   background-color: transparent !important;
+  text-autospace: no-autospace;
 }
 
 /* Highlighted lines and words from code-block meta, in Sunbeam's fills. */

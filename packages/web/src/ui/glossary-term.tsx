@@ -96,7 +96,7 @@ export function GlossaryTerm({
           >
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <BasePopover.Title className="font-display text-[19px] leading-[1.25] font-normal text-foreground">
+                <BasePopover.Title className="font-display text-[19px] leading-[1.25] font-normal text-balance text-foreground">
                   {term}
                 </BasePopover.Title>
                 {aliases?.map((alias, index) => {

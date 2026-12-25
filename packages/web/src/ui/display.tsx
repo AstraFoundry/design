@@ -147,7 +147,9 @@ export function Alert({
 }
 
 export function AlertTitle({ className, ...rest }: ComponentPropsWithoutRef<"p">) {
-  return <p className={cn("font-medium text-foreground", className)} {...rest} />;
+  return (
+    <p className={cn("font-medium text-balance text-foreground", className)} {...rest} />
+  );
 }
 
 export function AlertDescription({ className, ...rest }: ComponentPropsWithoutRef<"p">) {
@@ -181,7 +183,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium whitespace-nowrap",
+        "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium whitespace-nowrap tabular-nums",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
         tone
           ? "ps-1.5 not-data-text-end:has-[>:is(svg,[data-sunbeam]):last-child]:pe-1.5"
@@ -368,7 +370,10 @@ export function TableHeader({ className, ...rest }: ComponentPropsWithoutRef<"th
 export function TableBody({ className, ...rest }: ComponentPropsWithoutRef<"tbody">) {
   return (
     <tbody
-      className={cn("[&_tr:last-child]:border-0 [&_tr:last-child]:shadow-none", className)}
+      className={cn(
+        "[&_tr:last-child]:border-0 [&_tr:last-child]:shadow-none",
+        className,
+      )}
       {...rest}
     />
   );
@@ -450,7 +455,7 @@ export function TableCaption({
 }: ComponentPropsWithoutRef<"caption">) {
   return (
     <caption
-      className={cn("mt-3 text-[13px] text-muted-foreground", className)}
+      className={cn("mt-3 text-[13px] text-pretty text-muted-foreground", className)}
       {...rest}
     />
   );

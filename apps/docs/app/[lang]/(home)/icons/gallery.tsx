@@ -352,11 +352,11 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
           <div className="min-w-0">
             <div className="flex items-center gap-1">
               {inDrawer ? (
-                <DrawerTitle className="truncate pr-0 font-mono text-base font-medium text-foreground">
+                <DrawerTitle className="truncate pr-0 font-mono text-base leading-snug font-medium text-foreground">
                   {chosen.name}
                 </DrawerTitle>
               ) : (
-                <h2 className="truncate font-mono text-base font-medium text-foreground">
+                <h2 className="truncate font-mono text-base leading-snug font-medium text-foreground">
                   {chosen.name}
                 </h2>
               )}
@@ -616,7 +616,7 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
             <CodeBlock
               variant="flush"
               actions="none"
-              className="px-3 py-2.5 text-[11px] leading-relaxed"
+              className="px-3 py-2.5 text-xs leading-relaxed"
             >
               <code>{snippet}</code>
             </CodeBlock>
@@ -796,7 +796,9 @@ export function IconGallery({ lang }: { lang: DocsLang }) {
 
           <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
             <span role="status" className="tabular-nums">
-              {nf.format(results.length)} {t.iconsResultsLabel}
+              {nf.format(results.length)}
+              {"\u00A0"}
+              {t.iconsResultsLabel}
             </span>
             {pager}
           </div>

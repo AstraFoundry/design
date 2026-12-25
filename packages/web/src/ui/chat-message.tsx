@@ -48,7 +48,7 @@ export function ChatMessage({
         )}
         {children ? (
           <MessageBubble variant={own ? "solid" : "soft"} animateIn={animateIn}>
-            <MessageBubbleContent className="max-w-[92%]">
+            <MessageBubbleContent className="max-w-[92%] text-pretty">
               {children}
             </MessageBubbleContent>
           </MessageBubble>

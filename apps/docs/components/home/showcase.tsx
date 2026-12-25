@@ -107,9 +107,9 @@ type Ratio = "portrait" | "landscape" | "square";
 type StatusFilter = "all" | "shipped" | "review";
 
 const QUALITY_META: Record<Quality, { dims: string; size: string }> = {
-  sd: { dims: "1280×720", size: "18 MB" },
-  hd: { dims: "1920×1080", size: "42 MB" },
-  "4k": { dims: "3840×2160", size: "118 MB" },
+  sd: { dims: "1280×720", size: "18\u00A0MB" },
+  hd: { dims: "1920×1080", size: "42\u00A0MB" },
+  "4k": { dims: "3840×2160", size: "118\u00A0MB" },
 };
 
 const T = {
@@ -136,7 +136,7 @@ const T = {
     alignCenter: "居中",
     alignRight: "右对齐",
     storage: "团队空间",
-    storageNote: "已用 {used} GB，共 {quota} GB",
+    storageNote: "已用 {used}\u00A0GB，共 {quota}\u00A0GB",
     healthy: "正常",
     busy: "接近上限",
     planLabel: "空间配额",
@@ -260,7 +260,7 @@ const T = {
     alignCenter: "Align center",
     alignRight: "Align right",
     storage: "Team storage",
-    storageNote: "{used} GB of {quota} GB used",
+    storageNote: "{used}\u00A0GB of {quota}\u00A0GB used",
     healthy: "Healthy",
     busy: "Near limit",
     planLabel: "Quota plan",
@@ -608,8 +608,8 @@ export function Showcase({ lang }: { lang: DocsLang }) {
                 onValueChange={setQuota}
                 className="w-full"
                 options={[
-                  { value: "10", label: "10 GB" },
-                  { value: "20", label: "20 GB" },
+                  { value: "10", label: "10\u00A0GB" },
+                  { value: "20", label: "20\u00A0GB" },
                 ]}
               />
 
@@ -846,7 +846,8 @@ export function Showcase({ lang }: { lang: DocsLang }) {
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium text-foreground">{t.bitrate}</span>
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                    {bitrate} Mbps
+                    {bitrate}
+                    {"\u00A0"}Mbps
                   </span>
                 </div>
                 <Slider
@@ -865,7 +866,8 @@ export function Showcase({ lang }: { lang: DocsLang }) {
 
             <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
               <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                {quality.toUpperCase()} · {bitrate} Mbps
+                {quality.toUpperCase()} · {bitrate}
+                {"\u00A0"}Mbps
               </span>
               <Button
                 variant="secondary"

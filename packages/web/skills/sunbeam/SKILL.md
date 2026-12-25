@@ -23,6 +23,7 @@ Sunbeam is clear, quick and precise. Warm ink on a light ground, one yellow, pho
 5. **Hairlines and soft warm shadows.** 1 px lines in `--border`; shadows are two layers keyed off ink-900, never neutral black, never colored.
 6. **Motion explains, then rests.** A scene plays once when it is seen, shows action → result, and stops on the result.
 7. **Say it once.** No copy that repeats a title, icon or state. No kickers over headings.
+8. **Proximity before dividers.** Group related items tightly (`4–6px` inside a group, `20–24px` between groups; headings loose above, tight below). Skip `<Separator>` or `divide-y` where whitespace already establishes ownership.
 
 ## 2. Tokens
 
@@ -173,21 +174,25 @@ Tailwind v4 utilities map 1:1: `bg-background`, `text-foreground`, `bg-card`, `t
 
 ## 3. Typography
 
-| Role    | Family             | Weight  | Size / leading                    | Tracking |
-| ------- | ------------------ | ------- | --------------------------------- | -------- |
-| Hero    | Fraunces (display) | 400     | clamp(3rem, 7vw, 6rem) / 0.98     | −0.03em  |
-| Title   | Fraunces           | 400     | 36–48px / 1.05                    | −0.02em  |
-| Heading | IBM Plex Sans      | 500     | 20–24px / 1.3                     | −0.01em  |
-| Lead    | IBM Plex Sans      | 400     | 18–20px / 1.6, `muted-foreground` | 0        |
-| Body    | IBM Plex Sans      | 400     | 16px / 1.6                        | 0        |
-| Small   | IBM Plex Sans      | 400–500 | 14px / 1.5                        | 0        |
-| Caption | IBM Plex Sans      | 400     | 12–13px / 1.4 (12px is the floor) | 0        |
-| Code    | JetBrains Mono     | 400     | 13–14px / 1.6                     | 0        |
+| Role        | Token                  | Family             | Weight  | Size / leading                    | Tracking |
+| ----------- | ---------------------- | ------------------ | ------- | --------------------------------- | -------- |
+| Hero        | `headline-display`     | Fraunces (display) | 400     | clamp(3rem, 7vw, 6rem) / 0.98     | −0.03em  |
+| Title       | `headline-lg`          | Fraunces           | 400     | 36–48px / 1.05                    | −0.02em  |
+| Heading     | `headline-md`          | IBM Plex Sans      | 500     | 20–24px / 1.3                     | −0.01em  |
+| Lead        | `body-lg`              | IBM Plex Sans      | 400     | 18–20px / 1.6, `muted-foreground` | 0        |
+| Body        | `body-md`              | IBM Plex Sans      | 400     | 16px / 1.6                        | 0        |
+| Prose       | `body-prose`           | IBM Plex Sans      | 400     | 15px / 1.65                       | 0        |
+| Small / UI  | `body-sm` / `label-md` | IBM Plex Sans      | 400–500 | 14px / 1.5                        | 0        |
+| Caption     | `caption`              | IBM Plex Sans      | 400     | 13px / 1.4                        | 0        |
+| Micro label | `label-xs`             | IBM Plex Sans      | 500     | 12px / 1.4                        | 0        |
+| Code        | `code-md`              | JetBrains Mono     | 400     | 13–14px / 1.6                     | 0        |
 
-- Display serif is for page and section titles only, at weight 400. Never bold it, never italicize for emphasis.
-- Numbers that change or line up use `tabular-nums`.
-- Chinese and Japanese fall back to system faces by `<html lang>` (PingFang SC / Hiragino / Noto). Headings in zh and ja use 0 tracking; Japanese breaks with `word-break: auto-phrase`.
-- `text-balance` on titles, `text-pretty` on paragraphs, at most ~65ch per line.
+- **Display serif & optical scaling.** `Fraunces` is for page and section titles only, upright at weight `400` (never bold, never italic). Tighten line-height (`1.5–1.65` in body to `0.98–1.05` in display) and negative Latin tracking (`-0.02em` to `-0.03em`) as type grows; open tracking slightly on uppercase micro labels.
+- **12px floor & inline code calibration.** `12px` (`label-xs`) is the floor for prose and UI labels across the fine `12/13/14/15/16px` desktop UI scale; only symbolic micro elements (`Kbd` keycaps, `24px` `Avatar` initials) may sit smaller. Scale inline `JetBrains Mono` inside `IBM Plex Sans` prose to `~0.85em` (`13.5–14px` in `16px` body) so x-height and typographic color stay even.
+- **Proximity before dividers.** Group related items tightly (`4–6px` within a group, `20–24px` between groups; headings `20–24px` above and `4–6px` below). Do not scatter `<Separator>` or `divide-y` between settings rows, card sections, or list items when whitespace already establishes hierarchy.
+- **Measure, wrapping & descender safety.** Cap prose at `45–65ch` in Latin and `40ic` in CJK (`measure-prose` utility; `max-width: 65ch; max-width: 40ic;`), widening line-height on wider columns. Use `text-balance` on UI and doc titles, phrase-intentional breaks on landing-page hero headlines, and `text-pretty` on prose. Never apply blind `text-align: justify`, and never pair tight `leading-none` with `overflow-hidden` or `truncate` (protects descenders `g`, `y`, `p`, `q`, `j`).
+- **CJK & mixed-script rules (`fonts/cjk.css`).** Chinese and Japanese fall back to system faces by `<html lang>` (PingFang SC, Hiragino, Microsoft YaHei, Noto; Japanese uses `word-break: auto-phrase`). Enable `text-autospace: normal` on `:lang(zh)` and `:lang(ja)`, explicitly disabled (`text-autospace: no-autospace`) inside `code`, `pre`, `kbd`, and `samp`. Headings (`h1–h4`, `.font-display`) in zh/ja reset `letter-spacing: 0`; mark pure-Latin display titles inside CJK pages with `lang="en"` so Fraunces keeps its negative tracking. Join numbers and units with `&nbsp;` (`128\u00A0GB`, `16\u00A0px`), use `whitespace-nowrap` only on short fixed phrases, and omit trailing full-width periods (`。`) on centered short headings.
+- **Numbers & font loading.** Use `tabular-nums` on proportional sans (`IBM Plex Sans`) for changing or column-aligned numbers. Pin exact weights (`Fraunces` upright `400`, `JetBrains Mono` `400` / `500`), import `@astrafoundry/design/fonts/fallbacks.css` (`size-adjust` metrics) outside `next/font` to minimize CLS, and render bilingual locale switchers with an icon or `system-ui` font stack so English pages never trigger CJK webfont subset downloads.
 
 ## 4. Materials
 
@@ -374,21 +379,24 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 - Titles say what it is; a lead adds what the title cannot. Never both say the same thing.
 - The brand is "AstraFoundry", one word, in every language.
 - Status lines are short and present tense ("Working…", "Synced").
+- Join numeric values and units with a non-breaking space (`&nbsp;` / `\u00A0`, e.g. `128\u00A0GB`, `16\u00A0px`). Omit trailing full-width periods (`。`) on centered short CJK headings, and break landing-page hero headlines by phrase meaning rather than splitting words.
 
 ## 10. Do and don't
 
-| Do                                                                  | Don't                                                        |
-| ------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Set the card on a motion-blurred natural photograph.                | Fill it with an indigo-to-violet gradient or a glow.         |
-| Make one surface solid; quiet the rest with tint.                   | Frost every element with glass blur.                         |
-| Set captions in muted light ink at the card inset, bottom-left.     | Center bold white text with a drop shadow.                   |
-| Use inner radius = outer radius − inset.                            | Give nested elements the same radius as their container.     |
-| Keep one material per layer: flat chrome, raised floating panels.   | Raise a toolbar button while its neighbors stay flat.        |
-| Size the segments of a choice equally, to the widest.               | Let the selected pill grow and shrink with each label.       |
-| Spend yellow on the one primary action or result.                   | Use yellow for badges, borders, icons and links at once.     |
-| Play a scene once when it is seen and rest on the result.           | Loop, bounce or pulse forever.                               |
-| Show a real object as shaded solids with one part lit.              | Draw a wireframe, or a glossy render with labels and arrows. |
-| Move a figure's part along its real path, or light it by real data. | Fake a state with a glow, a spinner or an idle loop.         |
+| Do                                                                                                           | Don't                                                                                 |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Set the card on a motion-blurred natural photograph.                                                         | Fill it with an indigo-to-violet gradient or a glow.                                  |
+| Make one surface solid; quiet the rest with tint.                                                            | Frost every element with glass blur.                                                  |
+| Set captions in muted light ink at the card inset, bottom-left.                                              | Center bold white text with a drop shadow.                                            |
+| Use inner radius = outer radius − inset.                                                                     | Give nested elements the same radius as their container.                              |
+| Keep one material per layer: flat chrome, raised floating panels.                                            | Raise a toolbar button while its neighbors stay flat.                                 |
+| Size the segments of a choice equally, to the widest.                                                        | Let the selected pill grow and shrink with each label.                                |
+| Group related items with proximity (`4–6px` inner, `20–24px` outer).                                         | Scatter `<Separator>` or `divide-y` where whitespace already separates groups.        |
+| Cap prose at `45–65ch` / `40ic`, scale inline code `~0.85em`, use `lang="en"` on pure-Latin CJK-page titles. | Bold Fraunces, justify narrow columns, or pair `leading-none` with `overflow-hidden`. |
+| Spend yellow on the one primary action or result.                                                            | Use yellow for badges, borders, icons and links at once.                              |
+| Play a scene once when it is seen and rest on the result.                                                    | Loop, bounce or pulse forever.                                                        |
+| Show a real object as shaded solids with one part lit.                                                       | Draw a wireframe, or a glossy render with labels and arrows.                          |
+| Move a figure's part along its real path, or light it by real data.                                          | Fake a state with a glow, a spinner or an idle loop.                                  |
 
 ## 11. Review checklist
 
@@ -400,6 +408,8 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 6. A 3D figure: a real object at real proportions, solids painted back to front, at most one lit part, the three arrival slots done by 2.1s, one physical response, controls outside the drawing?
 7. Every string from the dictionary, none repeating a title or icon?
 8. Checked in light and dark, at phone width, with keyboard focus visible?
+9. Typography & proximity: related elements grouped tightly (`4–6px`) with loose outer spacing (`20–24px`) and no redundant `<Separator>`/`divide-y`; `Fraunces` upright `400` only; `12px` floor on prose and UI labels; inline code scaled `~0.85em`; no `leading-none` paired with `overflow-hidden`/`truncate`?
+10. Measure, numbers & CJK: prose capped at `45–65ch` Latin / `40ic` CJK (no blind `text-align: justify`), `tabular-nums` on proportional sans changing/aligned numbers, `&nbsp;` between values and units, `text-autospace: normal` (off in code), pure-Latin display titles inside CJK pages marked `lang="en"`, centered CJK headings free of trailing `。`, and locale switchers on `system-ui`?
 
 ## 12. Components
 
@@ -412,7 +422,7 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 | Dates      | `Calendar`, `DatePicker` from `@astrafoundry/design/ui/calendar` (needs `react-day-picker`)                                                                                                             |
 | Overlays   | `Popover`, `Tooltip`, `PreviewCard`, `Menu`, `ContextMenu`, `Menubar`, `Dialog`, `AlertDialog`, `Drawer` / `Sheet`, `ToastProvider` + `useToast`, `Command`                                             |
 | Navigation | `Tabs` (underline, segmented), `Accordion`, `Collapsible`, `Breadcrumb`, `Pagination`, `NavigationMenu`, `Sidebar`, `ScrollArea`                                                                        |
-| Display    | `Panel`, `Card` (`emphasis`: plain, focus, quiet), `Alert`, `Badge`, `StatusDot`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                                                                |
+| Display    | `Panel`, `Card` (`emphasis`: plain, focus, quiet), `Alert`, `Badge`, `StatusDot`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                              |
 
 1. Checked, on and chosen are ink; yellow stays for the one primary action. `Progress` turns yellow only with `tone="result"`.
 2. Popups portal to `body` and carry `data-material="raised"` themselves. Toolbars, menubars and sidebars are flat chrome even inside a raised layer.
@@ -430,10 +440,10 @@ When a control pairs an icon with a label, apply four optical rules:
 3. **Tighter gap.** Set `6px` (`gap-1.5`) between icon and label.
 4. **Optical nudge for asymmetric glyphs.** Nudge off-center glyphs inside the icon box (play triangle `▸` `+1px` inline-end, downward chevron `∨` `+1px` down); keep symmetrical icons at `0`.
 
-| Size | Height | Text side | Icon side | Icon | Gap |
-| --- | --- | --- | --- | --- | --- |
-| `sm` | 32px | 12px (`ps-3`/`pe-3`) | 8px (`ps-2`/`pe-2`) | 14px | 6px (`gap-1.5`) |
-| `md` | 40px | 16px (`ps-4`/`pe-4`) | 12px (`ps-3`/`pe-3`) | 16px | 6px (`gap-1.5`) |
-| `lg` | 48px | 20px (`ps-5`/`pe-5`) | 16px (`ps-4`/`pe-4`) | 18px | 6px (`gap-1.5`) |
+| Size | Height | Text side            | Icon side            | Icon | Gap             |
+| ---- | ------ | -------------------- | -------------------- | ---- | --------------- |
+| `sm` | 32px   | 12px (`ps-3`/`pe-3`) | 8px (`ps-2`/`pe-2`)  | 14px | 6px (`gap-1.5`) |
+| `md` | 40px   | 16px (`ps-4`/`pe-4`) | 12px (`ps-3`/`pe-3`) | 16px | 6px (`gap-1.5`) |
+| `lg` | 48px   | 20px (`ps-5`/`pe-5`) | 16px (`ps-4`/`pe-4`) | 18px | 6px (`gap-1.5`) |
 
 Use `iconEdgeProps(children)` to emit `data-text-start` and `data-text-end` because CSS `:first-child` / `:last-child` ignore text nodes. Sunbeam icons render a `<span data-sunbeam="..." style="display:contents">` wrapper around `<svg>`, so direct-child `:has()` selectors match `> :is(svg, [data-sunbeam])`. `Button` applies leading icon padding when `loading` shows the spinner. `IconButton` and icon-only `Toggle` stay centered and symmetrical.

@@ -45,7 +45,7 @@ export function Brand({
       {hideMark ? null : <BrandMark className={markClassName} />}
       <span
         className={cn(
-          "font-display text-xl leading-none font-normal tracking-[-0.01em] whitespace-nowrap",
+          "font-display text-xl leading-[1.15] font-normal tracking-[-0.01em] whitespace-nowrap",
           wordClassName,
         )}
       >

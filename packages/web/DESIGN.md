@@ -108,6 +108,11 @@ typography:
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.6
+  body-prose:
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.65
   body-sm:
     fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: "14px"
@@ -122,6 +127,11 @@ typography:
     fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 400
+    lineHeight: 1.4
+  label-xs:
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 500
     lineHeight: 1.4
   code-md:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
@@ -375,6 +385,7 @@ Sunbeam is AstraFoundry's design system, used by astrafoundry.si, Lyra, Arion an
 - **Photographs, not gradients.** Atmosphere comes from motion-blurred natural photographs, never from gradients, glows or noise.
 - **One solid focus.** On a photograph exactly one surface is solid; everything around it is tinted, muted or cut off by the edge.
 - **Concentric corners.** A rounded thing inside a rounded thing uses inner radius = outer radius − inset.
+- **Proximity before dividers.** Related elements sit close (`4–6px` within a group, headings tight below) and unrelated groups sit apart (`20–24px` between groups, headings loose above). Do not scatter dividers where whitespace already establishes hierarchy.
 - **Motion explains, then rests.** A scene plays once when it is seen, shows action then result, and stops on the result.
 - **Clear interface, friction in the photograph.** Sunbeam serves fast interaction. The interface is clear and quick: input answers within 100ms, state reads through ink and form, never stacked color. The humanist friction lives only in the impressionist photographs behind it; components carry no texture, grain or paper.
 
@@ -396,16 +407,18 @@ Never write physical colors in components, never use yellow for borders, badges 
 
 ## Typography
 
-Fraunces for display, IBM Plex Sans for everything else, JetBrains Mono for code. Chinese and Japanese fall back to system faces (PingFang SC, Hiragino, Noto) and use no tracking on headings.
+Fraunces for display, IBM Plex Sans across a fine `12–16px` desktop UI scale for everything else, JetBrains Mono for code. Chinese and Japanese fall back to system faces (PingFang SC, Hiragino, Microsoft YaHei, Noto) and use zero tracking on headings.
 
-- **Headlines.** {typography.headline-display} and {typography.headline-lg} are Fraunces at weight 400, for page and section titles only. Never bold, never italic for emphasis. The display size scales with the viewport from 48px to 96px.
-- **Headings and body.** {typography.headline-md} heads blocks; {typography.body-lg} is a lead in {colors.muted-foreground}; {typography.body-md} is running text; {typography.body-sm} is dense UI.
-- **Labels and captions.** {typography.label-md} for buttons and controls, {typography.caption} for captions. Nothing is set below 12px.
-- Numbers that change or line up use tabular figures. Titles are balanced, paragraphs pretty, at most about 65 characters a line. Sentence case, no exclamation marks, no emoji.
+- **Headlines.** {typography.headline-display} and {typography.headline-lg} are upright Fraunces at weight 400, for page and section titles only. Never bold, never italic for emphasis. The display size scales with the viewport from 48px to 96px, tightening line-height and negative Latin tracking (`-0.02em` to `-0.03em`) as size increases.
+- **Headings and body.** {typography.headline-md} heads blocks; {typography.body-lg} is a lead in {colors.muted-foreground}; {typography.body-md} is standard running text; {typography.body-prose} (15px / 1.65) sets long-form reading; {typography.body-sm} is dense UI.
+- **Labels, captions, and code.** {typography.label-md} for buttons and controls, {typography.caption} (13px) for captions, {typography.label-xs} (12px) for micro labels, and {typography.code-md} for code blocks. Scale inline monospace inside sans prose to roughly `0.85em` so x-height and typographic color stay even. `12px` is the floor for prose and UI labels; only symbolic micro elements (`Kbd` keycaps, 24px `Avatar` initials) may sit smaller.
+- **Measure, wrapping, and descenders.** Cap prose at `45–65ch` in Latin and `40ic` in CJK (`measure-prose` utility), widening line-height on wider columns. Use `text-balance` on UI and doc titles, phrase-intentional line breaks on landing-page heroes, and `text-pretty` on prose. Never apply blind `text-align: justify`, and never pair tight `leading-none` with `overflow-hidden` or `truncate` (which clips descenders `g`, `y`, `p`, `q`, `j`).
+- **CJK and mixed-script rules.** Enable `text-autospace: normal` on `:lang(zh)` and `:lang(ja)` and disable it (`no-autospace`) inside `code`, `pre`, `kbd`, and `samp`. Mark pure-Latin display titles inside CJK pages with `lang="en"` so Fraunces keeps its negative tracking. Join numbers and units with `&nbsp;`, use `whitespace-nowrap` only on short fixed phrases, and omit trailing full-width periods (`。`) on centered short headings.
+- **Numbers and font loading.** Apply `tabular-nums` on proportional sans whenever digits change or align in columns. Pin exact font weights (`Fraunces` upright `400`, `JetBrains Mono` `400` / `500`), use `size-adjust` fallback metrics (`fonts/fallbacks.css`) outside `next/font` to curb layout shift, and render language switchers with an icon or `system-ui` stack so English pages never trigger CJK webfont subset downloads. Sentence case, no exclamation marks, no emoji.
 
 ## Layout
 
-Sizes come in steps of {spacing.unit}. Lines are {spacing.hairline}: separate cells with a one-pixel gap over {colors.border} rather than borders on each cell, so lines never double and corners never break.
+Sizes come in steps of {spacing.unit}. Establish hierarchy through proximity first: `4–6px` inside a group, `20–24px` between groups, and headings loose above (`20–24px`) and tight below (`4–6px`). Skip redundant dividers between settings rows, card sections, or list items; reserve {spacing.hairline} rules for toolbars, menu action groups, structural chrome boundaries, and `1px` gaps over {colors.border} between grid or table cells so lines never double and corners never break.
 
 A backdrop card keeps one inset for every zone: {spacing.card-inset-sm} on phones, {spacing.card-inset-md} from 640px, {spacing.card-inset-lg} from 1024px. The mark sits top-left at the inset, the focus row near the vertical middle, a status line under the focus surface, and the caption bottom-left at the same inset as the mark. Nothing is centered by default; compositions read left to right, top to bottom.
 
@@ -449,11 +462,11 @@ Controls that pair an icon with a text label apply four optical adjustments so t
 3. **Tighter gap.** Use {spacing.icon-gap} (`gap-1.5`) between icon and label.
 4. **Optical nudge for asymmetric glyphs.** Shift glyphs whose visual weight sits off-center inside the icon box (for example, `+1px` inline-end for a play triangle `▸`, `+1px` down for a downward chevron `∨`). Leave symmetrical icons at `0`.
 
-| Size | Height | Text side | Icon side | Icon | Gap |
-| --- | --- | --- | --- | --- | --- |
-| `sm` | 32px | {spacing.control-pad-sm} | {spacing.control-pad-sm-icon} | 14px | {spacing.icon-gap} |
-| `md` | 40px | {spacing.control-pad-md} | {spacing.control-pad-md-icon} | 16px | {spacing.icon-gap} |
-| `lg` | 48px | {spacing.control-pad-lg} | {spacing.control-pad-lg-icon} | 18px | {spacing.icon-gap} |
+| Size | Height | Text side                | Icon side                     | Icon | Gap                |
+| ---- | ------ | ------------------------ | ----------------------------- | ---- | ------------------ |
+| `sm` | 32px   | {spacing.control-pad-sm} | {spacing.control-pad-sm-icon} | 14px | {spacing.icon-gap} |
+| `md` | 40px   | {spacing.control-pad-md} | {spacing.control-pad-md-icon} | 16px | {spacing.icon-gap} |
+| `lg` | 48px   | {spacing.control-pad-lg} | {spacing.control-pad-lg-icon} | 18px | {spacing.icon-gap} |
 
 Because CSS `:first-child` and `:last-child` ignore text nodes, controls pass `data-text-start` and `data-text-end` via `iconEdgeProps(children)` so asymmetric padding applies only on an edge that holds an icon. Sunbeam icons render a `<span data-sunbeam="..." style="display:contents">` wrapper around `<svg>`, so direct-child `:has()` selectors match `> :is(svg, [data-sunbeam])`. `Button` applies the leading icon padding while `loading` displays the spinner. `IconButton` and icon-only `Toggle` stay centered and symmetrical.
 
@@ -469,6 +482,8 @@ Four curves: ease-out `cubic-bezier(.22, 1, .36, 1)` for anything entering or mo
 - Do use inner radius = outer radius − inset; don't give nested elements the radius of their container.
 - Do keep one material per layer, flat chrome and raised floating panels; don't raise one toolbar button while its neighbors stay flat.
 - Do size the segments of a segmented control equally, to the widest, so the chosen pill keeps its size as the choice moves; don't let it grow and shrink with each label.
+- Do separate related groups with proximity (`4–6px` inner, `20–24px` outer, headings loose above and tight below); don't scatter dividers between settings rows or list items when whitespace already groups them.
+- Do cap prose at `45–65ch` Latin / `40ic` CJK, scale inline code to `~0.85em`, mark pure-Latin display titles `lang="en"` inside CJK pages, and join values to units with `&nbsp;`; don't bold Fraunces, justify narrow columns, or pair `leading-none` with `overflow-hidden`.
 - Do spend yellow on the one primary action or result; don't use it for badges, borders, icons and links at once.
 - Do play a scene once when it is seen and rest on the result; don't loop, bounce or pulse forever.
 - Do show a real object as shaded solids with one part lit; don't draw a wireframe, or a glossy render with labels and arrows.

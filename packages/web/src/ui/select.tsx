@@ -256,7 +256,7 @@ export function ComboboxPopup({
           {...rest}
         >
           {empty ? (
-            <BaseCombobox.Empty className="px-2.5 py-2 text-sm text-muted-foreground empty:hidden">
+            <BaseCombobox.Empty className="px-2.5 py-2 text-sm text-pretty text-muted-foreground empty:hidden">
               {empty}
             </BaseCombobox.Empty>
           ) : null}
@@ -370,7 +370,7 @@ export function AutocompletePopup({
           {...rest}
         >
           {empty ? (
-            <BaseAutocomplete.Empty className="px-2.5 py-2 text-sm text-muted-foreground empty:hidden">
+            <BaseAutocomplete.Empty className="px-2.5 py-2 text-sm text-pretty text-muted-foreground empty:hidden">
               {empty}
             </BaseAutocomplete.Empty>
           ) : null}

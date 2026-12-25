@@ -3,9 +3,9 @@ import { cn } from "@astrafoundry/design";
 
 /**
  * Running text of a docs page in Sunbeam's type: Plex Sans body at 15px/1.75
- * with a `68ch` measure on running text, medium headings, inline code, subtle
- * blockquotes, and ink links with a hairline underline. Prose is content, so
- * nothing in it takes a material.
+ * with a `65ch` measure (`40ic` in CJK) on running text, medium headings,
+ * inline code, subtle blockquotes, and ink links with a hairline underline.
+ * Prose is content, so nothing in it takes a material.
  *
  * The rules live in `app/global.css` under `.docs-prose` and stop at any
  * `.not-prose` subtree, so demos, tables and callouts keep their own layout.

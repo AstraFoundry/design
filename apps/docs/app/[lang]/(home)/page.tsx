@@ -63,7 +63,10 @@ export default async function Home({
 
           <div className="relative grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-12 xl:gap-12 xl:p-14">
             <div className="dark flex flex-col gap-6 lg:col-span-5 lg:gap-7">
-              <h1 className="font-display text-5xl leading-[1.04] font-normal tracking-tight text-substrate-hi sm:text-6xl lg:text-7xl">
+              <h1
+                lang="en"
+                className="font-display text-5xl leading-[1.04] font-normal tracking-tight text-substrate-hi sm:text-6xl lg:text-7xl"
+              >
                 Sunbeam
               </h1>
 
@@ -104,7 +107,7 @@ export default async function Home({
       <section className="py-16 sm:py-20">
         <Container size="wide">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-balance text-foreground sm:text-4xl">
               {t.homeShowcaseTitle}
             </h2>
             <p className="mt-2.5 text-pretty text-muted-foreground">
@@ -121,7 +124,7 @@ export default async function Home({
       <section className="border-t border-border py-16 sm:py-20">
         <Container size="wide">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-balance text-foreground sm:text-4xl">
               {t.homeFoundationsTitle}
             </h2>
             <p className="mt-2.5 text-pretty text-muted-foreground">
@@ -136,7 +139,7 @@ export default async function Home({
       <section className="border-t border-border py-16 sm:py-20">
         <Container size="wide">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-balance text-foreground sm:text-4xl">
               {t.homeIconsTitle}
             </h2>
             <p className="mt-2.5 text-pretty text-muted-foreground">
@@ -155,7 +158,7 @@ export default async function Home({
       <section className="border-t border-border py-16 pb-20 sm:py-20 sm:pb-24">
         <Container size="wide">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl leading-tight font-normal text-foreground sm:text-4xl">
+            <h2 className="font-display text-3xl leading-tight font-normal text-balance text-foreground sm:text-4xl">
               {t.homeDirectoryTitle}
             </h2>
             <p className="mt-2.5 text-pretty text-muted-foreground">

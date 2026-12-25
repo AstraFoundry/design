@@ -46,7 +46,9 @@ export function SiteFooterShell({
         <div className="flex flex-col gap-3">
           {brand}
           {tagline ? (
-            <p className="max-w-xs text-sm text-muted-foreground">{tagline}</p>
+            <p className="max-w-xs text-sm text-pretty text-muted-foreground">
+              {tagline}
+            </p>
           ) : null}
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">

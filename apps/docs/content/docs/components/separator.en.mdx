@@ -14,8 +14,18 @@ import { Separator } from "@astrafoundry/design/ui";
 
 ## When to use
 
-Grouping content.
+- Between control groups inside a toolbar (vertical hairline).
+- Between action groups in a menu or command palette, such as standard actions and destructive ones.
+- Along structural chrome boundaries, such as a sidebar meeting a main workspace.
 
 ## When not to
 
-Between cells: show the border color through a 1px gap instead.
+- **Where proximity already establishes hierarchy**: Do not place `<Separator />` between settings rows, card sections, or list items when grouped spacing (`4–6px` inside a group, `20–24px` between groups) already makes ownership clear.
+- **Between grid or table cells**: Show `--border` through a `1px` gap (`gap-px`) instead so adjacent strokes never double to `2px`.
+
+<Demo name="foundations/typography-proximity" height={340} />
+
+<DoDont
+  do="Separate settings rows with 4px inner spacing and 24px between groups."
+  dont="Insert a hairline divider between every row of an evenly spaced list."
+/>

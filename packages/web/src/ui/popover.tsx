@@ -68,7 +68,10 @@ export function PopoverTitle({
 }: ComponentProps<typeof BasePopover.Title>) {
   return (
     <BasePopover.Title
-      className={cn("text-sm font-medium text-foreground", className as string)}
+      className={cn(
+        "text-sm font-medium text-balance text-foreground",
+        className as string,
+      )}
       {...rest}
     />
   );
@@ -80,7 +83,7 @@ export function PopoverDescription({
 }: ComponentProps<typeof BasePopover.Description>) {
   return (
     <BasePopover.Description
-      className={cn("text-sm text-muted-foreground", className as string)}
+      className={cn("text-sm text-pretty text-muted-foreground", className as string)}
       {...rest}
     />
   );
@@ -137,7 +140,7 @@ export function Tooltip({
           <BaseTooltip.Popup
             className={cn(
               scheme,
-              "tooltip-motion max-w-64 rounded-lg bg-foreground px-2 py-1 text-xs leading-snug font-medium text-background",
+              "tooltip-motion max-w-64 rounded-lg bg-foreground px-2 py-1 text-xs leading-snug font-medium text-balance text-background",
               className,
             )}
           >

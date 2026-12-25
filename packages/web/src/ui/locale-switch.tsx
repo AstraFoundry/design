@@ -26,7 +26,9 @@ export interface LocaleSwitchProps {
 
 /**
  * Each locale is its own document (with its own `<html lang>`), so options are
- * plain anchors and switching is a full page load.
+ * plain anchors and switching is a full page load. An explicit system font
+ * stack keeps CJK locale names (e.g. `简体中文`) from triggering CJK webfont
+ * subset downloads on non-CJK pages.
  */
 function LocaleOption({ link, className }: { link: LocaleLink; className: string }) {
   return (
@@ -35,7 +37,7 @@ function LocaleOption({ link, className }: { link: LocaleLink; className: string
       hrefLang={link.tag}
       lang={link.tag}
       aria-current={link.current ? "true" : undefined}
-      className={className}
+      className={cn("font-[system-ui,-apple-system,sans-serif]", className)}
     >
       {link.name}
       {link.current ? <Check className="ml-auto size-4" aria-hidden="true" /> : null}

@@ -158,7 +158,7 @@ export function AccordionTrigger({
     <BaseAccordion.Header className="m-0">
       <BaseAccordion.Trigger
         className={cn(
-          "group flex w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-medium text-foreground",
+          "group flex w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-medium text-balance text-foreground",
           focusRing,
           className as string,
         )}
@@ -195,7 +195,7 @@ export function AccordionPanel({
     >
       <div
         className={cn(
-          "pb-4 text-sm leading-relaxed text-muted-foreground",
+          "pb-4 text-sm leading-relaxed text-pretty text-muted-foreground",
           className as string,
         )}
       >
