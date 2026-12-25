@@ -59,54 +59,30 @@ import { Avatar, AvatarGroup } from "@astrafoundry/design/ui";
 
 ## 生成头像
 
-在 [头像工坊](/zh/avatars/) 中实时预览与导出。生成器位于 PR #7（`feat/sunbeam-avatar-studies`）的 `packages/avatars`，当前不含 `package.json`（尚未发布为独立 npm 包），需先运行 `node packages/avatars/build.mjs` 生成零运行时依赖的 `dist/avatar.mjs`。
+在 [头像工坊](/zh/avatars/) 中挑选、调整与导出 PNG。传入种子即可在本地生成可复现的头像：
 
 ```tsx
-import { avatarURL, avatarPixels } from "packages/avatars/dist/avatar.mjs";
+import { avatarURL, avatarPixels } from "./avatar.mjs";
 
-// 仅浏览器：输出 PNG data URL（默认 size 为 128，antialias 默认为 size <= 128）
 const src = avatarURL("lin", { size: 128 });
-
-// Node 或浏览器：输出 RGBA Uint8ClampedArray（size 为 16-1024，默认 384）
 const pixels = avatarPixels("lin", { size: 256, antialias: true });
 
 <Avatar name="Lin" src={src} size="lg" />
 ```
 
-### 确定性与种子
-
-`seed` 经 Unicode NFC 归一化，保留大小写与空白；相同的 `seed` 与 `overrides` 通过逐特征独立加权竞速生成相同结果，新增候选值只影响选中它的种子。
-
-哈希为非加密实现。不要将邮箱、令牌或密钥直接作为公开 `seed` 传入，请使用公开昵称或无敏感信息的 ID。
-
-### 特征覆盖
-
-显式传入的特征覆盖种子结果，未指定的特征继续由种子决定（优先级：`overrides` > 内置预设 > 加权抽取）。
-
-```tsx
-const src = avatarURL("lin", {
-  size: 128,
-  hat: "beret",
-  glasses: "round",
-  glassesColor: "amber",
-});
-```
-
-### 配方序列化
-
-`avatarCode(seed, overrides)` 输出规范化的配方字符串，`parseAvatarCode(input)` 解析回 `{ seed, overrides }`；普通字符串会作为原始 `seed` 返回且 `overrides` 为空。
+- **确定性**：相同的 `seed` 与 `overrides` 每次生成同一张头像。不要把邮箱、令牌或密钥当作公开 `seed`，使用昵称或无敏感信息的 ID。
+- **特征覆盖**：显式传入的特征覆盖种子结果，其余保持确定（例如 `{ hat: "beret", glasses: "round", glassesColor: "amber" }`）。
+- **配方**：`avatarCode(seed, overrides)` 输出可分享的字符串，`parseAvatarCode(code)` 还原为 `{ seed, overrides }`（兼容旧版配方）。
 
 ```ts
-import { avatarCode, parseAvatarCode } from "packages/avatars/dist/avatar.mjs";
+import { avatarCode, parseAvatarCode } from "./avatar.mjs";
 
 const code = avatarCode("lin", { hat: "beret", hatColor: "match" });
 // "avatar:5?seed=lin&hat=beret&hatColor=match"
 const { seed, overrides } = parseAvatarCode(code);
 ```
 
-`parseAvatarCode` 与 `isAvatarCode` 兼容 v1–v5 配方以及旧版 `sunday:` 前缀；`avatarCode` 固定输出 `avatar:5?`。
-
-### 尺寸与无障碍
+## 尺寸与无障碍
 
 | 尺寸 | 场景 | 组件写法 |
 | ---- | ---- | -------- |
@@ -116,4 +92,4 @@ const { seed, overrides } = parseAvatarCode(code);
 
 - 紧邻可见姓名时标记为装饰：`<Avatar aria-hidden ... />` 或 `<img alt="" ... />`。
 - 独立使用（仅头像的链接或按钮）时传入对象本名：`name={user.name}` 或 `alt={user.name}`，不要写成“……的头像”。
-- 使用 `<img>` 渲染 `data:` 地址（包括 `avatarURL` 输出的 PNG 或 SVG）时，通过 `alt` 提供文本（辅助技术会忽略 `<img>` 内 SVG 的 `<title>`）。
+- 使用 `<img>` 渲染 `data:` 地址时，通过 `alt` 提供文本（辅助技术会忽略 `<img>` 内 SVG 的 `<title>`）。

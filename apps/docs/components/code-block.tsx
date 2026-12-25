@@ -134,12 +134,21 @@ export function CodeBlock({
           ) : null}
         </div>
       ) : null}
+      {showActions && !hasHeader ? (
+        <div className="flex justify-end px-2 pt-2 -mb-2 [@media(hover:hover)]:absolute [@media(hover:hover)]:top-2.5 [@media(hover:hover)]:end-2.5 [@media(hover:hover)]:z-20 [@media(hover:hover)]:m-0 [@media(hover:hover)]:rounded-lg [@media(hover:hover)]:bg-card/95 [@media(hover:hover)]:p-0.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:shadow-[0_0_0_1px_var(--border)] [@media(hover:hover)]:backdrop-blur-xs [@media(hover:hover)]:transition-opacity [@media(hover:hover)]:duration-(--duration-press) [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100 [&_button]:size-7 [&_svg]:size-3.5">
+          <CodeActions
+            wrap={wrap}
+            onWrapChange={setWrap}
+            getText={() => ref.current?.textContent ?? ""}
+          />
+        </div>
+      ) : null}
       <ScrollArea viewportClassName={flush ? "max-h-[32rem]" : "max-h-[36rem]"}>
         <pre
           ref={ref}
           className={
             "shiki m-0 px-5 py-4 text-start font-mono text-[13px] leading-relaxed [&_code]:font-mono " +
-            (showActions && !hasHeader ? "pe-24 " : "") +
+            (showActions && !hasHeader ? "[@media(hover:hover)]:pe-24 " : "") +
             (wrap ? "whitespace-pre-wrap break-words" : "w-max min-w-full") +
             " " +
             (className ?? "")
@@ -149,15 +158,6 @@ export function CodeBlock({
           {children}
         </pre>
       </ScrollArea>
-      {showActions && !hasHeader ? (
-        <div className="absolute top-2.5 end-2.5 z-20 opacity-0 transition-opacity duration-(--duration-press) group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [&_button]:size-7 [&_svg]:size-3.5">
-          <CodeActions
-            wrap={wrap}
-            onWrapChange={setWrap}
-            getText={() => ref.current?.textContent ?? ""}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

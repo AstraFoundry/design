@@ -5,6 +5,7 @@ import alertTones from "./alert/tones";
 import alertTonesZh from "./alert/tones.zh";
 import autocompleteBasic from "./autocomplete/basic";
 import avatarBasic from "./avatar/basic";
+import avatarBasicZh from "./avatar/basic.zh";
 import badgeBasic from "./badge/basic";
 import beuiAgent from "./beui/agent";
 import breadcrumbBasic from "./breadcrumb/basic";
@@ -85,6 +86,7 @@ export const demos: Record<string, ComponentType> = {
   "alert/tones.zh": alertTonesZh,
   "autocomplete/basic": autocompleteBasic,
   "avatar/basic": avatarBasic,
+  "avatar/basic.zh": avatarBasicZh,
   "badge/basic": badgeBasic,
   "beui/agent": beuiAgent,
   "breadcrumb/basic": breadcrumbBasic,
