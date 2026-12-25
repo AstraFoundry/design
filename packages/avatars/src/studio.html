@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>头像 · Sunbeam</title>
+    <style>
+      /* styles */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        width: min(1024px, 92%);
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        padding: 0;
+        min-width: 0;
+      }
+      input {
+        flex: 1;
+        font-size: 16px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 15px;
+        border-radius: 999px;
+        height: 38px;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      button:disabled {
+        cursor: default;
+        color: var(--muted-foreground);
+      }
+      button:not(:disabled):hover {
+        background-color: var(--flat-face-hover);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      button.icon {
+        padding: 0;
+        width: 38px;
+        flex: none;
+      }
+      .soft {
+        background-color: var(--flat-face);
+      }
+      button.primary {
+        color: var(--primary-foreground);
+        background: var(--primary);
+      }
+      button.primary:hover:not(:disabled) {
+        background: var(--yellow-300);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font: 500 26px/1 var(--font-stack-display);
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .flex,
+      header,
+      .line,
+      .heading,
+      .seedbox,
+      .scale,
+      .tabs,
+      .choice,
+      .dots,
+      .tools {
+        display: flex;
+        align-items: center;
+      }
+      .flex,
+      .tools {
+        gap: 10px;
+      }
+      header,
+      .heading,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        padding: 24px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--foreground);
+      }
+      .mark::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        background: var(--yellow-500);
+        border-radius: 50%;
+      }
+      .label {
+        font-size: 15px;
+        padding-left: 14px;
+        border-left: 1px solid var(--border);
+        margin-left: 4px;
+      }
+      #theme svg:first-child,
+      .dark #theme svg:last-child {
+        display: none;
+      }
+      .dark #theme svg:first-child {
+        display: block;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+        gap: 6%;
+        align-items: center;
+        padding: 44px 18px 38px;
+      }
+      .portrait {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .preview {
+        cursor: zoom-in;
+        height: auto;
+        padding: 0;
+        width: min(320px, 90%);
+        aspect-ratio: 1;
+        border-radius: 50%;
+      }
+      .picture {
+        position: relative;
+        display: block;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--flat-face);
+      }
+      .picture::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px var(--image-outline);
+      }
+      img,
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .scale {
+        gap: 16px;
+        min-height: 40px;
+      }
+      .seedbox {
+        gap: 10px;
+        width: min(380px, 100%);
+      }
+      .field {
+        padding: 0 8px 0 16px;
+        gap: 12px;
+        border-radius: 24px;
+        background: var(--flat-face);
+        height: 46px;
+        flex: 1;
+        min-width: 0;
+      }
+      .field:focus-within {
+        outline: 2px solid var(--ring);
+      }
+      input:focus-visible {
+        outline: 0;
+      }
+      label,
+      small,
+      .hint {
+        color: var(--muted-foreground);
+        font-size: 13px;
+      }
+      #shuffle {
+        height: 46px;
+        flex: none;
+      }
+      #editor {
+        padding: 20px 24px;
+        border-radius: 28px;
+        border: 1px solid var(--panel-edge);
+        background: linear-gradient(var(--panel-face-from), var(--panel-face-to));
+        box-shadow:
+          inset 0 1px var(--panel-highlight),
+          var(--panel-shadow);
+      }
+      #reset {
+        font-size: 13px;
+        color: var(--muted-foreground);
+        padding: 0 10px;
+        margin-right: -6px;
+      }
+      #reset:disabled {
+        opacity: 0.58;
+      }
+      .tabs {
+        border-radius: 24px;
+        background: var(--well-face);
+        box-shadow: var(--well-shadow);
+        padding: 4px;
+        gap: 4px;
+        margin: 12px 0 10px;
+      }
+      .tabs button {
+        padding: 0;
+        min-width: 0;
+        white-space: nowrap;
+        flex: 1;
+        color: var(--muted-foreground);
+        height: 34px;
+      }
+      .tabs [aria-pressed="true"],
+      .choice {
+        color: var(--foreground);
+        border: 1px solid var(--raised-edge);
+        background: linear-gradient(var(--raised-face-from), var(--raised-face-to));
+        box-shadow:
+          inset 0 1px var(--raised-highlight),
+          var(--raised-shadow);
+        text-shadow: var(--raised-text-shadow);
+      }
+      .line {
+        gap: 12px;
+        min-height: 50px;
+      }
+      .line label {
+        width: 54px;
+        flex: none;
+        font-size: 14px;
+        color: var(--foreground);
+      }
+      .choice,
+      .dots {
+        flex: 1;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .choice {
+        border-radius: 24px;
+        position: relative;
+      }
+      .choice button {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        flex: none;
+        color: var(--muted-foreground);
+      }
+      .choice select {
+        flex: 1;
+        text-align: center;
+        text-align-last: center;
+        appearance: none;
+        height: 36px;
+      }
+      .choice option {
+        color: var(--foreground);
+        background: var(--card);
+      }
+      .lock {
+        color: var(--muted-foreground);
+      }
+      .lock[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .lock[aria-pressed="true"]:hover {
+        background: var(--yellow-300);
+      }
+      .lock[aria-pressed="false"] svg:last-child,
+      .lock[aria-pressed="true"] svg:first-child {
+        display: none;
+      }
+      .dots {
+        padding: 0 4px;
+        gap: 6px;
+      }
+      .dots button {
+        width: clamp(20px, 2.8vw, 28px);
+        height: auto;
+        aspect-ratio: 1;
+        padding: 0;
+        background: var(--tone);
+        box-shadow: inset 0 0 0 1px var(--image-outline);
+      }
+      .hat-colors {
+        display: grid;
+        grid-template-columns: auto repeat(7, auto);
+        gap: 8px 4px;
+        padding-block: 9px;
+      }
+      .hat-colors button {
+        width: clamp(18px, 2.5vw, 25px);
+      }
+      .ten-colors {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        justify-items: center;
+        padding-block: 8px;
+        row-gap: 9px;
+      }
+      #hatColor-match {
+        grid-row: span 2;
+        width: auto;
+        height: 30px;
+        padding: 0 9px;
+        aspect-ratio: auto;
+        font-size: 13px;
+        background: var(--well-face);
+        box-shadow: var(--well-shadow);
+      }
+      #highlights-none {
+        --tone: linear-gradient(
+          135deg,
+          var(--card) 46%,
+          var(--muted-foreground) 47% 53%,
+          var(--card) 54%
+        );
+      }
+      #glassesColor-gold {
+        background-image: linear-gradient(
+          135deg,
+          #9f5a0a,
+          #f1b539 27%,
+          #fff1a9 47%,
+          #df971f 66%,
+          #bd7216
+        );
+      }
+      #glassesColor-silver {
+        background-image: linear-gradient(
+          135deg,
+          #697385,
+          #c9d2df 27%,
+          #fafcff 47%,
+          #a5afc0 66%,
+          #747e90
+        );
+      }
+      .dots button[aria-pressed="true"] {
+        outline: 2px solid var(--foreground);
+        outline-offset: 2px;
+      }
+      .dots button:not(:disabled):hover {
+        background: var(--tone);
+        transform: scale(1.1);
+      }
+      .dots button:focus-visible {
+        outline: 3px solid var(--ring);
+      }
+      .hint {
+        border-top: 1px solid var(--border);
+        padding: 14px 0 1px;
+        margin-top: 12px;
+        line-height: 1.6;
+      }
+      aside {
+        border-top: 1px solid var(--border);
+        padding: 18px 0 30px;
+      }
+      #again {
+        color: var(--muted-foreground);
+        font-size: 13px;
+        margin-right: -10px;
+      }
+      #gallery {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: clamp(12px, 2.3vw, 30px);
+      }
+      #gallery button {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        height: auto;
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted-foreground);
+        border-radius: 12px;
+      }
+      #gallery button:hover {
+        background: none;
+        color: var(--foreground);
+      }
+      #gallery .picture {
+        width: 100%;
+      }
+      #gallery button:hover .picture {
+        transform: translateY(-3px);
+      }
+      #gallery button[aria-pressed="true"] .picture {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+      }
+      #message {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--foreground);
+        color: var(--background);
+        border-radius: 22px;
+        padding: 10px 18px;
+        box-shadow: var(--shadow-3);
+        white-space: nowrap;
+      }
+      #message:empty {
+        display: none;
+      }
+      dialog {
+        border-radius: 22px;
+        width: min(380px, 92%);
+        padding: 20px;
+        border: 1px solid var(--border);
+        background: var(--popover);
+        color: var(--foreground);
+        box-shadow: var(--shadow-4);
+      }
+      dialog::backdrop {
+        background: color-mix(in srgb, var(--scrim) 40%, transparent);
+      }
+      #detail {
+        width: min(802px, 95vw, 100dvh - 108px);
+        max-height: calc(100dvh - 24px);
+        padding: 16px;
+      }
+      #detail canvas {
+        border-radius: 11px;
+        height: auto;
+        margin-top: 10px;
+        cursor: zoom-out;
+      }
+      textarea {
+        font: 14px/1.6 var(--font-stack-mono);
+        padding: 10px;
+        width: 100%;
+        margin-top: 12px;
+        color: inherit;
+        background: var(--well-face);
+        border: 0;
+        border-radius: 12px;
+      }
+      @media (max-width: 900px) {
+        main {
+          gap: 4%;
+          padding: 34px 0;
+        }
+        #editor {
+          padding: 16px;
+        }
+        .line {
+          gap: 8px;
+        }
+        .line label {
+          width: 44px;
+        }
+        .line .icon {
+          width: 32px;
+          height: 32px;
+        }
+      }
+      @media (max-width: 740px) {
+        header {
+          padding: 16px 0;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        .label {
+          font-size: 14px;
+          padding-left: 9px;
+          margin-left: 2px;
+        }
+        .mark {
+          width: 24px;
+          height: 24px;
+        }
+        .tools button span {
+          display: none;
+        }
+        .tools button {
+          width: 36px;
+          height: 36px;
+          padding: 0;
+        }
+        .flex,
+        .tools {
+          gap: 7px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          gap: 23px;
+          padding: 22px 0;
+        }
+        .portrait {
+          gap: 12px;
+          width: 100%;
+        }
+        .preview {
+          width: min(58vw, 248px);
+        }
+        #editor {
+          width: min(100%, 460px);
+          padding: 12px 14px 16px;
+        }
+        .line {
+          min-height: 47px;
+        }
+        .line label {
+          font-size: 13px;
+        }
+        .dots {
+          gap: 5px;
+        }
+        .hat-colors {
+          row-gap: 8px;
+        }
+        .dots button {
+          width: min(6.1vw, 27px);
+        }
+        .hint {
+          font-size: 12px;
+          margin-top: 8px;
+          padding-top: 10px;
+        }
+        .tabs {
+          margin: 6px 0;
+        }
+        #gallery {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 18px;
+        }
+      }
+      @media (max-width: 960px) {
+        .tabs button {
+          font-size: 13px;
+        }
+        .hat-colors {
+          column-gap: 3px;
+        }
+        .hat-colors button {
+          width: clamp(16px, 2.2vw, 21px);
+        }
+        #hatColor-match {
+          padding: 0 5px;
+        }
+        .ten-colors {
+          row-gap: 9px;
+        }
+        .choice select {
+          min-width: 0;
+        }
+      }
+      @media (max-width: 740px) {
+        .hat-colors button {
+          width: min(5vw, 24px);
+        }
+      }
+      @media (max-width: 374px) {
+        .dots button {
+          width: 17px;
+        }
+        #hatColor-match {
+          font-size: 12px;
+          padding: 0 5px;
+        }
+        .hat-colors button {
+          width: 15px;
+        }
+        .hat-colors {
+          column-gap: 2px;
+        }
+        .choice button {
+          width: 30px;
+        }
+        .field {
+          padding-left: 10px;
+        }
+        .line {
+          gap: 5px;
+        }
+        .hint {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="flex">
+        <span class="mark"></span>
+        <h1 lang="en">Sunbeam</h1>
+        <strong class="label">头像</strong>
+      </div>
+      <div class="tools">
+        <button
+          class="icon soft"
+          id="theme"
+          aria-label="深色模式"
+          aria-pressed="false"
+          title="切换明暗"
+        >
+          <!-- icon:sun --><!-- icon:moon -->
+        </button>
+        <button
+          class="soft"
+          id="copy"
+          aria-label="复制配方"
+          title="复制种子和已锁定的选项"
+        >
+          <!-- icon:copy --><span>复制配方</span>
+        </button>
+        <button
+          class="primary"
+          id="download"
+          aria-label="下载 PNG"
+          title="下载 768 × 768 方形原图"
+        >
+          <!-- icon:download --><span>下载 PNG</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="portrait" aria-label="预览">
+        <button
+          class="preview picture"
+          title="查看大图"
+          aria-label="查看大图"
+          aria-haspopup="dialog"
+        >
+          <canvas id="main" width="512" height="512" role="img"></canvas>
+        </button>
+        <div class="scale" aria-label="24、32、40 像素预览">
+          <span class="picture" style="width: 24px"><img alt="" /></span>
+          <span class="picture" style="width: 32px"><img alt="" /></span>
+          <span class="picture" style="width: 40px"><img alt="" /></span>
+        </div>
+        <form class="seedbox">
+          <div class="field flex">
+            <label for="seed">种子</label>
+            <input
+              id="seed"
+              required
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="输入种子或粘贴配方"
+            />
+            <button class="icon" aria-label="应用种子或配方" title="应用种子或配方">
+              <!-- icon:arrow-right -->
+            </button>
+          </div>
+          <button type="button" id="shuffle" class="soft"><!-- icon:dice -->随机</button>
+        </form>
+      </section>
+      <section id="editor" aria-label="组合选项">
+        <div class="heading">
+          <h2>调整细节</h2>
+          <button id="reset"><!-- icon:rotate-ccw -->按种子还原</button>
+        </div>
+        <div class="tabs" role="group" aria-label="属性类型">
+          <button value="style" aria-pressed="true">造型</button>
+          <button value="face" aria-pressed="false">表情</button>
+          <button value="outfit" aria-pressed="false">穿搭</button>
+          <button value="palette" aria-pressed="false">配色</button>
+        </div>
+        <div id="controls"></div>
+        <p class="hint">随机时保留手动调整的选项，点锁即可解开。</p>
+      </section>
+    </main>
+    <aside>
+      <div class="heading">
+        <h2>试试这些种子</h2>
+        <button id="again"><!-- icon:shuffle -->换一组</button>
+      </div>
+      <div id="gallery"></div>
+    </aside>
+    <div id="message" role="status"></div>
+    <dialog id="recipe" aria-label="复制配方">
+      <div class="heading">
+        <h2>选中配方后复制</h2>
+        <button class="icon soft" aria-label="关闭"><!-- icon:x --></button>
+      </div>
+      <textarea readonly rows="4" aria-label="配方"></textarea>
+    </dialog>
+    <dialog id="detail" aria-labelledby="garment">
+      <div class="heading">
+        <h2 id="garment"></h2>
+        <button class="icon soft" aria-label="关闭"><!-- icon:x --></button>
+      </div>
+      <canvas width="768" height="768" role="img" aria-label="头像大图"></canvas>
+    </dialog>
+    <template id="row">
+      <div class="line">
+        <label></label>
+        <div class="choice">
+          <button><!-- icon:chevron-left --></button>
+          <select></select>
+          <button><!-- icon:chevron-right --></button>
+        </div>
+        <button class="icon lock"><!-- icon:lock-open --><!-- icon:lock --></button>
+      </div>
+    </template>
+    <script type="module">
+      /* avatar */
+      /* controls */
+    </script>
+  </body>
+  <!-- notices -->
+</html>

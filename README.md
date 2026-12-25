@@ -50,6 +50,8 @@ Sunbeam is one design language with two implementations that share every token: 
 | [`apps/docs`](apps/docs)         | The documentation site: every component with live demos, zh and en (not published) | `pnpm --filter docs dev`                              |
 | [`examples`](examples)           | Taste examples that consume the web package (not published)                        |                                                       |
 
+Use the [avatar generator](packages/avatars) to create a portrait from a seed and customize its features.
+
 ## Materials: flat and raised
 
 <p align="center">
