@@ -8,22 +8,112 @@ description: "人的圆形头像，加载中或失败时显示首字母。"
 ## 引入
 
 ```tsx
-import { Avatar } from "@astrafoundry/design/ui";
+import { Avatar, AvatarGroup } from "@astrafoundry/design/ui";
 ```
 
 ## 何时使用
 
-成员、作者、评论者。
+成员、作者、评论者，以及需要叠放展示的审阅人分组。
+
+## 何时不用
+
+装饰性缩略图或品牌标志。
 
 ## API
+
+### Avatar
 
 <TypeTable
   head={["属性", "类型", "默认值"]}
   type={{
-    name: { type: "string", description: "替代文本与首字母来源" },
+    name: {
+      type: "string",
+      description: "图片 alt 文本与首字母来源",
+      required: true,
+    },
     src: { type: "string", description: "图片地址" },
-    size: { type: '"sm" | "md" | "lg"', description: "24 / 32 / 40px", default: '"md"' },
+    size: {
+      type: '"sm" | "md" | "lg"',
+      description: "24 / 32 / 40px",
+      default: '"md"',
+    },
   }}
 />
 
 其余属性透传给 Base UI 对应部件，见 [Base UI 文档](https://base-ui.com/react/components/avatar)。
+
+### AvatarGroup
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    label: {
+      type: "string",
+      description: "分组的无障碍名称（aria-label）",
+      required: true,
+    },
+  }}
+/>
+
+叠放时每个头像用 `--avatar-cutout` 切出间隔，默认值为 `var(--card)`；放在画布或浮起层上时，通过 `style` 覆盖为对应背景色变量。
+
+## 生成头像
+
+在 [头像工坊](/zh/avatars/) 中实时预览与导出。生成器位于 PR #7（`feat/sunbeam-avatar-studies`）的 `packages/avatars`，当前不含 `package.json`（尚未发布为独立 npm 包），需先运行 `node packages/avatars/build.mjs` 生成零运行时依赖的 `dist/avatar.mjs`。
+
+```tsx
+import { avatarURL, avatarPixels } from "packages/avatars/dist/avatar.mjs";
+
+// 仅浏览器：输出 PNG data URL（默认 size 为 128，antialias 默认为 size <= 128）
+const src = avatarURL("lin", { size: 128 });
+
+// Node 或浏览器：输出 RGBA Uint8ClampedArray（size 为 16-1024，默认 384）
+const pixels = avatarPixels("lin", { size: 256, antialias: true });
+
+<Avatar name="Lin" src={src} size="lg" />
+```
+
+### 确定性与种子
+
+`seed` 经 Unicode NFC 归一化，保留大小写与空白；相同的 `seed` 与 `overrides` 通过逐特征独立加权竞速生成相同结果，新增候选值只影响选中它的种子。
+
+哈希为非加密实现。不要将邮箱、令牌或密钥直接作为公开 `seed` 传入，请使用公开昵称或无敏感信息的 ID。
+
+### 特征覆盖
+
+显式传入的特征覆盖种子结果，未指定的特征继续由种子决定（优先级：`overrides` > 内置预设 > 加权抽取）。
+
+```tsx
+const src = avatarURL("lin", {
+  size: 128,
+  hat: "beret",
+  glasses: "round",
+  glassesColor: "amber",
+});
+```
+
+### 配方序列化
+
+`avatarCode(seed, overrides)` 输出规范化的配方字符串，`parseAvatarCode(input)` 解析回 `{ seed, overrides }`；普通字符串会作为原始 `seed` 返回且 `overrides` 为空。
+
+```ts
+import { avatarCode, parseAvatarCode } from "packages/avatars/dist/avatar.mjs";
+
+const code = avatarCode("lin", { hat: "beret", hatColor: "match" });
+// "avatar:5?seed=lin&hat=beret&hatColor=match"
+const { seed, overrides } = parseAvatarCode(code);
+```
+
+`parseAvatarCode` 与 `isAvatarCode` 兼容 v1–v5 配方以及旧版 `sunday:` 前缀；`avatarCode` 固定输出 `avatar:5?`。
+
+### 尺寸与无障碍
+
+| 尺寸 | 场景 | 组件写法 |
+| ---- | ---- | -------- |
+| 20–24px | 行内、标签旁 | `size="sm"`（24px）或 `size-5` |
+| 32px | 列表行、评论 | `size="md"`（默认） |
+| 48–64px | 页面头部、个人资料 | `size-12` / `size-16`（`lg` 为 40px） |
+
+- 紧邻可见姓名时标记为装饰：`<Avatar aria-hidden ... />` 或 `<img alt="" ... />`。
+- 独立使用（仅头像的链接或按钮）时传入对象本名：`name={user.name}` 或 `alt={user.name}`，不要写成“……的头像”。
+- 使用 `<img>` 渲染 `data:` 地址（包括 `avatarURL` 输出的 PNG 或 SVG）时，通过 `alt` 提供文本（辅助技术会忽略 `<img>` 内 SVG 的 `<title>`）。

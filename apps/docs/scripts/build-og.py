@@ -3,14 +3,15 @@
 Generate 1200x630 Sunbeam Open Graph images for every page level in apps/docs.
 
 Usage:
-  python3 apps/docs/scripts/build-og.py --sample   # render 10 representative cards to scratch/
-  python3 apps/docs/scripts/build-og.py            # render all 134 cards into apps/docs/public/og/
+  python3 apps/docs/scripts/build-og.py --sample   # render representative cards to scratch/
+  python3 apps/docs/scripts/build-og.py --only zh/avatars.jpg en/avatars.jpg
+  python3 apps/docs/scripts/build-og.py            # render all 136 cards into apps/docs/public/og/
 
 Design rules:
   - Uses Sunbeam warm paper (#faf8f5), warm ink (#14110f), single yellow (#ffcc00),
     real Fraunces / IBM Plex Sans / JetBrains Mono web fonts (from .next/static/media
     when present) with local Noto Serif/Sans/Mono CJK SC fallback.
-  - Uses real Living-ASCII backdrop posters and real Sunbeam icon SVGs.
+  - Uses real Living-ASCII backdrop posters, real Sunbeam icon SVGs, and real avatar portraits.
   - Zero colored edge strips, zero vertical left indicator bars, zero box-in-box slop.
   - Renders at 2x scale in headless Chromium, downsamples with Lanczos to crisp 1200x630 JPEG.
 """
@@ -36,6 +37,13 @@ DOCS = ROOT / "apps/docs"
 CONTENT = DOCS / "content/docs"
 POSTERS = ROOT / "packages/web/assets/backdrops-ascii/posters"
 ICON_MODULES = ROOT / "packages/icons/dist"
+AVATAR_IMAGES = ROOT / "packages/avatars/images"
+AVATAR_NAMES = ["mina", "otis", "iris", "ren", "aya", "jun", "lou", "sol"]
+AVATAR_GIT_REFS = (
+    "origin/feat/sunbeam-avatar-studies",
+    "FETCH_HEAD",
+    "d5888396013e59c439a89df168c9836451acf002",
+)
 OUT_DIR = DOCS / "public/og"
 SITE_DOMAIN = "design.astrafoundry.si"
 
@@ -60,6 +68,29 @@ def get_icon_counts() -> Tuple[int, int]:
 def load_poster_b64(filename: str) -> str:
     data = (POSTERS / filename).read_bytes()
     return "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
+
+
+def load_avatar_b64(name: str) -> str:
+    disk_path = AVATAR_IMAGES / f"{name}.webp"
+    if disk_path.exists():
+        data = disk_path.read_bytes()
+    else:
+        data = None
+        for ref in AVATAR_GIT_REFS:
+            proc = subprocess.run(
+                ["git", "show", f"{ref}:packages/avatars/images/{name}.webp"],
+                cwd=ROOT,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            )
+            if proc.returncode == 0 and proc.stdout:
+                data = proc.stdout
+                break
+        if data is None:
+            raise RuntimeError(
+                f"Could not load avatar portrait {name}.webp from {disk_path} or git refs {AVATAR_GIT_REFS}"
+            )
+    return "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
 
 
 def load_icon_svg(name: str, size: int = 34) -> str:
@@ -530,6 +561,41 @@ def render_icons(font_css: str, lang: str, icon_count: int, cat_count: int, svgs
     return wrap_doc(font_css, body)
 
 
+def render_avatars(font_css: str, lang: str, avatar_imgs: List[Tuple[str, str]]) -> str:
+    title = "头像" if lang == "zh" else "Avatars"
+    sub = "20 项特征 · 8 套配色" if lang == "zh" else "20 traits · 8 palettes"
+    title_size = "122px" if lang == "zh" else "108px"
+    tiles = [
+        (
+            '<div style="width:128px;height:128px;border-radius:999px;overflow:hidden;'
+            'border:1px solid rgba(20,17,15,0.08);'
+            'box-shadow:0 10px 24px -12px rgba(20,17,15,0.24),0 2px 6px rgba(20,17,15,0.07);'
+            'background:#efeae2;">'
+            f'<img src="{src}" style="width:100%;height:100%;object-fit:cover;display:block;" />'
+            '</div>'
+        )
+        for _name, src in avatar_imgs
+    ]
+    body = f"""
+    <div class="canvas">
+      <div class="dot-grid"></div>
+      <div class="paper-frame">
+        {brand_header()}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:56px;margin-top:24px;">
+          <div style="flex:1;max-width:448px;display:flex;flex-direction:column;gap:20px;">
+            <h1 class="display" style="font-size:{title_size};letter-spacing:-0.032em;white-space:nowrap;">{title}</h1>
+            <span class="mono" style="font-size:18px;color:#6b655c;">{html.escape(sub)}</span>
+          </div>
+
+          <div style="width:560px;display:grid;grid-template-columns:repeat(4,128px);gap:16px;flex-shrink:0;">
+            {''.join(tiles)}
+          </div>
+        </div>
+      </div>
+    </div>"""
+    return wrap_doc(font_css, body)
+
+
 def render_docs_index(font_css: str, lang: str, title: str, desc: str, poster_b64: str) -> str:
     pill = "文档" if lang == "zh" else "DOCUMENTATION"
     rows = (
@@ -959,82 +1025,100 @@ def save_jpeg(png_bytes: bytes, dest: pathlib.Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sample", action="store_true", help="Render 10 representative sample cards")
+    parser.add_argument("--sample", action="store_true", help="Render representative sample cards")
+    parser.add_argument("--only", nargs="+", default=None, help="Render only specific relative paths (e.g. zh/avatars.jpg)")
     parser.add_argument("--out", type=str, default=None, help="Override output directory")
     args = parser.parse_args()
 
     out_root = pathlib.Path(args.out) if args.out else OUT_DIR
+    only_set = set(args.only) if args.only else None
     font_css = load_font_css()
     icon_count, cat_count = get_icon_counts()
     print(f"Fonts embedded: {font_css.count('@font-face')}, Icons: {icon_count}, Categories: {cat_count}")
 
-    posters = {p.name: load_poster_b64(p.name) for p in sorted(POSTERS.glob("*.jpg"))}
+    need_avatars = only_set is None or any(p.endswith("/avatars.jpg") for p in only_set)
+    avatar_imgs = [(n, load_avatar_b64(n)) for n in AVATAR_NAMES] if need_avatars else []
+    need_others = only_set is None or any(not p.endswith("/avatars.jpg") for p in only_set)
+
+    posters = {p.name: load_poster_b64(p.name) for p in sorted(POSTERS.glob("*.jpg"))} if need_others else {}
     icon_names = [
         "bell", "globe", "search", "link",
         "layers", "download", "lock", "sparkle",
         "check", "terminal", "command", "compass",
     ]
-    icon_svgs = [(n, load_icon_svg(n, 36)) for n in icon_names]
+    icon_svgs = [(n, load_icon_svg(n, 36)) for n in icon_names] if need_others else []
 
     foundations_order = {
         "zh": parse_meta_groups(CONTENT / "foundations/meta.json")[0],
         "en": parse_meta_groups(CONTENT / "foundations/meta.en.json")[0],
-    }
+    } if need_others else {}
     comp_meta = {
         "zh": parse_meta_groups(CONTENT / "components/meta.json"),
         "en": parse_meta_groups(CONTENT / "components/meta.en.json"),
-    }
-    comp_count = len(comp_meta["zh"][0])
+    } if need_others else {}
+    comp_count = len(comp_meta["zh"][0]) if need_others else 0
 
     jobs: List[Tuple[pathlib.Path, str]] = []
     for lang in ("zh", "en"):
         ext = ".mdx" if lang == "zh" else ".en.mdx"
 
-        # Level 0: Home
-        jobs.append((
-            out_root / lang / "home.jpg",
-            render_home(font_css, lang, posters["pink-gladiolus-poster.jpg"], comp_count, icon_count),
-        ))
-
-        # Level 1: Icons
-        jobs.append((
-            out_root / lang / "icons.jpg",
-            render_icons(font_css, lang, icon_count, cat_count, icon_svgs),
-        ))
-
-        # Level 1: Docs index
-        t, d, _ = parse_frontmatter(CONTENT / f"index{ext}")
-        jobs.append((
-            out_root / lang / "docs/index.jpg",
-            render_docs_index(font_css, lang, t, d, posters["ocean-reed-poster.jpg"]),
-        ))
-
-        # Level 2: Foundations
-        f_list = foundations_order[lang]
-        for i, slug in enumerate(f_list, start=1):
-            t, d, _ = parse_frontmatter(CONTENT / f"foundations/{slug}{ext}")
+        if need_others:
+            # Level 0: Home
             jobs.append((
-                out_root / lang / f"docs/foundations/{slug}.jpg",
-                render_foundation(font_css, lang, slug, i, len(f_list), t, d, posters),
+                out_root / lang / "home.jpg",
+                render_home(font_css, lang, posters["pink-gladiolus-poster.jpg"], comp_count, icon_count),
             ))
 
-        # Level 2: Components
-        c_list, c_groups = comp_meta[lang]
-        for slug in c_list:
-            t, d, body = parse_frontmatter(CONTENT / f"components/{slug}{ext}")
-            group = c_groups.get(slug, "Components" if lang == "en" else "组件")
-            imp = extract_import_line(slug, body)
-            poster_file = GROUP_POSTERS.get(group, "pink-gladiolus-poster.jpg")
+            # Level 1: Icons
             jobs.append((
-                out_root / lang / f"docs/components/{slug}.jpg",
-                render_component(font_css, lang, slug, group, t, d, imp, posters[poster_file]),
+                out_root / lang / "icons.jpg",
+                render_icons(font_css, lang, icon_count, cat_count, icon_svgs),
             ))
 
-    if args.sample:
+        if need_avatars:
+            # Level 1: Avatars
+            jobs.append((
+                out_root / lang / "avatars.jpg",
+                render_avatars(font_css, lang, avatar_imgs),
+            ))
+
+        if need_others:
+            # Level 1: Docs index
+            t, d, _ = parse_frontmatter(CONTENT / f"index{ext}")
+            jobs.append((
+                out_root / lang / "docs/index.jpg",
+                render_docs_index(font_css, lang, t, d, posters["ocean-reed-poster.jpg"]),
+            ))
+
+            # Level 2: Foundations
+            f_list = foundations_order[lang]
+            for i, slug in enumerate(f_list, start=1):
+                t, d, _ = parse_frontmatter(CONTENT / f"foundations/{slug}{ext}")
+                jobs.append((
+                    out_root / lang / f"docs/foundations/{slug}.jpg",
+                    render_foundation(font_css, lang, slug, i, len(f_list), t, d, posters),
+                ))
+
+            # Level 2: Components
+            c_list, c_groups = comp_meta[lang]
+            for slug in c_list:
+                t, d, body = parse_frontmatter(CONTENT / f"components/{slug}{ext}")
+                group = c_groups.get(slug, "Components" if lang == "en" else "组件")
+                imp = extract_import_line(slug, body)
+                poster_file = GROUP_POSTERS.get(group, "pink-gladiolus-poster.jpg")
+                jobs.append((
+                    out_root / lang / f"docs/components/{slug}.jpg",
+                    render_component(font_css, lang, slug, group, t, d, imp, posters[poster_file]),
+                ))
+
+    if only_set is not None:
+        jobs = [(p, h) for p, h in jobs if str(p.relative_to(out_root)) in only_set]
+    elif args.sample:
         keep = {
             "zh/home.jpg",
             "en/home.jpg",
             "zh/icons.jpg",
+            "zh/avatars.jpg",
             "zh/docs/index.jpg",
             "zh/docs/foundations/color.jpg",
             "zh/docs/foundations/material.jpg",
@@ -1058,7 +1142,7 @@ def main() -> int:
             png = page.screenshot(type="png", full_page=False)
             size = save_jpeg(png, dest)
             total_bytes += size
-            if args.sample or idx % 20 == 0 or idx == len(jobs):
+            if args.sample or only_set is not None or idx % 20 == 0 or idx == len(jobs):
                 print(f"[{idx}/{len(jobs)}] {dest.relative_to(out_root)} ({size/1024:.1f} KB)")
         browser.close()
 

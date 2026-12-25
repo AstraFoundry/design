@@ -49,17 +49,20 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
   const foundationsHref = `/${lang}/docs/foundations/language/`;
   const componentsHref = `/${lang}/docs/components/button/`;
   const iconsHref = `/${lang}/icons/`;
+  const avatarsHref = `/${lang}/avatars/`;
 
   const inDocs = path.startsWith(`/${lang}/docs`);
   const inComponents = path.startsWith(`/${lang}/docs/components`);
   const inFoundations = path.startsWith(`/${lang}/docs/foundations`);
   const inIcons = path.startsWith(`/${lang}/icons`);
+  const inAvatars = path.startsWith(`/${lang}/avatars`);
   const isHome = normalized === `/${lang}`;
 
   const nav = [
     { href: docsHref, label: t.docs, on: inDocs && !inComponents },
     { href: componentsHref, label: t.components, on: inComponents },
     { href: iconsHref, label: t.icons, on: inIcons },
+    { href: avatarsHref, label: t.avatars, on: inAvatars },
   ];
 
   const mobileLinks = [
@@ -72,6 +75,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
     { href: foundationsHref, label: t.foundations, on: inFoundations },
     { href: componentsHref, label: t.components, on: inComponents },
     { href: iconsHref, label: t.icons, on: inIcons },
+    { href: avatarsHref, label: t.avatars, on: inAvatars },
   ];
 
   return (

@@ -18,6 +18,7 @@ import { Move } from "@astrafoundry/icons/move";
 import { Palette } from "@astrafoundry/icons/palette";
 import { Search as SearchIcon } from "@astrafoundry/icons/search";
 import { Shapes } from "@astrafoundry/icons/shapes";
+import { Smile } from "@astrafoundry/icons/smile";
 import { Type } from "@astrafoundry/icons/type";
 import { useStaticSearch } from "fumadocs-core/search/client";
 import { useRouter } from "next/navigation";
@@ -41,6 +42,7 @@ interface SearchEntry {
     | "typography"
     | "component"
     | "icons"
+    | "avatars"
     | "page"
     | "heading"
     | "text";
@@ -54,6 +56,7 @@ const ICONS = {
   typography: Type,
   component: LayoutGrid,
   icons: Shapes,
+  avatars: Smile,
   page: FileText,
   heading: Hash,
   text: AlignLeft,
@@ -147,6 +150,14 @@ function getQuickLinks(lang: DocsLang): SearchEntry[] {
       content: UI[lang].icons,
       hint: zh ? "图标库" : "Library",
       iconKey: "icons",
+    },
+    {
+      id: "quick-avatars",
+      url: `/${lang}/avatars/`,
+      type: "quick",
+      content: UI[lang].avatars,
+      hint: zh ? "头像工坊" : "Studio",
+      iconKey: "avatars",
     },
   ];
 }

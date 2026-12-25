@@ -41,7 +41,7 @@ const slugsIn = (dir) =>
 
 const expected = [];
 for (const lang of ["zh", "en"]) {
-  expected.push(`${lang}/home.jpg`, `${lang}/icons.jpg`, `${lang}/docs/index.jpg`);
+  expected.push(`${lang}/home.jpg`, `${lang}/icons.jpg`, `${lang}/avatars.jpg`, `${lang}/docs/index.jpg`);
   for (const slug of slugsIn("foundations")) {
     expected.push(`${lang}/docs/foundations/${slug}.jpg`);
   }

@@ -8,21 +8,110 @@ description: "A round picture of a person, or their initials."
 ## Import
 
 ```tsx
-import { Avatar } from "@astrafoundry/design/ui";
+import { Avatar, AvatarGroup } from "@astrafoundry/design/ui";
 ```
 
 ## When to use
 
-Members, authors, commenters.
+Members, authors, commenters, and overlapping reviewer groups.
+
+## When not to use
+
+Decorative thumbnails or brand logos.
 
 ## API
 
+### Avatar
+
 <TypeTable
   type={{
-    name: { type: "string", description: "Alt text and initials" },
+    name: {
+      type: "string",
+      description: "Alt text and initials",
+      required: true,
+    },
     src: { type: "string", description: "Image URL" },
-    size: { type: '"sm" | "md" | "lg"', description: "24, 32 or 40px", default: '"md"' },
+    size: {
+      type: '"sm" | "md" | "lg"',
+      description: "24, 32 or 40px",
+      default: '"md"',
+    },
   }}
 />
 
 Other props go to the matching Base UI part; see the [Base UI docs](https://base-ui.com/react/components/avatar).
+
+### AvatarGroup
+
+<TypeTable
+  type={{
+    label: {
+      type: "string",
+      description: "Accessible name for the group (aria-label)",
+      required: true,
+    },
+  }}
+/>
+
+Overlapping avatars cut out against `--avatar-cutout`, which defaults to `var(--card)`. Override it via `style` to match the surface behind the group.
+
+## Generated Portraits
+
+Preview and export portraits in the [Avatar Studio](/en/avatars/). The generator lives in `packages/avatars` from PR #7 (`feat/sunbeam-avatar-studies`) with no `package.json` yet (not published on npm); run `node packages/avatars/build.mjs` to emit `dist/avatar.mjs` with zero runtime dependencies.
+
+```tsx
+import { avatarURL, avatarPixels } from "packages/avatars/dist/avatar.mjs";
+
+// Browser only: PNG data URL (default size 128, antialias defaults to size <= 128)
+const src = avatarURL("lin", { size: 128 });
+
+// Node or browser: RGBA Uint8ClampedArray (size 16-1024, default 384)
+const pixels = avatarPixels("lin", { size: 256, antialias: true });
+
+<Avatar name="Lin" src={src} size="lg" />
+```
+
+### Determinism & Seeding
+
+`seed` is Unicode NFC-normalized with case and whitespace preserved. The same `seed` and `overrides` produce the identical portrait through an independent per-trait weighted race, so adding new choices only affects seeds that pick them.
+
+The hash is non-cryptographic. Avoid passing raw emails, tokens, or secrets as public seeds; use a public handle or opaque ID.
+
+### Trait Overrides
+
+Explicit trait values override the seeded draw while unspecified traits stay deterministic (precedence: `overrides` > built-in preset > weighted pick).
+
+```tsx
+const src = avatarURL("lin", {
+  size: 128,
+  hat: "beret",
+  glasses: "round",
+  glassesColor: "amber",
+});
+```
+
+### Recipe Serialization
+
+`avatarCode(seed, overrides)` encodes a normalized recipe string, and `parseAvatarCode(input)` returns `{ seed, overrides }`. Non-recipe strings pass through as raw seeds with empty `overrides`.
+
+```ts
+import { avatarCode, parseAvatarCode } from "packages/avatars/dist/avatar.mjs";
+
+const code = avatarCode("lin", { hat: "beret", hatColor: "match" });
+// "avatar:5?seed=lin&hat=beret&hatColor=match"
+const { seed, overrides } = parseAvatarCode(code);
+```
+
+`parseAvatarCode` and `isAvatarCode` accept v1–v5 recipes with either `avatar:` or legacy `sunday:` prefixes; `avatarCode` always emits `avatar:5?`.
+
+### Sizing & Accessibility
+
+| Size | Context | Component usage |
+| ---- | ------- | --------------- |
+| 20–24px | Inline, beside labels | `size="sm"` (24px) or custom `size-5` |
+| 32px | List rows, comments | `size="md"` (default) |
+| 48–64px | Page headers, profiles | Custom `className="size-12"` / `"size-16"` (`lg` is 40px) |
+
+- Beside a visible name, mark the avatar decorative: `<Avatar aria-hidden ... />` or `<img alt="" ... />`.
+- Standalone (avatar-only link or button), pass the literal name: `name={user.name}` or `alt={user.name}`, never `"Avatar of …"`.
+- When rendering a `data:` URI (PNG from `avatarURL` or SVG) inside `<img>`, use `alt` directly (assistive tech ignores SVG `<title>` inside `<img>`).

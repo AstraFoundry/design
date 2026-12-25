@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   pushPair("/", 1.0);
   pushPair("/icons/", 0.9);
+  pushPair("/avatars/", 0.9);
   pushPair("/docs/", 0.9);
 
   for (const page of source.getPages("zh")) {
