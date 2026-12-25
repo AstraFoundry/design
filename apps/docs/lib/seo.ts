@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { UI } from "@/lib/i18n-ui";
 import type { DocsLang } from "@/lib/lang";
+import { getOgImageAlt } from "@/lib/og-meta";
 import { siteName, siteUrl } from "@/lib/site";
 
 export const OG_WIDTH = 1200;
@@ -30,21 +32,32 @@ export function getDocsOgKey(slugs: readonly string[]): string {
   return `docs/${slugs.join("/")}`;
 }
 
+/** Localized document and social title for the home page (never bare `"Sunbeam"`). */
+export function getHomeTitle(lang: DocsLang): string {
+  return UI[lang].homeTitle;
+}
+
 export type PageMetadataInput = {
   lang: DocsLang;
   /** Route path relative to `/<lang>`, e.g. `"/"`, `"/icons/"`, `"/docs/components/button/"`. */
   path: string;
-  /** Page title without the `· Sunbeam` suffix (or `"Sunbeam"` for home). */
+  /** Page title without the `· Sunbeam` suffix (or home title when `isHome` is true). */
   title: string;
-  /** Plain, reader-facing summary used for meta description, OG, and Twitter. */
+  /** Plain, reader-facing summary used for `<meta name="description">` and as fallback for social cards. */
   description: string;
+  /** Optional social-card title override for `og:title` and `twitter:title`. Defaults to `title` without appending `· Sunbeam`. */
+  ogTitle?: string;
+  /** Optional social-card summary override for `og:description` and `twitter:description`. Defaults to `description`. */
+  ogDescription?: string;
+  /** Required visual description of the 1200×630 OG card for `og:image:alt` and `twitter:image:alt`. */
+  ogImageAlt: string;
   /** Relative OG key under `/og/<lang>/`, e.g. `"home"`, `"icons"`, `"docs/components/button"`. */
   ogKey: string;
   /** Open Graph content type. Defaults to `"website"`. */
   type?: "website" | "article";
   /** Optional article section (e.g. `"Components · Actions"`). */
   section?: string;
-  /** Set true on the home page so `<title>` stays `"Sunbeam"` without repeating the suffix. */
+  /** Set true on the home page so `<title>` uses `{ absolute: getHomeTitle(lang) }` without template suffix. */
   isHome?: boolean;
 };
 
@@ -54,22 +67,32 @@ export function buildPageMetadata({
   path,
   title,
   description,
+  ogTitle,
+  ogDescription,
+  ogImageAlt,
   ogKey,
   type = "website",
   section,
   isHome = false,
 }: PageMetadataInput): Metadata {
+  const alt = ogImageAlt.trim();
+  if (!alt) {
+    throw new Error(`Missing non-empty ogImageAlt for route "${ogKey}" (${lang})`);
+  }
+
   const rel = normalizePath(path);
   const zhPath = rel === "/" ? "/zh/" : `/zh${rel}`;
   const enPath = rel === "/" ? "/en/" : `/en${rel}`;
   const canonicalPath = lang === "zh" ? zhPath : enPath;
   const canonical = absoluteUrl(canonicalPath);
-  const socialTitle = isHome ? siteName : `${title} · ${siteName}`;
+  const homeTitle = getHomeTitle(lang);
+  const socialTitle = ogTitle ?? (isHome ? homeTitle : title);
+  const socialDescription = ogDescription ?? description;
   const ogPath = getOgImagePath(lang, ogKey);
   const ogUrl = `${siteUrl}${ogPath}`;
 
   return {
-    title: isHome ? { absolute: siteName } : title,
+    title: isHome ? { absolute: homeTitle } : title,
     description,
     alternates: {
       canonical,
@@ -86,14 +109,14 @@ export function buildPageMetadata({
       alternateLocale: [lang === "zh" ? "en_US" : "zh_CN"],
       url: canonical,
       title: socialTitle,
-      description,
+      description: socialDescription,
       ...(type === "article" && section ? { section } : {}),
       images: [
         {
           url: ogUrl,
           width: OG_WIDTH,
           height: OG_HEIGHT,
-          alt: socialTitle,
+          alt,
           type: OG_TYPE,
         },
       ],
@@ -101,8 +124,28 @@ export function buildPageMetadata({
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
-      description,
-      images: [{ url: ogUrl, alt: socialTitle }],
+      description: socialDescription,
+      images: [{ url: ogUrl, alt }],
     },
+  };
+}
+
+/**
+ * Single source of truth for Home and language-layout default metadata,
+ * including `metadataBase`, `openGraph.url`, localized home title, and visual `ogImageAlt`.
+ */
+export function buildHomeMetadata(lang: DocsLang): Metadata {
+  return {
+    metadataBase: new URL(siteUrl),
+    ...buildPageMetadata({
+      lang,
+      path: "/",
+      title: getHomeTitle(lang),
+      description: UI[lang].metaDescription,
+      ogImageAlt: getOgImageAlt("home", lang),
+      ogKey: "home",
+      type: "website",
+      isHome: true,
+    }),
   };
 }

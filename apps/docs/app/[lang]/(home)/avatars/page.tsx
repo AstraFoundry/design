@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { toLang } from "@/lib/lang";
+import { getOgImageAlt } from "@/lib/og-meta";
 import { buildPageMetadata } from "@/lib/seo";
 import { COPY } from "./copy";
 import { AvatarStudio } from "./studio";
@@ -15,6 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/avatars/",
     title: t.title,
     description: t.description,
+    ogDescription: t.ogDescription,
+    ogImageAlt: getOgImageAlt("avatars", lang),
     ogKey: "avatars",
     type: "website",
   });

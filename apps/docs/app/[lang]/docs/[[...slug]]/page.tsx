@@ -17,6 +17,7 @@ import { DocsToc, MobileToc, TocList } from "@/components/shell/toc";
 import { getDocsSection } from "@/lib/docs-meta";
 import { UI } from "@/lib/i18n-ui";
 import { toLang } from "@/lib/lang";
+import { getOgImageAlt } from "@/lib/og-meta";
 import { buildPageMetadata, getDocsOgKey } from "@/lib/seo";
 import { source } from "@/lib/source";
 
@@ -140,12 +141,16 @@ export async function generateMetadata({
   if (!page) notFound();
   const rel =
     page.slugs.length === 0 ? "/docs/" : `/docs/${page.slugs.join("/")}/`;
+  const ogKey = getDocsOgKey(page.slugs);
   return buildPageMetadata({
     lang,
     path: rel,
     title: page.data.title,
     description: page.data.description ?? UI[lang].metaDescription,
-    ogKey: getDocsOgKey(page.slugs),
+    ogTitle: page.data.ogTitle,
+    ogDescription: page.data.ogDescription,
+    ogImageAlt: page.data.ogImageAlt ?? getOgImageAlt(ogKey, lang),
+    ogKey,
     type: page.slugs.length === 0 ? "website" : "article",
     section: getDocsSection(page.slugs, lang),
   });

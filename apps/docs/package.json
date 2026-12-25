@@ -9,6 +9,7 @@
     "start": "serve out",
     "backdrops": "node ../../packages/web/scripts/build-backdrops.mjs public/backdrops",
     "typecheck": "next typegen && tsc --noEmit",
+    "og:build": "python3 scripts/build-og.py",
     "check": "node scripts/demos-index.mjs --check && node scripts/coverage.mjs && node scripts/check-og.mjs"
   },
   "devDependencies": {

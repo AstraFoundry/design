@@ -5,11 +5,19 @@ export const UI = {
   zh: {
     langName: "简体中文",
     skip: "跳到正文",
-    metaDescription: "Web 与 MyGo 共用的组件库、图标和设计令牌。",
+    homeTitle: "Sunbeam — 设计系统",
+    metaDescription:
+      "AstraFoundry 设计系统：面向 Web 与原生应用的组件、线性图标与语义 token。",
+    homeOgImageAlt:
+      "柔化花卉背景上的 Sunbeam 焦点面板，展示平面与浮起控件及唯一黄色主按钮。",
     docs: "文档",
     foundations: "基础规范",
     components: "组件",
     icons: "图标",
+    iconsMetaTitle: "图标库",
+    iconsMetaDescription:
+      "16px 网格单色线性图标，支持检索、动效预览，以及 React、Go 与 SVG 按需复制。",
+    iconsOgImageAlt: "暖灰画布上的 Sunbeam 单色线性图标微距网格展示。",
     avatars: "头像",
     search: "搜索",
     searchDocs: "搜索文档",
@@ -123,11 +131,20 @@ export const UI = {
   en: {
     langName: "English",
     skip: "Skip to content",
-    metaDescription: "UI components, icons, and tokens shared across Web and MyGo.",
+    homeTitle: "Sunbeam — Design System",
+    metaDescription:
+      "AstraFoundry's design system: React and Go UI components, stroke icons, and semantic tokens.",
+    homeOgImageAlt:
+      "Sunbeam focus panel with flat and raised controls and a yellow primary button over a soft floral backdrop.",
     docs: "Docs",
     foundations: "Foundations",
     components: "Components",
     icons: "Icons",
+    iconsMetaTitle: "Icons",
+    iconsMetaDescription:
+      "Monochrome stroke icons on a 16px grid with tree-shakeable React, Go, and SVG exports.",
+    iconsOgImageAlt:
+      "Macro grid of monochrome Sunbeam stroke icons set on warm stone canvas.",
     avatars: "Avatars",
     search: "Search",
     searchDocs: "Search the docs",

@@ -12,14 +12,15 @@ export interface LinkPreviewMeta {
 const STATIC_INTERNAL: Record<string, Record<DocsLang, LinkPreviewMeta>> = {
   "/avatars": {
     zh: {
-      title: "头像工坊",
-      description: "挑选、定制并导出可复现的 Sunbeam 头像 PNG。",
+      title: "头像",
+      description: "输入种子即可稳定复现的头像工具，支持定制细节、复制配方与导出 PNG。",
       site: "Sunbeam",
       favicon: "/icon.svg",
     },
     en: {
-      title: "Avatar Studio",
-      description: "Browse, customize, and export deterministic Sunbeam portrait PNGs.",
+      title: "Avatars",
+      description:
+        "Deterministic portrait studio: generate from a seed, customize traits, and export PNGs.",
       site: "Sunbeam",
       favicon: "/icon.svg",
     },
@@ -27,13 +28,15 @@ const STATIC_INTERNAL: Record<string, Record<DocsLang, LinkPreviewMeta>> = {
   "/icons": {
     zh: {
       title: "图标库",
-      description: "浏览、搜索并复制 Sunbeam 动画图标。",
+      description:
+        "16px 网格单色线性图标，支持检索、动效预览，以及 React、Go 与 SVG 按需复制。",
       site: "Sunbeam",
       favicon: "/icon.svg",
     },
     en: {
       title: "Icons",
-      description: "Browse, search, and copy animated Sunbeam icons.",
+      description:
+        "Monochrome stroke icons on a 16px grid with tree-shakeable React, Go, and SVG exports.",
       site: "Sunbeam",
       favicon: "/icon.svg",
     },

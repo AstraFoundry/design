@@ -25,6 +25,7 @@
     "assets/backdrops.json",
     "assets/backdrops-ascii",
     "skills/sunbeam",
+    "skills/sunbeam-og",
     "DESIGN.md",
     "scripts/build-backdrops.mjs",
     "scripts/build-ascii-backdrops.py",

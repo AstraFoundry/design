@@ -3,6 +3,8 @@ import type { DocsLang } from "@/lib/lang";
 export interface AvatarStudioCopy {
   title: string;
   description: string;
+  ogDescription: string;
+  ogImageAlt: string;
   defaultSeed: string;
   seed: string;
   seedPlaceholder: string;
@@ -42,7 +44,10 @@ export interface AvatarStudioCopy {
 export const COPY: Record<DocsLang, AvatarStudioCopy> = {
   zh: {
     title: "头像",
-    description: "种子确定、可复现的头像生成器。",
+    description: "输入种子即可稳定复现的头像工具，支持定制细节、复制配方与导出 PNG。",
+    ogDescription:
+      "输入种子即可稳定复现的头像工具，支持定制细节、复制配方与导出 PNG。",
+    ogImageAlt: "暖浅底面上整齐排布的圆角 Sunbeam 人物头像阵列。",
     defaultSeed: "初夏",
     seed: "种子",
     seedPlaceholder: "输入种子或粘贴配方",
@@ -80,7 +85,12 @@ export const COPY: Record<DocsLang, AvatarStudioCopy> = {
   },
   en: {
     title: "Avatars",
-    description: "Seeded, deterministic portrait generator.",
+    description:
+      "Deterministic portrait studio: generate from a seed, customize traits, and export PNGs.",
+    ogDescription:
+      "Deterministic portrait studio: generate from a seed, customize traits, and export PNGs.",
+    ogImageAlt:
+      "Grid of rounded Sunbeam portrait avatars arranged on a warm stone surface.",
     defaultSeed: "mina",
     seed: "Seed",
     seedPlaceholder: "Seed or paste recipe",
