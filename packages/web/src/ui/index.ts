@@ -11,6 +11,7 @@ export {
 export * from "./chat-actions.js";
 export * from "./chat-attachment.js";
 export * from "./chat-composer.js";
+export * from "./chat-image.js";
 export { ChatMessage, type ChatMessageProps } from "./chat-message.js";
 export * from "./chat-prompts.js";
 export * from "./chat-sources.js";

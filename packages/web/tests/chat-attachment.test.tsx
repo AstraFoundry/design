@@ -75,3 +75,36 @@ it("releases preview URLs when the image changes or is removed", () => {
     vi.unstubAllGlobals();
   }
 });
+
+it("opens a local image without removing the attachment", async () => {
+  const user = userEvent.setup();
+  const remove = vi.fn();
+  const revoke = vi.fn();
+  vi.stubGlobal(
+    "URL",
+    Object.assign(class extends URL {}, {
+      createObjectURL: () => "blob:lake",
+      revokeObjectURL: revoke,
+    }),
+  );
+  try {
+    const file = new File(["photo"], "lake.png", { type: "image/png" });
+    const { unmount } = render(
+      <ChatAttachment
+        file={file}
+        imageLabels={{ preview: "查看" }}
+        onRemove={remove}
+        removeLabel="移除"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /查看.*lake.png/ }));
+    const dialog = await screen.findByRole("dialog", { name: file.name });
+    expect(dialog.querySelector("img")?.getAttribute("src")).toBe("blob:lake");
+    expect(remove).not.toHaveBeenCalled();
+    expect(revoke).not.toHaveBeenCalled();
+    unmount();
+    expect(revoke).toHaveBeenCalledWith("blob:lake");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

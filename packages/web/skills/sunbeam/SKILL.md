@@ -424,6 +424,8 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 | Navigation | `Tabs` (underline, segmented), `Accordion`, `Collapsible`, `Breadcrumb`, `Pagination`, `NavigationMenu`, `Sidebar`, `ScrollArea`                                                                        |
 | Display    | `Panel`, `Card` (`emphasis`: plain, focus, quiet), `Alert`, `Badge`, `StatusDot`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                              |
 | Chat       | `ChatThread`, `ChatMessage`, `ChatActions`, `ChatMessageEditor`, `ChatBranch`, `ChatSuggestions`, `ChatCitation`, `ChatSources`                                                                         |
+| Media      | `ChatImage`, `ChatImageGroup`, `ChatImageGeneration`                                                                                                                                                       |
+| Markdown   | `ChatMarkdown`, `ChatCodeBlock` from `@astrafoundry/design/ui/chat-markdown` (needs `shiki`)                                                                                                                   |
 | Composer   | `ChatComposer`, `ChatAttachment`, `ChatModelPicker`, `ChatToolPicker`, `ChatUsage`                                                                                                                      |
 | Agent      | `AgentTrace`, `AgentStep`, `AgentApproval`, `AgentThought`                                                                                                                                              |
 

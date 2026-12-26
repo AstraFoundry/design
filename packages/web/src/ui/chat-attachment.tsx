@@ -5,8 +5,9 @@ import { FileImage } from "@astrafoundry/icons/file-image";
 import { FileText } from "@astrafoundry/icons/file-text";
 import { FileVideo } from "@astrafoundry/icons/file-video";
 import { X } from "@astrafoundry/icons/x";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
+import { ChatImage, type ChatImageLabels } from "./chat-image.js";
 import { IconButton } from "./icon-button.js";
 
 export type ChatAttachmentProps = {
@@ -14,6 +15,7 @@ export type ChatAttachmentProps = {
   meta?: string;
   /** A decorative thumbnail in place of the file icon or local preview. */
   thumbnail?: ReactNode;
+  imageLabels?: Partial<ChatImageLabels>;
   className?: string;
 } & (
   | { name: string; href?: string; file?: never }
@@ -33,37 +35,38 @@ function describeFile({ name, size }: File) {
     .join(" · ");
 }
 
-function FilePreview({ file }: { file: File }) {
-  const image = useRef<HTMLImageElement>(null);
-  const kind = file.type.split("/")[0];
-  useEffect(() => {
-    const element = image.current;
-    if (!element || !URL.createObjectURL) return;
-    const url = URL.createObjectURL(file);
-    element.hidden = true;
-    element.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  if (kind === "image") {
-    return (
-      <>
-        <FileImage />
-        <img
-          ref={image}
-          hidden
-          alt=""
-          className="absolute inset-0 bg-card"
-          onLoad={(event) => {
-            event.currentTarget.hidden = false;
-          }}
+function ImagePreview({
+  file,
+  labels,
+}: {
+  file: File;
+  labels?: Partial<ChatImageLabels>;
+}) {
+  const [src, setSrc] = useState<string>();
+  const preview = useCallback(
+    (node: HTMLSpanElement | null) => {
+      if (!node || !URL.createObjectURL) return;
+      const url = URL.createObjectURL(file);
+      setSrc(url);
+      return () => URL.revokeObjectURL(url);
+    },
+    [file],
+  );
+  return (
+    <span ref={preview} className="grid size-8 shrink-0 place-items-center">
+      {src ? (
+        <ChatImage
+          key={src}
+          src={src}
+          alt={file.name}
+          labels={labels}
+          className="size-8 rounded-md"
         />
-      </>
-    );
-  }
-  if (kind === "audio") return <FileAudio />;
-  if (kind === "video") return <FileVideo />;
-  return <FileText />;
+      ) : (
+        <FileImage aria-hidden />
+      )}
+    </span>
+  );
 }
 
 /** A file in a draft or a message. Opening and removing are separate targets. */
@@ -72,6 +75,7 @@ export function ChatAttachment({
   name = file?.name,
   meta = file && describeFile(file),
   thumbnail,
+  imageLabels,
   href,
   onRemove,
   removeLabel,
@@ -79,12 +83,23 @@ export function ChatAttachment({
 }: ChatAttachmentProps) {
   const body = (
     <>
-      <span
-        aria-hidden
-        className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-md text-muted-foreground [&_img]:size-full [&_img]:object-cover [&_svg]:size-4"
-      >
-        {thumbnail ?? (file ? <FilePreview file={file} /> : <FileText />)}
-      </span>
+      {thumbnail == null && file?.type.startsWith("image/") ? (
+        <ImagePreview file={file} labels={imageLabels} />
+      ) : (
+        <span
+          aria-hidden
+          className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-md text-muted-foreground [&_img]:size-full [&_img]:object-cover [&_svg]:size-4"
+        >
+          {thumbnail ??
+            (file?.type.startsWith("audio/") ? (
+              <FileAudio />
+            ) : file?.type.startsWith("video/") ? (
+              <FileVideo />
+            ) : (
+              <FileText />
+            ))}
+        </span>
+      )}
       <span className="min-w-0 text-start">
         <bdi className="block truncate text-sm font-medium" title={name}>
           {name}

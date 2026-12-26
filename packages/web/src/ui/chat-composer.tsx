@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../lib/cn.js";
-import { ChatAttachment } from "./chat-attachment.js";
+import { ChatAttachment, type ChatAttachmentProps } from "./chat-attachment.js";
 import { IconButton } from "./icon-button.js";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "./menu.js";
 import { Tooltip } from "./popover.js";
@@ -36,6 +36,8 @@ export interface ChatComposerAttachments {
   addLabel: string;
   /** Include an image-only picker when provided. */
   imageLabel?: string;
+  /** Localize the preview of an attached image. */
+  imageLabels?: ChatAttachmentProps["imageLabels"];
   /** Extra MenuItem elements below the file choices. */
   menuItems?: ReactNode;
   removeLabel: (file: File) => string;
@@ -247,6 +249,7 @@ export function ChatComposer({
               {editable ? (
                 <ChatAttachment
                   file={file}
+                  imageLabels={attachments.imageLabels}
                   removeLabel={attachments.removeLabel(file)}
                   onRemove={() => {
                     attachments.onFilesChange(
@@ -256,7 +259,7 @@ export function ChatComposer({
                   }}
                 />
               ) : (
-                <ChatAttachment file={file} />
+                <ChatAttachment file={file} imageLabels={attachments.imageLabels} />
               )}
             </li>
           ))}
