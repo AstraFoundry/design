@@ -52,7 +52,7 @@ export function ChatAttachment({
   return (
     <div
       className={cn(
-        "flex w-fit max-w-full items-center rounded-continuous-xl border border-border bg-card text-card-foreground",
+        "flex w-fit min-w-0 max-w-full items-center rounded-continuous-xl border border-border bg-card text-card-foreground",
         onRemove ? "pe-1" : "pe-1.5",
         className,
       )}

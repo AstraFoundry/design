@@ -89,7 +89,12 @@ export function ChatMessage({
   }
 
   return (
-    <Message from={own ? "user" : "assistant"} animateIn={animateIn} aria-label={name}>
+    <Message
+      from={own ? "user" : "assistant"}
+      animateIn={animateIn}
+      aria-label={name}
+      className="min-w-0"
+    >
       {!plain && avatar}
       <MessageContent>
         {own ? null : (

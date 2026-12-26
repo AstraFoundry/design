@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ChatAttachment } from "../src/ui/chat-attachment.js";
 import { ChatMessage } from "../src/ui/chat-message.js";
 import { ChatThread } from "../src/ui/chat-thread.js";
 
@@ -30,6 +31,25 @@ describe("ChatMessage", () => {
     expect(reply.getAttribute("aria-label")).toBe("Pine");
     expect(within(reply).getByText("Editor")).toBeTruthy();
     expect(reply.querySelector("[data-variant=soft]")?.textContent).toBe("Done");
+  });
+
+  it("lets an attachment-only message shrink in a grid without hiding its file name from readers", () => {
+    const name = "x".repeat(140) + ".pdf";
+    render(
+      <div className="grid">
+        <ChatMessage
+          name="Me"
+          kind="person"
+          own
+          animateIn={false}
+          after={<ChatAttachment name={name} />}
+        />
+      </div>,
+    );
+    const message = screen.getByRole("article", { name: "Me" });
+    expect(message.classList.contains("min-w-0")).toBe(true);
+    expect(within(message).getByText(name).getAttribute("title")).toBe(name);
+    expect(message.querySelector("[data-slot=message-bubble]")).toBeNull();
   });
 
   it("replaces the typing indicator with plain content, activity and actions", () => {
