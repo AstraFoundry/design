@@ -110,8 +110,8 @@ export const OG_IMAGE_ALT = {
     en: "Macro Sunbeam solid content card showing a hairline flat surface next to a raised emphasized card.",
   },
   "docs/components/chat": {
-    zh: "对话双方的圆形头像分列两侧，深色消息气泡下方是 Pico 整理的器材清单，相机已勾选。",
-    en: "Two round portraits frame a dark message bubble and Pico’s packing list with the camera checked off.",
+    zh: "两侧的头像之间，Pico 用草地和海浪两张画回应封面设计请求。",
+    en: "Pico replies to a cover design request with two paintings of wind in grass and waves.",
   },
   "docs/components/chat-composer": {
     zh: "浅凹的输入区显示拍摄计划附件的文件名和大小，草稿下方是加号和黄色发送按钮。",

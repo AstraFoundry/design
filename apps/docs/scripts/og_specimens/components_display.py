@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Callable, Dict
 
-from .core import a2_card, icon_svg, load_avatar_b64, txt
+from .core import a2_card, icon_svg, load_avatar_b64, load_poster_b64, txt
 
 
 def comp_card(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
@@ -678,24 +678,18 @@ _PORTRAITS = """
 
 
 def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
-    request = txt(lang, "Camera, film, spare battery", "相机、胶卷、备用电池")
-    items = txt(lang, "Camera,Film,Spare battery", "相机,胶卷,备用电池").split(",")
-    role = txt(lang, "Packing assistant", "打包助手")
-    rows = "".join(f"<div><i>{icon_svg(icons, 'check', 24, 2) if i == 0 else ''}</i>{item}</div>"
-                   for i, item in enumerate(items))
+    request = txt(lang, "Paint two covers in oils.", "画两张油画质感的封面。")
+    caption = txt(lang, "Wind in the grass and waves.", "风吹过草地，也吹过海面。")
+    meadow = load_poster_b64("wildflower-meadow-poster.jpg")
+    waves = load_poster_b64("ocean-reed-poster.jpg")
     extra = _PORTRAITS + """
-.chat { position: absolute; left: 508px; right: 180px; top: 138px; font-size: 28px; }
+.chat { position: absolute; left: 508px; right: 100px; top: 108px; font-size: 28px; }
 .chat .question { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
 .chat .question span { background: var(--foreground); color: var(--background);
   padding: 18px 28px; border-radius: 36px; }
-.chat .author { margin: 36px 0 14px; }
-.chat .author span { color: var(--muted-foreground); font-weight: 400; }
-.chat .items > div { display: flex; gap: 16px; align-items: center; height: 56px; }
-.chat i { display: grid; place-items: center; width: 34px; height: 34px;
-  border-radius: 10px; background: var(--flat-face); border: 2px solid var(--border); }
-.chat .items > div:first-child { color: var(--muted-foreground); text-decoration: line-through; }
-.chat .items > div:first-child i { background: var(--foreground); color: var(--background);
-  border-color: var(--foreground); }
+.chat .author { margin: 32px 0 12px; }
+.chat .paintings { display: flex; gap: 14px; margin-top: 20px; }
+.chat .paintings img { width: 289px; height: 163px; border-radius: 24px; object-fit: cover; }
 """
     specimen = f"""
 <div class="chat">
@@ -703,9 +697,10 @@ def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
     <span>{request}</span><img class="portrait" src="{load_avatar_b64('mina')}" alt="" />
   </div>
   <div class="author">
-    <img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico<span>{role}</span>
+    <img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico
   </div>
-  <div class="items">{rows}</div>
+  <div>{caption}</div>
+  <div class="paintings"><img src="{meadow}" alt="" /><img src="{waves}" alt="" /></div>
 </div>
 """
     return a2_card(css, lang, title, extra, specimen)

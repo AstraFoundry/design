@@ -7,6 +7,7 @@ import {
   ChatUsage,
 } from "@astrafoundry/design/ui";
 import { useState } from "react";
+import { imageLabels } from "../chat/labels";
 import { mina } from "@/lib/avatars/portraits";
 
 export default function ComposeWithFile() {
@@ -30,7 +31,7 @@ export default function ComposeWithFile() {
             sent.files.length > 0 && (
               <div className="flex flex-wrap justify-end gap-1.5">
                 {sent.files.map((file, index) => (
-                  <ChatAttachment key={index} file={file} />
+                  <ChatAttachment key={index} file={file} imageLabels={imageLabels} />
                 ))}
               </div>
             )
@@ -55,6 +56,7 @@ export default function ComposeWithFile() {
           menuLabel: "添加",
           addLabel: "上传文件",
           imageLabel: "添加图片",
+          imageLabels,
           removeLabel: (file) => `移除${file.name}`,
         }}
         expandLabel="展开输入框"

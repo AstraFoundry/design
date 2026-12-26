@@ -1,10 +1,10 @@
 ---
 title: "Chat"
-description: "Send comma-separated items, switch models, remove duplicates or regenerate a reply. The demo organizes items and file names locally."
-ogDescription: "Show portraits and alternate replies in a chat thread that holds your place as new messages arrive."
+description: "Open a cover, ask for another pair, compare the colors or request CSS. The demo uses local artwork and scripted replies."
+ogDescription: "Show Markdown, tables, code and zoomable images in a conversation."
 ---
 
-<Demo name="chat/checklist" />
+<Demo name="chat/conversation" />
 
 ## Compose a conversation
 
@@ -13,6 +13,29 @@ import { ChatComposer, ChatMessage, ChatThread } from "@astrafoundry/design/ui";
 ```
 
 - Place each `ChatMessage` in a `ChatThread`. Pass a [portrait](/en/avatars/) to `avatarSrc`, use `own` for your messages and set `variant="plain"` for long replies.
-- Limit the thread height and supply `jumpToLatestLabel` to let readers return to the end. Pass `typingLabel` while waiting and set `busy` on the thread while streaming.
-- Put `ChatActions` in the message’s `actions` slot. Swap in `ChatMessageEditor` while editing. Use `ChatBranch` to switch versions with a zero-based `index`.
+- Pass `typingLabel` while waiting and set `busy` on the thread while streaming. Limit the thread height and supply `jumpToLatestLabel` to let readers return to the end.
+- Put `ChatActions` and `ChatBranch` in the `actions` slot. Use a zero-based `index` for versions. Swap in `ChatMessageEditor` while editing.
 - Place the [composer](/en/docs/components/chat-composer/) below the thread and append messages in `onSend`. Use `after` for attachments or [agent steps](/en/docs/components/agent/).
+
+## Markdown replies
+
+<Demo name="chat/markdown" />
+
+```sh
+pnpm add shiki
+```
+
+```tsx
+import { ChatMarkdown } from "@astrafoundry/design/ui/chat-markdown";
+
+<ChatMarkdown streaming={busy}>{text}</ChatMarkdown>
+```
+
+Pass the full text received so far. Readers can copy tables and code separately and open images. To show just a snippet, import `ChatCodeBlock` from the same path and set `language`.
+
+## Image generation and previews
+
+<Demo name="chat/generation" />
+
+- Start `ChatImageGeneration` with `status="generating"`, `alt`, `width` and `height`. Switch to `ready` with a `src` when the result arrives. Use `error` and `onRetry` on failure.
+- Use `ChatImage` for a single image. Set `previewSrc` to load the original on demand. Pass `images` to `ChatImageGroup` to browse a set with the arrow keys.

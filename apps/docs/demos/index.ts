@@ -24,8 +24,10 @@ import cardBasic from "./card/basic";
 import cardEmphasis from "./card/emphasis";
 import chatComposerAttachment from "./chat-composer/attachment";
 import chatComposerAttachmentZh from "./chat-composer/attachment.zh";
-import chatChecklist from "./chat/checklist";
-import chatChecklistZh from "./chat/checklist.zh";
+import chatConversation from "./chat/conversation";
+import chatGeneration from "./chat/generation";
+import chatMarkdown from "./chat/markdown";
+import chatMarkdownZh from "./chat/markdown.zh";
 import checkboxBasic from "./checkbox/basic";
 import checkboxIndeterminate from "./checkbox/indeterminate";
 import collapsibleBasic from "./collapsible/basic";
@@ -133,8 +135,10 @@ export const demos: Record<string, ComponentType> = {
   "card/emphasis": cardEmphasis,
   "chat-composer/attachment": chatComposerAttachment,
   "chat-composer/attachment.zh": chatComposerAttachmentZh,
-  "chat/checklist": chatChecklist,
-  "chat/checklist.zh": chatChecklistZh,
+  "chat/conversation": chatConversation,
+  "chat/generation": chatGeneration,
+  "chat/markdown": chatMarkdown,
+  "chat/markdown.zh": chatMarkdownZh,
   "checkbox/basic": checkboxBasic,
   "checkbox/indeterminate": checkboxIndeterminate,
   "collapsible/basic": collapsibleBasic,
