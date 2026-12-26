@@ -28,6 +28,7 @@
     "skills/sunbeam-og",
     "DESIGN.md",
     "scripts/build-backdrops.mjs",
+    "scripts/export-sounds.mjs",
     "scripts/build-ascii-backdrops.py",
     "docs"
   ],

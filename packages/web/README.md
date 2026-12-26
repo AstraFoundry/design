@@ -4,8 +4,6 @@ The shared visual layer of AstraFoundry sites: Sunbeam tokens for Tailwind v4, v
 
 This is the web package of the [Sunbeam monorepo](../../README.md); its twin for native apps drawn by MyGo is [`packages/mygo`](../mygo/README.md), built from the same tokens. `@astrafoundry/design` is the versioned package sites install. Product sites must not copy these files.
 
-[Interaction sounds](docs/sounds.md) are opt-in through `@astrafoundry/design/sounds`. They follow the same flat and raised surfaces as the controls.
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AstraFoundry/design/main/docs/images/components-dark.png" />
@@ -130,6 +128,22 @@ import { Button, IconButton, Panel, Segmented } from "@astrafoundry/design/ui";
 - `rounded-continuous-tile` (or any radius, as `rounded-continuous-3xl`) curves corners continuously where the browser supports `corner-shape: squircle`, growing the radius by 1.5 to keep the corner as soft, and falls back to a circular corner elsewhere. Use it on panels and cards; pills stay `rounded-full`.
 - A `.dark` or `.light` part inside a layer keeps that layer's material: the layer toggles carry no colors, which resolve at each control.
 - The `dark:` variant keys off `.dark` ancestors only, so vendored beUI under a `.light` part inside a dark page still takes its dark styles.
+
+## Interaction sounds
+
+Import `@astrafoundry/design/sounds` separately to opt in. The same 32 actions have a short flat sound and a more resonant raised sound. The player starts muted and loads no remote assets.
+
+```ts
+import { createSoundPlayer } from "@astrafoundry/design/sounds";
+
+const audio = createSoundPlayer();
+function onSoundPreferenceChange(enabled: boolean) {
+  audio.setEnabled(enabled);
+  if (enabled) audio.play("toggleOn", "raised");
+}
+```
+
+See [control bindings](docs/sound-bindings.md) for automatic feedback, materials and teardown. The [Chinese sound guide](docs/sounds.md) lists all actions and their timings. Use `encodeWav(name, material)` for a single file. After building from the repository root, run `node packages/web/scripts/export-sounds.mjs ./dist/sunbeam-sounds` to write all 64 WAVs and a JSON manifest.
 
 ## Components
 

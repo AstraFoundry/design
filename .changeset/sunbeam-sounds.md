@@ -2,4 +2,4 @@
 "@astrafoundry/design": minor
 ---
 
-Add opt-in flat and raised interaction sounds via @astrafoundry/design/sounds.
+Add an opt-in `@astrafoundry/design/sounds` entry with 32 interaction cues for flat and raised surfaces, scoped control bindings and WAV export. Existing controls remain silent by default.
