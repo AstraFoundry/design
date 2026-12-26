@@ -1,0 +1,19 @@
+---
+title: "ChatComposer"
+description: "Attach or remove a file, then send a message. The demo shows the filename without uploading the file."
+ogDescription: "Draft multiline messages, attach a file and keep typing while you wait for a reply."
+---
+
+<Demo name="chat-composer/attachment" material defaultMaterial="raised" />
+
+## Send a message
+
+```tsx
+import { ChatAttachment, ChatComposer } from "@astrafoundry/design/ui";
+```
+
+On desktop, Enter sends and Shift + Enter inserts a line break. On touchscreens, Enter inserts a line break. Set `submitOnEnter={false}` to keep Enter for line breaks everywhere.
+
+- `onSend` receives the original text. If you control the draft with `value` and `onValueChange`, clear it after a successful send.
+- Put tools in `actions` and a `ChatAttachment` in `context`. Enable `allowEmpty` to send just the file.
+- While [waiting for a reply](/en/docs/components/chat/), set `loading` and pass both `stopLabel` and `onStop` to show a stop button.

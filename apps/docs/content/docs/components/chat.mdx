@@ -1,0 +1,18 @@
+---
+title: "Chat"
+description: "发送用逗号分隔的物品，试着勾选清单，或在回复完成前停止生成。"
+ogDescription: "组合消息、回复和输入框。向上翻阅时，新消息不会打断阅读。"
+---
+
+<Demo name="chat/checklist" />
+
+## 组合对话
+
+```tsx
+import { ChatComposer, ChatMessage, ChatThread } from "@astrafoundry/design/ui";
+```
+
+- 在 `ChatThread` 里依次放入 `ChatMessage`。给自己的消息加 `own`，长回复用 `variant="plain"`。
+- 给会话设置高度上限，传入 `jumpToLatestLabel`，上翻时就能一键回到最新消息。
+- 等待回复时设置 `typingLabel`，流式输出期间给会话加 `busy`。把[执行步骤](/zh/docs/components/agent/)放进 `after`，把操作按钮放进 `actions`。
+- 将 [ChatComposer](/zh/docs/components/chat-composer/) 放在会话下方，在 `onSend` 中追加消息。

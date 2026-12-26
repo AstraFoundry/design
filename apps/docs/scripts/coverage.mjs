@@ -63,6 +63,9 @@ const covers = {
   separator: ["Separator"],
   table: ["Table"],
   empty: ["Empty"],
+  chat: ["ChatThread", "ChatMessage"],
+  "chat-composer": ["ChatComposer", "ChatAttachment"],
+  agent: ["AgentTrace", "AgentStep", "AgentApproval"],
 };
 
 /** Root components (no prefix of another export) the docs must cover. */
@@ -71,7 +74,6 @@ const INTERNAL = new Set(["SchemeContext"]);
 const SITE = new Set([
   "Brand",
   "BrandMark",
-  "ChatMessage",
   "Container",
   "LocaleList",
   "LocaleSwitch",

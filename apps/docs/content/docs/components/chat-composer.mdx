@@ -1,0 +1,19 @@
+---
+title: "ChatComposer"
+description: "添加或移除附件，再发送消息。示例只显示文件名，不上传文件。"
+ogDescription: "编辑多行消息，附加文件，或在等待回复时继续起草下一条消息。"
+---
+
+<Demo name="chat-composer/attachment" material defaultMaterial="raised" />
+
+## 发送消息
+
+```tsx
+import { ChatAttachment, ChatComposer } from "@astrafoundry/design/ui";
+```
+
+桌面按 Enter 发送，Shift + Enter 换行。触屏按回车换行。设 `submitOnEnter={false}` 可始终用回车换行。
+
+- `onSend` 接收消息原文。用 `value` 和 `onValueChange` 管理草稿时，发送成功后自行清空。
+- 把工具按钮放进 `actions`，把 `ChatAttachment` 放进 `context`。只发附件时开启 `allowEmpty`。
+- [等待回复](/zh/docs/components/chat/)时开启 `loading`，同时传入 `stopLabel` 和 `onStop` 显示停止按钮。

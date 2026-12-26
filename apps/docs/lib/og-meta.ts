@@ -65,6 +65,10 @@ export const OG_IMAGE_ALT = {
     zh: "暖点阵画布上的折叠面板微距标本，展示展开行与暖墨分隔细线。",
     en: "Macro Sunbeam accordion specimen on warm dot canvas showing one expanded row and warm-ink hairlines.",
   },
+  "docs/components/agent": {
+    zh: "拍摄计划已读取，导出步骤下方的确认框提供跳过和生成文件两个选择。",
+    en: "A completed step and a pending export above a raised prompt with Skip and Create file buttons.",
+  },
   "docs/components/alert": {
     zh: "暖点阵画布上的平面提示条微距标本，带单一状态圆点与暖墨正文。",
     en: "Macro Sunbeam alert bar on warm dot canvas with a single status dot and warm-ink message.",
@@ -104,6 +108,14 @@ export const OG_IMAGE_ALT = {
   "docs/components/card": {
     zh: "暖点阵画布上的实心内容卡片微距标本，展示平面细线边框与浮起高亮态。",
     en: "Macro Sunbeam solid content card showing a hairline flat surface next to a raised emphasized card.",
+  },
+  "docs/components/chat": {
+    zh: "深色消息气泡下方是 Pico 整理的器材清单，相机一项已勾选。",
+    en: "A dark message bubble above Pico’s packing list with the camera checked off.",
+  },
+  "docs/components/chat-composer": {
+    zh: "浮起的输入面板中有拍摄计划附件、消息草稿和黄色发送按钮。",
+    en: "A raised composer with a shoot plan attached, a draft message and a yellow send button.",
   },
   "docs/components/checkbox": {
     zh: "暖点阵画布上的复选框微距标本，展示暖墨实心勾选态与未选凹槽态。",

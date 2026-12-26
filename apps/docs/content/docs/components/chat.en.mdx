@@ -1,0 +1,18 @@
+---
+title: "Chat"
+description: "Send a comma-separated list, check off items or stop the reply before it finishes."
+ogDescription: "Combine messages, replies and a composer in a thread that holds your place as new messages arrive."
+---
+
+<Demo name="chat/checklist" />
+
+## Compose a conversation
+
+```tsx
+import { ChatComposer, ChatMessage, ChatThread } from "@astrafoundry/design/ui";
+```
+
+- Place each `ChatMessage` in a `ChatThread`. Use `own` for your messages and `variant="plain"` for longer replies.
+- Set a maximum height and supply `jumpToLatestLabel` to offer a way back after scrolling up.
+- Pass `typingLabel` while waiting for a reply and set `busy` on the thread while streaming. Put [agent steps](/en/docs/components/agent/) in `after` and buttons in `actions`.
+- Place [ChatComposer](/en/docs/components/chat-composer/) below the thread and append messages in `onSend`.
