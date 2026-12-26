@@ -1,4 +1,5 @@
 import { badgeParts } from "./actions/index.mjs";
+import { align } from "./lib/alignment.mjs";
 import { compositeTone } from "./lib/tone.mjs";
 import { animate, markArt, still } from "./animate.mjs";
 import { catalog, svg, style, mutedStyle } from "./catalog.mjs";
@@ -197,7 +198,8 @@ export function render(entry, size = 16, muted = false, suffix = "") {
   if (entry.source === "core") return svg(catalog[entry.name], size, muted);
   const tone = muted ? mutedStyle.duo : style.duo;
   const body = art(entry, tone, "sb-" + entry.name + suffix);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-motion="${entry.ink || ["check", "x"].includes(entry.mark) ? "ink" : "parts"}">${body}</svg>`;
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-motion="${entry.ink || ["check", "x"].includes(entry.mark) ? "ink" : "parts"}">${body}</svg>`;
+  return align(markup, entry.name);
 }
 
 // Keep this independent of DOM APIs. The same validation runs for list builds,

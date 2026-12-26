@@ -6,6 +6,7 @@ import { browserData } from "./browser.mjs";
 import { animate } from "./animate.mjs";
 import { categories, library, filterIcons, render, inspectAsset } from "./library.mjs";
 import lineData from "./data/line.json" with { type: "json" };
+import corrections from "./data/alignment.json" with { type: "json" };
 import reference from "./data/reference.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -185,7 +186,7 @@ test("folder retracts toward the bottom right with both joins covered", () => {
       .find(
         (line) =>
           line.startsWith('[data-sunbeam="folder"]') &&
-          line.includes(trigger + " > svg > path:nth-of-type(1){"),
+          line.includes(trigger + " > svg path:nth-of-type(1){"),
       );
     assert.match(rule, /d:path\("M4\.85 9\.15/);
   }
@@ -226,10 +227,7 @@ test("search moves the whole lens and handle in two turns without spinning", () 
   assert.equal(Number(steps.at(-1)[1]), 720);
   assert.equal(Number(steps[0][2]) + Number(steps.at(-1)[2]), 0);
   assert.ok(steps.some((step) => Number(step[2]) > 1));
-  assert.match(
-    css,
-    /\[data-sunbeam="search"\].*:hover > svg > path\{animation:sb-search /,
-  );
+  assert.match(css, /\[data-sunbeam="search"\].*:hover > svg path\{animation:sb-search /);
 });
 
 test("globe meridians travel east, swap only when hidden and loop seamlessly", () => {
@@ -7048,6 +7046,51 @@ test("wristwatch hands stay anchored and keep their ratio during the return", ()
     cues["act-subject-wristwatch-1"].origin,
     cues["act-subject-wristwatch-2"].origin,
   );
+});
+
+test("optical corrections stay inside the SVG and wrap the complete drawing once", () => {
+  for (const [name, values] of Object.entries(corrections)) {
+    const [scale, x, y] = values;
+    assert.ok(
+      library[name] && values.length === 3 && values.every(Number.isFinite),
+      name,
+    );
+    assert.ok(
+      scale >= 0.88 && scale <= 1.18 && Math.max(Math.abs(x), Math.abs(y)) <= 1.25,
+      name,
+    );
+    assert.ok(scale !== 1 || x !== 0 || y !== 0, name);
+    const drawing = render(library[name], 24);
+    const opening = drawing.match(
+      /^<svg [^>]*width="24" height="24"[^>]*><g transform="translate\(([-.\d]+) ([-.\d]+)\) scale\(([.\d]+)\)">/,
+    );
+    assert.ok(opening && drawing.endsWith("</g></svg>"), name);
+    assert.equal(+opening[3], scale);
+    assert.ok(Math.abs(+opening[1] + 8 * scale - 8 - x) < 0.0001, name);
+    assert.ok(Math.abs(+opening[2] + 8 * scale - 8 - y) < 0.0001, name);
+  }
+  // A second correction on a badge's backing would move it relative to its cutout.
+  assert.match(render(library["folder-check"]), /scale\([^)]+\)"><defs>/);
+  const pocket = svg(catalog.folder).match(/<g transform="([^"]+)"/)[1];
+  assert.ok(!render(library["folder-check"]).includes(pocket));
+  assert.doesNotMatch(render(example["browser-window"]), /scale\(/);
+});
+
+test("directional controls and level indicators keep a common optical frame", () => {
+  for (const family of [
+    ["chevron-down", "chevron-left", "chevron-right", "chevron-up"],
+    ["plus", "minus"],
+    ["signal", "signal-zero", "signal-low", "signal-medium", "signal-high"],
+    ["volume", "volume-1", "volume-2"],
+    ["wifi", "wifi-low", "wifi-high"],
+  ]) {
+    for (const name of family) {
+      assert.ok(library[name], name);
+      assert.deepEqual(corrections[name], corrections[family[0]], name);
+    }
+  }
+  assert.ok(corrections.globe[0] < 1 && corrections.plus[0] > 1);
+  assert.ok(motionCSS().includes(" > svg path:first-child {animation:sb-progress"));
 });
 
 test("every catalog icon accepts a continuous stroke and color without changing the tone groups", () => {
