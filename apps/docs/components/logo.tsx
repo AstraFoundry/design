@@ -1,9 +1,15 @@
-/** The docs' mark: a sun, one yellow disc on ink. */
-export function Logo({ className }: { className?: string }) {
+import { Brand } from "@astrafoundry/design/ui";
+import { siteName } from "@/lib/site";
+import { slice } from "../../../packages/icons/skills/sunbeam-icons/scripts/brand.mjs";
+
+export function SunbeamBrand() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className}>
-      <rect width="24" height="24" rx="7" fill="var(--foreground)" />
-      <circle cx="12" cy="12" r="5" fill="var(--yellow-500)" />
-    </svg>
+    <span className="inline-flex items-center gap-1.5 text-foreground">
+      <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden className="size-6 shrink-0">
+        <path d={slice} />
+        <path d={slice} transform="rotate(180 50 50)" />
+      </svg>
+      <Brand label={siteName} hideMark />
+    </span>
   );
 }

@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>头像 · Sunbeam</title>
+    <!-- favicon -->
     <style>
       /* styles */
       * {
@@ -108,20 +109,9 @@
         padding: 24px 0;
         border-bottom: 1px solid var(--border);
       }
-      .mark {
-        display: grid;
-        place-items: center;
+      header .flex > svg {
         width: 28px;
         height: 28px;
-        border-radius: 8px;
-        background: var(--foreground);
-      }
-      .mark::after {
-        content: "";
-        width: 12px;
-        height: 12px;
-        background: var(--yellow-500);
-        border-radius: 50%;
       }
       .label {
         font-size: 15px;
@@ -511,7 +501,7 @@
           padding-left: 9px;
           margin-left: 2px;
         }
-        .mark {
+        header .flex > svg {
           width: 24px;
           height: 24px;
         }
@@ -629,7 +619,7 @@
   <body>
     <header>
       <div class="flex">
-        <span class="mark"></span>
+        <!-- mark -->
         <h1 lang="en">Sunbeam</h1>
         <strong class="label">头像</strong>
       </div>

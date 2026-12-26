@@ -1,3 +1,4 @@
+import { faviconLink, mark } from "./brand.mjs";
 import { catalog, svg } from "./catalog.mjs";
 import { library, categories } from "./library.mjs";
 import {
@@ -40,7 +41,7 @@ export function demo(notices = "") {
     "<span>" +
     n +
     "</span></button>";
-  const body = `<main><header><h1><i>${icon("sun", 26)}</i> Sunbeam Icons</h1><div class="group"><a href="#catalog">Browse icons</a><button id="dark" aria-label="Dark mode" aria-pressed="false">${icon("moon", 19)}${icon("sun", 19)}</button></div></header>
+  const body = `<main><header><h1>${mark} Sunbeam Icons</h1><div class="group"><a href="#catalog">Browse icons</a><button id="dark" aria-label="Dark mode" aria-pressed="false">${icon("moon", 19)}${icon("sun", 19)}</button></div></header>
 ${paintControls}
 <section id="featured"><div class="line"><h2>Motion details</h2><button id="again">${icon("rotate")}Replay</button></div>
 <div class="quad">${lead
@@ -70,18 +71,18 @@ ${browserControls()}</section>
 body{background:var(--background);color:var(--foreground);font-family:"IBM Plex Sans",system-ui,sans-serif}
 button{border:0;font-family:inherit;color:inherit}
 
-main{max-width:1060px;margin:auto;padding:28px clamp(16px,4vw,46px) 80px}header,.group,.line,#sizes,button,h1,i{display:flex;align-items:center;gap:10px}
+main{max-width:1060px;margin:auto;padding:28px clamp(16px,4vw,46px) 80px}header,.group,.line,#sizes,button,h1{display:flex;align-items:center;gap:10px}
 #catalog .group{flex-wrap:wrap}
 header,.line{justify-content:space-between;flex-wrap:wrap;gap:16px}
 h1,h2{font:500 26px/1.1 Fraunces,serif;letter-spacing:-.04em}
 h2{font-size:27px}
 small{font:12px "JetBrains Mono",monospace;color:var(--muted-foreground);margin-right:8px}
 p{font-size:14px;color:var(--muted-foreground);margin-top:7px}
-i,button{border-radius:50px;justify-content:center;font-weight:500;font-size:14px}
+button{border-radius:50px;justify-content:center;font-weight:500;font-size:14px}
 button{cursor:pointer;background:var(--muted);height:38px;padding:0 16px}
 button:disabled{cursor:default;opacity:.55}
-i,#replay,#play{background:var(--primary);color:var(--primary-foreground)}
-#dark,i{width:38px;height:38px;padding:0}
+#replay,#play{background:var(--primary);color:var(--primary-foreground)}
+#dark{width:38px;height:38px;padding:0}
 .dark #dark svg:first-child,html:not(.dark) #dark svg:last-child{display:none}
 #featured{margin-top:30px}
 .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;padding:8px;background:var(--card);box-shadow:var(--shadow-1),0 0 0 1px var(--art-ring);border-radius:23px}
@@ -208,6 +209,7 @@ get('#replay').onclick=replay
 `;
   return `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+${faviconLink}
 <title>Sunbeam Icons · Catalog and motion</title><style>${css}${pageCSS}${browserCSS}</style>
 <body>${body}<script type="application/json" id="icons-data">${browserData()}</script><script type="text/plain" id="licenses">${notices}</script><script>${js}</script></body></html>`;
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { Brand, SiteFooterShell, type FooterColumn } from "@astrafoundry/design/ui";
+import { SiteFooterShell, type FooterColumn } from "@astrafoundry/design/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { UI } from "@/lib/i18n-ui";
 import { gitHubUrl } from "@/lib/site";
 import { useDocsLang } from "../lang";
+import { SunbeamBrand } from "../logo";
 import { DocsLocaleSwitch } from "./locale-switch";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -114,7 +115,7 @@ export function DocsFooter({ className }: { className?: string }) {
           href={`/${lang}/`}
           className="inline-flex w-fit items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <Brand label="Sunbeam" hideMark />
+          <SunbeamBrand />
         </Link>
       }
       tagline={

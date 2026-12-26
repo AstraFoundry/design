@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Brand,
   Drawer,
   DrawerPopup,
   DrawerTitle,
@@ -18,6 +17,7 @@ import { useState } from "react";
 import { UI } from "@/lib/i18n-ui";
 import { gitHubUrl } from "@/lib/site";
 import { useDocsLang } from "../lang";
+import { SunbeamBrand } from "../logo";
 import { DocsLocaleSwitch } from "./locale-switch";
 import { DocsSearch, DocsSearchTrigger } from "./search";
 import { DocsSidebar } from "./sidebar";
@@ -83,7 +83,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
       data-material="flat"
       className="sticky top-0 z-40 border-b border-border bg-background"
     >
-      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-1 px-2 min-[375px]:gap-3 min-[375px]:px-4 sm:px-6">
         <Drawer side="left" open={menu} onOpenChange={setMenu}>
           <DrawerTrigger
             render={
@@ -139,7 +139,7 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
           href={homeHref}
           className="inline-flex shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <Brand label="Sunbeam" hideMark />
+          <SunbeamBrand />
         </Link>
 
         <nav
@@ -162,15 +162,15 @@ export function DocsHeader({ tree }: { tree?: PageTree.Root }) {
           ))}
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 sm:gap-2">
+        <div className="ms-auto flex items-center min-[375px]:gap-1 sm:gap-2">
           <DocsSearchTrigger
             onClick={() => setSearchOpen(true)}
-            className="hidden w-56 sm:flex"
+            className="hidden w-56 sm:flex md:max-lg:hidden"
           />
           <DocsSearchTrigger
             compact
             onClick={() => setSearchOpen(true)}
-            className="sm:hidden"
+            className="sm:hidden md:max-lg:inline-flex"
           />
           <DocsSearch
             open={searchOpen}

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { faviconLink, mark } from "../../icons/skills/sunbeam-icons/scripts/brand.mjs";
 import { createRenderer } from "./renderer.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -94,7 +95,10 @@ test("seeded portraits are procedural, reproducible, and resize without changing
   const html = readFileSync(new URL("../dist/avatar.html", import.meta.url), "utf8");
   const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   execFileSync(process.execPath, ["--input-type=module", "--check"], { input: script });
-  assert.doesNotMatch(html, /\.webp|data:image\/|<script[^>]+src=/);
+  assert.ok(html.includes(mark));
+  assert.ok(html.includes(faviconLink));
+  // Only the fixed Sunbeam favicon may be embedded. Portraits must stay procedural.
+  assert.doesNotMatch(html.replace(faviconLink, ""), /\.webp|data:image\/|<script[^>]+src=/);
 });
 
 test("ten thousand sequential user IDs cover all choices with few repeated combinations", () => {

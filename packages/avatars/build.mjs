@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { library, render } from "../icons/skills/sunbeam-icons/scripts/library.mjs";
+import { faviconLink, mark } from "../icons/skills/sunbeam-icons/scripts/brand.mjs";
 import { styles, notices } from "./assets.mjs";
 
 const read = (name) => readFileSync(join(import.meta.dirname, "src", name), "utf8");
@@ -29,6 +30,8 @@ export function avatarURL(seed, {size=128, antialias, ...overrides}={}) {
 `;
 writeFileSync(join(out, "avatar.mjs"), moduleText);
 const html = read("studio.html")
+  .replace("<!-- favicon -->", faviconLink)
+  .replace("<!-- mark -->", mark)
   .replace("/* styles */", () => styles)
   .replace("<!-- notices -->", () => `<!--\n${notices}\n-->`)
   .replaceAll(/<!-- icon:([a-z-]+) -->/g, (_, name) => render(library[name], 18))

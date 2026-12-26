@@ -1,3 +1,5 @@
+<p align="center"><img src="apps/docs/app/icon.svg" width="64" height="64" alt="" /></p>
+
 <h1 align="center">Sunbeam</h1>
 
 <p align="center">
