@@ -64,6 +64,7 @@ Each modified file says so in a comment at its top. Upstream keeps English defau
 - `motion/button/base.tsx`, `motion/action-swap.tsx` and `motion/checkbox.tsx` always pass `whileTap`/`whileHover` and only drop the scale to 1 under reduced motion (toggling the prop made Motion add `tabindex` on one side only). `motion/button/stateful.tsx` renders the same per-letter markup with and without reduced motion and only swaps variants.
 - `motion/otp-input.tsx` requires `aria-label`, has no English `<title>`, submits through an optional `name`, and uses `text-success` / `border-foreground/40` instead of `emerald-*` / `border-border-strong`.
 - `motion/checkbox.tsx` has no English `<title>` and submits `"on"` through an optional `name` while checked.
+- The checkbox, input and OTP success animations draw the same check from `lib/check-path.ts`. The two input checks use the same line weight. In `agents/todo-list.tsx`, the header and rows share a smaller check centered in the circle, with a shorter cross for cancellation.
 
 - `motion/popover-morph.tsx` is a raised Sunbeam layer: its panel carries `data-material="raised"` and `material-panel`, and its drop shadow is the warm outer part of `--panel-shadow` (half black in the dark) instead of a neutral black one.
 - `motion/theme-toggle.tsx` takes its accessible labels as props so copy stays in the dictionary.

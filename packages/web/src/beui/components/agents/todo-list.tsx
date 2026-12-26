@@ -1,7 +1,8 @@
 "use client";
 // beui.dev/components/agents/chat-app
-// Local change: `labels` lets the screen-reader text (list name, progress,
-// item status) come from the project's dictionary.
+// Local changes: `labels` lets the screen-reader text (list name, progress,
+// item status) come from the project's dictionary. The header and rows use
+// the same optically centered check inside a 20 px circle icon.
 
 import { ChevronDown } from "@astrafoundry/icons/chevron-down";
 import { ListTodo } from "@astrafoundry/icons/list-todo";
@@ -24,6 +25,8 @@ import {
   SPRING_SWAP,
 } from "../../lib/ease.js";
 import { cn } from "../../lib/utils.js";
+
+const CIRCLED_CHECK_PATH = "M7.375 11.875 10.375 14.875 16.625 8.5";
 
 export type TodoItemStatus =
   | "pending"
@@ -85,11 +88,11 @@ function TodoHeaderIcon({ complete }: { complete: boolean }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={reduce ? { duration: 0 } : SPRING_SWAP}
-            className="absolute size-5.5 overflow-visible text-emerald-500"
+            className="absolute size-5 overflow-visible text-emerald-500"
           >
             <circle cx="12" cy="12" r="9" fill="currentColor" />
             <motion.path
-              d="M7.5 12.25 10.5 15.25 16.75 8.75"
+              d={CIRCLED_CHECK_PATH}
               fill="none"
               stroke="white"
               strokeWidth="2.25"
@@ -183,7 +186,7 @@ function TodoStatusIcon({
         style={{ transformOrigin: "12px 12px" }}
       />
       <motion.path
-        d="M7.5 12.25 10.5 15.25 16.75 8.75"
+        d={CIRCLED_CHECK_PATH}
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -197,7 +200,7 @@ function TodoStatusIcon({
         transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EASE_OUT }}
       />
       <motion.path
-        d="M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5"
+        d="M9 9 15 15M15 9 9 15"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"

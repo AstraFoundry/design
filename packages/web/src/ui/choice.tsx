@@ -45,7 +45,7 @@ export function Checkbox({ className, ...rest }: CheckboxProps) {
                 />
               ) : (
                 <path
-                  d="M3 7.5 5.75 10 11 4"
+                  d="M3 7 5.625 9.625 11 3.625"
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
