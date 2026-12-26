@@ -1,0 +1,62 @@
+---
+title: "音效"
+description: "试听按键触底、开关归位和任务完成的声音，比较同一动作在平面与浮起材质上的余响。"
+---
+
+import { SoundStudio } from "@/components/sound-studio";
+
+<SoundStudio />
+
+## 先听开关
+
+在「控件」里选「开启」试听，再点「对比材质」。先听平面，再听浮起。两次都能听见开关滑到尽头的轻响，第二次多留了一点余振。导出的 WAV 保留原始音量，试听时调低音量不会改变文件。
+
+再听「关闭」。开启时最后一响向上跳，关闭时向下落。导航里的「前进」和「返回」是一对方向相反的短滑音。「复制」则是两次同音高的轻响。切换材质时，音高和触点时序保持不变。
+
+选择材质时，跟着[控件所在的层](/zh/docs/foundations/material/)走。工具栏用 `flat`，浮动面板里的开关用 `raised`。切换深浅主题时保持音色。
+
+## 哪一步发声
+
+| 场景 | 声音 | 时机 |
+| --- | --- | --- |
+| 按钮 | `tap` | 激活时响一次，鼠标和键盘共用同一入口。 |
+| 开关 | `toggleOn`、`toggleOff` | 值改变时随旋钮归位，省略额外的按键声。 |
+| 滑块 | `tick` | 跨过离散刻度时响，连续调节保持安静。 |
+| 拖放 | `grab`、`drop` | 拿起和放下时各响一次，拖动途中保持安静。 |
+| 任务 | `success`、`error` | 有最终结果时响一次，同时显示成功状态或修复建议。 |
+
+## 在应用中使用
+
+在应用内共享一个播放器。默认静音，用户主动开启后再播放。把第一次播放放在点击或按键处理函数里，让浏览器能在手势发生时启用音频。
+
+```ts
+import { createSoundPlayer } from "@astrafoundry/design/sounds";
+
+const audio = createSoundPlayer({ volume: 0.5 });
+
+function onSoundPreferenceChange(enabled: boolean) {
+  audio.setEnabled(enabled);
+  if (enabled) audio.play("toggleOn");
+}
+
+function onSelectionChange() {
+  audio.play("select", "raised");
+}
+```
+
+用 `audio.setVolume(0.3)` 单独调整音量，应用卸载时调用 `audio.dispose()`。将偏好保存在应用设置中。声音关闭或设备不可用时，保留文字、可见的状态变化和读屏提示。
+
+### 为一组控件启用音效
+
+用 `bindSounds` 把一个容器交给播放器。容器里的按钮、开关、复选框等控件会根据操作和最近的 `data-material` 选择音效。绑定后，同一操作只保留一处播放逻辑。
+
+```ts
+import { bindSounds } from "@astrafoundry/design/sounds";
+
+function mountToolbar(toolbar: HTMLElement) {
+  // 工具栏卸载时调用返回的清理函数。
+  return bindSounds(toolbar, audio);
+}
+```
+
+在控件上用 `data-sound="copy"` 指定声音，用 `data-sound="off"` 让控件或整组控件保持安静。通过 Portal 挂载到容器外的浮层需要单独绑定。

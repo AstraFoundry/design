@@ -82,6 +82,7 @@ export function DocsFooter({ className }: { className?: string }) {
         { label: t.icons, href: `/${lang}/icons/` },
         { label: t.avatars, href: `/${lang}/avatars/` },
         { label: zh ? "动效" : "Motion", href: `/${lang}/docs/foundations/motion/` },
+        { label: zh ? "音效" : "Sounds", href: `/${lang}/docs/foundations/sounds/` },
         {
           label: zh ? "形状与间距" : "Shape & spacing",
           href: `/${lang}/docs/foundations/shape/`,

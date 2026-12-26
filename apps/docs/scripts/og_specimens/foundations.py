@@ -1,4 +1,4 @@
-"""Dedicated, honest OG card builders for all 9 Sunbeam foundation routes."""
+"""Dedicated, honest OG card builders for all Sunbeam foundation routes."""
 
 from __future__ import annotations
 
@@ -997,6 +997,62 @@ def foundation_agents(css: str, lang: str, title: str, icons: Dict[str, str]) ->
     return a2_card(css, lang, title, extra, specimen, bg_class="warm-paper")
 
 
+def foundation_sounds(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
+    """A2: The contacts of a raised switch on the studio's dark display."""
+    switch = txt(lang, "Switch on", "打开开关")
+    flat, raised = txt(lang, "Flat", "平面"), txt(lang, "Raised", "浮起")
+    # Absolute peaks of toggleOn, grouped into 60 bins for a legible feed preview.
+    peaks = [
+        43, 39, 23, 14, 11, 8, 6, 4, 11, 23, 7, 4, 3, 2, 1, 1, 0, 0, 0, 0,
+        59, 48, 34, 20, 17, 16, 10, 9, 7, 6, 5, 4, 4, 3, 3, 2, 2, 2, 1, 1,
+        1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ]
+    bars = "".join(
+        f'<path d="M {4 + 8*i} {88 - 11*peak**0.5:.1f} V {88 + 11*peak**0.5:.1f}"/>'
+        for i, peak in enumerate(peaks)
+    )
+    extra = """
+.sound-panel {
+  position: absolute;
+  left: 500px; top: 100px;
+  width: 632px;
+  padding: 24px;
+  border-radius: 52px;
+  font-size: 26px;
+  font-weight: 500;
+}
+.sound-screen {
+  padding: 26px 34px;
+  background: var(--substrate-surface);
+  border-radius: 32px;
+  color: var(--substrate-hi);
+}
+.sound-trace { width: 100%; display: block; margin-top: 12px; }
+.sound-row { display: flex; align-items: center; justify-content: space-between; }
+.sound-footer { margin: 22px 6px 4px; }
+.sound-toggle { display: flex; border-radius: 52px; padding: 8px; }
+.sound-toggle span { padding: 16px 38px; border-radius: 44px; }
+.sound-play { display: grid; place-items: center; border-radius: 50%; width: 84px; height: 84px; }
+"""
+    specimen = f"""
+<div class="material-panel sound-panel">
+  <div class="sound-screen">
+    <div class="sound-row"><span>{switch}</span><span class="mono">toggleOn</span></div>
+    <svg class="sound-trace" viewBox="0 0 480 176" stroke="var(--primary)" stroke-linecap="round" stroke-width="5">{bars}</svg>
+  </div>
+  <div class="sound-row sound-footer">
+    <div class="material-well-raised sound-toggle">
+      <span>{flat}</span><span class="material-thumb-raised">{raised}</span>
+    </div>
+    <div class="sound-play material-face-primary-raised">
+      <svg width="38" height="38" viewBox="0 0 38 38"><path d="M8 3L35 19L8 35Z" fill="currentColor"/></svg>
+    </div>
+  </div>
+</div>
+"""
+    return a2_card(css, lang, title, extra, specimen)
+
+
 FOUNDATION_BUILDERS: Dict[str, Callable[[str, str, str, Dict[str, str]], str]] = {
     "agents": foundation_agents,
     "color": foundation_color,
@@ -1006,5 +1062,6 @@ FOUNDATION_BUILDERS: Dict[str, Callable[[str, str, str, Dict[str, str]], str]] =
     "motion": foundation_motion,
     "photographs": foundation_photographs,
     "shape": foundation_shape,
+    "sounds": foundation_sounds,
     "typography": foundation_typography,
 }
