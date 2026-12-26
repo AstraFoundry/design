@@ -33,6 +33,49 @@ describe("ChatMessage", () => {
     expect(reply.querySelector("[data-variant=soft]")?.textContent).toBe("Done");
   });
 
+  it.each(["bubble", "plain"] as const)(
+    "shows both portraits in a %s conversation without announcing names twice",
+    (variant) => {
+      // Base UI preloads each portrait before mounting the image.
+      vi.stubGlobal(
+        "Image",
+        class {
+          complete = true;
+          naturalWidth = 384;
+        },
+      );
+      render(
+        <ChatThread label="Drafts">
+          <ChatMessage
+            name="Mina"
+            kind="person"
+            own
+            variant={variant}
+            avatarSrc="/mina.webp"
+            animateIn={false}
+          >
+            Review my draft
+          </ChatMessage>
+          <ChatMessage
+            name="Ren"
+            kind="agent"
+            variant={variant}
+            avatarSrc="/ren.webp"
+            animateIn={false}
+          >
+            Looks good
+          </ChatMessage>
+        </ChatThread>,
+      );
+      for (const name of ["Mina", "Ren"]) {
+        const message = screen.getByRole("article", { name });
+        const image = within(message).getByAltText(name);
+        expect(image.getAttribute("src")).toBe(`/${name.toLowerCase()}.webp`);
+        expect(within(message).queryByRole("img")).toBeNull();
+      }
+    },
+  );
+
   it("lets an attachment-only message shrink in a grid without hiding its file name from readers", () => {
     const name = "x".repeat(140) + ".pdf";
     render(
@@ -145,9 +188,11 @@ describe("ChatThread", () => {
     const { log, grow } = setup();
     grow();
     expect(log.scrollTop).toBe(100);
+    expect(log.style.overflowAnchor).toBe("none");
     fireEvent.scroll(log, { target: { scrollTop: 80 } });
     grow();
     expect(log.scrollTop).toBe(80);
+    expect(log.style.overflowAnchor).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Latest" }));
     expect(log.scrollTop).toBe(200);
     expect(document.activeElement).toBe(log);

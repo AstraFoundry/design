@@ -64,6 +64,8 @@ export function ChatThread({
         aria-busy={busy}
         aria-relevant="additions text"
         ref={viewport}
+        // Prevent layout shifts above the end from looking like a user scroll.
+        style={{ overflowAnchor: followOutput && !showJump ? "none" : undefined }}
         tabIndex={0}
         onScroll={({ currentTarget }) => {
           // A programmatic scroll can fire after the next chunk has arrived.
@@ -72,7 +74,7 @@ export function ChatThread({
             trackPosition(currentTarget);
           }
         }}
-        className="h-full max-h-[inherit] overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="h-full max-h-[inherit] overflow-y-auto overscroll-contain outline-none focus-visible:[scrollbar-color:var(--muted-foreground)_transparent]"
       >
         <div ref={content} className="flex flex-col gap-5 p-1">
           {children}

@@ -12,10 +12,13 @@ import {
 } from "../beui/components/agents/message.js";
 import { cn } from "../lib/cn.js";
 import { ActorAvatar, type ActorKind } from "./actor-avatar.js";
+import { Avatar } from "./display.js";
 
 export interface ChatMessageProps {
   name: string;
   kind: ActorKind;
+  /** A portrait for either side of the conversation, including the viewer. */
+  avatarSrc?: string;
   /** Agent role shown next to the name. */
   role?: string;
   /** Messages from the viewer align to the end. */
@@ -36,6 +39,7 @@ export interface ChatMessageProps {
 export function ChatMessage({
   name,
   kind,
+  avatarSrc,
   role,
   own = false,
   variant = "bubble",
@@ -51,7 +55,14 @@ export function ChatMessage({
     "text-pretty [overflow-wrap:anywhere]",
     typeof children === "string" && "whitespace-pre-wrap",
   );
-  const avatar = own ? null : (
+  const avatar = avatarSrc ? (
+    <Avatar
+      aria-hidden
+      name={name}
+      src={avatarSrc}
+      className={cn(!plain && (own ? "mt-1.5" : "mt-7"))}
+    />
+  ) : own ? null : (
     <ActorAvatar
       name={name}
       kind={kind}
@@ -95,7 +106,7 @@ export function ChatMessage({
       aria-label={name}
       className="min-w-0"
     >
-      {!plain && avatar}
+      {(!plain || own) && avatar}
       <MessageContent>
         {own ? null : (
           <MessageHeader className={cn("w-full text-xs", plain && "px-0")}>
@@ -104,7 +115,7 @@ export function ChatMessage({
               {name}
             </span>
             {role ? (
-              <span title={role} className="max-w-1/2 shrink-0 truncate">
+              <span title={role} className="max-w-3/5 shrink-0 truncate">
                 {role}
               </span>
             ) : null}

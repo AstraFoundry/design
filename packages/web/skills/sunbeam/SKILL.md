@@ -423,7 +423,9 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 | Overlays   | `Popover`, `Tooltip`, `PreviewCard`, `Menu`, `ContextMenu`, `Menubar`, `Dialog`, `AlertDialog`, `Drawer` / `Sheet`, `ToastProvider` + `useToast`, `Command`                                             |
 | Navigation | `Tabs` (underline, segmented), `Accordion`, `Collapsible`, `Breadcrumb`, `Pagination`, `NavigationMenu`, `Sidebar`, `ScrollArea`                                                                        |
 | Display    | `Panel`, `Card` (`emphasis`: plain, focus, quiet), `Alert`, `Badge`, `StatusDot`, `Avatar`, `Separator`, `Skeleton`, `Progress`, `Meter`, `Table`, `Empty`                                              |
-| Chat       | `ChatThread`, `ChatMessage`, `ChatComposer`, `ChatAttachment`, `AgentTrace`, `AgentStep`, `AgentApproval`                                                                                               |
+| Chat       | `ChatThread`, `ChatMessage`, `ChatActions`, `ChatMessageEditor`, `ChatBranch`, `ChatSuggestions`, `ChatCitation`, `ChatSources`                                                                         |
+| Composer   | `ChatComposer`, `ChatAttachment`, `ChatModelPicker`, `ChatToolPicker`, `ChatUsage`                                                                                                                      |
+| Agent      | `AgentTrace`, `AgentStep`, `AgentApproval`, `AgentThought`                                                                                                                                              |
 
 1. Checked, on and chosen are ink; yellow stays for the one primary action. `Progress` turns yellow only with `tone="result"`.
 2. Popups portal to `body` and carry `data-material="raised"` themselves. Toolbars, menubars and sidebars are flat chrome even inside a raised layer.
