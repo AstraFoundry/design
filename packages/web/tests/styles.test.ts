@@ -90,13 +90,22 @@ describe("styles.css", () => {
       "drawer-motion",
       "backdrop-motion",
     ]);
-    // A field is a card with a hairline on the page, and a recessed well in a raised layer.
+    // A shallow inset on the page, a deeper well inside a raised layer.
     expect(css).toContain(
       "background-color: var(--when-raised, var(--well-face)) var(--when-flat, var(--card))",
     );
     expect(css).toContain(
       "border-color: var(--when-raised, transparent) var(--when-flat, var(--input))",
     );
+    expect(css).toMatch(
+      /&\.field-control\s*\{\s*box-shadow: inset 0 -1px 0 var\(--groove-light\), var\(--well-shadow\)/,
+    );
+    // Target the editor, leaving sibling actions to show their own focus.
+    expect(css).toContain(":has(> :is(input, textarea):focus-visible)");
+    expect(css).toContain("caret-color: var(--foreground)");
+    expect(css).not.toContain("border-color: var(--muted-foreground)");
+    expect(css).toContain("radial-gradient(circle, var(--danger)");
+    expect(css).toContain("outline: 2px solid Highlight");
     // Popups grow from their anchor and leave faster than they came.
     expect(css).toContain("transform-origin: var(--transform-origin");
     expect(css).toContain("[data-starting-style]");

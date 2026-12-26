@@ -1,10 +1,10 @@
-"""Bespoke A2 macro specimens for 9 Sunbeam display, feedback, and data components."""
+"""Bespoke A2 macro specimens for Sunbeam display, feedback, and data components."""
 
 from __future__ import annotations
 
 from typing import Callable, Dict
 
-from .core import a2_card, icon_svg, load_avatar_b64, txt
+from .core import a2_card, icon_svg, load_avatar_b64, load_poster_b64, txt
 
 
 def comp_card(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
@@ -670,7 +670,116 @@ def comp_table(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
     return a2_card(css, lang, title, extra, specimen)
 
 
+_PORTRAITS = """
+.portrait { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+  outline: 2px solid var(--image-outline); outline-offset: -2px; }
+.author { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 500; }
+"""
+
+
+def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
+    request = txt(lang, "Paint two covers in oils.", "画两张油画质感的封面。")
+    caption = txt(lang, "Wind in the grass and waves.", "风吹过草地，也吹过海面。")
+    meadow = load_poster_b64("wildflower-meadow-poster.jpg")
+    waves = load_poster_b64("ocean-reed-poster.jpg")
+    extra = _PORTRAITS + """
+.chat { position: absolute; left: 508px; right: 100px; top: 108px; font-size: 28px; }
+.chat .question { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.chat .question span { background: var(--foreground); color: var(--background);
+  padding: 18px 28px; border-radius: 36px; }
+.chat .author { margin: 32px 0 12px; }
+.chat .paintings { display: flex; gap: 14px; margin-top: 20px; }
+.chat .paintings img { width: 289px; height: 163px; border-radius: 24px; object-fit: cover; }
+"""
+    specimen = f"""
+<div class="chat">
+  <div class="question">
+    <span>{request}</span><img class="portrait" src="{load_avatar_b64('mina')}" alt="" />
+  </div>
+  <div class="author">
+    <img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico
+  </div>
+  <div>{caption}</div>
+  <div class="paintings"><img src="{meadow}" alt="" /><img src="{waves}" alt="" /></div>
+</div>
+"""
+    return a2_card(css, lang, title, extra, specimen)
+
+
+def comp_chat_composer(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
+    file = txt(lang, "shoot-plan.md", "拍摄计划.md")
+    meta = txt(lang, "MD · 47 B", "MD · 54 B")
+    draft = txt(lang, "Make a packing list for the shoot.", "按拍摄计划整理一份器材清单。")
+    extra = """
+.composer { position: absolute; left: 508px; right: 64px; top: 158px;
+  padding: 24px; border-radius: 36px; font-size: 24px; background-color: var(--muted); }
+.composer .file { display: flex; align-items: center; gap: 16px; padding: 12px 22px 12px 12px;
+  width: fit-content; border-radius: 20px; margin-bottom: 22px; font-size: 26px;
+  font-weight: 500; background-color: color-mix(in srgb, var(--card) 75%, transparent); }
+.composer .thumbnail { display: grid; place-items: center; width: 64px; height: 64px;
+  color: var(--muted-foreground); }
+.composer .file small { display: block; font-size: 24px; font-weight: 400;
+  color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.composer .file > svg { color: var(--muted-foreground); margin-left: 14px; }
+.composer .tools { display: flex; justify-content: space-between; margin-top: 36px; }
+.composer .tools span { display: grid; place-items: center; width: 68px; height: 68px;
+  border-radius: 50%; }
+"""
+    specimen = f"""
+<div class="material-well-raised composer">
+  <div class="file">
+    <span class="thumbnail">{icon_svg(icons, 'file-text', 32)}</span>
+    <span>{file}<small>{meta}</small></span>
+    {icon_svg(icons, 'x', 28)}
+  </div>
+  {draft}
+  <div class="tools">
+    <span class="material-face-raised">{icon_svg(icons, 'plus', 34)}</span>
+    <span class="material-face-primary-raised">{icon_svg(icons, 'arrow-up', 34)}</span>
+  </div>
+</div>
+"""
+    return a2_card(css, lang, title, extra, specimen)
+
+
+def comp_agent(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
+    read = txt(lang, "Read shoot plan", "读取拍摄计划")
+    export = txt(lang, "Export as Markdown", "导出 Markdown")
+    prompt = txt(lang, "Create gear.md?", "生成器材清单.md？")
+    skip = txt(lang, "Skip", "跳过")
+    create = txt(lang, "Create file", "生成文件")
+    extra = _PORTRAITS + """
+.run { position: absolute; left: 508px; right: 64px; top: 76px; font-size: 28px; }
+.run .author { margin-bottom: 12px; }
+.run .step { display: flex; gap: 18px; align-items: center; height: 72px; position: relative; }
+.run .done svg { color: var(--success); }
+.run .done::after { content: ""; position: absolute; top: 58px;
+  left: 16px; height: 28px; width: 2px; background: var(--border); }
+.run .ask { margin-top: 30px; padding: 36px; border-radius: 44px; font-weight: 500;
+  font-size: 32px; }
+.run .actions { display: flex; justify-content: flex-end; gap: 16px; margin-top: 40px; }
+.run .actions span { padding: 16px 28px; border-radius: 40px; font-size: 26px; }
+"""
+    specimen = f"""
+<div class="run">
+  <div class="author"><img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico</div>
+  <div class="step done">{icon_svg(icons, 'circle-check', 34)}{read}</div>
+  <div class="step">{icon_svg(icons, 'clock', 34)}{export}</div>
+  <div class="material-focus ask">{prompt}
+    <div class="actions">
+      <span class="material-face-raised">{skip}</span>
+      <span class="material-face-primary-raised">{create}</span>
+    </div>
+  </div>
+</div>
+"""
+    return a2_card(css, lang, title, extra, specimen)
+
+
 DISPLAY_BUILDERS: Dict[str, Callable[[str, str, str, Dict[str, str]], str]] = {
+    "chat": comp_chat,
+    "chat-composer": comp_chat_composer,
+    "agent": comp_agent,
     "card": comp_card,
     "badge": comp_badge,
     "avatar": comp_avatar,

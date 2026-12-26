@@ -1,0 +1,41 @@
+---
+title: "Chat"
+description: "点图放大，或追问「再画一组」「对比配色」「写成 CSS」。示例用本地画作和预设回复模拟对话。"
+ogDescription: "在对话中展示 Markdown、表格、代码和可放大的图片。"
+---
+
+<Demo name="chat/conversation" />
+
+## 组合对话
+
+```tsx
+import { ChatComposer, ChatMessage, ChatThread } from "@astrafoundry/design/ui";
+```
+
+- 在 `ChatThread` 里依次放入 `ChatMessage`。传入 `avatarSrc` 显示[头像](/zh/avatars/)，自己的消息加 `own`，长回复用 `variant="plain"`。
+- 用 `typingLabel` 提示等待，流式回复时设置会话的 `busy`。限制会话高度后，传入 `jumpToLatestLabel` 显示回到末尾的按钮。
+- 在 `actions` 中放入 `ChatActions` 和 `ChatBranch`，切换回复的 `index` 从 0 开始。编辑时用 `ChatMessageEditor` 替换消息。
+- 把[输入框](/zh/docs/components/chat-composer/)放在会话下方，在 `onSend` 里追加消息。用 `after` 展示附件或[执行步骤](/zh/docs/components/agent/)。
+
+## Markdown 回复
+
+<Demo name="chat/markdown" />
+
+```sh
+pnpm add shiki
+```
+
+```tsx
+import { ChatMarkdown } from "@astrafoundry/design/ui/chat-markdown";
+
+<ChatMarkdown streaming={busy}>{text}</ChatMarkdown>
+```
+
+每次传入截至当前的完整文本。表格和代码块可单独复制，图片可点开预览。只展示代码时，从同一路径引入 `ChatCodeBlock`，用 `language` 指定语言。
+
+## 图片生成与预览
+
+<Demo name="chat/generation" />
+
+- 给 `ChatImageGeneration` 设置 `status="generating"`，传入 `alt`、`width` 和 `height`。完成后切到 `ready`，传入 `src`。失败时用 `error` 状态和 `onRetry`。
+- 单张图片用 `ChatImage`。传入 `previewSrc`，点开时加载原图。多张图片传给 `ChatImageGroup` 的 `images`，预览时可用左右方向键切换。

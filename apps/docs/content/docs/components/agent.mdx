@@ -1,0 +1,22 @@
+---
+title: "Agent"
+description: "展开步骤查看结果，再决定是否生成可下载的器材清单。"
+---
+
+<Demo name="agent/run" />
+
+## 展示进度与请求确认
+
+```tsx
+import { AgentApproval, AgentStep, AgentTrace } from "@astrafoundry/design/ui";
+```
+
+- 在 `AgentTrace` 中按执行顺序放入 `AgentStep`。把工具结果放在步骤里，点标题即可查看。用 `defaultOpen` 默认展开。
+- 用 `status` 标记进度，`statusLabel` 显示对应文案。可选状态为 `pending`、`running`、`success`、`error` 和 `cancelled`。
+- 在步骤列表下放置 `AgentApproval`。仅在 `onDecision` 收到 `"approve"` 时执行操作。等待期间把选择传给 `pending`，完成后用结果替换确认框。
+
+## 引用与追问
+
+<Demo name="agent/sources" />
+
+用 `AgentThought` 显示可展开的摘要。`ChatCitation` 的编号从 1 开始，按相同顺序把来源传给 `ChatSources`。用 `ChatSuggestions` 提供追问，在 `onSelect` 里接收问题。

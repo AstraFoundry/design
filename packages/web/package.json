@@ -47,6 +47,10 @@
       "types": "./src/ui/calendar.tsx",
       "import": "./src/ui/calendar.tsx"
     },
+    "./ui/chat-markdown": {
+      "types": "./src/ui/chat-markdown.tsx",
+      "import": "./src/ui/chat-markdown.tsx"
+    },
     "./mock": {
       "types": "./src/mock/index.ts",
       "import": "./src/mock/index.ts"
@@ -95,6 +99,10 @@
         "types": "./dist/ui/calendar.d.ts",
         "import": "./dist/ui/calendar.js"
       },
+      "./ui/chat-markdown": {
+        "types": "./dist/ui/chat-markdown.d.ts",
+        "import": "./dist/ui/chat-markdown.js"
+      },
       "./mock": {
         "types": "./dist/mock/index.d.ts",
         "import": "./dist/mock/index.js"
@@ -141,6 +149,8 @@
     "@astrafoundry/icons": "workspace:^",
     "@base-ui/react": "^1.9.0",
     "clsx": "^2.1.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.7.0"
   },
   "peerDependencies": {

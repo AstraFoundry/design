@@ -139,10 +139,7 @@ export type InputProps = Omit<ComponentProps<typeof BaseInput>, "size"> & {
 
 const INPUT_SIZE = { sm: "h-8", md: "h-10", lg: "h-12 text-base" } as const;
 
-/**
- * A single-line text field. On the page it is solid content with a
- * hairline; inside a raised layer it is recessed.
- */
+/** A single-line text field. Inside an InputGroup the group owns the inset. */
 export function Input({ className, size = "md", ...rest }: InputProps) {
   const grouped = useContext(GroupContext);
   return (
@@ -181,7 +178,7 @@ export interface InputGroupProps extends ComponentPropsWithoutRef<"div"> {
 
 /**
  * One field face holding an input with addons beside it: a prefix, an
- * icon, a button. Focus inside rings the whole group.
+ * icon, a button. Each action keeps its own keyboard focus.
  */
 export function InputGroup({ className, size = "md", ...rest }: InputGroupProps) {
   return (
@@ -190,8 +187,7 @@ export function InputGroup({ className, size = "md", ...rest }: InputGroupProps)
         className={cn(
           fieldClasses,
           INPUT_SIZE[size],
-          "flex items-center gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring",
-          "has-[[aria-invalid=true]]:outline-2 has-[[aria-invalid=true]]:outline-danger",
+          "flex items-center gap-2",
           className,
         )}
         {...rest}

@@ -1,0 +1,22 @@
+---
+title: "Agent"
+description: "Expand a step to review the result, then decide whether to create a downloadable gear list."
+---
+
+<Demo name="agent/run" />
+
+## Show progress and ask for approval
+
+```tsx
+import { AgentApproval, AgentStep, AgentTrace } from "@astrafoundry/design/ui";
+```
+
+- Add an `AgentStep` for each action in an `AgentTrace`. Nest tool output inside a step to make it expandable. Use `defaultOpen` to show it immediately.
+- Set `status` to `pending`, `running`, `success`, `error` or `cancelled`. Supply the visible text in `statusLabel`.
+- Place `AgentApproval` below the steps. Run the action only when `onDecision` receives `"approve"`. Pass the choice to `pending` while saving, then replace the prompt with the result.
+
+## Cite sources and offer follow-ups
+
+<Demo name="agent/sources" />
+
+Use `AgentThought` for an expandable summary. Number each `ChatCitation` from 1 and pass the sources to `ChatSources` in the same order. Offer follow-ups with `ChatSuggestions` and handle the chosen question in `onSelect`.

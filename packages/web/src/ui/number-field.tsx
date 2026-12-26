@@ -44,11 +44,7 @@ export function NumberField({
   return (
     <BaseNumberField.Root className={cn("w-36", className as string)} {...rest}>
       <BaseNumberField.Group
-        className={cn(
-          fieldClasses,
-          SIZE[size],
-          "flex items-center p-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring",
-        )}
+        className={cn(fieldClasses, SIZE[size], "flex items-center p-1")}
       >
         <BaseNumberField.Decrement aria-label={decrementLabel} className={step}>
           <Minus aria-hidden className="size-3.5" />
