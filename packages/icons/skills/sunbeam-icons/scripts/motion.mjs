@@ -18,7 +18,7 @@ import { collectionMotion } from "./collection-motion.mjs";
 const rules = [];
 const move = (name, part, transform, origin = "8px 8px", time = 320, lag = 0) => {
   const sel = '[data-sunbeam="' + name + '"]';
-  const target = " > svg > path" + (part === "*" ? "" : ":nth-of-type(" + part + ")");
+  const target = " > svg path" + (part === "*" ? "" : ":nth-of-type(" + part + ")");
   const timing = time + "ms cubic-bezier(.22,.85,.25,1) " + lag + "ms";
   const anim = transform.startsWith("@");
   const playback = name === "globe" ? "linear 2" : "ease-in-out";
@@ -61,7 +61,7 @@ openFolder(kit(style)).forEach(({ shape }, i) => {
   rules.push({
     name: "folder",
     sel: '[data-sunbeam="folder"]',
-    target: ` > svg > path:nth-of-type(${i + 1})`,
+    target: ` > svg path:nth-of-type(${i + 1})`,
     origin,
     rest: `transform-origin:${origin};transition:d ${timing},transform ${timing};`,
     active: `d:path("${toD(shape)}");transform:var(--sb-folder-fit,scale(0.82,${scale}));`,
@@ -202,7 +202,7 @@ for (const [name, plan] of Object.entries(strokes)) {
     rules.push({
       name,
       sel: '[data-sunbeam="' + name + '"]',
-      target: " > svg > path:nth-of-type(" + index + ")",
+      target: " > svg path:nth-of-type(" + index + ")",
       rest: "",
       active:
         "--sb-run:" +
@@ -261,17 +261,17 @@ export function motionCSS(collect) {
     .join("\n");
   return `${frames}
 [data-sunbeam] > svg > path {transform-box:view-box}
-[data-sunbeam="messages"] > svg:has(> path[stroke-opacity="${mutedStyle.duo}"]) {--sb-history:${mutedStyle.duo}}
-${pending} > svg > path:first-child {stroke-dasharray:25 14;transform-origin:8px 8px}
-${pending} > svg > path:not(:first-child) {visibility:hidden}
+[data-sunbeam="messages"] > svg:has(path[stroke-opacity="${mutedStyle.duo}"]) {--sb-history:${mutedStyle.duo}}
+${pending} > svg path:first-child {stroke-dasharray:25 14;transform-origin:8px 8px}
+${pending} > svg path:not(:first-child) {visibility:hidden}
 ${open}
 @media (prefers-reduced-motion: reduce) {
-  [data-sunbeam] > svg > path {transition-property:none}
+  [data-sunbeam] > svg path {transition-property:none}
 }
 @media (prefers-reduced-motion: no-preference) {
 ${resting}
 ${collectionMotion(preview, collect)}
-${pending}:not([data-still]) > svg > path:first-child {animation:sb-progress .85s linear infinite}
+${pending}:not([data-still]) > svg path:first-child {animation:sb-progress .85s linear infinite}
 ${rules.map((r) => activate(r, false)).join("\n")}
 @media (hover:hover) {
 ${rules.map((r) => activate(r, true)).join("\n")}

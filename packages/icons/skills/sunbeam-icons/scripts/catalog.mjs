@@ -1,3 +1,4 @@
+import { align } from "./lib/alignment.mjs";
 import { globe, meridian } from "./lib/globe.mjs";
 export { globe, meridian };
 import { play, scores } from "./actions/index.mjs";
@@ -432,9 +433,13 @@ export function svg(entry, size = 16, muted = false, active = true) {
   const ink = muted ? mutedStyle : style;
   const result = render(draw(entry.icon, ink), ink, { size });
   const name = names.get(entry);
-  if (!active || !scores.has(name)) return result;
-  return result.replace(
-    /^(<svg[^>]+)>(.*)<\/svg>$/,
-    (_, root, body) => root + ' data-motion="parts">' + play(name, body) + "</svg>",
-  );
+  // A badge needs its unadjusted parent, including the original mask coordinates.
+  if (!active || !name) return result;
+  const markup = scores.has(name)
+    ? result.replace(
+        /^(<svg[^>]+)>(.*)<\/svg>$/,
+        (_, root, body) => root + ' data-motion="parts">' + play(name, body) + "</svg>",
+      )
+    : result;
+  return align(markup, name);
 }
