@@ -1,7 +1,7 @@
 ---
 title: "Chat"
-description: "Send a comma-separated list, check off items or stop the reply before it finishes."
-ogDescription: "Combine messages, replies and a composer in a thread that holds your place as new messages arrive."
+description: "Send comma-separated items, switch models, remove duplicates or regenerate a reply. The demo organizes items and file names locally."
+ogDescription: "Show portraits and alternate replies in a chat thread that holds your place as new messages arrive."
 ---
 
 <Demo name="chat/checklist" />
@@ -12,7 +12,7 @@ ogDescription: "Combine messages, replies and a composer in a thread that holds 
 import { ChatComposer, ChatMessage, ChatThread } from "@astrafoundry/design/ui";
 ```
 
-- Place each `ChatMessage` in a `ChatThread`. Use `own` for your messages and `variant="plain"` for longer replies.
-- Set a maximum height and supply `jumpToLatestLabel` to offer a way back after scrolling up.
-- Pass `typingLabel` while waiting for a reply and set `busy` on the thread while streaming. Put [agent steps](/en/docs/components/agent/) in `after` and buttons in `actions`.
-- Place [ChatComposer](/en/docs/components/chat-composer/) below the thread and append messages in `onSend`.
+- Place each `ChatMessage` in a `ChatThread`. Pass a [portrait](/en/avatars/) to `avatarSrc`, use `own` for your messages and set `variant="plain"` for long replies.
+- Limit the thread height and supply `jumpToLatestLabel` to let readers return to the end. Pass `typingLabel` while waiting and set `busy` on the thread while streaming.
+- Put `ChatActions` in the message’s `actions` slot. Swap in `ChatMessageEditor` while editing. Use `ChatBranch` to switch versions with a zero-based `index`.
+- Place the [composer](/en/docs/components/chat-composer/) below the thread and append messages in `onSend`. Use `after` for attachments or [agent steps](/en/docs/components/agent/).

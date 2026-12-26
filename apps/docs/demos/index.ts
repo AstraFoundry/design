@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import accordionBasic from "./accordion/basic";
 import agentRun from "./agent/run";
 import agentRunZh from "./agent/run.zh";
+import agentSources from "./agent/sources";
+import agentSourcesZh from "./agent/sources.zh";
 import alertDialogBasic from "./alert-dialog/basic";
 import alertTones from "./alert/tones";
 import alertTonesZh from "./alert/tones.zh";
@@ -109,6 +111,8 @@ export const demos: Record<string, ComponentType> = {
   "accordion/basic": accordionBasic,
   "agent/run": agentRun,
   "agent/run.zh": agentRunZh,
+  "agent/sources": agentSources,
+  "agent/sources.zh": agentSourcesZh,
   "alert-dialog/basic": alertDialogBasic,
   "alert/tones": alertTones,
   "alert/tones.zh": alertTonesZh,

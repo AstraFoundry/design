@@ -63,9 +63,23 @@ const covers = {
   separator: ["Separator"],
   table: ["Table"],
   empty: ["Empty"],
-  chat: ["ChatThread", "ChatMessage"],
-  "chat-composer": ["ChatComposer", "ChatAttachment"],
-  agent: ["AgentTrace", "AgentStep", "AgentApproval"],
+  chat: ["ChatThread", "ChatMessage", "ChatActions", "ChatMessageEditor", "ChatBranch"],
+  "chat-composer": [
+    "ChatComposer",
+    "ChatAttachment",
+    "ChatModelPicker",
+    "ChatToolPicker",
+    "ChatUsage",
+  ],
+  agent: [
+    "AgentTrace",
+    "AgentStep",
+    "AgentApproval",
+    "AgentThought",
+    "ChatCitation",
+    "ChatSources",
+    "ChatSuggestions",
+  ],
 };
 
 /** Root components (no prefix of another export) the docs must cover. */

@@ -670,20 +670,26 @@ def comp_table(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
     return a2_card(css, lang, title, extra, specimen)
 
 
+_PORTRAITS = """
+.portrait { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+  outline: 2px solid var(--image-outline); outline-offset: -2px; }
+.author { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 500; }
+"""
+
+
 def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
     request = txt(lang, "Camera, film, spare battery", "相机、胶卷、备用电池")
     items = txt(lang, "Camera,Film,Spare battery", "相机,胶卷,备用电池").split(",")
+    role = txt(lang, "Packing assistant", "打包助手")
     rows = "".join(f"<div><i>{icon_svg(icons, 'check', 24, 2) if i == 0 else ''}</i>{item}</div>"
                    for i, item in enumerate(items))
-    extra = """
-.chat { position: absolute; left: 508px; right: 64px; top: 100px;
-  border-radius: 48px; padding: 38px; font-size: 28px; }
-.chat .question { background: var(--foreground); color: var(--background);
-  width: fit-content; margin-left: auto; padding: 18px 28px; border-radius: 36px; }
-.chat .reply { display: flex; align-items: center; gap: 12px; margin: 36px 0 14px;
-  font-size: 24px; font-weight: 500; }
-.chat .reply span { display: grid; place-items: center; width: 48px; height: 48px;
-  border-radius: 12px; background: var(--accent); color: var(--accent-foreground); }
+    extra = _PORTRAITS + """
+.chat { position: absolute; left: 508px; right: 180px; top: 138px; font-size: 28px; }
+.chat .question { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.chat .question span { background: var(--foreground); color: var(--background);
+  padding: 18px 28px; border-radius: 36px; }
+.chat .author { margin: 36px 0 14px; }
+.chat .author span { color: var(--muted-foreground); font-weight: 400; }
 .chat .items > div { display: flex; gap: 16px; align-items: center; height: 56px; }
 .chat i { display: grid; place-items: center; width: 34px; height: 34px;
   border-radius: 10px; background: var(--flat-face); border: 2px solid var(--border); }
@@ -692,9 +698,13 @@ def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
   border-color: var(--foreground); }
 """
     specimen = f"""
-<div class="flat-card-surface chat">
-  <div class="question">{request}</div>
-  <div class="reply"><span>P</span>Pico</div>
+<div class="chat">
+  <div class="question">
+    <span>{request}</span><img class="portrait" src="{load_avatar_b64('mina')}" alt="" />
+  </div>
+  <div class="author">
+    <img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico<span>{role}</span>
+  </div>
   <div class="items">{rows}</div>
 </div>
 """
@@ -702,27 +712,35 @@ def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
 
 
 def comp_chat_composer(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
-    file = txt(lang, "shoot-plan.pdf", "拍摄计划.pdf")
+    file = txt(lang, "shoot-plan.md", "拍摄计划.md")
+    meta = txt(lang, "MD · 47 B", "MD · 54 B")
     draft = txt(lang, "Make a packing list for the shoot.", "按拍摄计划整理一份器材清单。")
     extra = """
-.composer { position: absolute; left: 508px; right: 64px; top: 156px;
-  padding: 18px; border-radius: 50px; }
-.composer .draft { border-radius: 32px; padding: 20px; font-size: 28px; }
-.composer .file { display: flex; align-items: center; gap: 16px; padding: 16px;
-  width: fit-content; border-radius: 22px; margin-bottom: 22px; font-size: 24px; }
+.composer { position: absolute; left: 508px; right: 64px; top: 158px;
+  padding: 24px; border-radius: 36px; font-size: 24px; background-color: var(--muted); }
+.composer .file { display: flex; align-items: center; gap: 16px; padding: 12px 22px 12px 12px;
+  width: fit-content; border-radius: 20px; margin-bottom: 22px; font-size: 26px;
+  font-weight: 500; background-color: color-mix(in srgb, var(--card) 75%, transparent); }
+.composer .thumbnail { display: grid; place-items: center; width: 64px; height: 64px;
+  color: var(--muted-foreground); }
+.composer .file small { display: block; font-size: 24px; font-weight: 400;
+  color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.composer .file > svg { color: var(--muted-foreground); margin-left: 14px; }
 .composer .tools { display: flex; justify-content: space-between; margin-top: 36px; }
 .composer .tools span { display: grid; place-items: center; width: 68px; height: 68px;
   border-radius: 50%; }
 """
     specimen = f"""
-<div class="material-panel composer">
-  <div class="material-well-raised draft">
-    <div class="flat-card-surface file">{icon_svg(icons, 'file-text', 34)}{file}{icon_svg(icons, 'x', 24)}</div>
-    {draft}
-    <div class="tools">
-      <span class="material-face-raised">{icon_svg(icons, 'paperclip', 34)}</span>
-      <span class="material-face-primary-raised">{icon_svg(icons, 'arrow-up', 34)}</span>
-    </div>
+<div class="material-well-raised composer">
+  <div class="file">
+    <span class="thumbnail">{icon_svg(icons, 'file-text', 32)}</span>
+    <span>{file}<small>{meta}</small></span>
+    {icon_svg(icons, 'x', 28)}
+  </div>
+  {draft}
+  <div class="tools">
+    <span class="material-face-raised">{icon_svg(icons, 'plus', 34)}</span>
+    <span class="material-face-primary-raised">{icon_svg(icons, 'arrow-up', 34)}</span>
   </div>
 </div>
 """
@@ -735,11 +753,12 @@ def comp_agent(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
     prompt = txt(lang, "Create gear.md?", "生成器材清单.md？")
     skip = txt(lang, "Skip", "跳过")
     create = txt(lang, "Create file", "生成文件")
-    extra = """
-.run { position: absolute; left: 508px; right: 64px; top: 115px; font-size: 28px; }
-.run .step { display: flex; gap: 18px; align-items: center; height: 72px; }
-.run .step:first-child svg { color: var(--success); }
-.run .step:first-child::after { content: ""; position: absolute; top: 58px;
+    extra = _PORTRAITS + """
+.run { position: absolute; left: 508px; right: 64px; top: 76px; font-size: 28px; }
+.run .author { margin-bottom: 12px; }
+.run .step { display: flex; gap: 18px; align-items: center; height: 72px; position: relative; }
+.run .done svg { color: var(--success); }
+.run .done::after { content: ""; position: absolute; top: 58px;
   left: 16px; height: 28px; width: 2px; background: var(--border); }
 .run .ask { margin-top: 30px; padding: 36px; border-radius: 44px; font-weight: 500;
   font-size: 32px; }
@@ -748,7 +767,8 @@ def comp_agent(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
 """
     specimen = f"""
 <div class="run">
-  <div class="step">{icon_svg(icons, 'circle-check', 34)}{read}</div>
+  <div class="author"><img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico</div>
+  <div class="step done">{icon_svg(icons, 'circle-check', 34)}{read}</div>
   <div class="step">{icon_svg(icons, 'clock', 34)}{export}</div>
   <div class="material-focus ask">{prompt}
     <div class="actions">

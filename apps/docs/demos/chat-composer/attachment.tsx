@@ -4,65 +4,70 @@ import {
   ChatAttachment,
   ChatComposer,
   ChatMessage,
-  IconButton,
+  ChatUsage,
 } from "@astrafoundry/design/ui";
-import { Paperclip } from "@astrafoundry/icons/paperclip";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { mina } from "@/lib/avatars/portraits";
 
 export default function ComposeWithFile() {
-  const picker = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState("shoot-plan.pdf");
-  const [sent, setSent] = useState<{ text: string; file: string }>();
+  const [draft, setDraft] = useState("Make a packing list for the shoot.");
+  const [files, setFiles] = useState<File[]>(() => [
+    new File(["Sunrise at the lake at 6:30 AM. Bring a tripod."], "shoot-plan.md", {
+      type: "text/markdown",
+    }),
+  ]);
+  const [sent, setSent] = useState<{ text: string; files: File[] }>();
 
   return (
-    <div className="grid w-full min-w-0 max-w-xl gap-5">
+    <div className="grid w-full min-w-0 max-w-lg gap-5">
       {sent && (
         <ChatMessage
           name="You"
           kind="person"
+          avatarSrc={mina.src}
           own
-          after={sent.file && <ChatAttachment className="ms-auto" name={sent.file} />}
+          after={
+            sent.files.length > 0 && (
+              <div className="flex flex-wrap justify-end gap-1.5">
+                {sent.files.map((file, index) => (
+                  <ChatAttachment key={index} file={file} />
+                ))}
+              </div>
+            )
+          }
         >
           {sent.text}
         </ChatMessage>
       )}
-      <input
-        hidden
-        type="file"
-        ref={picker}
-        onChange={(event) => {
-          const next = event.target.files?.[0];
-          if (next) setFile(next.name);
-          event.target.value = "";
-        }}
-      />
       <ChatComposer
         label="Message"
-        defaultValue="Make a packing list for the shoot."
-        placeholder="Write a message"
-        context={
-          file && (
-            <ChatAttachment
-              name={file}
-              removeLabel={`Remove ${file}`}
-              onRemove={() => setFile("")}
-            />
-          )
-        }
+        value={draft}
+        onValueChange={setDraft}
+        maxLength={1024}
         actions={
-          <IconButton
-            size="sm"
-            label="Attach a file"
-            onClick={() => picker.current?.click()}
-          >
-            <Paperclip aria-hidden />
-          </IconButton>
+          <ChatUsage
+            label="Characters"
+            value={draft.length}
+            max={1024}
+            className="ms-2"
+          />
         }
-        allowEmpty={!!file}
+        placeholder="Write a message"
         sendLabel="Send"
+        attachments={{
+          files,
+          onFilesChange: setFiles,
+          menuLabel: "Add",
+          addLabel: "Upload files",
+          imageLabel: "Add images",
+          removeLabel: (file) => `Remove ${file.name}`,
+        }}
+        expandLabel="Expand editor"
+        collapseLabel="Collapse editor"
         onSend={(text) => {
-          setSent({ text, file });
-          setFile("");
+          setSent({ text, files });
+          setDraft("");
+          setFiles([]);
         }}
       />
     </div>

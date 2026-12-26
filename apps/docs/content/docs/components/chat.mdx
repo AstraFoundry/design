@@ -1,7 +1,7 @@
 ---
 title: "Chat"
-description: "发送用逗号分隔的物品，试着勾选清单，或在回复完成前停止生成。"
-ogDescription: "组合消息、回复和输入框。向上翻阅时，新消息不会打断阅读。"
+description: "用逗号分隔物品，试着切换模型、合并重复项或重新生成。示例在本地整理物品和文件名。"
+ogDescription: "组合带头像的消息、可切换的回复和输入框。向上翻阅时，新消息不会打断阅读。"
 ---
 
 <Demo name="chat/checklist" />
@@ -12,7 +12,7 @@ ogDescription: "组合消息、回复和输入框。向上翻阅时，新消息�
 import { ChatComposer, ChatMessage, ChatThread } from "@astrafoundry/design/ui";
 ```
 
-- 在 `ChatThread` 里依次放入 `ChatMessage`。给自己的消息加 `own`，长回复用 `variant="plain"`。
-- 给会话设置高度上限，传入 `jumpToLatestLabel`，上翻时就能一键回到最新消息。
-- 等待回复时设置 `typingLabel`，流式输出期间给会话加 `busy`。把[执行步骤](/zh/docs/components/agent/)放进 `after`，把操作按钮放进 `actions`。
-- 将 [ChatComposer](/zh/docs/components/chat-composer/) 放在会话下方，在 `onSend` 中追加消息。
+- 在 `ChatThread` 里依次放入 `ChatMessage`。用 `avatarSrc` 显示[头像](/zh/avatars/)，给自己的消息加 `own`，长回复用 `variant="plain"`。
+- 限制会话高度，传入 `jumpToLatestLabel` 以便回到最新消息。等待时设置 `typingLabel`，流式输出时给会话加 `busy`。
+- 把 `ChatActions` 放进消息的 `actions`。编辑时换成 `ChatMessageEditor`。用 `ChatBranch` 切换回复，`index` 从 0 开始。
+- 把[输入框](/zh/docs/components/chat-composer/)放在会话下方，`onSend` 中追加消息。用 `after` 展示附件或[执行步骤](/zh/docs/components/agent/)。

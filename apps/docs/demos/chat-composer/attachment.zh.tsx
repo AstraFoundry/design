@@ -4,61 +4,65 @@ import {
   ChatAttachment,
   ChatComposer,
   ChatMessage,
-  IconButton,
+  ChatUsage,
 } from "@astrafoundry/design/ui";
-import { Paperclip } from "@astrafoundry/icons/paperclip";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { mina } from "@/lib/avatars/portraits";
 
 export default function ComposeWithFile() {
-  const picker = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState("拍摄计划.pdf");
-  const [sent, setSent] = useState<{ text: string; file: string }>();
+  const [draft, setDraft] = useState("按拍摄计划整理一份器材清单。");
+  const [files, setFiles] = useState<File[]>(() => [
+    new File(["清晨 6:30 在湖边拍摄日出，需要长曝光。"], "拍摄计划.md", {
+      type: "text/markdown",
+    }),
+  ]);
+  const [sent, setSent] = useState<{ text: string; files: File[] }>();
 
   return (
-    <div className="grid w-full min-w-0 max-w-xl gap-5">
+    <div className="grid w-full min-w-0 max-w-lg gap-5">
       {sent && (
         <ChatMessage
           name="我"
           kind="person"
+          avatarSrc={mina.src}
           own
-          after={sent.file && <ChatAttachment className="ms-auto" name={sent.file} />}
+          after={
+            sent.files.length > 0 && (
+              <div className="flex flex-wrap justify-end gap-1.5">
+                {sent.files.map((file, index) => (
+                  <ChatAttachment key={index} file={file} />
+                ))}
+              </div>
+            )
+          }
         >
           {sent.text}
         </ChatMessage>
       )}
-      <input
-        hidden
-        type="file"
-        ref={picker}
-        onChange={(event) => {
-          const next = event.target.files?.[0];
-          if (next) setFile(next.name);
-          event.target.value = "";
-        }}
-      />
       <ChatComposer
         label="消息"
-        defaultValue="按拍摄计划整理一份器材清单。"
-        placeholder="输入消息"
-        context={
-          file && (
-            <ChatAttachment
-              name={file}
-              removeLabel={`移除${file}`}
-              onRemove={() => setFile("")}
-            />
-          )
-        }
+        value={draft}
+        onValueChange={setDraft}
+        maxLength={1024}
         actions={
-          <IconButton size="sm" label="添加附件" onClick={() => picker.current?.click()}>
-            <Paperclip aria-hidden />
-          </IconButton>
+          <ChatUsage label="字符数" value={draft.length} max={1024} className="ms-2" />
         }
-        allowEmpty={!!file}
+        placeholder="输入消息"
         sendLabel="发送"
+        attachments={{
+          files,
+          onFilesChange: setFiles,
+          menuLabel: "添加",
+          addLabel: "上传文件",
+          imageLabel: "添加图片",
+          removeLabel: (file) => `移除${file.name}`,
+        }}
+        expandLabel="展开输入框"
+        collapseLabel="收起输入框"
         onSend={(text) => {
-          setSent({ text, file });
-          setFile("");
+          setSent({ text, files });
+          setDraft("");
+          setFiles([]);
         }}
       />
     </div>

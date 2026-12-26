@@ -1,10 +1,10 @@
 ---
 title: "ChatComposer"
-description: "Attach or remove a file, then send a message. The demo shows the filename without uploading the file."
-ogDescription: "Draft multiline messages, attach a file and keep typing while you wait for a reply."
+description: "Choose Upload files or Add images from the + menu, drag files in or paste them. Files stay in your browser in this demo."
+ogDescription: "Draft multiline messages, preview and remove attachments or keep typing while you wait for a reply."
 ---
 
-<Demo name="chat-composer/attachment" material defaultMaterial="raised" />
+<Demo name="chat-composer/attachment" />
 
 ## Send a message
 
@@ -12,8 +12,9 @@ ogDescription: "Draft multiline messages, attach a file and keep typing while yo
 import { ChatAttachment, ChatComposer } from "@astrafoundry/design/ui";
 ```
 
-On desktop, Enter sends and Shift + Enter inserts a line break. On touchscreens, Enter inserts a line break. Set `submitOnEnter={false}` to keep Enter for line breaks everywhere.
+On desktop, Enter sends and Shift + Enter adds a line. On touchscreens and in the expanded editor, Enter adds a line. In the expanded editor, Ctrl or ⌘ + Enter sends and Esc collapses.
 
-- `onSend` receives the original text. If you control the draft with `value` and `onValueChange`, clear it after a successful send.
-- Put tools in `actions` and a `ChatAttachment` in `context`. Enable `allowEmpty` to send just the file.
-- While [waiting for a reply](/en/docs/components/chat/), set `loading` and pass both `stopLabel` and `onStop` to show a stop button.
+- Manage files with `attachments.files` and `onFilesChange`. Set `imageLabel` for an image picker. Files can be sent on their own.
+- In `onSend(text)`, submit the text and files together. Clear controlled drafts and files on success. Use `<ChatAttachment file={file} />` to show a file.
+- Put `ChatUsage` in `actions` to show a limit, or add `ChatModelPicker` and `ChatToolPicker` to [choose a model and tools](/en/docs/components/chat/).
+- Set `loading` while waiting for a reply. Provide `stopLabel` and `onStop` to show a stop button.

@@ -1,10 +1,10 @@
 ---
 title: "ChatComposer"
-description: "添加或移除附件，再发送消息。示例只显示文件名，不上传文件。"
-ogDescription: "编辑多行消息，附加文件，或在等待回复时继续起草下一条消息。"
+description: "点「＋」选择上传文件或添加图片，也可以直接拖入或粘贴。示例只在本地预览文件。"
+ogDescription: "编辑多行消息，预览并移除附件，或在等待回复时继续起草下一条消息。"
 ---
 
-<Demo name="chat-composer/attachment" material defaultMaterial="raised" />
+<Demo name="chat-composer/attachment" />
 
 ## 发送消息
 
@@ -12,8 +12,9 @@ ogDescription: "编辑多行消息，附加文件，或在等待回复时继续�
 import { ChatAttachment, ChatComposer } from "@astrafoundry/design/ui";
 ```
 
-桌面按 Enter 发送，Shift + Enter 换行。触屏按回车换行。设 `submitOnEnter={false}` 可始终用回车换行。
+桌面按 Enter 发送，Shift + Enter 换行。触屏和展开编辑时按回车换行。展开后用 Ctrl 或 ⌘ + Enter 发送，Esc 收起。
 
-- `onSend` 接收消息原文。用 `value` 和 `onValueChange` 管理草稿时，发送成功后自行清空。
-- 把工具按钮放进 `actions`，把 `ChatAttachment` 放进 `context`。只发附件时开启 `allowEmpty`。
-- [等待回复](/zh/docs/components/chat/)时开启 `loading`，同时传入 `stopLabel` 和 `onStop` 显示停止按钮。
+- 用 `attachments.files` 和 `onFilesChange` 管理文件。设置 `imageLabel` 可单独选择图片。有附件时可以直接发送。
+- 在 `onSend(text)` 中一起提交原文和文件。成功后清空受控草稿和附件，用 `<ChatAttachment file={file} />` 展示文件。
+- 在 `actions` 里放 `ChatUsage` 显示用量，或用 `ChatModelPicker` 和 `ChatToolPicker` [选择模型和工具](/zh/docs/components/chat/)。
+- 等待回复时设置 `loading`，同时传入 `stopLabel` 和 `onStop` 显示停止按钮。

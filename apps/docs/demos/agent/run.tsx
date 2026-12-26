@@ -5,13 +5,13 @@ import {
   AgentStep,
   AgentTrace,
   Button,
-  Card,
   ChatMessage,
   LinkButton,
   type AgentDecision,
 } from "@astrafoundry/design/ui";
 import { Download } from "@astrafoundry/icons/download";
 import { useState } from "react";
+import { ren } from "@/lib/avatars/portraits";
 
 const items = ["Camera", "Tripod", "Spare battery"];
 const checklist = items.map((item) => `- [ ] ${item}`).join("\n");
@@ -21,9 +21,10 @@ export default function ExportList() {
   const approved = decision === "approve";
 
   return (
-    <Card className="w-full max-w-lg p-4 sm:p-6">
+    <div className="w-full min-w-0 max-w-lg">
       <ChatMessage
         name="Pico"
+        avatarSrc={ren.src}
         kind="agent"
         variant="plain"
         animateIn={false}
@@ -77,6 +78,6 @@ export default function ExportList() {
           </AgentApproval>
         )}
       </ChatMessage>
-    </Card>
+    </div>
   );
 }
