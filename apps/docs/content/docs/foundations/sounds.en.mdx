@@ -1,0 +1,60 @@
+---
+title: "Sounds"
+description: "Hear a key land, a switch settle and a task finish. Compare each sound on flat and raised surfaces."
+---
+
+import { SoundStudio } from "@/components/sound-studio";
+
+<SoundStudio />
+
+## Start with the switch
+
+Choose **Switch on** under **Controls**, then press **Compare**. Listen for the click as the switch settles. It dies away quickly on the flat surface and rings a little longer on the raised one. The volume slider changes playback only. WAV downloads keep their original level.
+
+Match the sound to [the layer that holds the control](/en/docs/foundations/material/). Use `flat` on a toolbar and `raised` inside a floating panel. Keep the same sound when the color scheme changes.
+
+## When to play a sound
+
+| Interaction | Cue | Timing |
+| --- | --- | --- |
+| Button | `tap` | Play once on activation. Let pointer and keyboard share one handler. |
+| Switch | `toggleOn`, `toggleOff` | Play when the value changes. Skip the extra button tap. |
+| Slider | `tick` | Play at discrete steps. Keep continuous adjustments quiet. |
+| Drag and drop | `grab`, `drop` | Play at pickup and release. Keep the movement between them quiet. |
+| Task | `success`, `error` | Play when the result is known. Show the outcome or how to fix the error. |
+
+## Use in an app
+
+Share one player across the app. It starts muted. Wait for the user to enable sound and play the first cue inside a click or key handler so the browser can unlock audio.
+
+```ts
+import { createSoundPlayer } from "@astrafoundry/design/sounds";
+
+const audio = createSoundPlayer({ volume: 0.5 });
+
+function onSoundPreferenceChange(enabled: boolean) {
+  audio.setEnabled(enabled);
+  if (enabled) audio.play("toggleOn");
+}
+
+function onSelectionChange() {
+  audio.play("select", "raised");
+}
+```
+
+Set playback level with `audio.setVolume(0.3)`. Call `audio.dispose()` when the app unmounts. Save preferences in app settings. Keep text, visible state changes and screen reader feedback available when audio is muted or unavailable.
+
+### Connect a group of controls
+
+Use `bindSounds` to connect a container to the same player. Buttons, switches and checkboxes inside it choose a sound based on the action and the closest `data-material`. Remove any duplicate calls to `play` for those actions.
+
+```ts
+import { bindSounds } from "@astrafoundry/design/sounds";
+
+function mountToolbar(toolbar: HTMLElement) {
+  // Run the returned cleanup when the toolbar unmounts.
+  return bindSounds(toolbar, audio);
+}
+```
+
+Set `data-sound="copy"` on a control to choose a specific cue. Set `data-sound="off"` on a control or container to silence it. Bind portaled layers separately when mounted outside the container.
