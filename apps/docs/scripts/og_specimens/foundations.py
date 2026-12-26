@@ -998,14 +998,14 @@ def foundation_agents(css: str, lang: str, title: str, icons: Dict[str, str]) ->
 
 
 def foundation_sounds(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
-    """A2: The two impacts of a raised switch on the studio's dark display."""
+    """A2: The contacts of a raised switch on the studio's dark display."""
     switch = txt(lang, "Switch on", "打开开关")
     flat, raised = txt(lang, "Flat", "平面"), txt(lang, "Raised", "浮起")
     # Absolute peaks of toggleOn, grouped into 60 bins for a legible feed preview.
     peaks = [
-        23, 39, 38, 11, 10, 11, 12, 5, 6, 2, 2, 2, 1, 47, 59, 41, 27, 25, 23, 21,
-        16, 15, 12, 11, 10, 8, 7, 6, 6, 5, 5, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1,
-        1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        43, 39, 23, 14, 11, 8, 6, 4, 11, 23, 7, 4, 3, 2, 1, 1, 0, 0, 0, 0,
+        59, 48, 34, 20, 17, 16, 10, 9, 7, 6, 5, 4, 4, 3, 3, 2, 2, 2, 1, 1,
+        1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ]
     bars = "".join(
         f'<path d="M {4 + 8*i} {88 - 11*peak**0.5:.1f} V {88 + 11*peak**0.5:.1f}"/>'

@@ -66,3 +66,52 @@ it.each(soundNames)("exports %s as frame-accurate 48 kHz mono PCM16", (name) => 
     ).toBe(true);
   }
 });
+
+// Find the strongest body resonance in a 12 ms window, ignoring the click above it.
+function peakHz(samples: Float32Array, startMs: number) {
+  const window = samples.slice(startMs * 48, (startMs + 12) * 48);
+  const tapered = window.map(
+    (v, i) => v * Math.sin((Math.PI * i) / (window.length - 1)) ** 2,
+  );
+  let best = 0;
+  let peak = 0;
+  for (let hz = 280; hz <= 1600; hz += 10) {
+    let re = 0;
+    let im = 0;
+    const step = (2 * Math.PI * hz) / 48000;
+    for (let i = 0; i < tapered.length; i++) {
+      re += tapered[i] * Math.cos(step * i);
+      im += tapered[i] * Math.sin(step * i);
+    }
+    const power = re * re + im * im;
+    if (power > best) {
+      best = power;
+      peak = hz;
+    }
+  }
+  return peak;
+}
+
+it.each(["flat", "raised"] as const)(
+  "keeps distinct pitch directions on %s controls",
+  (material) => {
+    function ratio(name: keyof typeof soundCatalog, start: number, end: number) {
+      const pcm = renderSound(name, material);
+      return peakHz(pcm, end) / peakHz(pcm, start);
+    }
+    expect(ratio("toggleOn", 5, 51)).toBeGreaterThan(1.5);
+    expect(ratio("toggleOff", 5, 36)).toBeLessThan(0.7);
+    expect(ratio("forward", 3, 30)).toBeGreaterThan(1.2);
+    expect(ratio("back", 2, 26)).toBeLessThan(0.85);
+    expect(ratio("success", 8, 99)).toBeGreaterThan(1.3);
+    expect(ratio("warning", 4, 95)).toBeCloseTo(1, 1);
+  },
+);
+
+it("changes damping without retuning the contact on the raised surface", () => {
+  for (const name of ["info", "success", "open", "toggleOn"] as const) {
+    const flat = renderSound(name, "flat");
+    const raised = renderSound(name, "raised");
+    expect(Math.abs(peakHz(flat, 6) - peakHz(raised, 6))).toBeLessThan(20);
+  }
+});
