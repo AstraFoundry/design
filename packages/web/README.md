@@ -4,6 +4,8 @@ The shared visual layer of AstraFoundry sites: Sunbeam tokens for Tailwind v4, v
 
 This is the web package of the [Sunbeam monorepo](../../README.md); its twin for native apps drawn by MyGo is [`packages/mygo`](../mygo/README.md), built from the same tokens. `@astrafoundry/design` is the versioned package sites install. Product sites must not copy these files.
 
+[Interaction sounds](docs/sounds.md) are opt-in through `@astrafoundry/design/sounds`. They follow the same flat and raised surfaces as the controls.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AstraFoundry/design/main/docs/images/components-dark.png" />
