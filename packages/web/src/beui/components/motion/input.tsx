@@ -5,8 +5,10 @@
  * This vendored beUI component stays for existing sites and will be removed
  * in a later major version.
  */
+// Local change: the success mark matches the OTP input.
 
 import { AnimatePresence, animate, motion } from "motion/react";
+import { CHECK_PATH } from "../../lib/check-path.js";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import {
   forwardRef,
@@ -189,7 +191,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             )}
           >
             <motion.path
-              d="M5 12.5l4.5 4.5L19 7.5"
+              d={CHECK_PATH}
               stroke="currentColor"
               strokeWidth={2.5}
               strokeLinecap="round"

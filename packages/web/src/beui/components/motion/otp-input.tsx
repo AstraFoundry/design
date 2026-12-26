@@ -12,11 +12,13 @@
 // success and filled colors use the semantic tokens (`text-success`,
 // `border-foreground/40`) instead of `emerald-*` and `border-border-strong`.
 // Slots shrink to 40px below `sm` so six fit a 320px-wide column.
+// The success mark shares its path and stroke weight with the text input.
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { EASE_OUT } from "../../lib/ease.js";
+import { CHECK_PATH } from "../../lib/check-path.js";
 import { cn } from "../../lib/utils.js";
 
 export type OTPStatus = "idle" | "error" | "success";
@@ -355,12 +357,12 @@ export function OTPInput({
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={3}
+                strokeWidth={2.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
                 <motion.path
-                  d="M5 13l4 4L19 7"
+                  d={CHECK_PATH}
                   initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={

@@ -10,15 +10,15 @@
 // button's role and aria-checked announce the state); an optional `name`
 // submits "on" through a hidden input while checked, like a native checkbox;
 // `whileTap` is always passed (scale 1 under reduced motion) so server and
-// client render the same attributes.
+// client render the same attributes. The check matches the input success mark.
 
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "../../lib/hooks/use-reduced-motion.js";
 import { useId } from "react";
 import { EASE_OUT, SPRING_PRESS } from "../../lib/ease.js";
+import { CHECK_PATH } from "../../lib/check-path.js";
 import { cn } from "../../lib/utils.js";
 
-const CHECK_PATH = "M5 13l4 4L19 7";
 const INDETERMINATE_PATH = "M6 12h12";
 
 export interface CheckboxProps {
