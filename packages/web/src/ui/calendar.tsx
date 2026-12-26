@@ -120,7 +120,6 @@ export function DatePicker({
         className={cn(
           fieldClasses,
           "inline-flex h-10 min-w-48 items-center gap-1.5 ps-2.5 text-left",
-          "data-popup-open:outline-2 data-popup-open:outline-offset-1 data-popup-open:outline-ring",
           className,
         )}
       >
