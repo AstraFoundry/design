@@ -1,4 +1,5 @@
 export { ActorAvatar, type ActorAvatarProps, type ActorKind } from "./actor-avatar.js";
+export * from "./agent.js";
 export { Brand, BrandMark, type BrandMarkProps, type BrandProps } from "./brand.js";
 export { Button, type ButtonProps } from "./button.js";
 export {
@@ -7,7 +8,10 @@ export {
   type ButtonSize,
   type ButtonVariant,
 } from "./button-styles.js";
+export * from "./chat-attachment.js";
+export * from "./chat-composer.js";
 export { ChatMessage, type ChatMessageProps } from "./chat-message.js";
+export * from "./chat-thread.js";
 export { Container, type ContainerProps, type ContainerSize } from "./container.js";
 export { IconButton, type IconButtonProps } from "./icon-button.js";
 export { LinkButton, type LinkButtonProps } from "./link-button.js";

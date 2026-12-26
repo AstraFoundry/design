@@ -1,0 +1,148 @@
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ChatMessage } from "../src/ui/chat-message.js";
+import { ChatThread } from "../src/ui/chat-thread.js";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("ChatMessage", () => {
+  it("keeps the default bubbles and names both sides of the conversation", () => {
+    render(
+      <ChatThread label="Drafts" busy>
+        <ChatMessage name="Me" kind="person" own animateIn={false}>
+          {"First line\nSecond line"}
+        </ChatMessage>
+        <ChatMessage name="Pine" role="Editor" kind="agent" animateIn={false}>
+          Done
+        </ChatMessage>
+      </ChatThread>,
+    );
+    const log = screen.getByRole("log", { name: "Drafts" });
+    expect(log.getAttribute("aria-busy")).toBe("true");
+    const [mine, reply] = within(log).getAllByRole("article");
+    expect(mine.getAttribute("aria-label")).toBe("Me");
+    expect(mine.querySelector("[data-variant=solid]")?.textContent).toBe(
+      "First line\nSecond line",
+    );
+    expect(reply.getAttribute("aria-label")).toBe("Pine");
+    expect(within(reply).getByText("Editor")).toBeTruthy();
+    expect(reply.querySelector("[data-variant=soft]")?.textContent).toBe("Done");
+  });
+
+  it("replaces the typing indicator with plain content, activity and actions", () => {
+    const copy = vi.fn();
+    const props = {
+      name: "Pine",
+      kind: "agent",
+      variant: "plain",
+      animateIn: false,
+      typingLabel: "正在回复",
+    } as const;
+    const { rerender } = render(
+      <ChatMessage {...props}>{[false, null, ""]}</ChatMessage>,
+    );
+    expect(screen.getByText("正在回复")).toBeTruthy();
+    rerender(
+      <ChatMessage
+        {...props}
+        after={
+          <details>
+            <summary>Files</summary>draft.md
+          </details>
+        }
+        actions={<button onClick={copy}>Copy</button>}
+      >
+        <p>Revised draft</p>
+      </ChatMessage>,
+    );
+    const reply = screen.getByRole("article", { name: "Pine" });
+    expect(screen.queryByText("正在回复")).toBeNull();
+    expect(reply.querySelector("[data-slot=message-bubble]")).toBeNull();
+    expect(within(reply).getByText("Revised draft")).toBeTruthy();
+    expect(within(reply).getByText("Files")).toBeTruthy();
+    fireEvent.click(within(reply).getByRole("button", { name: "Copy" }));
+    expect(copy).toHaveBeenCalledOnce();
+  });
+});
+
+describe("ChatThread", () => {
+  // jsdom does not lay out elements. Model a 100px viewport over a growing log.
+  function setup(followOutput = true) {
+    let resize: () => void;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resize = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(
+      <ChatThread label="Chat" jumpToLatestLabel="Latest" followOutput={followOutput}>
+        First draft
+      </ChatThread>,
+    );
+    const log = screen.getByRole("log");
+    let height = 100;
+    let top = 0;
+    Object.defineProperties(log, {
+      clientHeight: { value: 100 },
+      scrollHeight: { get: () => height },
+      scrollTop: {
+        get: () => top,
+        set: (value: number) => {
+          top = Math.min(value, height - 100);
+        },
+      },
+    });
+    return {
+      log,
+      grow: (delayedScroll = false) =>
+        act(() => {
+          height += 100;
+          // A scroll event from the last resize can arrive after the next chunk.
+          if (delayedScroll) fireEvent.scroll(log);
+          resize();
+        }),
+    };
+  }
+
+  it("follows a stream even when the previous scroll event arrives late", () => {
+    const { log, grow } = setup();
+    grow();
+    grow(true);
+    grow(true);
+    expect(log.scrollTop).toBe(300);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("pauses when reading history and resumes on a jump without losing focus", () => {
+    const { log, grow } = setup();
+    grow();
+    expect(log.scrollTop).toBe(100);
+    fireEvent.scroll(log, { target: { scrollTop: 80 } });
+    grow();
+    expect(log.scrollTop).toBe(80);
+    fireEvent.click(screen.getByRole("button", { name: "Latest" }));
+    expect(log.scrollTop).toBe(200);
+    expect(document.activeElement).toBe(log);
+    expect(screen.queryByRole("button")).toBeNull();
+    grow();
+    expect(log.scrollTop).toBe(300);
+  });
+
+  it("allows a manual jump even when following is disabled", () => {
+    const { log, grow } = setup(false);
+    grow();
+    expect(log.scrollTop).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Latest" }));
+    expect(log.scrollTop).toBe(100);
+    grow();
+    expect(log.scrollTop).toBe(100);
+  });
+});
