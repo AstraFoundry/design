@@ -43,3 +43,9 @@ With reduced motion every transition jumps to its end.
 />
 
 Other props go to the matching Base UI part; see the [Base UI docs](https://base-ui.com/react/components/progress).
+
+## Rings
+
+<Demo name="progress/ring" />
+
+Set `shape="ring"` to replace the default bar with a ring. Put the center content in `ringLabel`. Use `Progress` for tasks and `Meter` for measurements. Both expose their own role and range to screen readers. Only `Progress` accepts `value={null}` for an unknown amount of work.

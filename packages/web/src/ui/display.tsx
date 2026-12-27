@@ -4,6 +4,8 @@ import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { Children } from "react";
 import type {
   ComponentProps,
   ComponentPropsWithoutRef,
@@ -12,6 +14,8 @@ import type {
 } from "react";
 import { cn } from "../lib/cn.js";
 import { iconEdgeProps } from "./icon-edge.js";
+import { focusRing } from "./styles.js";
+import { useManagedValue } from "./use-managed-value.js";
 
 /* ------------------------------------------------------------------ Card */
 
@@ -212,6 +216,8 @@ export interface AvatarProps extends Omit<
   name: string;
   src?: string;
   size?: "sm" | "md" | "lg";
+  /** Status copy is announced alongside the name, including when the image fails. */
+  status?: { label: string; tone?: Tone; icon?: ReactNode };
 }
 
 const AVATAR_SIZE = {
@@ -235,7 +241,15 @@ export function initials(name: string) {
  * fill, and a photograph gets only the faint image outline every picture
  * has, never a line in the text's color.
  */
-export function Avatar({ name, src, size = "md", className, ...rest }: AvatarProps) {
+export function Avatar({
+  name,
+  src,
+  size = "md",
+  status,
+  className,
+  ...rest
+}: AvatarProps) {
+  const label = status ? [name, status.label].join(", ") : name;
   return (
     <BaseAvatar.Root
       className={cn(
@@ -243,16 +257,34 @@ export function Avatar({ name, src, size = "md", className, ...rest }: AvatarPro
         "bg-flat-face text-muted-foreground",
         "has-[img]:after:pointer-events-none has-[img]:after:absolute has-[img]:after:inset-0 has-[img]:after:rounded-full has-[img]:after:shadow-[inset_0_0_0_1px_var(--image-outline)] has-[img]:after:content-['']",
         AVATAR_SIZE[size],
+        status && "z-10 overflow-visible",
         className as string,
       )}
       {...rest}
     >
       {src ? (
-        <BaseAvatar.Image src={src} alt={name} className="size-full object-cover" />
+        <BaseAvatar.Image
+          src={src}
+          alt={label}
+          className="size-full rounded-full object-cover"
+        />
       ) : null}
-      <BaseAvatar.Fallback aria-label={src ? undefined : name}>
+      <BaseAvatar.Fallback role="img" aria-label={label}>
         {initials(name)}
       </BaseAvatar.Fallback>
+      {status ? (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute rounded-full ring-2 ring-[var(--avatar-cutout,var(--card))]",
+            status.icon
+              ? "-start-1 -top-1 grid size-4 place-items-center bg-foreground text-background [&_svg]:size-3"
+              : "end-0 bottom-0 size-2",
+          )}
+        >
+          {status.icon ?? <StatusDot tone={status.tone} className="block" />}
+        </span>
+      ) : null}
     </BaseAvatar.Root>
   );
 }
@@ -260,6 +292,12 @@ export function Avatar({ name, src, size = "md", className, ...rest }: AvatarPro
 export interface AvatarGroupProps extends ComponentPropsWithoutRef<"div"> {
   /** Names the group, as "Reviewers". */
   label: string;
+  /** Number of avatars before the disclosure. Omit to show everyone. */
+  maxVisible?: number;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
+  overflowLabel?: (remaining: number) => string;
+  collapseLabel?: string;
 }
 
 /**
@@ -267,15 +305,59 @@ export interface AvatarGroupProps extends ComponentPropsWithoutRef<"div"> {
  * that surface's color (set `--avatar-cutout`; the card color by default),
  * so the gap between them reads as space, not a line.
  */
-export function AvatarGroup({ label, className, style, ...rest }: AvatarGroupProps) {
+export function AvatarGroup({
+  label,
+  maxVisible,
+  expanded,
+  onExpandedChange,
+  overflowLabel,
+  collapseLabel,
+  children,
+  className,
+  style,
+  ...rest
+}: AvatarGroupProps) {
+  const [open, setOpen] = useManagedValue(expanded, false, onExpandedChange);
+  const items = Children.toArray(children);
+  const limit = maxVisible == null ? items.length : Math.max(1, Math.floor(maxVisible));
+  const remaining = items.length - limit;
+  const showingAll = remaining > 0 && open;
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn("flex -space-x-2 *:ring-2 *:ring-(--avatar-cutout)", className)}
+      className={cn(
+        "flex items-center",
+        showingAll ? "flex-wrap gap-2" : "-space-x-2 *:ring-2 *:ring-(--avatar-cutout)",
+        className,
+      )}
       style={{ "--avatar-cutout": "var(--card)", ...style } as CSSProperties}
       {...rest}
-    />
+    >
+      {showingAll || remaining <= 0 ? items : items.slice(0, limit)}
+      {remaining > 0 ? (
+        <button
+          type="button"
+          aria-expanded={showingAll}
+          aria-label={showingAll ? (collapseLabel ?? label) : overflowLabel?.(remaining)}
+          className={cn(
+            "inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm text-muted-foreground tabular-nums hover:bg-flat-face-hover",
+            !showingAll && "ms-2! ring-0!",
+            focusRing,
+          )}
+          onClick={() => setOpen(!showingAll)}
+        >
+          {!showingAll && `+${remaining}`}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              "size-3 transition-transform duration-(--duration-toggle) ease-out",
+              showingAll && "rotate-180",
+            )}
+          />
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -314,6 +396,68 @@ export function Skeleton({ className, ...rest }: ComponentPropsWithoutRef<"div">
 
 /* ------------------------------------------------------ Progress, Meter */
 
+interface IndicatorShape {
+  shape?: "bar" | "ring";
+  /** Visible text or artwork inside the ring. Base UI announces the value. */
+  ringLabel?: ReactNode;
+}
+
+function Ring({
+  value,
+  min = 0,
+  max = 100,
+  result,
+  children,
+}: {
+  value: number | null;
+  min?: number;
+  max?: number;
+  result?: boolean;
+  children?: ReactNode;
+}) {
+  const waiting = value == null || !Number.isFinite(value);
+  const fraction = waiting
+    ? 1 / 3
+    : max > min
+      ? Math.min(1, Math.max(0, (value - min) / (max - min)))
+      : 0;
+  return (
+    <>
+      <svg
+        aria-hidden
+        viewBox="0 0 40 40"
+        className="absolute inset-0 size-full -rotate-90"
+        fill="none"
+        strokeWidth="3"
+      >
+        <circle cx="20" cy="20" r="18" className="stroke-flat-face" />
+        <circle
+          cx="20"
+          cy="20"
+          r="18"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset={1 - fraction}
+          strokeLinecap={fraction > 0 ? "round" : "butt"}
+          className={cn(
+            "transition-[stroke-dashoffset] duration-(--duration-indicator) ease-out",
+            result ? "stroke-primary" : "stroke-foreground",
+            waiting && "origin-center motion-safe:animate-spin",
+          )}
+        />
+      </svg>
+      {children != null ? (
+        <span aria-hidden className="tabular-nums">
+          {children}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+const indicatorRing =
+  "relative inline-grid size-20 shrink-0 place-items-center text-foreground";
+
 /**
  * How far a task has run. The bar is ink; it turns yellow only when the
  * progress is itself the screen's result, by passing `tone="result"`.
@@ -321,8 +465,20 @@ export function Skeleton({ className, ...rest }: ComponentPropsWithoutRef<"div">
 export function Progress({
   className,
   tone = "ink",
+  shape = "bar",
+  ringLabel,
   ...rest
-}: ComponentProps<typeof BaseProgress.Root> & { tone?: "ink" | "result" }) {
+}: ComponentProps<typeof BaseProgress.Root> &
+  IndicatorShape & { tone?: "ink" | "result" }) {
+  if (shape === "ring") {
+    return (
+      <BaseProgress.Root className={cn(indicatorRing, className as string)} {...rest}>
+        <Ring value={rest.value} min={rest.min} max={rest.max} result={tone === "result"}>
+          {ringLabel}
+        </Ring>
+      </BaseProgress.Root>
+    );
+  }
   return (
     <BaseProgress.Root className={cn("w-full", className as string)} {...rest}>
       <BaseProgress.Track className="material-well h-1.5 w-full overflow-hidden rounded-full">
@@ -339,7 +495,21 @@ export function Progress({
 }
 
 /** A measurement within a known range, as storage used. */
-export function Meter({ className, ...rest }: ComponentProps<typeof BaseMeter.Root>) {
+export function Meter({
+  className,
+  shape = "bar",
+  ringLabel,
+  ...rest
+}: ComponentProps<typeof BaseMeter.Root> & IndicatorShape) {
+  if (shape === "ring") {
+    return (
+      <BaseMeter.Root className={cn(indicatorRing, className as string)} {...rest}>
+        <Ring value={rest.value} min={rest.min} max={rest.max}>
+          {ringLabel}
+        </Ring>
+      </BaseMeter.Root>
+    );
+  }
   return (
     <BaseMeter.Root className={cn("w-full", className as string)} {...rest}>
       <BaseMeter.Track className="material-well h-1.5 w-full overflow-hidden rounded-full">

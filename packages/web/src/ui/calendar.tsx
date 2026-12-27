@@ -150,3 +150,95 @@ export function DatePicker({
     </Popover>
   );
 }
+
+export interface DateRangeValue {
+  from: Date;
+  to: Date;
+}
+
+export interface DateRangePickerProps extends Omit<
+  DatePickerProps,
+  "value" | "defaultValue" | "onValueChange" | "calendarProps"
+> {
+  value?: DateRangeValue | null;
+  defaultValue?: DateRangeValue;
+  onValueChange?: (range: DateRangeValue) => void;
+  calendarProps?: Omit<
+    Extract<CalendarProps, { mode: "range"; required: true }>,
+    | "mode"
+    | "required"
+    | "selected"
+    | "onSelect"
+    | "resetOnSelect"
+    | "locale"
+    | "defaultMonth"
+  >;
+}
+
+/** The first click is a draft. Escape or outside dismissal preserves the committed interval. */
+export function DateRangePicker({
+  label,
+  placeholder,
+  format,
+  locale,
+  value,
+  defaultValue,
+  onValueChange,
+  defaultMonth,
+  disabled,
+  calendarProps,
+  className,
+}: DateRangePickerProps) {
+  const [local, setLocal] = useState(defaultValue);
+  const range = value === undefined ? local : value;
+  const [draft, setDraft] = useState<Date>();
+  const [open, setOpen] = useState(false);
+  const text = range ? `${format(range.from)} – ${format(range.to)}` : placeholder;
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setDraft(undefined);
+        setOpen(next);
+      }}
+    >
+      <PopoverTrigger
+        disabled={disabled}
+        aria-label={range ? `${label}: ${text}` : label}
+        className={cn(
+          fieldClasses,
+          "inline-flex h-10 min-w-48 items-center gap-1.5 ps-2.5 text-start",
+          "data-popup-open:outline-2 data-popup-open:outline-offset-1 data-popup-open:outline-ring",
+          className,
+        )}
+      >
+        <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <span className={cn("truncate tabular-nums", !range && "text-muted-foreground")}>
+          {text}
+        </span>
+      </PopoverTrigger>
+      <PopoverPopup align="start" className="p-3">
+        <Calendar
+          excludeDisabled
+          {...calendarProps}
+          mode="range"
+          required
+          resetOnSelect
+          locale={locale}
+          selected={draft ? { from: draft } : (range ?? undefined)}
+          defaultMonth={range?.from ?? defaultMonth}
+          onSelect={(next) => {
+            if (!next.from || !next.to) {
+              setDraft(next.from);
+              return;
+            }
+            const interval = { from: next.from, to: next.to };
+            if (value === undefined) setLocal(interval);
+            onValueChange?.(interval);
+            setOpen(false);
+          }}
+        />
+      </PopoverPopup>
+    </Popover>
+  );
+}

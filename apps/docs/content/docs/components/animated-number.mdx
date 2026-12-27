@@ -1,0 +1,25 @@
+---
+title: "AnimatedNumber"
+description: "数值变化时，只滚动发生变化的数字。"
+ogDescription: "用等宽数字展示变化的金额、人数和百分比，支持本地化格式和减少动态效果。"
+---
+
+<Demo name="animated-number/basic" />
+
+## 引入
+
+```tsx
+import { AnimatedNumber } from "@astrafoundry/design/ui";
+```
+
+## 格式
+
+用 `value` 传入当前数值。`format` 接受 `Intl.NumberFormat` 的选项。例如，`style: "percent"` 会把 0.68 显示成 68%。`locale` 默认使用 `en-US`，应用可以指定与当前页面一致的语言。
+
+```tsx
+<AnimatedNumber value={0.68} locale="zh-CN" format={{ style: "percent" }} />
+```
+
+## 动效与无障碍
+
+首屏直接展示数值。之后变化的数字用 220 毫秒完成过渡。开启减少动态效果时，数字直接切换。读屏软件能读取完整的格式化结果。需要主动播报用户触发的更新时，加上 `aria-live="polite"`。秒表等高频数据适合仅在到达目标时播报。

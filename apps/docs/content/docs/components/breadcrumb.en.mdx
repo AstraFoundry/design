@@ -15,3 +15,15 @@ import { Breadcrumb } from "@astrafoundry/design/ui";
 ## When to use
 
 Deep hierarchies.
+
+## Timeline
+
+<Demo name="breadcrumb/timeline" material />
+
+Supply `items` in chronological order with an `id` and `title` for each event. Include optional `time` and `detail`. State the result in the title so readers can follow it without relying on the marker’s `tone`.
+
+## Stepper
+
+<Demo name="breadcrumb/stepper" material />
+
+Set `value` to the current step’s `id`. Provide `onValueChange` to let the application validate step changes. Mark individual steps `disabled` to block navigation. Omit the callback for read-only progress.

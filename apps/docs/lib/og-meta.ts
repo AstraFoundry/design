@@ -65,6 +65,18 @@ export const OG_IMAGE_ALT = {
     zh: "暖浅底面上的中文字体与标尺排版样张，展示衬线大字与等宽数字。",
     en: "Type specimen showing Fraunces display heading paired with IBM Plex Sans and JetBrains Mono.",
   },
+  "docs/components/file-upload": {
+    zh: "虚线拖放区下方，一份野外笔记正沿墨色进度条上传。",
+    en: "A dashed file drop area above a PDF with a warm ink progress bar at 64 percent.",
+  },
+  "docs/components/voice-message": {
+    zh: "语音留言的播放键和时间读数，波形左侧显示已播放的墨色片段。",
+    en: "A round play button and elapsed time next to a waveform with its played portion in ink.",
+  },
+  "docs/components/image-gallery": {
+    zh: "白边照片呈扇形叠放，依次展示草地、海边芦苇和粉红色剑兰。",
+    en: "A fan of framed photographs showing a meadow, reeds by the sea and pink gladiolus flowers.",
+  },
   "docs/components/accordion": {
     zh: "暖点阵画布上的折叠面板微距标本，展示展开行与暖墨分隔细线。",
     en: "Macro Sunbeam accordion specimen on warm dot canvas showing one expanded row and warm-ink hairlines.",
@@ -184,6 +196,18 @@ export const OG_IMAGE_ALT = {
   "docs/components/navigation-menu": {
     zh: "暖点阵画布上的顶部导航栏与展开的浮起多列链接面板微距标本。",
     en: "Macro Sunbeam top navigation bar opening a raised multi-link panel on warm dot canvas.",
+  },
+  "docs/components/animated-number": {
+    zh: "暖色面板上显示带千位分隔符的活跃人数和本周的增幅。",
+    en: "An active user count with a thousands separator and weekly growth on a warm panel.",
+  },
+  "docs/components/metrics": {
+    zh: "周报中的七根圆角柱按天排列，墨色柱标出本周选中的一天。",
+    en: "Seven rounded daily bars on a weekly report with the selected day marked in ink.",
+  },
+  "docs/components/countdown": {
+    zh: "三个独立数字框用冒号隔开，显示倒计时的小时、分钟和秒数。",
+    en: "Three separate digit pairs divided by colons show the hours, minutes and seconds left.",
   },
   "docs/components/number-field": {
     zh: "暖点阵画布上的数字步进输入框微距标本，带等宽数字与两侧加减按钮。",

@@ -29,3 +29,9 @@ import { Panel } from "@astrafoundry/design/ui";
     scheme: { type: '"light" | "dark"', description: "与页面不同的配色" },
   }}
 />
+
+## 可调整分栏 ResizablePanels
+
+<Demo name="panel/resizable-panels" material />
+
+传入两个子元素。默认左右排列，设置 `orientation="vertical"` 可改成上下排列。给分隔条传入 `label`，用 `value` 和 `onValueChange` 读取或保存首个面板的占比。聚焦分隔条后按方向键调整 1%，按住 Shift 调整 10%，Home 和 End 分别移至上下限。

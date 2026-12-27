@@ -28,3 +28,9 @@ Content cards on the page: use Card.
     scheme: { type: '"light" | "dark"', description: "A scheme of its own" },
   }}
 />
+
+## ResizablePanels
+
+<Demo name="panel/resizable-panels" material />
+
+Pass two children. The default layout is side by side. Use `orientation="vertical"` for stacked panes. Name the separator with `label` and persist the first pane’s percentage with `value` and `onValueChange`. Focus the separator and use arrow keys for 1% steps, Shift with arrows for 10%, or Home and End for the limits.

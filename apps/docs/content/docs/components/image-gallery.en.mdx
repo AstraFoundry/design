@@ -1,0 +1,37 @@
+---
+title: "ImageGallery"
+description: "Open a stack of photo previews and browse each image with buttons, swipes or arrow keys."
+---
+
+<Demo name="image-gallery/basic" material />
+
+```tsx
+import { ImageGallery, PhotoStack } from "@astrafoundry/design/ui";
+```
+
+## Browse images
+
+Click the stack or press Enter to open a titled dialog. With the image region focused, use the arrow keys to move or Home and End to jump to either end. On a touch screen, swipe horizontally. Escape closes the dialog and returns focus to its trigger.
+
+## API
+
+<TypeTable
+  type={{
+    images: {
+      type: "readonly GalleryImage[]",
+      description: "Each image has src and alt, plus an optional thumbnail",
+    },
+    label: { type: "string", description: "Stack button name and gallery title" },
+    previousLabel: { type: "string", description: "Previous button name" },
+    nextLabel: { type: "string", description: "Next button name" },
+    closeLabel: { type: "string", description: "Close button name" },
+    onIndexChange: {
+      type: "(index: number) => void",
+      description: "Reports the zero-based image index on navigation",
+    },
+  }}
+/>
+
+## Use the stack alone
+
+`PhotoStack` accepts `images`, `label` and native button props. Supply `onClick` for your own viewer. Up to three previews share one tab stop. An empty list hides the button. With reduced motion, the photos stay still on focus and hover.

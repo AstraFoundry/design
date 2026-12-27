@@ -1,0 +1,36 @@
+---
+title: "Countdown"
+description: "Count down to a deadline, correct the display after a tab switch and announce completion once."
+---
+
+<Demo name="countdown/basic" material />
+
+```tsx
+import { Countdown, formatCountdown } from "@astrafoundry/design/ui";
+```
+
+## Set a deadline
+
+Start the timer, switch tabs and come back. The display uses the difference between the deadline and the current clock. It refreshes on return even if the browser suspended timers in the background.
+
+Store the deadline in an event handler or supply a server timestamp. Adding ten seconds to the current clock at every render resets the timer repeatedly. Enforce any time limits on the server.
+
+## API
+
+<TypeTable
+  type={{
+    label: { type: "string", description: "Identifies the timed task" },
+    deadline: { type: "number", description: "Absolute Unix timestamp in milliseconds" },
+    format: {
+      type: "(seconds: number) => ReactNode",
+      description: "Render remaining seconds rounded up",
+      default: "formatCountdown",
+    },
+    onComplete: {
+      type: "() => void",
+      description: "Called once when the current countdown reaches zero",
+    },
+  }}
+/>
+
+`formatCountdown(65)` returns `00:01:05`. Hours continue past 24. The timer uses `role="timer"`. The example announces completion once in a separate status region.

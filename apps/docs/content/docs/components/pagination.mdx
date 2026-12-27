@@ -29,3 +29,9 @@ import { Pagination } from "@astrafoundry/design/ui";
     labels: { type: "{ nav, previous, next, page }", description: "全部无障碍文案" },
   }}
 />
+
+## 轮播浏览 Carousel
+
+<Demo name="pagination/carousel" material />
+
+通过 `slides` 传入内容。用左右键、触摸滑动或两侧按钮切换项目，Home 和 End 跳到首尾。控件只显示当前项，不自动播放。`index` 从 0 开始，`labels.position` 接收从 1 开始的显示序号及总数。

@@ -40,3 +40,9 @@ import { Progress, Meter } from "@astrafoundry/design/ui";
 />
 
 其余属性透传给 Base UI 对应部件，见 [Base UI 文档](https://base-ui.com/react/components/progress)。
+
+## 圆环
+
+<Demo name="progress/ring" />
+
+`shape="ring"` 把默认横条改为圆环，`ringLabel` 提供中心内容。任务进度用 `Progress`，已知范围内的用量用 `Meter`。读屏软件通过各自的角色和范围获取数值。仅 `Progress` 支持传入 `value={null}` 表示进度未知。

@@ -157,23 +157,48 @@ func Toggle(c *ui.Context, on *bool, text string) ui.Element {
 // Slider is a slider of *value between lo and hi: a recessed track filled
 // with ink to the value, and a raised thumb. Name it with Label.
 func Slider(c *ui.Context, value *float64, lo, hi float64) ui.Element {
+	return slider(c, value, lo, hi, false)
+}
+
+// VerticalSlider increases from bottom to top. Name the control with Label.
+func VerticalSlider(c *ui.Context, value *float64, lo, hi float64) ui.Element {
+	return slider(c, value, lo, hi, true)
+}
+
+func slider(c *ui.Context, value *float64, lo, hi float64, vertical bool) ui.Element {
 	p := Colors(c)
-	e := ui.SliderBase(c, value, lo, hi).Height(sliderHeight).MinWidth(120).Cursor(ui.CursorPointer)
+	e := ui.SliderBase(c, value, lo, hi).Cursor(ui.CursorPointer)
+	if vertical {
+		e.Vertical().Width(sliderHeight).MinHeight(120)
+	} else {
+		e.Height(sliderHeight).MinWidth(120)
+	}
 	raised := Current() == Raised
 	return e.Draw(func(pt *ui.Painter, r ui.Rect) {
 		frac := float32(0)
 		if hi > lo {
-			frac = float32((*value - lo) / (hi - lo))
+			frac = float32(min(1, max(0, (*value-lo)/(hi-lo))))
 		}
 		track := ui.Rect{X: r.X + sliderThumb/2, Y: r.Y + (r.H-sliderTrack)/2, W: r.W - sliderThumb, H: sliderTrack}
+		if vertical {
+			track = ui.Rect{X: r.X + (r.W-sliderTrack)/2, Y: r.Y + sliderThumb/2, W: sliderTrack, H: r.H - sliderThumb}
+		}
+		filled := track
+		thumb := ui.Rect{W: sliderThumb, H: sliderThumb}
+		if vertical {
+			filled.H *= frac
+			filled.Y += track.H - filled.H
+			thumb.X, thumb.Y = r.X+(r.W-sliderThumb)/2, filled.Y-sliderThumb/2
+		} else {
+			filled.W *= frac
+			thumb.X, thumb.Y = track.X+filled.W-sliderThumb/2, r.Y+(r.H-sliderThumb)/2
+		}
 		well := p.FlatFace
 		if raised {
 			well = p.WellFace
 		}
 		pt.Fill(track, well, sliderTrack/2)
-		pt.Fill(ui.Rect{X: track.X, Y: track.Y, W: track.W * frac, H: track.H}, checkedFill(p), sliderTrack/2)
-		x := track.X + track.W*frac - sliderThumb/2
-		thumb := ui.Rect{X: x, Y: r.Y + (r.H-sliderThumb)/2, W: sliderThumb, H: sliderThumb}
+		pt.Fill(filled, checkedFill(p), sliderTrack/2)
 		pt.Fill(ui.Rect{X: thumb.X, Y: thumb.Y + 1, W: thumb.W, H: thumb.H}, p.RaisedEdge, sliderThumb/2)
 		pt.Fill(thumb, p.RaisedFaceFrom, sliderThumb/2)
 	})

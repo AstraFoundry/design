@@ -34,3 +34,9 @@ pnpm add react-day-picker
     format: { type: "(day: Date) => string", description: "日期格式，按页面语言" },
   }}
 />
+
+## 日期范围 DateRangePicker
+
+<Demo name="date-picker/date-range-picker" material />
+
+从 `@astrafoundry/design/ui/calendar` 引入。先选起始日，再选结束日。选择完整区间后，`onValueChange` 返回按日期排序的 `from` 和 `to`。按 Escape 放弃未完成的选择。用 `value={null}` 清空受控值，用 `calendarProps` 指定禁用日期或可选范围。

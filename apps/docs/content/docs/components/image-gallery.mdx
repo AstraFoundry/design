@@ -1,0 +1,38 @@
+---
+title: "ImageGallery"
+description: "从叠放的照片预览打开相册，用按键、滑动或方向键逐张浏览图片。"
+---
+
+<Demo name="image-gallery/basic" material />
+
+```tsx
+import { ImageGallery, PhotoStack } from "@astrafoundry/design/ui";
+```
+
+## 浏览图片
+
+点击照片叠或在聚焦时按 Enter，打开带标题的对话框。图片区域获得焦点后，左右方向键切换图片，Home 和 End 跳到首尾。触屏用户可横向滑动。按 Escape 关闭并将焦点还给触发按钮。
+
+## API
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    images: {
+      type: "readonly GalleryImage[]",
+      description: "每项提供 src 和 alt，可选小图 thumbnail",
+    },
+    label: { type: "string", description: "照片叠按钮名称和相册标题" },
+    previousLabel: { type: "string", description: "上一张按钮名称" },
+    nextLabel: { type: "string", description: "下一张按钮名称" },
+    closeLabel: { type: "string", description: "关闭按钮名称" },
+    onIndexChange: {
+      type: "(index: number) => void",
+      description: "切换图片时返回从零开始的序号",
+    },
+  }}
+/>
+
+## 单独使用照片叠
+
+`PhotoStack` 接收 `images`、`label` 和原生按钮属性。传入 `onClick` 可接入自己的查看器。最多预览三张，整组只占一个 Tab 位置。空列表不会显示按钮。偏好减少动态效果时，聚焦和悬停都不会展开照片。

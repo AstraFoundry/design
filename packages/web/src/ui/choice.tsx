@@ -6,7 +6,7 @@ import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { disabled, focusRing, inkChecked } from "./styles.js";
 
@@ -156,6 +156,8 @@ export function Switch({ className, size = "md", ...rest }: SwitchProps) {
 export interface SliderProps extends ComponentProps<typeof BaseSlider.Root> {
   /** Names each thumb when there are two, as "Minimum" and "Maximum". */
   thumbLabels?: readonly string[];
+  /** On a single vertical slider, show a wide level control with this symbol at the bottom. */
+  icon?: ReactNode;
 }
 
 /**
@@ -165,25 +167,73 @@ export interface SliderProps extends ComponentProps<typeof BaseSlider.Root> {
 export function Slider({
   className,
   thumbLabels,
+  orientation = "horizontal",
+  icon,
   "aria-label": ariaLabel,
   ...rest
 }: SliderProps) {
   const value = rest.value ?? rest.defaultValue;
   const count = Array.isArray(value) ? value.length : 1;
+  const vertical = orientation === "vertical";
+  const level = vertical && count === 1 && icon != null;
+  // Clip the light copy to the fill so the symbol stays legible even at zero.
+  const symbol = level ? (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bottom-0 grid aspect-square place-items-center [&_svg]:size-5"
+    >
+      {icon}
+    </span>
+  ) : null;
   return (
-    <BaseSlider.Root className={cn("w-full touch-none", className as string)} {...rest}>
-      <BaseSlider.Control className="flex h-6 w-full items-center data-disabled:opacity-50">
-        <BaseSlider.Track className="material-well relative h-1.5 w-full rounded-full">
-          <BaseSlider.Indicator className="material-bar rounded-full bg-foreground" />
+    <BaseSlider.Root
+      orientation={orientation}
+      className={cn(
+        "touch-none",
+        vertical ? (level ? "h-32 w-12" : "h-32 w-6") : "w-full",
+        className as string,
+      )}
+      {...rest}
+    >
+      <BaseSlider.Control
+        className={cn(
+          "flex w-full items-center justify-center data-disabled:opacity-50",
+          vertical ? "h-full" : "h-6",
+          level &&
+            "rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+        )}
+      >
+        <BaseSlider.Track
+          className={cn(
+            "material-well relative rounded-full",
+            vertical ? "h-full w-1.5" : "h-1.5 w-full",
+            level && "w-full overflow-hidden text-foreground",
+          )}
+        >
+          {symbol}
+          <BaseSlider.Indicator
+            className={cn(
+              "material-bar bg-foreground",
+              level ? "overflow-hidden text-background" : "rounded-full",
+            )}
+          >
+            {symbol}
+          </BaseSlider.Indicator>
           {Array.from({ length: count }, (_, index) => (
             <BaseSlider.Thumb
               key={index}
               index={index}
               aria-label={thumbLabels?.[index] ?? ariaLabel}
-              className={cn(
-                "material-thumb size-5 rounded-full transition-[scale] duration-(--duration-press) ease-out",
-                "active:scale-110 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-              )}
+              className={
+                level
+                  ? "h-1 w-full"
+                  : cn(
+                      "material-thumb size-5 rounded-full transition-[scale] duration-(--duration-press) ease-out",
+                      vertical &&
+                        "after:absolute after:inset-1.5 after:rounded-full after:bg-muted-foreground",
+                      "active:scale-110 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+                    )
+              }
             />
           ))}
         </BaseSlider.Track>

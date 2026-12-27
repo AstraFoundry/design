@@ -1,0 +1,64 @@
+---
+title: "FileUpload"
+description: "Pick or drop attachments, track each transfer and recover from individual upload failures."
+---
+
+## Choose files
+
+<Demo name="file-upload/basic" material />
+
+This example keeps file names and sizes on your device. Select a PDF alongside an unsupported file and remove one attachment.
+
+```tsx
+import { FileUpload, AttachmentList, UploadQueue } from "@astrafoundry/design/ui";
+```
+
+## Upload queue
+
+<Demo name="file-upload/queue" material />
+
+Resume or retry to preview a simulated transfer. In production, send files from your app and update `items` from transport events. Only supply a pause action if the uploader supports it.
+
+## API
+
+<TypeTable
+  type={{
+    label: { type: "string", description: "Accessible name for the picker or list" },
+    accept: {
+      type: "string",
+      description: "Comma-separated extensions or MIME types such as image/*,.pdf",
+    },
+    multiple: {
+      type: "boolean",
+      description: "Allow more than one file per selection",
+      default: "false",
+    },
+    maxFiles: { type: "number", description: "Maximum accepted per selection" },
+    maxSize: { type: "number", description: "Maximum bytes per file" },
+    onFiles: { type: "(files: File[]) => void", description: "Receives accepted files" },
+    onReject: {
+      type: "(rejected: FileRejection[]) => void",
+      description: "Rejected files with a type, size or count reason",
+    },
+    error: {
+      type: "ReactNode",
+      description: "Local validation message announced as an alert",
+    },
+  }}
+/>
+
+Supply `AttachmentList` with `items` containing stable `id` and `name` values. Each item can include `href`, `thumbnail` and `detail`. Pair `onRemove(item)` with `removeLabel(item)` to enable removal.
+
+Each `UploadQueue` item takes `id`, `name`, `status`, optional percentage `progress` and optional `error` text. Provide localized `statusLabels` for all five states. Entries in `actions` each supply `label(item)` and `onClick(item)`. Only applicable actions appear.
+
+| Status    | Available actions |
+| --------- | ----------------- |
+| queued    | cancel            |
+| uploading | pause, cancel     |
+| paused    | resume, cancel    |
+| error     | retry, remove     |
+| complete  | remove            |
+
+## Keyboard and validation
+
+Use Tab and Space to select files. The native input clears after each selection, so users can choose the same file again. Submit files from application state. Recheck size, type and permissions on the server.

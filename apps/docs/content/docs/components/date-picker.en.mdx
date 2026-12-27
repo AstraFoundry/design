@@ -36,3 +36,9 @@ On a flat layer it is a fill; inside a Panel or any `data-material="raised"` lay
     },
   }}
 />
+
+## DateRangePicker
+
+<Demo name="date-picker/date-range-picker" material />
+
+Import from `@astrafoundry/design/ui/calendar`. Select two dates to commit a range. `onValueChange` receives `from` and `to` in chronological order. Escape discards a partial selection. Pass `value={null}` to clear a controlled range and use `calendarProps` to specify disabled days or range limits.
