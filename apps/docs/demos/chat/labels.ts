@@ -9,7 +9,6 @@ export const imageLabels = {
   next: "下一张",
   generating: "正在生成",
   failed: "生成失败",
-  cancel: "取消",
   retry: "重试",
 };
 

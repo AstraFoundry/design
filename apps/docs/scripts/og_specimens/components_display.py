@@ -678,8 +678,8 @@ _PORTRAITS = """
 
 
 def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
-    request = txt(lang, "Paint two covers in oils.", "画两张油画质感的封面。")
-    caption = txt(lang, "Wind in the grass and waves.", "风吹过草地，也吹过海面。")
+    request = txt(lang, "Which cover, meadow or waves?", "草地和海浪，哪张适合做封面？")
+    caption = txt(lang, "The waves. That crest feels like wind.", "我选海浪。浪尖的弧线像一阵风。")
     meadow = load_poster_b64("wildflower-meadow-poster.jpg")
     waves = load_poster_b64("ocean-reed-poster.jpg")
     extra = _PORTRAITS + """
@@ -707,9 +707,10 @@ def comp_chat(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
 
 
 def comp_chat_composer(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
-    file = txt(lang, "shoot-plan.md", "拍摄计划.md")
-    meta = txt(lang, "MD · 47 B", "MD · 54 B")
-    draft = txt(lang, "Make a packing list for the shoot.", "按拍摄计划整理一份器材清单。")
+    file = txt(lang, "cover-brief.md", "封面需求.md")
+    meta = txt(lang, "MD · 140 B", "MD · 145 B")
+    draft = txt(lang, "Let’s use the waves. Move the title up a little so it clears the crest.",
+                "海浪这版就定了。书名再往上挪一点，别挡住浪尖。")
     extra = """
 .composer { position: absolute; left: 508px; right: 64px; top: 158px;
   padding: 24px; border-radius: 36px; font-size: 24px; background-color: var(--muted); }
@@ -743,18 +744,19 @@ def comp_chat_composer(css: str, lang: str, title: str, icons: Dict[str, str]) -
 
 
 def comp_agent(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
-    read = txt(lang, "Read shoot plan", "读取拍摄计划")
-    export = txt(lang, "Export as Markdown", "导出 Markdown")
-    prompt = txt(lang, "Create gear.md?", "生成器材清单.md？")
+    read = txt(lang, "Check originals", "读取原图尺寸")
+    align = txt(lang, "Match heights", "等高并排")
+    export = txt(lang, "Export proof", "导出校样")
+    prompt = txt(lang, "Export cover-proof.png?", "导出 cover-proof.png？")
     skip = txt(lang, "Skip", "跳过")
-    create = txt(lang, "Create file", "生成文件")
+    create = txt(lang, "Create PNG", "合成 PNG")
     extra = _PORTRAITS + """
-.run { position: absolute; left: 508px; right: 64px; top: 76px; font-size: 28px; }
+.run { position: absolute; left: 508px; right: 64px; top: 50px; font-size: 28px; }
 .run .author { margin-bottom: 12px; }
-.run .step { display: flex; gap: 18px; align-items: center; height: 72px; position: relative; }
+.run .step { display: flex; gap: 18px; align-items: center; height: 64px; position: relative; }
 .run .done svg { color: var(--success); }
-.run .done::after { content: ""; position: absolute; top: 58px;
-  left: 16px; height: 28px; width: 2px; background: var(--border); }
+.run .done::after { content: ""; position: absolute; top: 54px;
+  left: 16px; height: 20px; width: 2px; background: var(--border); }
 .run .ask { margin-top: 30px; padding: 36px; border-radius: 44px; font-weight: 500;
   font-size: 32px; }
 .run .actions { display: flex; justify-content: flex-end; gap: 16px; margin-top: 40px; }
@@ -764,6 +766,7 @@ def comp_agent(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
 <div class="run">
   <div class="author"><img class="portrait" src="{load_avatar_b64('ren')}" alt="" />Pico</div>
   <div class="step done">{icon_svg(icons, 'circle-check', 34)}{read}</div>
+  <div class="step done">{icon_svg(icons, 'circle-check', 34)}{align}</div>
   <div class="step">{icon_svg(icons, 'clock', 34)}{export}</div>
   <div class="material-focus ask">{prompt}
     <div class="actions">

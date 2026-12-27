@@ -5,7 +5,6 @@ import {
   ChatAttachment,
   ChatBranch,
   ChatComposer,
-  ChatImageGeneration,
   ChatImageGroup,
   ChatMessage,
   ChatMessageEditor,
@@ -18,6 +17,8 @@ import { ChatMarkdown } from "@astrafoundry/design/ui/chat-markdown";
 import { Fragment, useState } from "react";
 import { useDocsLang } from "@/components/lang";
 import { mina, ren } from "@/lib/avatars/portraits";
+import { samples } from "../agent/proof";
+import { CoverPrint } from "./generation";
 import { imageLabels, markdownLabels } from "./labels";
 import { useConversation } from "./use-conversation";
 
@@ -29,21 +30,19 @@ export default function Conversation() {
   const previewLabels = zh ? imageLabels : undefined;
 
   return (
-    <div className="w-full min-w-0 max-w-xl space-y-4">
+    <div ref={chat.stage} className="w-full min-w-0 max-w-xl space-y-4">
       <ChatThread
         label={zh ? "封面设计" : "Cover design"}
         busy={chat.waiting}
         jumpToLatestLabel={zh ? "回到最新消息" : "Jump to latest"}
-        className="max-h-[30rem]"
+        className="h-[26rem] max-sm:h-[27rem]"
       >
         {chat.turns.map((turn) => {
           const { id, text, index, replies, files, state } = turn;
           const answer = replies[index];
           const pending = state === "waiting";
           const ready = state === "ready";
-          const content = pending
-            ? answer.markdown.slice(0, chat.visible)
-            : answer.markdown;
+          const content = pending ? chat.content : answer.markdown;
           return (
             <Fragment key={id}>
               {editing === id ? (
@@ -66,16 +65,24 @@ export default function Conversation() {
                   avatarSrc={mina.src}
                   animateIn={id > 0}
                   after={
-                    files.length > 0 && (
-                      <div className="flex flex-wrap justify-end gap-1.5">
-                        {files.map((file, i) => (
-                          <ChatAttachment
-                            key={i}
-                            file={file}
-                            imageLabels={previewLabels}
-                          />
-                        ))}
-                      </div>
+                    id === 0 ? (
+                      <ChatImageGroup
+                        images={samples(zh)}
+                        labels={previewLabels}
+                        className="mt-1"
+                      />
+                    ) : (
+                      files.length > 0 && (
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {files.map((file, i) => (
+                            <ChatAttachment
+                              key={i}
+                              file={file}
+                              imageLabels={previewLabels}
+                            />
+                          ))}
+                        </div>
+                      )
                     )
                   }
                   actions={
@@ -102,36 +109,15 @@ export default function Conversation() {
                 </ChatMessage>
               )}
               <ChatMessage
-                name={answer.model}
+                name={answer?.model ?? chat.model}
                 avatarSrc={ren.src}
                 kind="agent"
                 variant="plain"
                 animateIn={id > 0}
                 typingLabel={zh ? "正在回复" : "Responding"}
                 after={
-                  state !== "stopped" &&
-                  answer.images &&
-                  content === answer.markdown &&
-                  (ready ? (
-                    <ChatImageGroup
-                      images={answer.images}
-                      labels={previewLabels}
-                      className="mt-1"
-                    />
-                  ) : (
-                    <div className="mt-1 grid grid-cols-2 gap-2">
-                      {answer.images.map(({ alt, width, height }) => (
-                        <ChatImageGeneration
-                          key={alt}
-                          status="generating"
-                          alt={alt}
-                          width={width}
-                          height={height}
-                          labels={zh ? imageLabels : { generating: "Painting" }}
-                        />
-                      ))}
-                    </div>
-                  ))
+                  ready &&
+                  answer.print && <CoverPrint key={index} layout={answer.layout} />
                 }
                 actions={
                   !pending && (
@@ -172,10 +158,7 @@ export default function Conversation() {
                     "Stopped"
                   )
                 ) : content ? (
-                  <ChatMarkdown
-                    {...(zh ? markdownLabels : {})}
-                    streaming={pending && content !== answer.markdown}
-                  >
+                  <ChatMarkdown {...(zh ? markdownLabels : {})} streaming={pending}>
                     {content}
                   </ChatMarkdown>
                 ) : null}
@@ -187,17 +170,13 @@ export default function Conversation() {
       <ChatSuggestions
         className="flex flex-wrap gap-x-2 px-1 sm:gap-x-4 max-sm:[&_button]:gap-1 max-sm:[&_svg]:size-3.5"
         label={zh ? "继续提问" : "Follow up"}
-        suggestions={
-          zh
-            ? ["再画一组", "对比配色", "写成 CSS"]
-            : ["Paint again", "Compare", "Write CSS"]
-        }
-        onSelect={(text) => chat.send(text, [])}
+        suggestions={chat.suggestions}
+        onSelect={(text) => chat.send(text)}
         disabled={busy}
       />
       <ChatComposer
         label={zh ? "消息" : "Message"}
-        placeholder={zh ? "给 Pico 发消息" : "Message Pico"}
+        placeholder={zh ? "输入刊名，或添加图片" : "Add a title or image"}
         sendLabel={zh ? "发送" : "Send"}
         attachments={{
           files: chat.files,

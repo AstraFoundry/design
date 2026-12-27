@@ -1,6 +1,6 @@
 ---
 title: "Chat"
-description: "点图放大，或追问「再画一组」「对比配色」「写成 CSS」。示例用本地画作和预设回复模拟对话。"
+description: "选一张图，输入刊名，试排封面。也可以用加号换图、对比配色或复制 CSS。示例在本地处理图片。"
 ogDescription: "在对话中展示 Markdown、表格、代码和可放大的图片。"
 ---
 
@@ -31,7 +31,7 @@ import { ChatMarkdown } from "@astrafoundry/design/ui/chat-markdown";
 <ChatMarkdown streaming={busy}>{text}</ChatMarkdown>
 ```
 
-每次传入截至当前的完整文本。表格和代码块可单独复制，图片可点开预览。只展示代码时，从同一路径引入 `ChatCodeBlock`，用 `language` 指定语言。
+流式输出时，每次传入截至当前的完整文本，新内容会逐渐浮现。表格和代码块可单独复制，图片可点开预览。只展示代码时，从同一路径引入 `ChatCodeBlock`，用 `language` 指定语言。
 
 ## 图片生成与预览
 

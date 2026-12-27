@@ -1,6 +1,6 @@
 ---
 title: "Chat"
-description: "Open a cover, ask for another pair, compare the colors or request CSS. The demo uses local artwork and scripted replies."
+description: "Try a new title or add a picture with the plus button. Make a cover, compare colors or copy CSS. Images stay on your device."
 ogDescription: "Show Markdown, tables, code and zoomable images in a conversation."
 ---
 
@@ -31,7 +31,7 @@ import { ChatMarkdown } from "@astrafoundry/design/ui/chat-markdown";
 <ChatMarkdown streaming={busy}>{text}</ChatMarkdown>
 ```
 
-Pass the full text received so far. Readers can copy tables and code separately and open images. To show just a snippet, import `ChatCodeBlock` from the same path and set `language`.
+Pass the full text received so far. New text fades in as it arrives. Readers can copy tables and code separately and open images. To show just a snippet, import `ChatCodeBlock` from the same path and set `language`.
 
 ## Image generation and previews
 

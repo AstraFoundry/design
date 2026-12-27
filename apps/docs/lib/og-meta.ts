@@ -66,8 +66,8 @@ export const OG_IMAGE_ALT = {
     en: "Macro Sunbeam accordion specimen on warm dot canvas showing one expanded row and warm-ink hairlines.",
   },
   "docs/components/agent": {
-    zh: "Pico 的头像下方列出已完成的读取步骤和待确认的导出操作，可选择跳过或生成文件。",
-    en: "Below Pico’s portrait, a completed step and a pending export lead to a choice between Skip and Create file.",
+    zh: "Pico 读取了两张封面的尺寸，将它们等高并排，等待确认是否合成 PNG 校样。",
+    en: "Pico has checked two covers and matched their heights. The export prompt offers Skip and Create PNG.",
   },
   "docs/components/alert": {
     zh: "暖点阵画布上的平面提示条微距标本，带单一状态圆点与暖墨正文。",
@@ -110,12 +110,12 @@ export const OG_IMAGE_ALT = {
     en: "Macro Sunbeam solid content card showing a hairline flat surface next to a raised emphasized card.",
   },
   "docs/components/chat": {
-    zh: "两侧的头像之间，Pico 用草地和海浪两张画回应封面设计请求。",
-    en: "Pico replies to a cover design request with two paintings of wind in grass and waves.",
+    zh: "草地和海浪两张封面并排展示。Pico 推荐海浪，因为浪尖的弧线像一阵风。",
+    en: "Two covers show a meadow and waves. Pico recommends the waves because the crest suggests wind.",
   },
   "docs/components/chat-composer": {
-    zh: "浅凹的输入区显示拍摄计划附件的文件名和大小，草稿下方是加号和黄色发送按钮。",
-    en: "A recessed composer shows the shoot plan’s file name and size above a draft, a plus sign and a yellow send button.",
+    zh: "草稿附有封面需求.md，要求将书名上移以避开浪尖。下方有加号和黄色发送按钮。",
+    en: "A draft with cover-brief.md attached asks to move the title above the crest. A plus sign and a yellow send button sit below.",
   },
   "docs/components/checkbox": {
     zh: "暖点阵画布上的复选框微距标本，展示暖墨实心勾选态与未选凹槽态。",

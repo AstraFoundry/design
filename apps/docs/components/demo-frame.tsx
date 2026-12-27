@@ -83,7 +83,8 @@ export function DemoFrame({
   }, []);
 
   const showsDark = dark ?? pageDark;
-  const scheme = dark === null ? undefined : dark ? "dark" : "light";
+  // Keep the same provider while toggling a preview so its draft and history survive.
+  const scheme = showsDark ? "dark" : "light";
   const stage = (
     <div
       key={key}
@@ -122,7 +123,11 @@ export function DemoFrame({
                   iconOnly
                   options={[
                     { value: "flat", label: t.demoFlat, icon: <Square aria-hidden /> },
-                    { value: "raised", label: t.demoRaised, icon: <Layers aria-hidden /> },
+                    {
+                      value: "raised",
+                      label: t.demoRaised,
+                      icon: <Layers aria-hidden />,
+                    },
                   ]}
                 />
               ) : null}
