@@ -49,6 +49,10 @@ export const OG_IMAGE_ALT = {
     zh: "暖浅底面上的 Sunbeam 动效缓动曲线与中文时长标尺图样。",
     en: "Sunbeam motion specimen plotting easing curves alongside clear duration tokens on warm stone paper.",
   },
+  "docs/foundations/sounds": {
+    zh: "暖灰画布上的浮起试听面板，深色屏幕显示两段金黄色波形和开关动作名称。",
+    en: "Raised listening panel with two golden waveform peaks and a switch label on a dark display.",
+  },
   "docs/foundations/photographs": {
     zh: "柔化深色自然摄影背景上叠放单一纯白实心焦点面的构图示例。",
     en: "Solid white focus surface resting over a soft dark nature backdrop with restrained scrim.",

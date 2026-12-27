@@ -90,7 +90,7 @@ export const UI = {
     homeDirectoryTitle: "目录",
     homeDirectoryLead: "基础规范、全部组件与图标库。",
     homeFoundationsTitle: "基础规范",
-    homeFoundationsLead: "色彩、排版、材质、圆角、动效与背景。",
+    homeFoundationsLead: "色彩、排版、材质、圆角、动效、音效与背景。",
     homeIconsTitle: "图标库",
     homeIconsLead: "16px 网格上的单色线性图标，支持按需导入与动效预览。",
     homeShowcaseTitle: "可交互示例",
@@ -218,7 +218,7 @@ export const UI = {
     homeDirectoryLead: "Foundations, components, and the icon library.",
     homeFoundationsTitle: "Foundations",
     homeFoundationsLead:
-      "Color, typography, material, shape, motion, and backdrops.",
+      "Color, typography, material, shape, motion, sounds, and backdrops.",
     homeIconsTitle: "Icon library",
     homeIconsLead:
       "Monochrome stroke icons on a 16px grid with tree-shakeable imports and motion previews.",

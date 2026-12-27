@@ -1,0 +1,97 @@
+---
+title: "Sounds"
+description: "Hear a key land, a switch settle and a task finish. Compare each sound on flat and raised surfaces."
+---
+
+import { SoundPlayground, SoundStudio } from "@/components/sound-studio";
+
+<SoundStudio lang="en" />
+
+## Start with the switch
+
+Choose **Switch on** under **Controls**, then press **Compare**. Hear flat first, then raised; enable **Overlay** and **True time** to see the tail length difference on the waveform. WAV exports are fixed 48 kHz mono 16-bit PCM at original level, so lowering preview volume never changes the file.
+
+Try **Switch off** next. The last click lands higher when you switch on and lower when you switch off. **Forward** and **Back** glide in opposite directions. **Copy** repeats the same tap twice. Changing the surface keeps the pitch and timing of the contacts intact.
+
+Match the sound to [the layer that holds the control](/en/docs/foundations/material/). Use `flat` on a toolbar and `raised` inside a floating panel. Keep the same sound when the color scheme changes.
+
+## Try in real controls
+
+This sandbox wires real controls with `bindSounds`. Each control inherits the nearest `data-material`. Overlays rendered through a portal sit outside the bound container and need their own binding, while `data-sound="off"` silences any control or subtree.
+
+<SoundPlayground lang="en" />
+
+## Keyboard shortcuts
+
+<KeyTable
+  rows={[
+    ["Space Enter", "Audition the selected cue"],
+    ["↑ ↓ Home End", "Browse cues silently in the list"],
+    ["F R", "Switch between flat and raised"],
+    ["C", "Compare flat → raised"],
+    ["M", "Toggle mute"],
+    ["Esc", "Stop active playback or sequence"],
+  ]}
+/>
+
+## When to play a sound
+
+| Interaction | Cue | Timing |
+| --- | --- | --- |
+| Button | `tap` | Play once on activation. Let pointer and keyboard share one handler. |
+| Switch | `toggleOn`, `toggleOff` | Play when the value changes. Skip the extra button tap. |
+| Slider | `tick` | Play at discrete steps. Keep continuous adjustments quiet. |
+| Drag and drop | `grab`, `drop` | Play at pickup and release. Keep the movement between them quiet. |
+| Task | `success`, `error` | Play when the result is known. Show the outcome or how to fix the error. |
+
+<DoDont
+  doLabel="Do"
+  dontLabel="Don't"
+  do="Let users opt in deliberately, keep paired opposite contours, and silence disabled, readonly and hover states."
+  dont="Play on hover, use sound as the sole signal, override system mute expectations, or attach loud cues to frequent typing."
+/>
+
+## Use in an app
+
+The library API (`createSoundPlayer()`) starts muted (`enabled: false`, default `volume: 0.65`) and waits for a click or key handler to unlock audio. The preview panel on this page likewise never autoplays or plays on hover: it plays only on explicit click or key activation, saves your mute and volume choice in this browser, and lets you silence any control with `data-sound="off"`.
+
+```ts
+import { createSoundPlayer } from "@astrafoundry/design/sounds";
+
+const audio = createSoundPlayer({ volume: 0.5 });
+
+function onSoundPreferenceChange(enabled: boolean) {
+  audio.setEnabled(enabled);
+  if (enabled) audio.play("toggleOn");
+}
+
+function onSelectionChange() {
+  audio.play("select", "raised");
+}
+```
+
+Set playback level with `audio.setVolume(0.3)`, stop active cues while keeping preferences with `audio.stop()`, and call `audio.dispose()` when the app unmounts. Save preferences in app settings. Keep text, visible state changes and screen reader feedback available when audio is muted or unavailable.
+
+### Connect a group of controls
+
+Use `bindSounds` to connect a container to the same player. Buttons, switches and checkboxes inside it choose a sound based on the action and the closest `data-material`. Remove any duplicate calls to `play` for those actions.
+
+```ts
+import { bindSounds } from "@astrafoundry/design/sounds";
+
+function mountToolbar(toolbar: HTMLElement) {
+  // Run the returned cleanup when the toolbar unmounts.
+  return bindSounds(toolbar, audio);
+}
+```
+
+Set `data-sound="copy"` on a control to choose a specific cue (unknown names stay silent). Set `data-sound="off"` on a control or container to silence it, including controls with manual feedback and continuous `step="any"` ranges. Bind portaled layers separately when mounted outside the container.
+
+### Export WAV
+
+Call `encodeWav("tap", "raised")` to get a `Uint8Array` for one cue. From the repository root, run the command below to export both 48 kHz mono 16-bit PCM WAV sets and a `manifest.json` with paths, labels and `durationMs`. Exports ignore preview volume and mute preferences, and re-running overwrites existing files.
+
+```sh
+pnpm build
+node packages/web/scripts/export-sounds.mjs ./dist/sunbeam-sounds
+```

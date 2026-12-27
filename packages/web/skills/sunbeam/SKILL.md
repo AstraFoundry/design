@@ -1,6 +1,6 @@
 ---
 name: sunbeam
-description: Sunbeam, the AstraFoundry design system. Use when building, reviewing or theming any interface, landing page, product demo, feature grid or illustration for AstraFoundry (astrafoundry.si, Lyra, Arion, Telo) or anything meant to look like them. Covers tokens, type, materials, motion-blurred backdrop cards and the layout of elements on them, animated feature tiles, 3D demonstration figures such as onboarding illustrations, motion, copy, and a do/don't checklist for review.
+description: Sunbeam, the AstraFoundry design system. Use when building, reviewing or theming any interface, landing page, product demo, feature grid or illustration for AstraFoundry (astrafoundry.si, Lyra, Arion, Telo) or anything meant to look like them. Covers tokens, type, materials, motion-blurred backdrop cards and the layout of elements on them, animated feature tiles, 3D demonstration figures such as onboarding illustrations, motion, interaction sounds, copy, and a do/don't checklist for review.
 ---
 
 # Sunbeam
@@ -372,6 +372,13 @@ Pick the object the step is about (a key, a microphone). When the step has no ob
 - Play when seen, once. Rest on the result. Loops are only for real waiting (a shimmer while working).
 - Exits are faster than entrances. Animate `transform`, `opacity` and `filter` only.
 - Reduced motion shows the final frame and hides replay buttons.
+
+### Interaction sounds
+
+- Keep the UI silent until the user opts in. Share one player from `@astrafoundry/design/sounds` and play the first cue inside a user gesture. Keep visual feedback and accessible text available.
+- Match the closest material. Use `flat` for chrome and `raised` for controls on floating layers. Theme changes leave the sound unchanged.
+- Choose one cue per action. A switch plays `toggleOn` or `toggleOff` when it settles. Keep hover, focus and typing quiet.
+- Use `bindSounds(root, player)` for a [group of controls](../../docs/sound-bindings.md). Call the returned cleanup on unmount. For asynchronous results, silence the trigger with `data-sound="off"` and call `player.play` when the outcome is known.
 
 ## 9. Copy
 

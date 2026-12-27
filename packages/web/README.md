@@ -129,6 +129,22 @@ import { Button, IconButton, Panel, Segmented } from "@astrafoundry/design/ui";
 - A `.dark` or `.light` part inside a layer keeps that layer's material: the layer toggles carry no colors, which resolve at each control.
 - The `dark:` variant keys off `.dark` ancestors only, so vendored beUI under a `.light` part inside a dark page still takes its dark styles.
 
+## Interaction sounds
+
+Import `@astrafoundry/design/sounds` separately to opt in. The same 32 actions have a short flat sound and a more resonant raised sound. The player starts muted and loads no remote assets.
+
+```ts
+import { createSoundPlayer } from "@astrafoundry/design/sounds";
+
+const audio = createSoundPlayer();
+function onSoundPreferenceChange(enabled: boolean) {
+  audio.setEnabled(enabled);
+  if (enabled) audio.play("toggleOn", "raised");
+}
+```
+
+See [control bindings](docs/sound-bindings.md) for automatic feedback, materials and teardown. The [Chinese sound guide](docs/sounds.md) lists all actions and their timings. Use `encodeWav(name, material)` for a single file. After building from the repository root, run `node packages/web/scripts/export-sounds.mjs ./dist/sunbeam-sounds` to write all 64 WAVs and a JSON manifest.
+
 ## Components
 
 ```tsx
