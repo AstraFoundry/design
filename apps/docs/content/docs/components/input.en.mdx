@@ -1,6 +1,6 @@
 ---
 title: "Input"
-description: "A single-line text field: solid with a hairline on the page, recessed in a raised layer."
+description: "A single-line field for names, email addresses and search."
 ---
 
 <Demo name="input/basic" material />
@@ -11,30 +11,11 @@ description: "A single-line text field: solid with a hairline on the page, reces
 import { Input } from "@astrafoundry/design/ui";
 ```
 
-## When to use
-
-Names, emails, searches.
-
-## When not to
-
-Several lines: use Textarea.
+Use [Textarea](/en/docs/components/textarea/) for multiple lines.
 
 ## Examples
 
 <Demo name="input/sizes" />
-
-## Material
-
-On a flat layer it is a fill; inside a Panel or any `data-material="raised"` layer it is raised, by itself. Flip the material switch at the demo's top right to compare.
-
-## Motion
-
-<MotionTable
-  head={["Moment", "Duration", "Curve", "Moves"]}
-  rows={[["focus", "press", "out", "focus ring"]]}
-/>
-
-With reduced motion every transition jumps to its end.
 
 ## API
 

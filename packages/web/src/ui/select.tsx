@@ -48,7 +48,6 @@ export function SelectTrigger({
         fieldClasses,
         TRIGGER_SIZE[size],
         "inline-flex min-w-40 items-center justify-between gap-2 pe-2.5 text-left select-none",
-        "data-popup-open:outline-2 data-popup-open:outline-offset-1 data-popup-open:outline-ring",
         className as string,
       )}
       {...rest}
@@ -192,7 +191,7 @@ export function ComboboxInput({
       className={cn(
         fieldClasses,
         TRIGGER_SIZE[size],
-        "flex items-center gap-1 pr-1.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring",
+        "flex items-center gap-1 pr-1.5",
         className as string,
       )}
     >

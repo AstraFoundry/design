@@ -60,7 +60,11 @@
     "separator",
     "table",
     "empty",
-    "beui"
+    "beui",
+    "---对话与智能体---",
+    "chat",
+    "chat-composer",
+    "agent"
   ],
   "defaultOpen": true
 }

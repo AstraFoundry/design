@@ -24,9 +24,10 @@ export async function Demo({ name, lang, ...rest }: DemoProps) {
   const file = path.join(process.cwd(), "demos", `${activeName}.tsx`);
   const source = (await readFile(file, "utf8")).trim();
   // Replay is for demos that play something when they appear.
-  const replay = /useEffect|setTimeout|TextReveal|TextShimmer|ThinkingShimmer/.test(
-    source,
-  );
+  const replay =
+    /useEffect|setTimeout|useReply|useConversation|TextReveal|TextShimmer|ThinkingShimmer/.test(
+      source,
+    );
   return (
     <DemoFrame
       code={await highlight(source, {

@@ -47,6 +47,7 @@ ICON_NAMES = [
     "terminal",
     "bookmark",
     "arrow-up-right",
+    "arrow-up",
     "message-circle",
     "chevron-down",
     "chevron-right",

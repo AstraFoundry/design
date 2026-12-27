@@ -14,14 +14,11 @@ export const focusRing =
 export const disabled =
   "data-disabled:pointer-events-none data-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50";
 
-/** The look of a text field: its layer's field material, 40px, 10px corners. */
+/** One inset face for a text control or the group around it. */
 export const fieldClasses = cn(
-  "material-field w-full min-w-0 rounded-lg px-3 text-sm text-foreground",
+  "material-field field-control w-full min-w-0 rounded-lg px-3 text-sm text-foreground",
   "placeholder:text-muted-foreground/80",
-  "transition-[box-shadow,background-color] duration-(--duration-press) ease-out",
-  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring outline-none",
-  "aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-danger",
-  "data-invalid:outline-2 data-invalid:outline-offset-1 data-invalid:outline-danger",
+  "transition-[box-shadow,background-color,border-color] duration-(--duration-press) ease-out",
   disabled,
 );
 

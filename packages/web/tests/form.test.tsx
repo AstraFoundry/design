@@ -56,7 +56,7 @@ describe("text fields", () => {
     expect(document.getElementById(described.split(" ")[0]!)?.textContent).toBe(
       "Shown to everyone you invite.",
     );
-    expect(input.className).toContain("material-field");
+    expect(input.matches(".material-field.field-control")).toBe(true);
   });
 
   it("an invalid field announces its error", () => {
@@ -96,7 +96,9 @@ describe("text fields", () => {
       </>,
     );
     expect(screen.getByRole("textbox", { name: "Notes" }).tagName).toBe("TEXTAREA");
-    expect(screen.getByTestId("group").className).toContain("material-field");
+    const group = screen.getByTestId("group");
+    expect(group.matches(".material-field.field-control")).toBe(true);
+    expect(group.className).not.toContain("outline-ring");
     // Inside a group the input gives up its own face to the group's.
     expect(screen.getByRole("textbox", { name: "Domain" }).className).not.toContain(
       "material-field",
@@ -123,6 +125,7 @@ describe("text fields", () => {
       />,
     );
     const input = screen.getByRole("textbox", { name: "Seats" });
+    expect(input.parentElement?.matches(".material-field.field-control")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "More seats" }));
     expect((input as HTMLInputElement).value).toBe("4");
     fireEvent.click(screen.getByRole("button", { name: "Fewer seats" }));
@@ -146,6 +149,7 @@ describe("choices", () => {
   it("a checkbox toggles and is filled with ink, not yellow, when checked", () => {
     render(<Checkbox aria-label="Remember me" />);
     const box = screen.getByRole("checkbox", { name: "Remember me" });
+    expect(box.classList.contains("field-control")).toBe(false);
     expect(box.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(box);
     expect(box.getAttribute("aria-checked")).toBe("true");
@@ -182,6 +186,7 @@ describe("choices", () => {
     );
     expect(screen.getByRole("radiogroup", { name: "Plan" })).toBeTruthy();
     const radios = screen.getAllByRole("radio");
+    expect(radios[0]!.classList.contains("field-control")).toBe(false);
     expect(radios[1]!.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(radios[0]!);
     expect(radios[0]!.getAttribute("aria-checked")).toBe("true");
@@ -266,6 +271,7 @@ describe("lists", () => {
       </Combobox>,
     );
     const input = screen.getByRole("combobox", { name: "Product" });
+    expect(input.parentElement?.matches(".material-field.field-control")).toBe(true);
     await userEvent.setup().type(input, "ar");
     const options = await screen.findAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual(["Arion"]);

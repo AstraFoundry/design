@@ -272,12 +272,7 @@
   }
 }
 
-/*
- * The face of a text field. On the page it is solid content, a card with a
- * hairline; in a raised layer it is recessed, a well with no edge, so it
- * reads as a place to put something rather than a thing to press. Focus
- * draws the ring outside, never a colored border.
- */
+/* Checkboxes and radios share the base face. Text editors always sit in a shallow well. */
 @utility material-field {
   border-width: 1px;
   border-style: solid;
@@ -290,6 +285,38 @@
     )
     var(--when-flat, 0 0 #0000);
   text-shadow: none;
+
+  &.field-control {
+    box-shadow: inset 0 -1px 0 var(--groove-light), var(--well-shadow);
+    outline: none;
+    caret-color: var(--foreground);
+
+    /* The caret marks the active editor. Triggers have no caret. */
+    &:is(button, [readonly]):focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    &:is([aria-invalid="true"], [data-invalid]),
+    &:has(> :is(input, textarea):is([aria-invalid="true"], [data-invalid])) {
+      background-image: radial-gradient(circle, var(--danger) 2px, transparent 2.5px);
+      background-size: 6px 6px;
+      background-repeat: no-repeat;
+      background-position: right 4px top 4px;
+
+      @media (forced-colors: active) {
+        border-style: dashed;
+      }
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible,
+      &:has(> :is(input, textarea):focus-visible) {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
 }
 
 /*
