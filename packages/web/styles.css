@@ -3,4 +3,5 @@
 @import "./fonts/cjk.css";
 @import "./tokens/theme.css";
 @import "./tokens/material.css";
+@import "./tokens/chat-image.css";
 @import "./tokens/base.css";

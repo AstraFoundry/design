@@ -6,6 +6,7 @@ import { ChatThread } from "../src/ui/chat-thread.js";
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -134,7 +135,9 @@ describe("ChatMessage", () => {
 describe("ChatThread", () => {
   // jsdom does not lay out elements. Model a 100px viewport over a growing log.
   function setup(followOutput = true) {
+    vi.useFakeTimers();
     let resize: () => void;
+    const disconnect = vi.fn();
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -142,10 +145,10 @@ describe("ChatThread", () => {
           resize = callback;
         }
         observe() {}
-        disconnect() {}
+        disconnect = disconnect;
       },
     );
-    render(
+    const view = render(
       <ChatThread label="Chat" jumpToLatestLabel="Latest" followOutput={followOutput}>
         First draft
       </ChatThread>,
@@ -165,9 +168,12 @@ describe("ChatThread", () => {
     });
     return {
       log,
-      grow: (delayedScroll = false) =>
+      view,
+      disconnect,
+      grow: (amount = 100, delayedScroll = false) =>
         act(() => {
-          height += 100;
+          height += amount;
+          top = Math.min(top, height - 100);
           // A scroll event from the last resize can arrive after the next chunk.
           if (delayedScroll) fireEvent.scroll(log);
           resize();
@@ -175,18 +181,115 @@ describe("ChatThread", () => {
     };
   }
 
+  function advance(ms = 400) {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  }
+
+  it("smoothly follows both new lines and images arriving mid-scroll", () => {
+    const { log, grow } = setup();
+    grow(24);
+    expect(log.scrollTop).toBe(0);
+    advance(48);
+    const first = log.scrollTop;
+    expect(first).toBeGreaterThan(0);
+    expect(first).toBeLessThan(24);
+    grow(320);
+    expect(log.scrollTop).toBe(first);
+    advance(64);
+    expect(log.scrollTop).toBeGreaterThan(first);
+    expect(log.scrollTop).toBeLessThan(344);
+    expect(screen.queryByRole("button")).toBeNull();
+    advance();
+    expect(log.scrollTop).toBe(344);
+  });
+
   it("follows a stream even when the previous scroll event arrives late", () => {
     const { log, grow } = setup();
     grow();
-    grow(true);
-    grow(true);
+    advance(64);
+    grow(100, true);
+    advance(64);
+    grow(100, true);
+    advance();
     expect(log.scrollTop).toBe(300);
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("continues following when a shrinking message clamps the previous end", () => {
+    const { log, grow } = setup();
+    grow();
+    advance();
+    grow(-12);
+    grow(24, true);
+    advance();
+    expect(log.scrollTop).toBe(112);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("stops in flight when the reader scrolls up and resumes at the end", () => {
+    const { log, grow } = setup();
+    grow(320);
+    advance(64);
+    expect(log.scrollTop).toBeGreaterThan(60);
+    fireEvent.scroll(log, { target: { scrollTop: 60 } });
+    grow();
+    advance();
+    expect(log.scrollTop).toBe(60);
+    fireEvent.scroll(log, { target: { scrollTop: 420 } });
+    expect(screen.queryByRole("button")).toBeNull();
+    grow(24);
+    advance();
+    expect(log.scrollTop).toBe(444);
+  });
+
+  it("respects an upward scroll even before its event reaches React", () => {
+    const { log, grow } = setup();
+    grow(320);
+    advance(64);
+    log.scrollTop = 32;
+    advance();
+    expect(log.scrollTop).toBe(32);
+    expect(screen.getByRole("button", { name: "Latest" })).toBeTruthy();
+  });
+
+  it("keeps the observer across chunks and stops pending work on unmount", () => {
+    const { log, grow, view, disconnect } = setup();
+    grow();
+    advance(48);
+    const top = log.scrollTop;
+    view.rerender(
+      <ChatThread label="Chat" busy>
+        One more word
+      </ChatThread>,
+    );
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(log.scrollTop).toBe(top);
+    view.unmount();
+    expect(disconnect).toHaveBeenCalledOnce();
+    advance();
+    expect(log.scrollTop).toBe(top);
+  });
+
+  it("keeps positioning immediate when the reader prefers reduced motion", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const { log, grow } = setup();
+    grow(320);
+    expect(log.scrollTop).toBe(320);
+    fireEvent.scroll(log, { target: { scrollTop: 200 } });
+    grow();
+    expect(log.scrollTop).toBe(200);
   });
 
   it("pauses when reading history and resumes on a jump without losing focus", () => {
     const { log, grow } = setup();
     grow();
+    advance();
     expect(log.scrollTop).toBe(100);
     expect(log.style.overflowAnchor).toBe("none");
     fireEvent.scroll(log, { target: { scrollTop: 80 } });
@@ -198,6 +301,7 @@ describe("ChatThread", () => {
     expect(document.activeElement).toBe(log);
     expect(screen.queryByRole("button")).toBeNull();
     grow();
+    advance();
     expect(log.scrollTop).toBe(300);
   });
 

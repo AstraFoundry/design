@@ -3,14 +3,14 @@
 import { ChevronLeft } from "@astrafoundry/icons/chevron-left";
 import { ChevronRight } from "@astrafoundry/icons/chevron-right";
 import { Expand } from "@astrafoundry/icons/expand";
+import { ImageGeneration } from "@astrafoundry/icons/image-generation";
 import { ImageOff } from "@astrafoundry/icons/image-off";
 import { X } from "@astrafoundry/icons/x";
 import { ZoomIn } from "@astrafoundry/icons/zoom-in";
 import { ZoomOut } from "@astrafoundry/icons/zoom-out";
 import { Dialog } from "@base-ui/react/dialog";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn.js";
-import { Spinner } from "./toggle.js";
 
 export interface ChatImageLabels {
   preview: string;
@@ -46,6 +46,8 @@ export interface ChatImageProps {
   width?: number;
   height?: number;
   loading?: "eager" | "lazy";
+  /** Fade a newly generated image into focus after it loads. */
+  reveal?: boolean;
   labels?: Partial<ChatImageLabels>;
   className?: string;
 }
@@ -253,11 +255,14 @@ function Thumbnail({
   width,
   height,
   loading = "lazy",
+  reveal,
   text,
   onSelect,
   className,
 }: ChatImageProps & { text: ChatImageLabels; onSelect: () => void }) {
   const [failed, setFailed] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
+  const developing = reveal && loaded !== src;
   const frame = cn(
     "inline-block max-w-full overflow-hidden rounded-continuous-xl align-middle",
     className,
@@ -283,9 +288,14 @@ function Thumbnail({
       onClick={onSelect}
       aria-label={alt ? `${text.preview} · ${alt}` : text.preview}
       title={title}
-      className={cn(frame, "group/photo relative cursor-zoom-in outline-none")}
+      className={cn(
+        frame,
+        "group/photo relative cursor-zoom-in outline-none",
+        developing && "sb-print bg-flat-face",
+      )}
       style={style}
     >
+      {developing && <Landscape />}
       <img
         src={src}
         alt={alt}
@@ -293,6 +303,8 @@ function Thumbnail({
         height={height}
         loading={loading}
         className="block size-full object-cover"
+        data-sb-developing={reveal ? (developing ? "loading" : "ready") : undefined}
+        onLoad={() => setLoaded(src)}
         onError={() => setFailed(src)}
       />
       <span className="absolute inset-0 grid place-items-center bg-scrim/45 text-substrate-hi opacity-0 group-focus-visible/photo:opacity-100">
@@ -304,11 +316,12 @@ function Thumbnail({
 
 export interface ChatImageGroupProps {
   images: readonly ChatImageProps[];
+  reveal?: boolean;
   labels?: Partial<ChatImageGroupLabels>;
   className?: string;
 }
 
-function Gallery({ images, labels, className }: ChatImageGroupProps) {
+function Gallery({ images, labels, className, reveal }: ChatImageGroupProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const index = Math.min(active, images.length - 1);
@@ -318,6 +331,7 @@ function Gallery({ images, labels, className }: ChatImageGroupProps) {
   const thumbnails = images.map((item, i) => (
     <Thumbnail
       key={i}
+      reveal={reveal}
       {...item}
       text={{ ...text, ...item.labels }}
       onSelect={() => setActive(i)}
@@ -358,48 +372,31 @@ export function ChatImageGroup({ className, ...rest }: ChatImageGroupProps) {
 export interface ChatImageGenerationLabels extends ChatImageLabels {
   generating: string;
   failed: string;
-  cancel: string;
   retry: string;
 }
 
-export interface ChatImageGenerationProps extends Omit<ChatImageProps, "src" | "labels"> {
+export interface ChatImageGenerationProps extends Omit<
+  ChatImageProps,
+  "src" | "labels" | "reveal"
+> {
   status: "generating" | "error" | "ready";
   src?: string;
   error?: string;
   onRetry?: () => void;
-  onCancel?: () => void;
   labels?: Partial<ChatImageGenerationLabels>;
 }
 
-function Veil() {
-  const grain = useId();
+/** Relief layers move independently while the image is being developed. */
+function Landscape() {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-art-panel"
-    >
-      <div
-        className="absolute -inset-[60%] animate-spin [animation-duration:14s] motion-reduce:animate-none"
-        style={{
-          backgroundImage: [
-            "radial-gradient(ellipse at 34% 38%, color-mix(in oklab, var(--primary) 40%, transparent), transparent 36%)",
-            "radial-gradient(ellipse at 60% 56%, color-mix(in oklab, var(--info) 26%, transparent), transparent 35%)",
-            "radial-gradient(ellipse at 63% 28%, var(--accent), transparent 48%)",
-          ].join(","),
-        }}
-      />
-      <svg className="absolute inset-0 size-full opacity-[0.12]">
-        <filter id={grain}>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.85"
-            numOctaves="2"
-            stitchTiles="stitch"
-          />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#${grain})`} />
+    <span aria-hidden className="sb-print-landscape">
+      <span className="sb-print-sun" />
+      <svg viewBox="0 0 320 180" preserveAspectRatio="none" className="size-full">
+        <path d="M-64 76Q9 43 88 91T232 86T384 74V212H-64Z" />
+        <path d="M-64 142Q19 158 119 116T269 84T384 129V212H-64Z" />
+        <path d="M-64 121Q19 86 113 112T235 131T384 108V212H-64Z" />
       </svg>
-    </div>
+    </span>
   );
 }
 
@@ -408,24 +405,24 @@ export function ChatImageGeneration({
   status,
   src,
   error,
-  onCancel,
   onRetry,
   labels,
   className,
   ...image
 }: ChatImageGenerationProps) {
-  const frame = cn("w-full rounded-continuous-xl", className);
-  if (status === "ready" && src && imageUrl(src)) {
-    return <ChatImage {...image} src={src} labels={labels} className={frame} />;
-  }
-
   const pending = status === "generating";
-  const action = pending ? onCancel : onRetry;
+  const [started, setStarted] = useState(pending);
+  if (pending && !started) setStarted(true);
+  const result = status === "ready" && src && imageUrl(src) ? src : undefined;
+
   return (
     <div
+      data-material={result ? undefined : "raised"}
       className={cn(
-        "relative grid aspect-[4/3] place-items-center overflow-hidden bg-flat-face p-3 text-sm text-foreground",
-        frame,
+        "relative aspect-[4/3] w-full overflow-hidden rounded-continuous-xl",
+        !result &&
+          "sb-print @container material-well grid place-items-center text-sm text-foreground",
+        className,
       )}
       style={
         image.width && image.height
@@ -433,27 +430,39 @@ export function ChatImageGeneration({
           : undefined
       }
     >
-      {pending && <Veil />}
-      <div className="relative flex min-w-0 flex-col items-center gap-2 text-center">
-        <span
-          role={pending ? "status" : "alert"}
-          className="flex items-center gap-2 wrap-anywhere"
-        >
-          {pending ? <Spinner /> : <ImageOff aria-hidden className="size-4 shrink-0" />}
-          {pending
-            ? (labels?.generating ?? "Generating image")
-            : error || labels?.failed || "Image generation failed"}
-        </span>
-        {action && (
-          <button
-            type="button"
-            onClick={action}
-            className="min-h-8 px-2 font-medium underline-offset-4 outline-none hover:underline focus-visible:underline"
-          >
-            {pending ? (labels?.cancel ?? "Cancel") : (labels?.retry ?? "Retry")}
-          </button>
-        )}
-      </div>
+      {result ? (
+        <ChatImage
+          {...image}
+          src={result}
+          reveal={started}
+          labels={labels}
+          className="block size-full"
+        />
+      ) : pending ? (
+        <>
+          <Landscape />
+          <span role="status" className="sb-print-status">
+            <ImageGeneration aria-hidden state="pending" />
+            {labels?.generating ?? "Generating image"}
+          </span>
+        </>
+      ) : (
+        <div className="flex min-w-0 flex-col items-center gap-2 p-2 text-center">
+          <span role="alert" className="flex items-center gap-2 wrap-anywhere">
+            <ImageOff aria-hidden className="size-4 shrink-0" />
+            {error || labels?.failed || "Image generation failed"}
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="min-h-8 px-2 font-medium underline-offset-4 outline-none hover:underline focus-visible:underline"
+            >
+              {labels?.retry ?? "Retry"}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

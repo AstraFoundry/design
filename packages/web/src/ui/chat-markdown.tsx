@@ -1,6 +1,11 @@
 "use client";
 
 import { CornerUpLeft } from "@astrafoundry/icons/corner-up-left";
+import { useSmoothStreamContent } from "@lobehub/streamdown";
+import type { Root, Element } from "hast";
+import remend from "remend";
+import { useReducedMotion } from "../beui/lib/hooks/use-reduced-motion.js";
+import { revealText, stablePrefix, useStreamFade } from "./chat-stream.js";
 import { createContext, memo, useContext, useId } from "react";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -30,16 +35,52 @@ export interface ChatMarkdownProps {
 
 // Stable renderers preserve code wrapping, scroll position and open image previews
 // while the parent appends text or passes new translations.
-const Reply = createContext<ChatMarkdownProps & { prefix: string }>({
+const Reply = createContext<ChatMarkdownProps & { prefix: string; from: number }>({
   children: "",
   prefix: "",
+  from: Infinity,
 });
 const InLink = createContext(false);
 const TaskLabel = createContext<string | undefined>(undefined);
 
+// Mark only text near the open end. The original HAST positions are still
+// available for copying tables, and each fenced block owns its own reveal.
+function markTail(from: number, source: string) {
+  return () => {
+    function visit(parent: Root | Element) {
+      parent.children.forEach((child, i) => {
+        if (child.type === "element" && child.tagName !== "pre") {
+          if ((child.position?.end.offset ?? Infinity) > from) visit(child);
+        }
+        if (child.type !== "text") return;
+        let at = child.position?.start.offset;
+        if (at === undefined || at + child.value.length <= from || !child.value.trim())
+          return;
+        if (parent.type === "element" && parent.tagName === "code") {
+          at += source.slice(at).match(/^`+ ?/)?.[0].length ?? 0;
+        }
+        parent.children[i] = {
+          type: "element",
+          tagName: "span",
+          properties: { dataChatOffset: at },
+          children: [child],
+        };
+      });
+    }
+    return visit;
+  };
+}
+
 const components: Components = {
+  span: function Text({ node, children }) {
+    const at = node?.properties.dataChatOffset;
+    const { from } = useContext(Reply);
+    return typeof at === "number" && typeof children === "string"
+      ? revealText(children, at, from)
+      : children;
+  },
   pre: function Code({ node }) {
-    const { codeLabels, streaming } = useContext(Reply);
+    const { codeLabels, streaming, children: source } = useContext(Reply);
     const code = node?.children[0];
     if (code?.type !== "element") return null;
     const text = code.children[0];
@@ -47,7 +88,11 @@ const components: Components = {
       /^language-(\S+)/,
     )?.[1];
     return (
-      <ChatCodeBlock language={language} labels={codeLabels} streaming={streaming}>
+      <ChatCodeBlock
+        language={language}
+        labels={codeLabels}
+        streaming={streaming && (node?.position?.end.offset ?? Infinity) >= source.length}
+      >
         {text?.type === "text" ? text.value.replace(/\n$/, "") : ""}
       </ChatCodeBlock>
     );
@@ -172,8 +217,20 @@ export const ChatMarkdown = memo(function ChatMarkdown({
   ...reply
 }: ChatMarkdownProps) {
   const prefix = useId() + "-";
+  const reduce = useReducedMotion();
+  const active = !!reply.streaming && !reduce;
+  const buffered = useSmoothStreamContent(reply.children, { enabled: active });
+  const shown =
+    active && reply.children.startsWith(buffered)
+      ? stablePrefix(buffered, reply.children)
+      : reply.children;
+  const { root, from } = useStreamFade<HTMLDivElement>(shown, active);
+  const content = reply.streaming
+    ? remend(shown, { pendingInlineMarkers: true, linkMode: "text-only" })
+    : shown;
   return (
     <div
+      ref={root}
       aria-busy={reply.streaming}
       className={cn(
         "flex min-w-0 max-w-full flex-col gap-3 text-sm leading-6 wrap-anywhere",
@@ -184,9 +241,10 @@ export const ChatMarkdown = memo(function ChatMarkdown({
         className,
       )}
     >
-      <Reply value={{ ...reply, prefix }}>
+      <Reply value={{ ...reply, children: shown, prefix, from }}>
         <Markdown
           remarkPlugins={[remarkGfm]}
+          rehypePlugins={Number.isFinite(from) ? [markTail(from, content)] : undefined}
           remarkRehypeOptions={{
             clobberPrefix: prefix,
             footnoteLabel,
@@ -202,7 +260,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
             return defaultUrlTransform(url);
           }}
         >
-          {reply.children}
+          {content}
         </Markdown>
       </Reply>
     </div>

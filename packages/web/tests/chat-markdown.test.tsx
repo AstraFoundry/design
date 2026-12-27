@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { stablePrefix } from "../src/ui/chat-stream.js";
 import { ChatMarkdown } from "../src/ui/chat-markdown.js";
 
 afterEach(() => {
@@ -118,6 +119,39 @@ describe("ChatMarkdown", () => {
       ).toBe(true);
     }
     expect(screen.getByRole("link", { name: "返回" })).toBeTruthy();
+  });
+
+  it("reveals graphemes together, preserving inline code positions and a bounded tail", () => {
+    const prefix = "风".repeat(250);
+    const source = prefix + "👩🏽‍💻 `css`";
+    const { container } = render(<ChatMarkdown streaming>{source}</ChatMarkdown>);
+    const spans = container.querySelectorAll("[data-chat-char]");
+    expect(spans.length).toBeLessThan(115);
+    expect([...spans].find((span) => span.textContent === "👩🏽‍💻")).toBeDefined();
+    expect(
+      container.querySelector("code [data-chat-char]")?.getAttribute("data-chat-char"),
+    ).toBe(String(source.indexOf("css")));
+    expect(container.textContent).toBe(prefix + "👩🏽‍💻 css");
+  });
+
+  it("does not momentarily show a table header as raw pipes or flash a CJK opening marker", () => {
+    const lead = "用这个字号。\n\n";
+    const table = "| 宽度 | 字号 |\n| --- | ---: |\n";
+    const source = lead + table + "| 360 | 24 |";
+    for (let i = 1; i < table.length; i++) {
+      expect(stablePrefix(source.slice(0, lead.length + i), source)).toBe(lead);
+    }
+    expect(stablePrefix(lead + table, source)).toBe(lead + table);
+    expect(stablePrefix("我选**", "我选**海浪**")).toBe("我选");
+    expect(stablePrefix("我选**海浪**", "我选**海浪**")).toBe("我选**海浪**");
+  });
+
+  it("finishes highlighting a closed fence before the rest of the message", () => {
+    const { container } = render(
+      <ChatMarkdown streaming>{"```js\nconst a = 1;\n```\n\nMore"}</ChatMarkdown>,
+    );
+    expect(container.querySelector("pre")?.getAttribute("aria-busy")).toBe("false");
+    expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
   });
 
   it("keeps the same code block while an unfinished fence streams and closes", () => {

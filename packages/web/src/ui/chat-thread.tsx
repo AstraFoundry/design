@@ -2,6 +2,7 @@
 
 import { ArrowDown } from "@astrafoundry/icons/arrow-down";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useReducedMotion } from "../beui/lib/hooks/use-reduced-motion.js";
 import { cn } from "../lib/cn.js";
 import { IconButton } from "./icon-button.js";
 
@@ -29,32 +30,79 @@ export function ChatThread({
 }: ChatThreadProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  // The last position at the end, or null while the reader is browsing history.
-  const lastEnd = useRef<number | null>(0);
+  const reduce = useReducedMotion();
+  // Last scroll position we wrote, or null while the reader browses history.
+  const followed = useRef<number | null>(0);
   const [showJump, setShowJump] = useState(false);
 
   function trackPosition(element: HTMLDivElement) {
     // scrollTop can be fractional while the other two measurements are integers.
     const atEnd = element.scrollHeight - element.clientHeight - element.scrollTop <= 1;
-    lastEnd.current = atEnd ? element.scrollTop : null;
+    followed.current = atEnd ? element.scrollTop : null;
     setShowJump(!atEnd);
   }
 
   useLayoutEffect(() => {
     const element = viewport.current!;
     const messages = content.current!;
-    const update = () => {
-      if (followOutput && lastEnd.current !== null)
+    const sync = () => {
+      if (followOutput && followed.current !== null)
         element.scrollTop = element.scrollHeight;
       trackPosition(element);
     };
-    update();
+    sync();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(update);
+
+    let frame: number | undefined;
+    let time: number;
+    let position: number;
+    let target: number;
+    const step = (now: number) => {
+      frame = undefined;
+      if (followed.current === null) return;
+      const top = element.scrollTop;
+      // A wheel or touch scroll can land before its scroll event is dispatched.
+      if (top < followed.current) {
+        trackPosition(element);
+        return;
+      }
+      const end = element.scrollHeight - element.clientHeight;
+      // Ease both the destination and the viewport. New lines can extend the
+      // same motion without restarting it, even when an image arrives mid-line.
+      const elapsed = Math.max(0, Math.min(now - time, 40));
+      time = now;
+      const amount = 1 - Math.exp(-elapsed / 38);
+      target += (end - target) * amount;
+      position += (target - position) * amount;
+      if (end - Math.max(top, position) <= 1) return sync();
+      element.scrollTop = Math.max(top, position);
+      followed.current = element.scrollTop;
+      frame = requestAnimationFrame(step);
+    };
+    const observer = new ResizeObserver(() => {
+      // A shrinking message can clamp scrollTop. Record that new end before
+      // the next chunk grows the log and the browser delivers its scroll event.
+      if (followed.current !== null && element.scrollTop < followed.current)
+        return trackPosition(element);
+      if (
+        !followOutput ||
+        followed.current === null ||
+        reduce ||
+        typeof requestAnimationFrame === "undefined"
+      )
+        return sync();
+      if (frame !== undefined) return;
+      position = target = element.scrollTop;
+      time = performance.now();
+      frame = requestAnimationFrame(step);
+    });
     observer.observe(messages);
     observer.observe(element);
-    return () => observer.disconnect();
-  }, [followOutput]);
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [followOutput, reduce]);
 
   return (
     <div className={cn("relative min-h-0 min-w-0", className)}>
@@ -69,8 +117,7 @@ export function ChatThread({
         tabIndex={0}
         onScroll={({ currentTarget }) => {
           // A programmatic scroll can fire after the next chunk has arrived.
-          // Only scrolling back from the previous end should pause following.
-          if (lastEnd.current === null || currentTarget.scrollTop < lastEnd.current) {
+          if (followed.current === null || currentTarget.scrollTop < followed.current) {
             trackPosition(currentTarget);
           }
         }}

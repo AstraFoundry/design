@@ -105,28 +105,52 @@ describe("ChatImage", () => {
     rerender(<ChatImage {...lake} src="blob:replacement" />);
     expect(screen.getByRole("button")).toBeTruthy();
   });
+
+  it("brings each generated thumbnail into focus as it loads", () => {
+    render(<ChatImageGroup reveal images={[lake, { src: "/pier.jpg", alt: "Pier" }]} />);
+    const [first, second] = screen.getAllByRole("img");
+    fireEvent.load(second);
+    expect(first.dataset.sbDeveloping).toBe("loading");
+    expect(second.dataset.sbDeveloping).toBe("ready");
+    fireEvent.error(first);
+    expect(screen.getByRole("img", { name: /Image unavailable/ })).toBeTruthy();
+    expect(second.dataset.sbDeveloping).toBe("ready");
+  });
 });
 
 describe("ChatImageGeneration", () => {
-  it("keeps the result private until ready, with separate cancel and retry actions", async () => {
+  it("preserves the frame and only reveals new results on load", () => {
+    const result = <ChatImageGeneration {...lake} status="ready" />;
+    const { container, rerender } = render(result);
+    const frame = container.firstElementChild as HTMLElement;
+    expect(screen.getByRole("img").dataset.sbDeveloping).toBeUndefined();
+    rerender(<ChatImageGeneration {...lake} status="generating" />);
+    expect(frame.style.aspectRatio).toBe("960 / 540");
+    expect(screen.queryByRole("img")).toBeNull();
+    rerender(result);
+    expect(container.firstElementChild).toBe(frame);
+    const picture = screen.getByRole("img");
+    expect(picture.dataset.sbDeveloping).toBe("loading");
+    fireEvent.load(picture);
+    expect(picture.dataset.sbDeveloping).toBe("ready");
+  });
+
+  it("keeps the result private until ready and offers retry only after failure", async () => {
     const user = userEvent.setup();
-    const cancel = vi.fn();
     const retry = vi.fn();
     const image = (status: "generating" | "error" | "ready") => (
       <ChatImageGeneration
         {...lake}
         status={status}
-        onCancel={cancel}
         onRetry={retry}
         error="Try another size"
-        labels={{ generating: "绘制中", cancel: "停止", retry: "重试" }}
+        labels={{ generating: "绘制中", retry: "重试" }}
       />
     );
     const { container, rerender } = render(image("generating"));
     expect(screen.getByRole("status").textContent).toBe("绘制中");
     expect(container.innerHTML).not.toContain(lake.src);
-    await user.click(screen.getByRole("button", { name: "停止" }));
-    expect(cancel).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button")).toBeNull();
     rerender(image("error"));
     expect(screen.getByRole("alert").textContent).toBe("Try another size");
     expect(container.innerHTML).not.toContain(lake.src);

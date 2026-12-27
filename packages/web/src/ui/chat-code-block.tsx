@@ -4,6 +4,7 @@ import { WrapText } from "@astrafoundry/icons/wrap-text";
 import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { HighlighterCore } from "shiki/core";
 import { cn } from "../lib/cn.js";
+import { revealText, useStreamFade } from "./chat-stream.js";
 import { ChatActions } from "./chat-actions.js";
 import { IconButton } from "./icon-button.js";
 import { Tooltip } from "./popover.js";
@@ -87,7 +88,12 @@ async function loadGrammar(lang: Grammar) {
   return { highlighter, lang };
 }
 
-function highlight(highlighter: HighlighterCore, lang: Grammar, code: string) {
+function highlight(
+  highlighter: HighlighterCore,
+  lang: Grammar,
+  code: string,
+  from: number,
+) {
   const lines = highlighter.codeToTokensWithThemes(code, {
     lang,
     themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
@@ -106,7 +112,7 @@ function highlight(highlighter: HighlighterCore, lang: Grammar, code: string) {
           : undefined;
       output.push(
         <span key={token.offset} style={{ color }}>
-          {token.content}
+          {revealText(token.content, token.offset, from)}
         </span>,
       );
       offset = token.offset + token.content.length;
@@ -116,7 +122,7 @@ function highlight(highlighter: HighlighterCore, lang: Grammar, code: string) {
   return output;
 }
 
-function useCode(code: string, language: string, streaming: boolean) {
+function useCode(code: string, language: string, streaming: boolean, from: number) {
   const name = language.trim().toLowerCase();
   const lang =
     aliases.get(name) ?? (Object.hasOwn(grammars, name) ? (name as Grammar) : undefined);
@@ -144,18 +150,18 @@ function useCode(code: string, language: string, streaming: boolean) {
   const tokens = useMemo(() => {
     if (!loaded || loaded.lang !== lang || !prefix || prefix.length > 50_000) return;
     try {
-      return highlight(loaded.highlighter, lang, prefix);
+      return highlight(loaded.highlighter, lang, prefix, from);
     } catch {
       return;
     }
-  }, [loaded, lang, prefix]);
+  }, [loaded, lang, prefix, from]);
   return tokens && code.startsWith(prefix) ? (
     <>
       {tokens}
-      {code.slice(prefix.length)}
+      {revealText(code.slice(prefix.length), prefix.length, from)}
     </>
   ) : (
-    code
+    revealText(code, 0, from)
   );
 }
 
@@ -169,7 +175,8 @@ export function ChatCodeBlock({
   labels = {},
   className,
 }: ChatCodeBlockProps) {
-  const source = useCode(children, language, streaming);
+  const { root, from } = useStreamFade<HTMLPreElement>(children, streaming);
+  const source = useCode(children, language, streaming, from);
   const [wrap, setWrap] = useState(defaultWrap);
   const title = language.trim() || labels.language || "Code";
   const wrapLabel = wrap
@@ -213,6 +220,7 @@ export function ChatCodeBlock({
         </ChatActions>
       </figcaption>
       <pre
+        ref={root}
         dir="ltr"
         tabIndex={wrap ? undefined : 0}
         aria-busy={streaming}
