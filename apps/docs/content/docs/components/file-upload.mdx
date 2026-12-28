@@ -1,0 +1,58 @@
+---
+title: "FileUpload"
+description: "通过选择或拖放添加附件，在上传队列中查看每个文件的进度并处理失败。"
+---
+
+## 选择文件
+
+<Demo name="file-upload/basic" material />
+
+这个示例只在本地列出文件名和大小。打开文件选择器或拖入文件，试试混合选择 PDF 和不支持的文件，再移除一项。
+
+```tsx
+import { FileUpload, AttachmentList, UploadQueue } from "@astrafoundry/design/ui";
+```
+
+## 上传队列
+
+<Demo name="file-upload/queue" material />
+
+点继续或重试可预览进度。示例在本地模拟传输。接入实际服务时，应用负责传输文件，并根据服务端响应更新 `items`。只给支持暂停的传输提供暂停按钮。
+
+## API
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    label: { type: "string", description: "文件选择器或列表的无障碍名称" },
+    accept: {
+      type: "string",
+      description: "逗号分隔的扩展名或 MIME 类型，例如 image/*,.pdf",
+    },
+    multiple: { type: "boolean", description: "一次可选择多个文件", default: "false" },
+    maxFiles: { type: "number", description: "每次选择允许通过的文件数" },
+    maxSize: { type: "number", description: "每个文件的字节上限" },
+    onFiles: { type: "(files: File[]) => void", description: "接收本次通过检查的文件" },
+    onReject: {
+      type: "(rejected: FileRejection[]) => void",
+      description: "依次返回被拒文件和原因 type、size 或 count",
+    },
+    error: { type: "ReactNode", description: "显示并朗读调用方提供的错误" },
+  }}
+/>
+
+`AttachmentList` 的 `items` 需要稳定的 `id` 和 `name`，可提供 `href`、`thumbnail` 和 `detail`。同时传入 `onRemove(item)` 和 `removeLabel(item)` 可开启移除。
+
+`UploadQueue` 的每项含 `id`、`name`、`status` 和可选的百分比 `progress` 及错误消息 `error`。通过 `statusLabels` 提供五种状态的本地化文案。每个 `actions` 动作含 `label(item)` 和 `onClick(item)`，只显示当前状态可用的动作。
+
+| 状态      | 可用动作       |
+| --------- | -------------- |
+| queued    | cancel         |
+| uploading | pause、cancel  |
+| paused    | resume、cancel |
+| error     | retry、remove  |
+| complete  | remove         |
+
+## 边界与键盘
+
+文件选择器可以通过 Tab 和空格键操作。再次选择同一文件也会触发检查。组件在选择后清空原生输入，提交时请从应用状态读取文件。服务端仍需检查类型、大小和上传权限。

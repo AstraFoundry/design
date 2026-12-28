@@ -1,0 +1,37 @@
+---
+title: "VoiceMessage"
+description: "Play a voice note, seek along its waveform and offer a transcript for listeners who need it."
+---
+
+<Demo name="voice-message/basic" material />
+
+```tsx
+import { VoiceMessage, Waveform } from "@astrafoundry/design/ui";
+```
+
+## Play a message
+
+The demo uses a locally synthesized voice note. Press play and drag the waveform or Tab to the waveform and use the arrow keys. Native audio events drive duration and position. If playback fails, press play again to retry.
+
+## API
+
+<TypeTable
+  type={{
+    src: { type: "string", description: "Browser-playable audio URL" },
+    label: { type: "string", description: "Message title" },
+    peaks: {
+      type: "readonly number[]",
+      description: "Evenly spaced amplitudes between 0 and 1",
+    },
+    playLabel: { type: "string", description: "Accessible play button name" },
+    pauseLabel: { type: "string", description: "Accessible pause button name" },
+    seekLabel: { type: "string", description: "Accessible slider name" },
+    errorLabel: { type: "string", description: "Message shown after playback fails" },
+    transcript: { type: "ReactNode", description: "Readable transcript" },
+    onEnded: { type: "() => void", description: "Called when playback reaches the end" },
+  }}
+/>
+
+## Waveform alone
+
+`Waveform` takes `label`, `peaks`, `duration` and optional `currentTime` in seconds. Supply `onSeek(seconds)` and update the playback position to enable seeking. Seeking stays disabled when duration is zero. Omit the callback for a labeled static plot.

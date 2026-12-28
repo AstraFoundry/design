@@ -14,3 +14,11 @@ import { Table } from "@astrafoundry/design/ui";
 ## 何时使用
 
 部署、账单、成员列表。
+
+## 交互表格 DataTable
+
+<Demo name="table/data-table" material />
+
+用 `rowId` 标识每一行。每列提供用于搜索和排序的 `value`，还可用 `render` 单独格式化显示内容。点击列标题依次切换升序、降序和原始顺序。
+
+`pageSize` 设置每页行数。表头复选框只作用于当前页，`selection.actions` 接收所有页选中的行和清空选择的回调。要同步查询参数，可传入 `state` 和 `onStateChange`，状态包含 `query`、从 1 开始的 `page`、`sort` 和 `selected`。

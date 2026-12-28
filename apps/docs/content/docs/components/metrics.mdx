@@ -1,0 +1,47 @@
+---
+title: "Metrics"
+description: "用折线看趋势，用点阵比较两个时期，选择柱状图中的一天查看精确数值。"
+---
+
+<Demo name="metrics/basic" height={400} />
+
+```tsx
+import { Sparkline, DotMatrixChart, MiniBarChart } from "@astrafoundry/design/ui";
+```
+
+## 如何选择
+
+- `Sparkline` 适合展示连续变化。缺测位置传 `null`，折线会在此断开。多张卡片并排时设置相同的 `domain`。
+- `DotMatrixChart` 把每个数值映射到有限行数的圆点。用 `mutedUntil` 降低前一时期的对比度，并在图旁写明两段总数。
+- `MiniBarChart` 适合比较离散类别。选择一天，示例会更新标题中的准确分钟数。为每一列提供有意义的名称和单位。
+
+## API
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    label: { type: "string", description: "图表名称。对静态图说明趋势或重要结果" },
+    values: {
+      type: "number[]",
+      description: "折线和点阵按时间排序的样本，折线另可传 null",
+    },
+    domain: { type: "[number, number]", description: "折线纵轴的固定下界和上界" },
+    area: { type: "boolean", description: "在折线下填充渐变" },
+    endPoint: { type: "boolean", description: "标记最后一个有效的末尾样本" },
+    empty: { type: "ReactNode", description: "折线无数据时显示的内容" },
+    rows: { type: "number", description: "点阵的行数，范围 1 到 64", default: "8" },
+    max: { type: "number", description: "点阵显示满列对应的值" },
+    mutedUntil: { type: "number", description: "该下标之前的点阵列淡化", default: "0" },
+    items: {
+      type: "MiniBarChartProps['items']",
+      description: "每列传入 label、value，可选 valueText 和 caption",
+    },
+    selected: { type: "number", description: "选中柱的下标，从零开始" },
+    onSelect: {
+      type: "(index: number) => void",
+      description: "传入后每一柱都可以点击，或用 Tab 聚焦，按 Enter 或空格选择",
+    },
+  }}
+/>
+
+需要逐行核对数值时，另附数据表。点阵会取整，不宜单独用来读精确值。

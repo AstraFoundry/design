@@ -94,3 +94,11 @@ const { seed, overrides } = parseAvatarCode(code);
 - 紧邻可见姓名时标记为装饰：`<Avatar aria-hidden ... />` 或 `<img alt="" ... />`。
 - 独立使用（仅头像的链接或按钮）时传入对象本名：`name={user.name}` 或 `alt={user.name}`，不要写成“……的头像”。
 - 使用 `<img>` 渲染 `data:` 地址时，通过 `alt` 提供文本（辅助技术会忽略 `<img>` 内 SVG 的 `<title>`）。
+
+## 成员与状态
+
+<Demo name="avatar/overflow" />
+
+`AvatarGroup` 的 `maxVisible` 限制收起时显示的人数。其余人数显示在可展开的按钮上。`overflowLabel` 接收隐藏人数并返回按钮名称，`collapseLabel` 提供收起时的按钮名称。也可以传入 `expanded` 和 `onExpandedChange` 控制展开状态。
+
+给 `Avatar` 传入 `status`，用 `label` 提供可读的状态说明，用 `tone` 选择状态点颜色，或用 `icon` 标出发言人。

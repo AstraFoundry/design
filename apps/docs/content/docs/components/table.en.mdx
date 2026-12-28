@@ -14,3 +14,11 @@ import { Table } from "@astrafoundry/design/ui";
 ## When to use
 
 Deploys, invoices, members.
+
+## DataTable
+
+<Demo name="table/data-table" material />
+
+Give each row a stable `rowId`. Each column supplies a raw `value` for search and sorting and an optional `render` for display. Repeated clicks on a column header cycle through ascending, descending and source order.
+
+`pageSize` limits the visible rows. The header checkbox selects the current page. `selection.actions` receives selected rows across all pages and a callback to clear them. Use `state` and `onStateChange` to control `query`, one-based `page`, `sort` and `selected` from the application.

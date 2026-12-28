@@ -15,3 +15,15 @@ import { Breadcrumb } from "@astrafoundry/design/ui";
 ## 何时使用
 
 层级深的后台。
+
+## 事件时间线 Timeline
+
+<Demo name="breadcrumb/timeline" material />
+
+用 `items` 按时间顺序提供事件，每项包含 `id` 和 `title`，可另附 `time` 和 `detail`。状态点的 `tone` 仅作提示，标题应直接写明事件状态。
+
+## 流程步骤 Stepper
+
+<Demo name="breadcrumb/stepper" material />
+
+用 `value` 指定当前步骤的 `id`。传入 `onValueChange` 后，步骤可点击，调用方决定是否允许切换。设置单项的 `disabled` 可阻止跳转。省略回调可展示只读进度。

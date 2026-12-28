@@ -1,10 +1,71 @@
-"""Bespoke A2 macro specimens for 9 Sunbeam display, feedback, and data components."""
+"""Bespoke A2 macro specimens for Sunbeam display, feedback, and data components."""
 
 from __future__ import annotations
 
 from typing import Callable, Dict
 
-from .core import a2_card, icon_svg, load_avatar_b64, txt
+from .core import a2_card, icon_svg, load_avatar_b64, load_poster_b64, txt
+
+
+def comp_file_upload(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
+    extra = """
+.upload-demo { position: absolute; left: 492px; top: 116px; width: 644px; padding: 36px;
+  border-radius: 42px; font-size: 28px; }
+.upload-drop { display: flex; justify-content: center; align-items: center; gap: 18px;
+  border: 3px dashed var(--border); border-radius: 26px; height: 168px; }
+.upload-file { display: flex; align-items: center; gap: 16px; margin: 34px 0 22px; }
+.upload-track { height: 14px; border-radius: 7px; background: var(--secondary); }
+.upload-track div { height: 100%; width: 64%; border-radius: inherit; background: var(--foreground); }
+"""
+    specimen = f"""
+<div class="flat-card-surface upload-demo">
+  <div class="upload-drop">{icon_svg(icons, 'upload', 38)}{txt(lang, 'Choose or drop files', '选择或拖入文件')}</div>
+  <div class="upload-file">{icon_svg(icons, 'file-text', 34)}{txt(lang, 'Field notes.pdf', '野外笔记.pdf')}
+    <span style="margin-left:auto">64%</span></div>
+  <div class="upload-track"><div></div></div>
+</div>
+"""
+    return a2_card(css, lang, title, extra, specimen)
+
+
+def comp_voice_message(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
+    peaks = [18, 40, 66, 30, 49, 22, 74, 90, 43, 35, 22, 27, 15, 38, 70, 52, 36, 56, 23,
+             29, 37, 60, 88, 55, 23, 12, 38, 29, 56, 33, 65, 47, 25, 18, 33, 22, 12]
+    bars = "".join(f'<i style="height:{peak}px"></i>' for peak in peaks)
+    extra = """
+.voice-demo { position: absolute; left: 492px; top: 198px; width: 644px; padding: 40px;
+  border-radius: 46px; display: flex; gap: 34px; align-items: center; font-size: 28px; }
+.voice-demo .play { width: 92px; height: 92px; background: var(--foreground);
+  border-radius: 50%; display: grid; place-items: center; }
+.voice-demo .play i { margin-left: 8px; border: 19px solid transparent;
+  border-left: 30px solid var(--background); border-right: 0; }
+.voice-bars { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.voice-bars i { width: 7px; background: var(--foreground); border-radius: 8px; }
+.voice-bars i:nth-child(n+16) { opacity: .23; }
+"""
+    specimen = f"""
+<div class="flat-card-surface voice-demo">
+  <div class="play"><i></i></div>
+  <div style="flex:1"><div style="display:flex;justify-content:space-between">
+    {txt(lang, 'Voice note', '语音留言')}<span>0:04 / 0:10</span>
+  </div><div class="voice-bars">{bars}</div></div>
+</div>
+"""
+    return a2_card(css, lang, title, extra, specimen)
+
+
+def comp_image_gallery(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
+    extra = """
+.photo-fan { position: absolute; left: 508px; top: 150px; display: flex; }
+.photo-fan img { width: 274px; height: 330px; object-fit: cover; border-radius: 34px;
+  border: 9px solid var(--card); box-shadow: var(--shadow-3); }
+.photo-fan img + img { margin-left: -105px; }
+.photo-fan img:first-child { transform: rotate(-11deg) translateY(18px); }
+.photo-fan img:last-child { transform: rotate(11deg) translateY(18px); }
+"""
+    photos = ("wildflower-meadow", "ocean-reed", "pink-gladiolus")
+    images = "".join(f'<img src="{load_poster_b64(name + "-poster.jpg")}">' for name in photos)
+    return a2_card(css, lang, title, extra, f'<div class="photo-fan">{images}</div>')
 
 
 def comp_card(css: str, lang: str, title: str, icons: Dict[str, str]) -> str:
@@ -670,10 +731,48 @@ def comp_table(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
     return a2_card(css, lang, title, extra, specimen)
 
 
+def comp_animated_number(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
+    label = txt(lang, "Active users", "活跃用户")
+    period = txt(lang, "this week", "本周")
+    extra = """
+.figure-summary { position:absolute; left:565px; top:130px; width:546px; padding:54px;
+  border-radius:46px; font-size:32px; }
+.figure-summary strong { display:block; font-size:110px; line-height:1.4; font-weight:500; font-variant-numeric:tabular-nums; }
+"""
+    return a2_card(css, lang, title, extra, f'<div class="material-panel figure-summary">{label}<strong>12,880</strong>+21.5% · {period}</div>')
+
+
+def comp_metrics(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
+    label = txt(lang, "Weekly focus", "每周专注")
+    extra = """
+.week-bars { position:absolute; left:492px; top:112px; width:640px; padding:48px; border-radius:40px; font-size:34px; }
+.week-series { display:flex; align-items:flex-end; gap:16px; height:240px; }
+.week-series i { flex:1; background:var(--border); border-radius:14px; }
+.week-series i:nth-child(5) { background:var(--foreground); }
+"""
+    bars = "".join(f'<i style="height:{h}px"></i>' for h in [109,147,205,95,183,124,88])
+    return a2_card(css, lang, title, extra, f'<div class="material-panel week-bars">{label}<div class="week-series">{bars}</div></div>')
+
+
+def comp_countdown(css: str, lang: str, title: str, _icons: Dict[str, str]) -> str:
+    extra = """
+.time-left { position:absolute; left:535px; top:210px; display:flex; align-items:center; gap:16px; font-size:66px; font-variant-numeric:tabular-nums; }
+.time-left span { border-radius:30px; padding:50px 32px; }
+"""
+    digits = ":".join(f'<span class="material-panel">{n}</span>' for n in ("00", "14", "32"))
+    return a2_card(css, lang, title, extra, f'<div class="time-left">{digits}</div>')
+
+
 DISPLAY_BUILDERS: Dict[str, Callable[[str, str, str, Dict[str, str]], str]] = {
+    "animated-number": comp_animated_number,
+    "metrics": comp_metrics,
+    "countdown": comp_countdown,
     "card": comp_card,
     "badge": comp_badge,
     "avatar": comp_avatar,
+    "file-upload": comp_file_upload,
+    "voice-message": comp_voice_message,
+    "image-gallery": comp_image_gallery,
     "progress": comp_progress,
     "alert": comp_alert,
     "empty": comp_empty,

@@ -92,3 +92,11 @@ const { seed, overrides } = parseAvatarCode(code);
 - Beside a visible name, mark the avatar decorative: `<Avatar aria-hidden ... />` or `<img alt="" ... />`.
 - Standalone (avatar-only link or button), pass the literal name: `name={user.name}` or `alt={user.name}`, never `"Avatar of …"`.
 - When rendering a `data:` URI inside `<img>`, provide text with `alt` (assistive tech ignores SVG `<title>` inside `<img>`).
+
+## Members and presence
+
+<Demo name="avatar/overflow" />
+
+Set `maxVisible` on `AvatarGroup` to limit the collapsed row. A button shows how many people remain. Use `overflowLabel` to turn that number into a button name, and `collapseLabel` to name the collapse button. Pass `expanded` and `onExpandedChange` to control disclosure.
+
+Pass `status` to an `Avatar` with a spoken `label` and a `tone` for the dot. Use `icon` to mark the current speaker.

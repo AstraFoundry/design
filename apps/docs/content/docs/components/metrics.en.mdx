@@ -1,0 +1,57 @@
+---
+title: "Metrics"
+description: "Follow a trend, compare two periods in dots or select a bar to inspect the exact value for a day."
+---
+
+<Demo name="metrics/basic" height={400} />
+
+```tsx
+import { Sparkline, DotMatrixChart, MiniBarChart } from "@astrafoundry/design/ui";
+```
+
+## Choose a chart
+
+- `Sparkline` shows change over time. Pass `null` for missing samples to leave gaps. Use a shared `domain` for charts shown side by side.
+- `DotMatrixChart` rounds each sample to a number of dots. Use `mutedUntil` to dim the earlier period and show both totals beside the chart.
+- `MiniBarChart` compares categories. Select a day to see the exact minutes above the bars. Give each bar a meaningful name and unit.
+
+## API
+
+<TypeTable
+  type={{
+    label: {
+      type: "string",
+      description: "Chart name. Summarize the trend or outcome for static charts",
+    },
+    values: {
+      type: "number[]",
+      description:
+        "Ordered samples for lines and dots. Sparklines also accept null entries",
+    },
+    domain: {
+      type: "[number, number]",
+      description: "Fixed lower and upper bounds for the line",
+    },
+    area: { type: "boolean", description: "Fill the area beneath the line" },
+    endPoint: { type: "boolean", description: "Mark the final sample if present" },
+    empty: { type: "ReactNode", description: "Fallback for a sparkline with no data" },
+    rows: { type: "number", description: "Dot rows, from 1 to 64", default: "8" },
+    max: { type: "number", description: "Value that fills a dot column" },
+    mutedUntil: {
+      type: "number",
+      description: "Dim columns before this index",
+      default: "0",
+    },
+    items: {
+      type: "MiniBarChartProps['items']",
+      description: "Each bar has label and value with optional valueText and caption",
+    },
+    selected: { type: "number", description: "Zero-based bar index" },
+    onSelect: {
+      type: "(index: number) => void",
+      description: "Makes each bar a button operable by pointer, Enter or Space",
+    },
+  }}
+/>
+
+Offer a table when readers need to inspect individual samples. Rounded dots can hide small differences.

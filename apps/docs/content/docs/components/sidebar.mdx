@@ -14,3 +14,9 @@ import { Sidebar } from "@astrafoundry/design/ui";
 ## 何时使用
 
 应用的主导航。
+
+## 树形导航 TreeView
+
+<Demo name="sidebar/tree-view" material />
+
+每个节点使用全树唯一的 `id`，用 `children` 建立层级。上下键浏览可见节点，左右键展开、收起或进入相邻层级，也可以输入名称前缀定位。空格键选中节点，回车键还会切换分支。可分别控制 `value` 和 `expanded`。

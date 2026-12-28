@@ -50,3 +50,9 @@ import { Input } from "@astrafoundry/design/ui";
 />
 
 其余属性透传给 Base UI 对应部件，见 [Base UI 文档](https://base-ui.com/react/components/input)。
+
+## 标签输入 TagInput
+
+<Demo name="input/tag-input" material />
+
+按 Enter 或逗号添加标签，也可粘贴用换行或逗号分隔的多个值。空白值和重复项会被忽略。输入框为空时按退格键移除最后一项。提供 `removeLabel` 为每个删除按钮命名，并设置 `name` 以便表单分别提交各个标签。

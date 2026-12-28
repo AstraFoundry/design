@@ -1,0 +1,25 @@
+---
+title: "AnimatedNumber"
+description: "Only the digits that change roll into place."
+ogDescription: "Show changing totals, amounts and percentages with localized formatting and reduced motion support."
+---
+
+<Demo name="animated-number/basic" />
+
+## Import
+
+```tsx
+import { AnimatedNumber } from "@astrafoundry/design/ui";
+```
+
+## Formatting
+
+Pass the current number to `value`. The `format` prop accepts `Intl.NumberFormat` options. For instance, `style: "percent"` formats 0.68 as 68%. Set `locale` to the language of your page. It defaults to `en-US`.
+
+```tsx
+<AnimatedNumber value={0.68} locale="en-US" format={{ style: "percent" }} />
+```
+
+## Motion and accessibility
+
+The first value appears immediately. Changed digits roll into place over 220 ms. With reduced motion, each new value appears immediately. Screen readers get one formatted value. Add `aria-live="polite"` for updates triggered by the reader. For a timer, announce only meaningful events such as completion.

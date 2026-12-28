@@ -1,0 +1,38 @@
+---
+title: "VoiceMessage"
+description: "播放和暂停语音留言，沿音频波形定位，并为无法收听的人提供文字稿。"
+---
+
+<Demo name="voice-message/basic" material />
+
+```tsx
+import { VoiceMessage, Waveform } from "@astrafoundry/design/ui";
+```
+
+## 播放语音
+
+示例使用本地合成的英文留言。点播放后拖动波形，或用 Tab 聚焦波形并按方向键。播放器通过原生音频事件读取时长和播放位置，播放失败时显示提示，再按播放可重试。
+
+## API
+
+<TypeTable
+  head={["属性", "类型", "默认值"]}
+  type={{
+    src: { type: "string", description: "浏览器可以播放的音频地址" },
+    label: { type: "string", description: "留言标题" },
+    peaks: {
+      type: "readonly number[]",
+      description: "沿时间轴等距采样的振幅，每个值在 0 到 1 之间",
+    },
+    playLabel: { type: "string", description: "播放键名称" },
+    pauseLabel: { type: "string", description: "暂停键名称" },
+    seekLabel: { type: "string", description: "定位滑块名称" },
+    errorLabel: { type: "string", description: "播放失败的提示" },
+    transcript: { type: "ReactNode", description: "可阅读的文字稿" },
+    onEnded: { type: "() => void", description: "音频自然播放结束时调用" },
+  }}
+/>
+
+## 单独使用波形
+
+`Waveform` 接收 `label`、`peaks`、`duration` 和可选的 `currentTime`，时间单位为秒。传入 `onSeek(seconds)` 后可交互，调用方负责更新播放位置。时长为零时无法拖动。省略回调会得到带文字说明的静态波形。

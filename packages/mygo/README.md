@@ -70,6 +70,12 @@ func (app *App) view(c *ui.Context) {
 | `Layer`, `Current`, `Flat`, `Raised`                   | Open a layer of a material, and read the current one.                                                                                                   |
 | `Face`, `PrimaryFace`, `Thumb`, `Well`, `PanelSurface` | The materials for elements of your own.                                                                                                                 |
 
+### Indicators and levels
+
+Use `ProgressRing(c, 0.25, "25%")` for a task or `MeterRing(c, 136, 0, 200, "68%")` for a measurement. Supply the localized caption or an empty string, and call `.Label(...)` to name the indicator. Both rings use the same animation duration as their horizontal counterparts.
+
+`VerticalSlider(c, &volume, 0, 100)` increases from the bottom up and accepts `.Step(...)` and `.Label(...)`. To include presence in an avatar's accessible name, pass a localized status and a tone to `AvatarWithStatus(c, name, status, "success")`.
+
 ## Materials
 
 A layer has one material, and everything in it takes that material. The window and its chrome are **flat**: a control is a fill with no edge, gradient or shadow. A layer that floats above them, as a `Panel`, is **raised**, and so is every control in it: a faint top-to-bottom gradient, a translucent 1-DIP edge, a 1-DIP white highlight inside its top edge and layered shadows. In the dark a raised face is a lighter gray than the panel under it, and its shadows are half black. Inside a raised layer a track of choices is recessed, and the choice made is its one raised face. The [Sunbeam skill](../web/skills/sunbeam/SKILL.md#4-materials) has the full rules, the same on both platforms.

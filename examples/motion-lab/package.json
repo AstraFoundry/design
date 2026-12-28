@@ -1,0 +1,24 @@
+{
+  "name": "motion-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "workbench": "node workbench/build.mjs"
+  },
+  "dependencies": {
+    "@astrafoundry/design": "workspace:*",
+    "@astrafoundry/icons": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "4.3.3",
+    "@tailwindcss/oxide": "4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
+    "typescript": "~5.9.3",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

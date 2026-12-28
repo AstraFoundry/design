@@ -157,24 +157,53 @@ func Toggle(c *ui.Context, on *bool, text string) ui.Element {
 // Slider is a slider of *value between lo and hi: a recessed track filled
 // with ink to the value, and a raised thumb. Name it with Label.
 func Slider(c *ui.Context, value *float64, lo, hi float64) ui.Element {
+	return slider(c, value, lo, hi, false)
+}
+
+// VerticalSlider increases from bottom to top. Name the control with Label.
+func VerticalSlider(c *ui.Context, value *float64, lo, hi float64) ui.Element {
+	return slider(c, value, lo, hi, true)
+}
+
+func slider(c *ui.Context, value *float64, lo, hi float64, vertical bool) ui.Element {
 	p := Colors(c)
-	e := ui.SliderBase(c, value, lo, hi).Height(sliderHeight).MinWidth(120).Cursor(ui.CursorPointer)
-	raised := Current() == Raised
-	return e.Draw(func(pt *ui.Painter, r ui.Rect) {
-		frac := float32(0)
-		if hi > lo {
-			frac = float32((*value - lo) / (hi - lo))
+	e := ui.SliderBase(c, value, lo, hi).Center().Cursor(ui.CursorPointer).FocusRingColor(p.Ring)
+	// SliderBase maps input to the content box. Its ends coincide with the
+	// thumb centers, leaving half a thumb of padding at either end.
+	if vertical {
+		e.Vertical().Width(sliderHeight).MinHeight(120).PaddingY(sliderThumb / 2)
+	} else {
+		e.Height(sliderHeight).MinWidth(120).PaddingX(sliderThumb / 2)
+	}
+	percent := float32(0)
+	if hi > lo {
+		percent = float32(min(1, max(0, (*value-lo)/(hi-lo)))) * 100
+	}
+	return e.Children(func() {
+		track := ui.Box(c).Radius(sliderTrack / 2).PassThrough()
+		if vertical {
+			track.Width(sliderTrack).HeightPercent(100)
+		} else {
+			track.WidthPercent(100).Height(sliderTrack)
 		}
-		track := ui.Rect{X: r.X + sliderThumb/2, Y: r.Y + (r.H-sliderTrack)/2, W: r.W - sliderThumb, H: sliderTrack}
-		well := p.FlatFace
-		if raised {
-			well = p.WellFace
-		}
-		pt.Fill(track, well, sliderTrack/2)
-		pt.Fill(ui.Rect{X: track.X, Y: track.Y, W: track.W * frac, H: track.H}, checkedFill(p), sliderTrack/2)
-		x := track.X + track.W*frac - sliderThumb/2
-		thumb := ui.Rect{X: x, Y: r.Y + (r.H-sliderThumb)/2, W: sliderThumb, H: sliderThumb}
-		pt.Fill(ui.Rect{X: thumb.X, Y: thumb.Y + 1, W: thumb.W, H: thumb.H}, p.RaisedEdge, sliderThumb/2)
-		pt.Fill(thumb, p.RaisedFaceFrom, sliderThumb/2)
+		Well(c, track).Children(func() {
+			fill := ui.Box(c).Absolute().Left(0).Bottom(0).Radius(sliderTrack / 2).
+				Background(checkedFill(p)).PassThrough()
+			knob := ui.Box(c).Absolute().Size(sliderThumb, sliderThumb).Radius(sliderThumb/2).
+				TranslatePercent(-50, -50).PassThrough()
+			if vertical {
+				fill.WidthPercent(100).HeightPercent(percent)
+				knob.LeftPercent(50).TopPercent(100 - percent)
+			} else {
+				fill.WidthPercent(percent).HeightPercent(100)
+				knob.LeftPercent(percent).TopPercent(50)
+			}
+			Thumb(c, knob)
+			if vertical {
+				knob.Center().Children(func() {
+					ui.Box(c).Size(6, 6).Radius(3).Background(p.MutedForeground).PassThrough()
+				})
+			}
+		})
 	})
 }

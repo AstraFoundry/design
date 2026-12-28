@@ -50,3 +50,10 @@ export * from "./toast.js";
 export * from "./display.js";
 export * from "./navigation.js";
 export { SegmentThumb, type SegmentThumbProps } from "./segment-thumb.js";
+
+export * from "./metrics.js";
+export * from "./date-strip.js";
+export * from "./dial.js";
+export * from "./animated-number.js";
+export * from "./media.js";
+export * from "./workspace.js";
