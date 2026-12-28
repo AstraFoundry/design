@@ -90,6 +90,9 @@ importers:
       '@astrafoundry/design':
         specifier: workspace:*
         version: link:../../packages/web
+      '@astrafoundry/icons':
+        specifier: workspace:*
+        version: link:../../packages/icons
     devDependencies:
       '@tailwindcss/node':
         specifier: 4.3.3

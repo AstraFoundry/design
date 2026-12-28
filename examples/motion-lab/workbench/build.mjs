@@ -1,7 +1,6 @@
 import { build } from "esbuild";
-import { compile } from "@tailwindcss/node";
-import { Scanner } from "@tailwindcss/oxide";
-import { access, readFile, writeFile, readdir, mkdir } from "node:fs/promises";
+import { demoCss } from "../styles.mjs";
+import { access, readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 const base = resolve(import.meta.dirname, "../../../packages/web");
 const docs = resolve(import.meta.dirname, "../../../apps/docs");
@@ -248,24 +247,14 @@ const output = await build({
   alias: { "@": docs },
   define: { "process.env.NODE_ENV": '"production"' },
 });
-const compiler = await compile('@import "tailwindcss";\n@import "./styles.css";\n', {
-  base,
-  onDependency() {},
-});
-const src = await readdir(base + "/src/ui");
-const texts = await Promise.all(
-  [
-    ...files,
-    ...src.filter((name) => name.match(/\.tsx?$/)).map((n) => base + "/src/ui/" + n),
-  ].map((f) => readFile(f, "utf8")),
-);
-const scanner = new Scanner({ sources: [] });
-const classes = scanner.scanFiles(
-  [...texts, shell].map((content) => ({ content, extension: "tsx" })),
-);
-let css = compiler.build(classes);
+const css = await demoCss([
+  ...files,
+  resolve(import.meta.dirname, "app.jsx"),
+  resolve(docs, "components/logo.tsx"),
+]);
 let js = output.outputFiles[0].text;
-const data = async (f, m) => "data:" + m + ";base64," + (await readFile(f)).toString("base64");
+const data = async (f, m) =>
+  "data:" + m + ";base64," + (await readFile(f)).toString("base64");
 const inline = async (path, file, mime) => {
   const uri = await data(file, mime);
   const anchor = '"' + path + '"';
@@ -287,7 +276,11 @@ for (let item of JSON.parse(await readFile(base + "/assets/backdrops.json", "utf
     else await inline(path, base + "/assets/" + item.source, "image/jpeg");
   }
 }
-await inline("/media/field-notes.mp3", docs + "/public/media/field-notes.mp3", "audio/mpeg");
+await inline(
+  "/media/field-notes.mp3",
+  docs + "/public/media/field-notes.mp3",
+  "audio/mpeg",
+);
 js = js
   .replaceAll("__AFT_BG__", "/backdrops/")
   .replaceAll("__AFT_NOTE__", "/media/field-notes.mp3");

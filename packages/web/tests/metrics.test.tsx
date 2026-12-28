@@ -43,14 +43,14 @@ describe("compact charts", () => {
     );
     const chart = screen.getByRole("img", { name: "BPM" });
     expect(chart.querySelectorAll('path[fill="none"]')).toHaveLength(2);
-    expect(chart.querySelectorAll('path[fill^="url("]')).toHaveLength(2);
+    expect(chart.querySelectorAll('path[fill="var(--flat-face-hover)"]')).toHaveLength(2);
     expect(chart.querySelector("[data-endpoint]")).toBeNull();
     rerender(<Sparkline label="BPM" values={[70]} endPoint />);
     expect(chart.querySelector("[data-endpoint]")?.getAttribute("cx")).toBe("100");
     expect(chart.innerHTML).not.toMatch(/NaN|Infinity/);
   });
 
-  it("clips outliers to a fixed domain and gives each area its own gradient", () => {
+  it("clips outliers to a fixed domain and fills areas with the flat face token", () => {
     render(
       <>
         <Sparkline label="First" values={[-5, 30]} domain={[0, 20]} area />
@@ -61,9 +61,10 @@ describe("compact charts", () => {
     expect(first.querySelector('path[fill="none"]')?.getAttribute("d")).toBe(
       "M3 46 L197 4",
     );
-    expect(first.querySelector("linearGradient")?.id).not.toBe(
-      second.querySelector("linearGradient")?.id,
-    );
+    for (const chart of [first, second]) {
+      expect(chart.querySelector("linearGradient")).toBeNull();
+      expect(chart.querySelector('path[fill="var(--flat-face-hover)"]')).toBeTruthy();
+    }
     expect(second.innerHTML).not.toMatch(/NaN|Infinity/);
   });
 
@@ -199,6 +200,9 @@ describe("Dial", () => {
     const dial = screen.getByRole("slider", { name: "Temperature" });
     await user.tab();
     expect(document.activeElement).toBe(dial);
+    expect(dial.querySelector(".material-well .material-thumb")?.textContent).toBe(
+      "15°C",
+    );
     await user.keyboard("{ArrowRight}{ArrowDown}{PageUp}{PageDown}{Home}{End}");
     expect(change.mock.calls.map(([n]) => n)).toEqual([15.5, 14.5, 20, 10, 10, 40]);
     expect(dial.getAttribute("aria-valuenow")).toBe("15");
@@ -291,6 +295,10 @@ describe("DateStrip", () => {
     await user.tab();
     await user.keyboard("{ArrowRight}");
     expect(buttons[1].getAttribute("aria-checked")).toBe("true");
+    const face = screen
+      .getByRole("radiogroup")
+      .querySelector<HTMLElement>(".material-well .segment-thumb");
+    expect(face?.style.getPropertyValue("--index")).toBe("1");
     await user.keyboard("{ArrowRight}");
     expect(document.activeElement).toBe(buttons[3]);
     await user.keyboard("{ArrowDown}");

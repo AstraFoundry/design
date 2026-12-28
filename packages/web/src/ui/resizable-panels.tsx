@@ -118,13 +118,18 @@ export function ResizablePanels({
       >
         <span
           aria-hidden
-          className={cn("absolute bg-border", columns ? "h-full w-px" : "h-px w-full")}
+          data-orientation={columns ? "vertical" : "horizontal"}
+          className={cn(
+            "material-groove absolute",
+            columns ? "h-full w-px" : "h-px w-full",
+          )}
         />
         <span
           aria-hidden
           className={cn(
-            "relative rounded-full bg-muted-foreground group-hover:bg-foreground group-focus-visible:bg-foreground",
-            columns ? "h-7 w-1" : "h-1 w-7",
+            "material-face relative grid place-items-center rounded-full",
+            "after:rounded-full after:bg-muted-foreground group-hover:after:bg-foreground group-focus-visible:after:bg-foreground",
+            columns ? "h-8 w-3 after:h-4 after:w-0.5" : "h-3 w-8 after:h-0.5 after:w-4",
           )}
         />
       </div>

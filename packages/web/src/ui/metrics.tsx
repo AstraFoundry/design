@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { focusRing } from "./styles.js";
 
@@ -34,7 +34,6 @@ export function Sparkline({
   className,
   empty,
 }: SparklineProps) {
-  const id = useId();
   const data = values.filter(defined);
   if (!data.length)
     return (
@@ -64,14 +63,6 @@ export function Sparkline({
       preserveAspectRatio="none"
       className={cn("h-12 w-full overflow-visible", className)}
     >
-      {area && (
-        <defs>
-          <linearGradient id={id} x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".2" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-      )}
       {segments.map((pts, i) => {
         const path = "M" + pts.map((p) => p.join(" ")).join(" L");
         const [x, y] = pts[0];
@@ -80,7 +71,7 @@ export function Sparkline({
             {area && (
               <path
                 d={path + " L" + pts.at(-1)![0] + " 50 L" + x + " 50 Z"}
-                fill={`url(#${id})`}
+                fill="var(--flat-face-hover)"
               />
             )}
             {pts.length === 1 ? (
@@ -100,7 +91,15 @@ export function Sparkline({
         );
       })}
       {endPoint && defined(values.at(-1)!) && (
-        <circle cx={last[0]} cy={last[1]} r={3} fill="currentColor" data-endpoint="" />
+        <circle
+          cx={last[0]}
+          cy={last[1]}
+          r={3}
+          fill="currentColor"
+          className="stroke-card"
+          strokeWidth={1.5}
+          data-endpoint=""
+        />
       )}
     </svg>
   );
@@ -132,7 +131,7 @@ export function DotMatrixChart({
       aria-label={label}
       viewBox={`0 0 ${Math.max(1, values.length) * 6} ${height * 6}`}
       preserveAspectRatio="none"
-      className={cn("h-12 w-full", className)}
+      className={cn("material-well h-12 w-full rounded-continuous-xl p-2", className)}
     >
       {values.map((v, i) => (
         <g key={i} opacity={i < mutedUntil ? 0.21 : 1}>
@@ -156,7 +155,12 @@ export function DotMatrixChart({
 
 export interface MiniBarChartProps {
   label: string;
-  items: readonly { label: string; value: number; valueText?: string; caption?: ReactNode }[];
+  items: readonly {
+    label: string;
+    value: number;
+    valueText?: string;
+    caption?: ReactNode;
+  }[];
   selected?: number;
   onSelect?: (index: number) => void;
   className?: string;
@@ -179,7 +183,12 @@ export function MiniBarChart({
         const ratio = peak > 0 && defined(value) ? clamp(value / peak) : 0;
         const name = label + " " + (valueText ?? value);
         const classes = cn(
-          "flex min-w-0 flex-1 flex-col justify-end gap-1 rounded-sm text-center text-xs",
+          "group/bar flex min-w-0 flex-1 flex-col justify-end gap-1 rounded-md text-center text-xs",
+          selected === i
+            ? "material-text font-medium text-foreground"
+            : "text-muted-foreground",
+          onSelect &&
+            "transition-colors duration-(--duration-press) ease-out hover:text-foreground",
           focusRing,
         );
         const content = (
@@ -188,8 +197,9 @@ export function MiniBarChart({
               <span
                 data-bar=""
                 className={cn(
-                  "w-full rounded-sm",
-                  selected === i ? "bg-foreground" : "bg-muted-foreground/30",
+                  "material-bar w-full rounded-md transition-[height,background-color] duration-(--duration-indicator) ease-out motion-reduce:transition-none",
+                  selected === i ? "bg-foreground" : "bg-muted-foreground/35",
+                  onSelect && selected !== i && "group-hover/bar:bg-muted-foreground/60",
                 )}
                 style={{ height: ratio * 100 + "%" }}
               />
@@ -265,7 +275,11 @@ export function Countdown({
     };
   }, [deadline, onComplete]);
   return (
-    <span role="timer" aria-label={label} className={cn("tabular-nums", className)}>
+    <span
+      role="timer"
+      aria-label={label}
+      className={cn("material-text tabular-nums", className)}
+    >
       {left === null || !Number.isFinite(deadline) ? "--:--:--" : format(left)}
     </span>
   );

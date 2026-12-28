@@ -24,7 +24,7 @@ def capture(directory):
         page = browser.new_page(viewport={"width": W, "height": H}, reduced_motion="reduce")
         page.set_content(source)
         page.wait_for_function("typeof window.renderLab === 'function'")
-        page.evaluate("Promise.all(Array.from(document.images).map(i => i.decode()))")
+        page.evaluate("Promise.all([document.fonts.ready, ...Array.from(document.images, i => i.decode())])")
         session = page.context.new_cdp_session(page)
         with (directory / "bounds.csv").open("w", newline="", encoding="utf-8") as f:
             bounds = csv.writer(f)
@@ -68,7 +68,9 @@ def measure(reference, directory, out):
     regions = [[] for _ in range(COUNT)]
     with (directory / "bounds.csv").open(encoding="utf-8") as f:
         for n, index, name, x, y, x1, y1 in csv.reader(f):
-            regions[int(n)].append((index, name, int(x), int(y), int(x1), int(y1)))
+            # Math.round can return negative zero, serialized by Playwright as -0.0.
+            bounds = (int(float(v)) for v in (x, y, x1, y1))
+            regions[int(n)].append((index, name, *bounds))
     frame_data, widget_data = [], []
     previous = None
     for n in range(COUNT):
@@ -138,6 +140,9 @@ def report(out):
         low, frame = min(scores)
         stats.append((index, label, len(scores), round(mean, 6), low, frame))
     html = (ROOT / "review.html").read_text(encoding="utf-8")
+    bundle = (ROOT / "dist/index.html").read_text(encoding="utf-8")
+    css = bundle.split("<style>", 1)[1].split("</style>", 1)[0]
+    html = html.replace("__THEME__", css)
     html = html.replace("__FRAMES__", json.dumps(rows)).replace("__WIDGETS__", json.dumps(stats))
     video = base64.b64encode((out/"compare.mp4").read_bytes()).decode("ascii")
     (out / "review.html").write_text(html.replace("__VIDEO__", video), encoding="utf-8")

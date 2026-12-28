@@ -5,45 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sunbeam · 960 帧对照</title>
 <style>
+__THEME__
+
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.6 Arial,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f4ee;color:#26231b}
+body{margin:0;font:15px/1.6 var(--font-stack-sans),"PingFang SC","Microsoft YaHei",sans-serif;background:var(--background);color:var(--foreground)}
 main{width:min(1380px,96vw);margin:auto;padding:18px 0 44px}
 header,.row,.controls,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header,footer,.row{justify-content:space-between}
 header{margin:0 0 16px}
-h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.6px}
-h1:before{content:"";display:inline-block;background:#28261d;border:6px solid #ffcf32;border-radius:50%;width:9px;height:9px;vertical-align:-1px;margin-right:9px;box-sizing:content-box}
-h1 span,small,footer,.notes,summary{color:#6f6a5e}
-h1 span{font-size:.78em;font-weight:400;margin-left:10px}
+h1,h2,p{margin:0}h1{font:400 24px var(--font-stack-display)}
+h1 span,small,footer,.notes,summary{color:var(--muted-foreground)}
+h1 span{font-family:var(--font-stack-sans);font-size:.78em;font-weight:400;margin-left:10px}
 a{color:inherit;text-underline-offset:3px}
-button,select{font:inherit;font-size:14px;background:#eae6db;border:none;border-radius:8px;color:inherit;cursor:pointer;padding:7px 13px}
-button:hover,button:focus-visible,select:hover{background:#ffd958}
-button[aria-pressed=true],#play{background:#292720;color:white}
-#play{min-width:81px}
-.label{display:flex;align-items:center;background:#25241e;border-radius:14px 14px 0 0;color:white;text-align:center;font-size:13px;line-height:31px}
+button,select{font:inherit;font-size:14px;background:var(--flat-face);border:none;border-radius:999px;color:inherit;cursor:pointer;padding:7px 13px}
+button:hover,button:focus-visible,select:hover{background:var(--flat-face-hover)}
+button[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+#play{min-width:81px;background:var(--primary);color:var(--primary-foreground)}
+.label{display:flex;align-items:center;background:var(--substrate);border-radius:14px 14px 0 0;color:var(--substrate-hi);text-align:center;font-size:13px;line-height:31px}
 .label span{flex:1}
-video{display:block;width:100%;height:auto;aspect-ratio:8/3;border-radius:0 0 14px 14px;background:#efefeb}
-canvas{display:block;width:min(100%,820px);margin:auto;background:#111;border-radius:8px}
+video{display:block;width:100%;height:auto;aspect-ratio:8/3;border-radius:0 0 14px 14px;background:var(--canvas)}
+canvas{display:block;width:min(100%,820px);margin:auto;background:var(--substrate);border-radius:8px}
 [hidden]{display:none!important}
 #time,#stat,td,output{font-variant-numeric:tabular-nums}
-#time{font:14px monospace}
-#range{margin:14px 0 10px;width:100%;height:6px;accent-color:#383326;cursor:pointer}
+#time{font:14px var(--font-stack-mono)}
+#range{margin:14px 0 10px;width:100%;height:6px;accent-color:var(--foreground);cursor:pointer}
 #stat{font-size:14px}
 nav{gap:5px;margin:11px 0}
 nav button{font-size:13px;padding:6px 10px}
-#summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:20px 0;border-top:1px solid #c8c2b4;padding-top:16px}
+#summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:20px 0;border-top:1px solid var(--border);padding-top:16px}
 #summary b{display:block;font-size:24px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums}
-#summary div{min-width:126px;color:#605a4e}#summary b{color:#201c17}
-.plot{position:relative;background:#fffcf6;cursor:crosshair;border-bottom:1px solid #d0cbbb;margin:8px 0 16px}
+#summary div{min-width:126px;color:var(--muted-foreground)}#summary b{color:var(--foreground)}
+.plot{position:relative;background:var(--card);cursor:crosshair;border-bottom:1px solid var(--border);margin:8px 0 16px}
 .plot svg{display:block;width:100%;height:100px}
-#needle{position:absolute;inset:0 auto 0 0;border-left:2px solid #1a1916;pointer-events:none}
+#needle{position:absolute;inset:0 auto 0 0;border-left:2px solid var(--foreground);pointer-events:none}
 h2{font-size:18px}details{margin:18px 0}summary{font-weight:bold;cursor:pointer}
 table{font-size:14px;width:100%;text-align:right;border-collapse:collapse;margin:9px 0 18px}
-td,th{border-bottom:1px solid #ded9cd;padding:6px 12px}
+td,th{border-bottom:1px solid var(--border);padding:6px 12px}
 td:first-child,th:first-child{text-align:left}
-td button{padding:2px 8px;background:#eee8d9;font-variant-numeric:tabular-nums}
+td button{padding:2px 8px;background:var(--flat-face);font-variant-numeric:tabular-nums}
 .notes,footer{font-size:13px;line-height:1.8}
-footer{border-top:1px solid #cec7b9;margin-top:20px;padding-top:14px}
+footer{border-top:1px solid var(--border);margin-top:20px;padding-top:14px}
 @media(max-width:700px){main{padding-top:10px}h1{font-size:20px}.controls{gap:4px}button,select{padding:6px 9px;font-size:13px}.label{font-size:11px}.row{gap:8px}td,th{padding:5px;font-size:12px}#summary div{font-size:12px;width:46%}#summary b{font-size:20px}#time{font-size:12px}.plot svg{height:76px}#stat{font-size:13px}}
 </style>
 </head>
@@ -58,11 +59,11 @@ footer{border-top:1px solid #cec7b9;margin-top:20px;padding-top:14px}
 <nav id="chapters"></nav>
 <div id="summary"></div>
 <div class="row"><h2>每帧结构相似度</h2><small id="span"></small></div>
-<div class="plot" title="点击跳转到所选帧"><svg viewBox="0 0 960 100" preserveAspectRatio="none"><path fill="#ffdd6c"/><path stroke="#9b6d0c" stroke-width="1.5" fill="none"/></svg><i id="needle"></i></div>
-<div class="notes">点击曲线或用左右方向键检查单帧。SSIM 越接近 1，亮度结构越相似。MAE 表示灰度绝对误差的平均值，越小越好。头像、照片、地图和图表数据经过替换，部分动效时机与原片有差异。</div>
+<div class="plot" title="点击跳转到所选帧"><svg viewBox="0 0 960 100" preserveAspectRatio="none"><path fill="var(--flat-face-hover)"/><path stroke="var(--foreground)" stroke-width="1.5" fill="none"/></svg><i id="needle"></i></div>
+<div class="notes">点击曲线或用左右方向键检查单帧。SSIM 越接近 1，亮度结构越相似。MAE 表示灰度绝对误差的平均值，越小越好。演示沿用原片交互顺序，按 Sunbeam 规范重新排版和配色。组件位移、原生材质和文字都会影响这些数值。</div>
 <details open><summary>按模块查看偏差最大的帧</summary>
 <table><thead><tr><th>模块</th><th>有效帧</th><th>均值 SSIM</th><th>最低 SSIM</th><th>跳转</th></tr></thead><tbody></tbody></table>
-<p class="notes">局部评估以浏览器布局框为准，只统计框完整进入画面的帧。浮层遮挡、阴影与溢出内容可能影响结果。小控件对文字和位置偏移更敏感，各行数值适合定位问题。</p></details>
+<p class="notes">局部评估以演示中的布局框为准，比较原片同一坐标的像素。两侧布局不同，框内可能出现不同内容。浮层遮挡、阴影与溢出内容可能影响结果。小控件对文字和位置偏移更敏感，各行数值适合定位问题。</p></details>
 <footer><div>原片按 30 fps 解码，帧号 0 至 959。逐帧在 960 × 720 上计算，使用 11 × 11 高斯窗口的亮度 SSIM。<br>指标来自编码前的画面，差异图显示播放器解码后的 RGB 绝对差值。此处比较画面，不评判网络、硬件或业务逻辑。</div><a href="https://x.com/UxDamini_/status/2136863080235868256">查看原帖 ↗</a></footer>
 </main>
 <script>

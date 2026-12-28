@@ -8,7 +8,8 @@
     "workbench": "node workbench/build.mjs"
   },
   "dependencies": {
-    "@astrafoundry/design": "workspace:*"
+    "@astrafoundry/design": "workspace:*",
+    "@astrafoundry/icons": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.3",

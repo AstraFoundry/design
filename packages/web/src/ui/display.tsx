@@ -13,8 +13,8 @@ import type {
   ReactNode,
 } from "react";
 import { cn } from "../lib/cn.js";
+import { buttonClasses, iconButtonClasses } from "./button-styles.js";
 import { iconEdgeProps } from "./icon-edge.js";
-import { focusRing } from "./styles.js";
 import { useManagedValue } from "./use-managed-value.js";
 
 /* ------------------------------------------------------------------ Card */
@@ -328,7 +328,11 @@ export function AvatarGroup({
       aria-label={label}
       className={cn(
         "flex items-center",
-        showingAll ? "flex-wrap gap-2" : "-space-x-2 *:ring-2 *:ring-(--avatar-cutout)",
+        showingAll
+          ? "flex-wrap gap-2"
+          : remaining > 0
+            ? "-space-x-2 [&>:not(:last-child)]:ring-2 [&>:not(:last-child)]:ring-(--avatar-cutout)"
+            : "-space-x-2 *:ring-2 *:ring-(--avatar-cutout)",
         className,
       )}
       style={{ "--avatar-cutout": "var(--card)", ...style } as CSSProperties}
@@ -340,11 +344,11 @@ export function AvatarGroup({
           type="button"
           aria-expanded={showingAll}
           aria-label={showingAll ? (collapseLabel ?? label) : overflowLabel?.(remaining)}
-          className={cn(
-            "inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm text-muted-foreground tabular-nums hover:bg-flat-face-hover",
-            !showingAll && "ms-2! ring-0!",
-            focusRing,
-          )}
+          className={
+            showingAll
+              ? iconButtonClasses("secondary", "sm")
+              : buttonClasses("secondary", "sm", "ms-4 tabular-nums")
+          }
           onClick={() => setOpen(!showingAll)}
         >
           {!showingAll && `+${remaining}`}
@@ -430,11 +434,11 @@ function Ring({
         fill="none"
         strokeWidth="3"
       >
-        <circle cx="20" cy="20" r="18" className="stroke-flat-face" />
+        <circle cx="20" cy="20" r="16" className="stroke-flat-face" />
         <circle
           cx="20"
           cy="20"
-          r="18"
+          r="16"
           pathLength="1"
           strokeDasharray="1"
           strokeDashoffset={1 - fraction}
@@ -446,17 +450,18 @@ function Ring({
           )}
         />
       </svg>
-      {children != null ? (
-        <span aria-hidden className="tabular-nums">
-          {children}
-        </span>
-      ) : null}
+      <span
+        aria-hidden
+        className="material-thumb relative grid size-3/5 place-items-center rounded-full font-medium tabular-nums"
+      >
+        {children}
+      </span>
     </>
   );
 }
 
 const indicatorRing =
-  "relative inline-grid size-20 shrink-0 place-items-center text-foreground";
+  "material-well relative inline-grid size-20 shrink-0 place-items-center rounded-full text-sm text-foreground";
 
 /**
  * How far a task has run. The bar is ink; it turns yellow only when the

@@ -33,7 +33,10 @@ export function AnimatedNumber({
   const units = decimal ? glyphs.indexOf(decimal.value) : glyphs.length;
   return (
     <span
-      className={cn("inline-block whitespace-nowrap tabular-nums", className)}
+      className={cn(
+        "material-text inline-block whitespace-nowrap tabular-nums",
+        className,
+      )}
       {...rest}
     >
       <span className="sr-only">{formatted}</span>

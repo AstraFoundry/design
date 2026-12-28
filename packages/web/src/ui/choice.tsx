@@ -156,7 +156,7 @@ export function Switch({ className, size = "md", ...rest }: SwitchProps) {
 export interface SliderProps extends ComponentProps<typeof BaseSlider.Root> {
   /** Names each thumb when there are two, as "Minimum" and "Maximum". */
   thumbLabels?: readonly string[];
-  /** On a single vertical slider, show a wide level control with this symbol at the bottom. */
+  /** On a single vertical slider, carry this symbol on a wide thumb. */
   icon?: ReactNode;
 }
 
@@ -176,15 +176,8 @@ export function Slider({
   const count = Array.isArray(value) ? value.length : 1;
   const vertical = orientation === "vertical";
   const level = vertical && count === 1 && icon != null;
-  // Clip the light copy to the fill so the symbol stays legible even at zero.
-  const symbol = level ? (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-0 grid aspect-square place-items-center [&_svg]:size-5"
-    >
-      {icon}
-    </span>
-  ) : null;
+  // A level's round thumb travels inside the well. Percentage padding is
+  // relative to its width, so both end stops stay concentric as it resizes.
   return (
     <BaseSlider.Root
       orientation={orientation}
@@ -200,33 +193,34 @@ export function Slider({
           "flex w-full items-center justify-center data-disabled:opacity-50",
           vertical ? "h-full" : "h-6",
           level &&
-            "rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+            "material-well rounded-full px-1 py-[50%] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
         )}
       >
         <BaseSlider.Track
+          data-slot={level ? "level-track" : undefined}
           className={cn(
-            "material-well relative rounded-full",
-            vertical ? "h-full w-1.5" : "h-1.5 w-full",
-            level && "w-full overflow-hidden text-foreground",
+            "relative",
+            level ? "size-full" : "material-well rounded-full",
+            !level && (vertical ? "h-full w-1.5" : "h-1.5 w-full"),
           )}
         >
-          {symbol}
           <BaseSlider.Indicator
             className={cn(
               "material-bar bg-foreground",
-              level ? "overflow-hidden text-background" : "rounded-full",
+              level
+                ? "after:absolute after:inset-x-0 after:top-full after:aspect-[2/1] after:rounded-b-full after:bg-foreground"
+                : "rounded-full",
             )}
-          >
-            {symbol}
-          </BaseSlider.Indicator>
+          />
           {Array.from({ length: count }, (_, index) => (
             <BaseSlider.Thumb
               key={index}
               index={index}
               aria-label={thumbLabels?.[index] ?? ariaLabel}
+              data-slot={level ? "level-thumb" : undefined}
               className={
                 level
-                  ? "h-1 w-full"
+                  ? "material-thumb grid aspect-square w-full place-items-center rounded-full text-foreground"
                   : cn(
                       "material-thumb size-5 rounded-full transition-[scale] duration-(--duration-press) ease-out",
                       vertical &&
@@ -234,7 +228,16 @@ export function Slider({
                       "active:scale-110 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
                     )
               }
-            />
+            >
+              {level && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none grid place-items-center [&_svg]:size-5"
+                >
+                  {icon}
+                </span>
+              )}
+            </BaseSlider.Thumb>
           ))}
         </BaseSlider.Track>
       </BaseSlider.Control>

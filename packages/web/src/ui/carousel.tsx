@@ -83,11 +83,14 @@ export function Carousel({
         <div key={active}>{slides[active]}</div>
       </div>
       {count > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-4">
+        <div className="material-well mx-auto mt-3 flex w-fit max-w-full items-center gap-3 rounded-full p-1">
           <IconButton size="sm" label={labels.previous} onClick={() => move(-1)}>
             <ChevronLeft aria-hidden className="rtl:rotate-180" />
           </IconButton>
-          <span role="status" className="text-sm tabular-nums text-muted-foreground">
+          <span
+            role="status"
+            className="text-center text-[13px] font-medium tabular-nums text-foreground"
+          >
             {labels.position(active + 1, count)}
           </span>
           <IconButton size="sm" label={labels.next} onClick={() => move(1)}>

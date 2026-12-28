@@ -1,6 +1,30 @@
+import { Play } from "@astrafoundry/icons/play";
+import { Pause } from "@astrafoundry/icons/pause";
+import { Check } from "@astrafoundry/icons/check";
+import { Wifi } from "@astrafoundry/icons/wifi";
+import { Bluetooth } from "@astrafoundry/icons/bluetooth";
+import { Plane } from "@astrafoundry/icons/plane";
+import { Moon } from "@astrafoundry/icons/moon";
+import { Volume2 } from "@astrafoundry/icons/volume-2";
+import { Sun } from "@astrafoundry/icons/sun";
+import { Heart as HeartIcon } from "@astrafoundry/icons/heart";
+import { Upload as UploadIcon } from "@astrafoundry/icons/upload";
+import { AlignLeft } from "@astrafoundry/icons/align-left";
+import { AlignCenter } from "@astrafoundry/icons/align-center";
+import { AlignRight } from "@astrafoundry/icons/align-right";
+import { AudioLines } from "@astrafoundry/icons/audio-lines";
+import { ChevronDown } from "@astrafoundry/icons/chevron-down";
+import { ChevronRight } from "@astrafoundry/icons/chevron-right";
+import { ChevronLeft } from "@astrafoundry/icons/chevron-left";
+import { Plus } from "@astrafoundry/icons/plus";
+import { X } from "@astrafoundry/icons/x";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
+  Button,
   DateStrip,
+  Dial,
+  IconButton,
+  Panel,
   DotMatrixChart,
   Meter,
   MiniBarChart,
@@ -15,28 +39,29 @@ import { attachments, pictures, portraits } from "./photos";
 import { clamp, windowed, ramp } from "./timeline";
 
 const round = Math.round;
+// Four 480 × 360 chapter views, with a shared center gutter.
 const positions = [
-  [27, 63, 186, 206],
-  [261, 79, 198, 143],
-  [261, 265, 198, 58],
-  [27, 305, 186, 42],
-  [27, 382, 186, 82],
-  [27, 485, 186, 50],
-  [27, 563, 186, 91],
-  [261, 383, 198, 133],
-  [302, 529, 115, 29],
-  [293, 578, 134, 40],
-  [502, 83, 196, 66],
-  [502, 186, 196, 116],
-  [744, 63, 192, 134],
-  [744, 223, 192, 54],
-  [744, 303, 192, 39],
-  [502, 376, 196, 87],
-  [502, 488, 196, 90],
-  [528, 597, 145, 78],
-  [744, 378, 192, 144],
-  [760, 540, 160, 38],
-  [764, 621, 152, 39],
+  [28, 32, 200, 218],
+  [252, 32, 200, 184],
+  [252, 240, 200, 88],
+  [28, 274, 200, 54],
+  [28, 392, 200, 96],
+  [28, 510, 200, 48],
+  [28, 580, 200, 108],
+  [252, 392, 200, 140],
+  [276, 554, 152, 48],
+  [272, 632, 160, 48],
+  [508, 32, 200, 120],
+  [508, 176, 200, 152],
+  [732, 32, 200, 164],
+  [732, 216, 200, 62],
+  [732, 296, 200, 40],
+  [508, 392, 200, 92],
+  [508, 504, 200, 92],
+  [532, 620, 152, 68],
+  [732, 392, 200, 164],
+  [752, 580, 160, 44],
+  [752, 644, 160, 44],
 ];
 const names = [
   "路线导航",
@@ -73,53 +98,44 @@ function Block({
   style?: CSSProperties;
 }) {
   const [left, top, width, height] = positions[id - 1];
-  return (
-    <section
-      data-id={id}
-      aria-label={names[id - 1]}
-      className={"tile " + cls}
-      style={{ left, top, width, height, ...style }}
-    >
-      {children}
-    </section>
+  const props = {
+    "data-id": id,
+    "aria-label": names[id - 1],
+    className: "tile " + cls,
+    style: { left, top, width, height, ...style },
+    children,
+  };
+  return cls.includes("bare") ? (
+    <div {...props} data-material="raised" />
+  ) : (
+    <Panel {...props} />
   );
 }
-const paths = {
-  play: "M8 5 20 12 8 19Z",
-  pause: "M9 5v14M15 5v14",
-  check: "m5 12 5 5 10-11",
-  wifi: "M2 9q10-9 20 0 M5 12q7-6 14 0 M8 15q4-3 8 0 M12 18v1",
-  bt: "m5 6 13 12-6 4V2l6 4L5 18",
-  air: "m2 10 20 1v2L2 14l1-2zM9 11 6 4h2l6 7v2l-6 7H6l3-7z",
-  moon: "M11 3a9 9 0 1 0 10 11A9 9 0 0 1 11 3Z",
-  volume: "M2 9h4l5-5v16l-5-5H2z M15 8q4 4 0 8 M18 5q7 7 0 14",
-  sun: "M18 12a6 6 0 1 0-12 0 6 6 0 0 0 12 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2",
-  heart: "M12 21 3 10C-1 2 8 0 12 6c4-6 13-4 9 4Z",
-  upload: "M12 16V3m-6 6 6-6 6 6M3 14v7h18v-7",
-  left: "M4 5h16M4 10h10M4 15h16M4 20h10",
-  middle: "M4 5h16M7 10h10M4 15h16M7 20h10",
-  right: "M4 5h16M10 10h10M4 15h16M10 20h10",
-  bars: "M3 9v6M7 5v14M11 7v10M15 4v16M19 8v8",
-  down: "m7 10 5 5 5-5",
-  next: "m9 6 6 6-6 6",
-  prev: "m15 6-6 6 6 6",
+const icons = {
+  play: Play,
+  pause: Pause,
+  check: Check,
+  wifi: Wifi,
+  bt: Bluetooth,
+  air: Plane,
+  moon: Moon,
+  volume: Volume2,
+  sun: Sun,
+  heart: HeartIcon,
+  upload: UploadIcon,
+  left: AlignLeft,
+  middle: AlignCenter,
+  right: AlignRight,
+  bars: AudioLines,
+  down: ChevronDown,
+  next: ChevronRight,
+  prev: ChevronLeft,
+  plus: Plus,
+  x: X,
 };
-function Icon({ n, size = 16 }: { n: keyof typeof paths; size?: number }) {
-  return (
-    <svg
-      aria-hidden
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={n === "pause" ? 3 : 1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill={["moon", "air", "play", "volume"].includes(n) ? "currentColor" : "none"}
-    >
-      <path d={paths[n]} />
-    </svg>
-  );
+function Icon({ n, size = 16 }: { n: keyof typeof icons; size?: number }) {
+  const Glyph = icons[n];
+  return <Glyph aria-hidden size={size} animated={false} />;
 }
 function useClock(duration: number) {
   const [state, set] = useState<{ base: number; start: number; playing: boolean }>();
@@ -152,7 +168,8 @@ function useClock(duration: number) {
 function Navigation({ t }: { t: number }) {
   const run = useClock(8);
   const time =
-    run.now ?? (t > 28 ? 4.65 * (1 - ramp(t, 29.05, 2.22)) : t * (1 - ramp(t, 5.83, 0.98)));
+    run.now ??
+    (t > 28 ? 4.65 * (1 - ramp(t, 29.05, 2.22)) : t * (1 - ramp(t, 5.83, 0.98)));
   const turn = ramp(time, 2.03, 2.62);
   const rotate = 31 * ramp(time, 4.28, 1.72);
   const distance = clamp(time / 2.09);
@@ -167,75 +184,81 @@ function Navigation({ t }: { t: number }) {
   const remaining = 43 * (1 - distance) + 32 * (Math.PI / 2 - theta) + 240 - after;
   return (
     <Block id={1} cls="nav">
-      <button className="map" aria-label="Replay route" onClick={() => run.go()}>
-        <svg viewBox="0 0 176 160" width="176" height="160">
+      <button
+        className="map material-well"
+        aria-label="Replay route"
+        onClick={() => run.go()}
+      >
+        <svg viewBox="0 0 176 160" width="176" height="160" aria-hidden>
           <defs>
-            <pattern id="blocks" patternUnits="userSpaceOnUse" width="40" height="40">
-              <rect y="3" x="3" width="34" height="34" rx="3" fill="#e7eaeb" />
-              <rect y="3" x="3" width="15" height="34" fill="#e4e7e8" />
+            <pattern id="blocks" patternUnits="userSpaceOnUse" width="80" height="80">
+              <path d="M0 0h80v80H0z" fill="var(--card)" />
+              <g fill="var(--muted)">
+                <rect x="3" y="3" width="34" height="34" rx="6" />
+                <rect x="43" y="3" width="34" height="16" rx="4" />
+                <rect x="43" y="22" width="34" height="15" rx="4" />
+                <rect x="3" y="43" width="14" height="34" rx="4" />
+                <rect x="20" y="43" width="17" height="34" rx="4" />
+                <rect x="43" y="43" width="34" height="34" rx="7" />
+              </g>
+              <path d="M9 10h20v6H15v14H9Z M51 52h18v16H51Z" fill="var(--border)" />
             </pattern>
           </defs>
           <g transform={`rotate(${-rotate} ${px} ${py}) translate(${shiftX} ${shiftY})`}>
             <rect x="-200" y="-200" width="580" height="580" fill="url(#blocks)" />
-            {[-40, 0, 40, 80].map((x) => (
-              <text
-                key={x}
-                x={101 + x}
-                y={91}
-                fontSize="5"
-                fill="#999"
-                transform={`rotate(90 ${101 + x} 91)`}
-              >
-                Pine St.
-              </text>
-            ))}
             <path
               d="M384 34H144A32 32 0 0 0 112 66V310"
-              stroke="white"
+              stroke="var(--card)"
               strokeWidth={9}
               fill="none"
             />
             <path
               d="M384 34H144A32 32 0 0 0 112 66V310"
-              stroke="#b7d5fb"
+              stroke="var(--faint)"
               strokeWidth={6}
               fill="none"
             />
             <path
               d="M384 34H144A32 32 0 0 0 112 66V310"
-              stroke="var(--accent)"
+              stroke="var(--foreground)"
               strokeWidth={6}
               strokeDasharray={remaining + " 700"}
               fill="none"
             />
           </g>
-          <circle cx={px} cy={py} r="14" fill="var(--accent)" opacity=".12" />
+          <circle
+            cx={px}
+            cy={py}
+            r="15"
+            fill="var(--foreground)"
+            stroke="var(--card)"
+            strokeWidth="2"
+          />
           <path
-            d="M0 -13 9 10 0 6 -9 10Z"
-            fill="var(--accent)"
-            stroke="white"
-            strokeWidth="1.4"
+            d="M0 -9 7 7 0 4 -7 7Z"
+            fill="var(--card)"
             transform={`translate(${px} ${py}) rotate(${turn * 90 - rotate})`}
           />
         </svg>
-        <span className="directions">
-          <span>Destination</span>
-          <span>
-            {turn > 0.45 ? "Continue" : "Turn right"}
-            <br />
-            {distance < 1 ? "in " + round(86 * (1 - distance)) + " m" : "on Oak Ave"}
-          </span>
-          <span>{speed} km/h</span>
+        <span className="directions material-thumb">
+          <strong>{turn > 0.45 ? "Continue" : "Turn right"}</strong>
+          {distance < 1 ? round(86 * (1 - distance)) + " m" : "Oak Ave"}
         </span>
       </button>
-      <div>Smart navigation</div>
-      <small>Oak Avenue　·　8 min remaining</small>
+      <div className="between">
+        <div>
+          Oak Avenue<small>8 min left</small>
+        </div>
+        <span>
+          {speed} <small>km/h</small>
+        </span>
+      </div>
     </Block>
   );
 }
 const monthly = [
-  1, 3, 6, 4, 2, 1, 2, 4, 5, 3, 2, 1, 1, 1, 2, 5, 8, 9, 7, 6, 4, 2, 1, 2, 1, 0, 1, 1, 2, 3, 5,
-  4, 2,
+  1, 3, 6, 4, 2, 1, 2, 4, 5, 3, 2, 1, 1, 1, 2, 5, 8, 9, 7, 6, 4, 2, 1, 2, 1, 0, 1, 1, 2,
+  3, 5, 4, 2,
 ];
 function Revenue({ t }: { t: number }) {
   const [mode, set] = useState<boolean>();
@@ -244,8 +267,8 @@ function Revenue({ t }: { t: number }) {
       ? +mode
       : windowed(t, 3.57, 6.51, 0.64) + windowed(t, 28.62, 30.53, 0.64);
   const week = [
-    8, 9, 8, 6, 4, 3, 2, 1, 1, 1, 2, 3, 6, 8, 9, 8, 5, 3, 2, 2, 2, 2, 3, 3, 4, 6, 8, 9, 8, 6, 5,
-    3, 2,
+    8, 9, 8, 6, 4, 3, 2, 1, 1, 1, 2, 3, 6, 8, 9, 8, 5, 3, 2, 2, 2, 2, 3, 3, 4, 6, 8, 9, 8,
+    6, 5, 3, 2,
   ];
   const map = monthly.map((n, i) => n * (1 - k) + week[i] * k);
   const weekly = k > 0.19;
@@ -253,7 +276,7 @@ function Revenue({ t }: { t: number }) {
     <Block id={2} cls="pad revenue">
       <div className="between">
         Revenue
-        <button onClick={() => set(!weekly)}>
+        <button className="material-face rounded-full" onClick={() => set(!weekly)}>
           {" "}
           {weekly ? "Weekly" : "Monthly"} <Icon n="down" size={10} />
         </button>
@@ -265,7 +288,6 @@ function Revenue({ t }: { t: number }) {
         rows={9}
         max={9}
         mutedUntil={16}
-        className={weekly ? "accent" : ""}
       />
       <div className="revenue-label">
         <span>{weekly ? "Mon  $560" : "May  $3,250"}</span>
@@ -286,16 +308,18 @@ function Voice({ t }: { t: number }) {
       (clamp((t - 4.54) / 2.14) * (1 - ramp(t, 7.15, 1.25)) +
         clamp((t - 28.59) / 1.49) * (1 - ramp(t, 30.55, 1.1)));
   const playing =
-    clock.playing !== undefined ? clock.playing && position < 6 : position > 0 && position < 6;
+    clock.playing !== undefined
+      ? clock.playing && position < 6
+      : position > 0 && position < 6;
   return (
     <Block id={3} cls="voice">
-      <button
-        className="black round"
-        aria-label={playing ? "Pause voice" : "Play voice"}
+      <IconButton
+        variant={t < 7.45 || t > 28.54 ? "primary" : "secondary"}
+        label={playing ? "Pause voice" : "Play voice"}
         onClick={() => clock.go(position === 6 ? 0 : position, !playing)}
       >
         <Icon n={playing ? "pause" : "play"} />
-      </button>
+      </IconButton>
       <div className="grow">
         <div className="between">
           Voice note<small>0:0{Math.ceil(6 - position)}</small>
@@ -337,9 +361,9 @@ function Storage({ t }: { t: number }) {
           className="segments"
         />
       </Block>
-      <Block id={5} cls={"space " + (percent < 55 ? "shared" : "")}>
+      <Block id={5} cls="space">
         <Meter
-          className="ring"
+          className="size-[68px] text-sm font-medium"
           shape="ring"
           value={percent}
           aria-label="Storage used"
@@ -366,7 +390,7 @@ function Pages({ t }: { t: number }) {
   const here = round(active);
   return (
     <Block id={6} cls="pages">
-      <span className="selected" style={{ left: 3 + 26 * active }} />
+      <span className="selected material-thumb" style={{ left: 8 + 26 * active }} />
       {[0, 1, 2, 3, 4, 5, 6].map((n) => (
         <button
           key={n}
@@ -375,7 +399,13 @@ function Pages({ t }: { t: number }) {
           disabled={(n === 0 && here === 1) || (n === 6 && here === 5)}
           onClick={() => set(n === 0 ? here - 1 : n === 6 ? here + 1 : n)}
         >
-          {n === 0 ? <Icon size={13} n="prev" /> : n === 6 ? <Icon size={13} n="next" /> : n}
+          {n === 0 ? (
+            <Icon size={13} n="prev" />
+          ) : n === 6 ? (
+            <Icon size={13} n="next" />
+          ) : (
+            n
+          )}
         </button>
       ))}
     </Block>
@@ -392,14 +422,16 @@ function Files({ t }: { t: number }) {
           src={i === 3 && custom ? custom : url}
           key={i}
           style={{
-            left: 10 + (30 - 9 * p) * i + (i === 3 ? 13 * (1 - p) : 0),
+            left: 9 + (32 - 10 * p) * i + (i === 3 ? 13 * (1 - p) : 0),
             opacity: i === 3 ? p : 1,
             transform:
-              i === 3 ? `rotate(${18 * (1 - p)}deg) scale(${0.06 + 0.94 * p})` : undefined,
+              i === 3
+                ? `rotate(${18 * (1 - p)}deg) scale(${0.06 + 0.94 * p})`
+                : undefined,
           }}
         />
       ))}
-      <label title="Add photo">
+      <label className="material-well" title="Add photo">
         <input
           type="file"
           aria-label="Add photo"
@@ -412,7 +444,9 @@ function Files({ t }: { t: number }) {
             reader.readAsDataURL(f);
           }}
         />
-        <span>{p > 0.84 ? <Icon n="check" size={11} /> : "+"}</span>
+        <span className="material-face">
+          <Icon n={p > 0.84 ? "check" : "plus"} />
+        </span>
       </label>
     </Block>
   );
@@ -424,56 +458,31 @@ function Mug({ t }: { t: number }) {
   const actual =
     manual ??
     round(32 + 16 * (windowed(t, 10.19, 12.28, 0.89) + windowed(t, 28.62, 30.5, 0.62)));
-  const angle = 81 - (aim - 40) * 6;
   return (
-    <Block id={8} cls="mug pad">
-      <div>Studio mug</div>
-      <small>
-        <Icon n="bt" size={11} /> Connected
-      </small>
-      <strong>{actual}°C</strong>
-      <div className="gauge">
-        <svg viewBox="0 0 106 85" width="106" height="85">
-          {Array.from({ length: 44 }, (_, i) => (
-            <path
-              key={i}
-              d="M5 83h6"
-              stroke="currentColor"
-              opacity={i * 3.2 < angle ? 1 : 0.15}
-              strokeWidth=".8"
-              transform={`rotate(${i * 3.2} 84 83)`}
-            />
-          ))}
-          <circle
-            cx="8"
-            cy="83"
-            r="4"
-            stroke="var(--accent)"
-            fill="white"
-            strokeWidth="2"
-            transform={`rotate(${angle} 84 83)`}
-          />
-        </svg>
-        <input
-          aria-label="Target temperature"
-          type="range"
-          min={32}
-          max={56}
-          value={aim}
-          onChange={(e) => set(+e.target.value)}
-        />
-        <span
-          style={{
-            top: 75 - 54 * Math.sin((angle * Math.PI) / 180),
-            right: 7 + 53 * Math.cos((angle * Math.PI) / 180),
-          }}
-        >
-          {aim}°C
-        </span>
+    <Block id={8} cls="mug">
+      <div>
+        Studio mug
+        <small>
+          <Icon n="bt" size={14} />
+          Connected
+        </small>
+        <strong>{actual}°C</strong>
       </div>
+      <Dial
+        className="size-[92px]"
+        value={aim}
+        min={32}
+        max={56}
+        label="Target temperature"
+        onValueChange={set}
+        format={(v) => v + "°C"}
+      />
       <footer>
-        <i />
-        Battery<span>{47}%</span>
+        Battery{" "}
+        <span className="material-well">
+          <i className="material-bar" />
+        </span>
+        47%
       </footer>
     </Block>
   );
@@ -483,13 +492,15 @@ function Timer({ t }: { t: number }) {
   const time = clock.now ?? (t >= 31.95 ? 32 : t);
   const digits = formatCountdown(32 - time).split(":");
   return (
-    <Block id={9} cls="bare timer">
+    <Block id={9} cls="timer">
       <button
         aria-label="Countdown"
         onClick={() => clock.go(time >= 32 ? 0 : time, time >= 32 || !clock.playing)}
       >
         {digits.map((v, i) => (
-          <span key={i}>{v}</span>
+          <span className="material-well" key={i}>
+            {v}
+          </span>
         ))}
       </button>
     </Block>
@@ -507,8 +518,8 @@ function Room({ t }: { t: number }) {
   const active = Math.floor(t * 1.18) % 4;
   // Keep names, speaker markers and thumbnails on one continuous path.
   const heads = people.map((v, i) => {
-    const top = i < 4 ? -26 : 16;
-    const x0 = i < 4 ? 6 + 22 * i : 70;
+    const top = i < 4 ? 30 : 79;
+    const x0 = i < 4 ? 8 + 25 * i : 84;
     const x1 = 13 + (i % 4) * 48;
     return (
       <span
@@ -516,7 +527,7 @@ function Room({ t }: { t: number }) {
         className={"person " + (i === active ? "speaking" : "")}
         style={{
           left: x0 + (x1 - x0) * k,
-          top: 6 + (57 + top - 6) * k,
+          top: 7 + (top - 7) * k,
           opacity: i < 4 ? 1 : k,
         }}
       >
@@ -535,28 +546,40 @@ function Room({ t }: { t: number }) {
       id={10}
       cls="room"
       style={{
-        left: 293 - 32 * k,
-        top: 578 - 57 * k,
-        width: 134 + 64 * k,
-        height: 40 + 113 * k,
-        borderRadius: 22 - 7 * k,
+        left: 272 - 20 * k,
+        top: 632 - 132 * k,
+        width: 160 + 40 * k,
+        height: 48 + 140 * k,
       }}
     >
       {heads}
       {k > 0 && (
         <div
           className="expanded"
-          style={{ opacity: ramp(k, 0.36, 0.56), pointerEvents: k < 0.5 ? "none" : "auto" }}
+          style={{
+            opacity: ramp(k, 0.36, 0.56),
+            pointerEvents: k < 0.5 ? "none" : "auto",
+          }}
         >
           <div>
             After hours
             <button aria-label="Close" onClick={() => set(false)}>
-              ×
+              <Icon n="x" size={14} />
             </button>
           </div>
-          <button className="black" onClick={() => join(!connected)}>
-            {connected ? "✓ Connected" : "Join room"}
-          </button>
+          <Button
+            size="sm"
+            variant={!connected && t >= 7.45 && t < 15.4 ? "primary" : "secondary"}
+            onClick={() => join(!connected)}
+          >
+            {connected ? (
+              <>
+                <Icon n="check" /> Connected
+              </>
+            ) : (
+              "Join room"
+            )}
+          </Button>
           <small>Join with your mic muted</small>
         </div>
       )}
@@ -586,15 +609,29 @@ function Dates({ t }: { t: number }) {
     new Date(2025, month, (t > 16.55 && t < 21.12) || (t > 28.99 && t < 31.02) ? 8 : 6);
   return (
     <Block id={11} cls="dates">
-      <button
-        onClick={() => {
-          change((month + 1) % 12);
-          set(undefined);
-        }}
-      >
-        {new Date(2025, month, 1).toLocaleString("en-US", { month: "long" })}{" "}
-        <Icon n="down" size={9} />
-      </button>
+      <div className="between">
+        <IconButton
+          size="sm"
+          label="Previous month"
+          onClick={() => {
+            change((month + 11) % 12);
+            set(undefined);
+          }}
+        >
+          <Icon n="prev" />
+        </IconButton>
+        {day.toLocaleString("en-US", { month: "long", year: "numeric" })}
+        <IconButton
+          size="sm"
+          label="Next month"
+          onClick={() => {
+            change((month + 1) % 12);
+            set(undefined);
+          }}
+        >
+          <Icon n="next" />
+        </IconButton>
+      </div>
       <DateStrip
         label="Date"
         start={new Date(2025, month, 5)}
@@ -623,7 +660,7 @@ function Controls({ t }: { t: number }) {
               key={name}
               aria-label={["Wi-Fi", "Bluetooth", "Airplane mode", "Do not disturb"][i]}
               aria-pressed={!!on}
-              className={"round " + (on ? "black" : "")}
+              className={on ? "material-well" : "material-face"}
               onClick={() => toggle(name, +!on)}
             >
               <Icon n={name} size={18} />
@@ -633,7 +670,7 @@ function Controls({ t }: { t: number }) {
       </div>
       {(["volume", "sun"] as const).map((name, i) => (
         <Slider
-          className="level"
+          className="h-[116px] w-10"
           key={name}
           orientation="vertical"
           aria-label={i ? "Brightness" : "Volume"}
@@ -647,8 +684,8 @@ function Controls({ t }: { t: number }) {
 }
 const ranges = ["7d", "14d", "30d"].map((label) => ({ label, value: label }));
 const trend = [
-  4, 3, 11, 12, 9, 10, 7, 6, 15, 17, 13, 15, 10, 12, 20, 19, 17, 18, 14, 16, 24, 20, 19, 21, 17,
-  21, 27, 24, 25, 22,
+  4, 3, 11, 12, 9, 10, 7, 6, 15, 17, 13, 15, 10, 12, 20, 19, 17, 18, 14, 16, 24, 20, 19,
+  21, 17, 21, 27, 24, 25, 22,
 ];
 function Trends({ t }: { t: number }) {
   const [mode, set] = useState<string>();
@@ -676,13 +713,7 @@ function Trends({ t }: { t: number }) {
       <div className="between">
         <strong>{users.toLocaleString("en-US")}</strong>+{(12.5 + 9 * k).toFixed(1)}%
       </div>
-      <Sparkline
-        className={k > 0.2 ? "accent" : ""}
-        label={users + " users"}
-        area
-        endPoint
-        values={values}
-      />
+      <Sparkline label={users + " users"} area endPoint values={values} />
       <Segmented
         className="segments"
         label="Period"
@@ -739,7 +770,7 @@ function Tools({ t }: { t: number }) {
         return (
           <button
             key={name}
-            className={on ? "black" : ""}
+            className={on ? "material-thumb" : ""}
             aria-pressed={on}
             aria-label={["Bold", "Italic", "Underline"][i]}
             onClick={() => set({ ...flags, [name]: !on })}
@@ -753,7 +784,7 @@ function Tools({ t }: { t: number }) {
           key={name}
           aria-label={name}
           aria-pressed={align === name}
-          className={align === name ? "black" : ""}
+          className={align === name ? "material-thumb" : ""}
           onClick={() => choose(name)}
         >
           <Icon n={name} size={15} />
@@ -778,27 +809,28 @@ function Heart({ t }: { t: number }) {
     );
   });
   return (
-    <Block id={16} cls={"pad heart " + (k > 0.2 ? "live" : "")}>
-      <button className="between" onClick={() => freeze(frozen === undefined ? t : undefined)}>
+    <Block id={16} cls="pad heart">
+      <button
+        className="between"
+        onClick={() => freeze(frozen === undefined ? t : undefined)}
+      >
         <Icon n="heart" size={15} />
-        Heart rate <small>{frozen === undefined ? "Live" : "Paused"}</small>
+        Heart rate{" "}
+        <small data-live={frozen === undefined}>
+          {frozen === undefined ? "Live" : "Paused"}
+        </small>
       </button>
       <div className="between">
         <strong>{round(70 + k * 10)}</strong> bpm
-        <Sparkline
-          className={k > 0.2 ? "accent" : ""}
-          label="Heart rate"
-          values={values}
-          domain={[-1.35, 1.35]}
-          endPoint
-        />
+        <Sparkline label="Heart rate" values={values} domain={[-1.35, 1.35]} endPoint />
       </div>
     </Block>
   );
 }
 function Upload({ t }: { t: number }) {
   const clock = useClock(1);
-  const frac = clock.now ?? windowed(t, 23.7, 27.63, 1.11) + windowed(t, 28.67, 30.73, 0.59);
+  const frac =
+    clock.now ?? windowed(t, 23.7, 27.63, 1.11) + windowed(t, 28.67, 30.73, 0.59);
   const done = frac >= 1;
   const paused = clock.playing === false;
   const percent = round(64 + 36 * frac);
@@ -806,17 +838,18 @@ function Upload({ t }: { t: number }) {
     <Block id={17} cls="upload pad">
       <div>
         <Icon n="upload" size={15} />{" "}
-        {done ? "Uploading files" : paused ? "Paused" : "Uploading files"}{" "}
+        {done ? "Uploaded" : paused ? "Paused" : "Uploading files"}{" "}
         <span>{percent}%</span>
       </div>
       <div>
         <Progress
-          className={"progress " + (done ? "accent" : "")}
+          className="flex-1"
+          tone={done && t >= 22.1 && t < 28.54 ? "result" : "ink"}
           aria-label="Files uploaded"
           value={percent}
         />
         <button
-          className="round"
+          className="material-face rounded-full"
           aria-label={done ? "Restart upload" : paused ? "Resume upload" : "Pause upload"}
           onClick={() => clock.go(done ? 0 : frac, done || paused)}
         >
@@ -830,7 +863,9 @@ function Upload({ t }: { t: number }) {
 function Photos({ t }: { t: number }) {
   const [index, set] = useState<number>();
   const p =
-    index === undefined ? windowed(t, 24.24, 28.13, 0.65) + windowed(t, 28.67, 31.26, 0.55) : 1;
+    index === undefined
+      ? windowed(t, 24.24, 28.13, 0.65) + windowed(t, 28.67, 31.26, 0.55)
+      : 1;
   const spread =
     index === undefined
       ? 1 - windowed(t, 23.51, 28.36, 0.72) - windowed(t, 28.63, 31.33, 0.5)
@@ -860,7 +895,15 @@ function Photos({ t }: { t: number }) {
     </Block>
   );
 }
-const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const days = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
 function Weekly({ t }: { t: number }) {
   const [index, set] = useState<number>();
   const active = index ?? ((t > 24.63 && t < 28.23) || (t > 29.05 && t < 31.18) ? 4 : 3);
@@ -900,13 +943,15 @@ function Shoot({ t }: { t: number }) {
   const burst = ramp(elapsed, 1.12, 0.8);
   return (
     <Block id={20} cls="shoot bare">
-      <button onClick={() => clock.go()} className="round">
+      <button onClick={() => clock.go()} className="material-face rounded-full">
         <span className="court" style={{ opacity: k }}>
           <i />
           <b />
           <em />
         </span>
-        <span>{k < 0.5 ? "Shoot a three" : flight < 0.93 ? "Deep three" : "Swish! +3"}</span>
+        <span>
+          {k < 0.5 ? "Shoot a three" : flight < 0.93 ? "Deep three" : "Swish! +3"}
+        </span>
         <svg
           width={15}
           height={15}
@@ -918,8 +963,12 @@ function Shoot({ t }: { t: number }) {
             transform: `rotate(${flight * 470}deg)`,
           }}
         >
-          <circle r={7} fill="#d94e14" stroke="#111" />
-          <path d="M-7 0H7M0 -7V7M-4 -6q6 6 0 12M4 -6q-6 6 0 12" stroke="#151515" fill="none" />
+          <circle r={7} fill="var(--card)" stroke="var(--foreground)" />
+          <path
+            d="M-7 0H7M0 -7V7M-4 -6q6 6 0 12M4 -6q-6 6 0 12"
+            stroke="var(--foreground)"
+            fill="none"
+          />
         </svg>
         {burst > 0 &&
           burst < 1 &&
@@ -928,7 +977,7 @@ function Shoot({ t }: { t: number }) {
               key={i}
               className="confetti"
               style={{
-                background: ["#426fff", "#ffc824", "#ff7740"][i % 3],
+                background: i % 2 ? "var(--foreground)" : "var(--faint)",
                 opacity: 1 - burst,
                 left: 135 + Math.cos(i * 7) * burst * 55,
                 top: 17 + Math.sin(i * 7) * 42 * burst + burst * burst * 46,
@@ -949,7 +998,7 @@ function Eyes({ t }: { t: number }) {
   return (
     <Block id={21} cls="bare eyes">
       <button
-        className="round black"
+        className="material-face rounded-full"
         onClick={() => set(!said)}
         onPointerLeave={() => move(undefined)}
         onPointerMove={(e) => {
@@ -962,7 +1011,11 @@ function Eyes({ t }: { t: number }) {
       >
         <span>{said ? "Hello there!" : "Say hello"}</span>
         {[1, 2].map((i) => (
-          <i key={i} style={{ transform: `scaleY(${blink ? 0.16 : 1})` }}>
+          <i
+            key={i}
+            className="material-well"
+            style={{ transform: `scaleY(${blink ? 0.16 : 1})` }}
+          >
             <b style={{ transform: `translate(${eyes[0]}px,${eyes[1]}px)` }} />
           </i>
         ))}
@@ -972,23 +1025,23 @@ function Eyes({ t }: { t: number }) {
 }
 
 const taps = [
-  [3.48, 429, 97],
-  [4.66, 287, 294],
-  [5.72, 176, 325],
-  [8.23, 146, 510],
-  [8.81, 186, 606],
-  [10.08, 418, 405],
-  [11.84, 405, 599],
-  [12.7, 361, 651],
-  [16.55, 676, 116],
-  [17.39, 576, 268],
-  [18.03, 630, 246],
-  [19.04, 893, 178],
-  [20.32, 828, 322],
-  [23.02, 523, 394],
-  [24.46, 863, 464],
-  [25.55, 839, 558],
-  [26.88, 819, 643],
+  [3.48, 401, 62],
+  [4.66, 288, 284],
+  [5.72, 187, 301],
+  [8.23, 153, 534],
+  [8.81, 196, 634],
+  [10.08, 392, 421],
+  [11.84, 403, 654],
+  [12.7, 352, 646],
+  [16.55, 674, 105],
+  [17.39, 588, 277],
+  [18.03, 632, 250],
+  [19.04, 884, 165],
+  [20.32, 821, 316],
+  [23.02, 530, 413],
+  [24.46, 856, 500],
+  [25.55, 832, 602],
+  [26.88, 817, 666],
 ];
 function Pointer({ t }: { t: number }) {
   const spot = taps.find(([s]) => t > s - 0.32 && t < s + 0.36);

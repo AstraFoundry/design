@@ -128,7 +128,7 @@ export function TreeView({
     <ul
       role="tree"
       aria-label={label}
-      className={cn("text-sm text-foreground", className)}
+      className={cn("material-well rounded-xl p-1 text-sm text-foreground", className)}
     >
       {visible.map((item) => {
         const branch = !!item.children?.length;
@@ -156,8 +156,10 @@ export function TreeView({
           >
             <div
               className={cn(
-                "flex h-9 cursor-default items-center gap-1.5 rounded-lg pe-2 select-none hover:bg-flat-face-hover [&_svg]:size-4 [&_svg]:shrink-0",
-                selected === item.id && "bg-flat-face font-medium",
+                "flex h-8 cursor-default items-center gap-1.5 rounded-lg pe-2 select-none [&_svg]:size-4 [&_svg]:shrink-0",
+                selected === item.id
+                  ? "material-thumb font-medium"
+                  : "border border-transparent hover:bg-flat-face-hover",
               )}
               style={{ paddingInlineStart: 8 + 16 * (item.level - 1) }}
               onClick={() => {

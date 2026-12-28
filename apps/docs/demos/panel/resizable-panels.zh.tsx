@@ -9,11 +9,11 @@ export default function ResizablePanelsDemo() {
       defaultValue={35}
       min={22}
       max={65}
-      className="h-44 max-w-lg overflow-hidden rounded-xl border border-border bg-card text-sm"
+      className="h-44 max-w-lg overflow-hidden material-field rounded-continuous-xl text-sm"
     >
       <div className="p-3">
         <p className="text-muted-foreground">笔记</p>
-        <p className="mt-3 rounded-lg bg-flat-face px-2 py-1.5 font-medium">发布计划</p>
+        <p className="mt-3 material-thumb rounded-lg px-2 py-1.5 font-medium">发布计划</p>
         <p className="px-2 py-1.5">归档</p>
       </div>
       <div className="p-3">

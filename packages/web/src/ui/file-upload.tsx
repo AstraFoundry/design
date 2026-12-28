@@ -88,12 +88,11 @@ export function FileUpload({
       <label
         data-dragging={dragging && !disabled ? "" : undefined}
         className={cn(
-          "relative flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border px-4 py-6 text-center",
-          "transition-colors duration-(--duration-press) ease-out motion-reduce:transition-none",
+          "material-well group relative flex flex-col items-center gap-1.5 rounded-2xl px-4 py-5 text-center",
           "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
           disabled
             ? "opacity-50"
-            : "hover:bg-flat-face data-dragging:border-foreground data-dragging:bg-flat-face",
+            : "data-dragging:outline data-dragging:-outline-offset-4 data-dragging:outline-foreground",
         )}
         onDragOver={(event) => {
           event.preventDefault();
@@ -126,10 +125,19 @@ export function FileUpload({
             input.value = "";
           }}
         />
-        <Upload aria-hidden className="mb-1 size-5" />
+        <span
+          className={cn(
+            "material-thumb mb-1 grid size-10 place-items-center rounded-full",
+            "motion-safe:transition-transform motion-safe:duration-(--duration-press) motion-safe:ease-out",
+            !disabled &&
+              "motion-safe:group-hover:-translate-y-0.5 motion-safe:group-active:translate-y-0 motion-safe:group-data-dragging:-translate-y-1",
+          )}
+        >
+          <Upload aria-hidden className="size-[18px]" />
+        </span>
         <span className="font-medium">{label}</span>
         {description ? (
-          <span id={id} className="text-xs text-muted-foreground">
+          <span id={id} className="text-[13px] leading-snug text-muted-foreground">
             {description}
           </span>
         ) : null}
@@ -175,7 +183,7 @@ export function AttachmentList({
   return (
     <ul
       aria-label={label}
-      className={cn("divide-y divide-border text-sm text-foreground", className)}
+      className={cn("material-text text-sm text-foreground", className)}
     >
       {items.map((item) => (
         <li key={item.id} className="flex items-center gap-3 py-2">
@@ -186,7 +194,7 @@ export function AttachmentList({
               className="size-9 rounded-lg object-cover outline -outline-offset-1 outline-(--image-outline)"
             />
           ) : (
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-flat-face">
+            <span className="material-well grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground">
               <FileIcon aria-hidden className="size-4" />
             </span>
           )}
@@ -199,7 +207,9 @@ export function AttachmentList({
               <span className="block truncate">{item.name}</span>
             )}
             {item.detail != null ? (
-              <div className="truncate text-xs text-muted-foreground">{item.detail}</div>
+              <div className="truncate text-xs tabular-nums text-muted-foreground">
+                {item.detail}
+              </div>
             ) : null}
           </div>
           {onRemove ? (
@@ -266,7 +276,7 @@ export function UploadQueue({
   return (
     <ul
       aria-label={label}
-      className={cn("divide-y divide-border text-sm text-foreground", className)}
+      className={cn("material-text space-y-5 text-sm text-foreground", className)}
     >
       {items.map((item) => {
         const { name, status, progress } = item;
@@ -279,12 +289,15 @@ export function UploadQueue({
         const showProgress =
           status === "uploading" || (status === "paused" && value !== null);
         return (
-          <li key={item.id} data-status={status} className="flex items-center gap-2 py-3">
+          <li key={item.id} data-status={status} className="flex items-center gap-1.5">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
                 {showProgress && value !== null ? (
-                  <span aria-hidden className="text-xs tabular-nums">
+                  <span
+                    aria-hidden
+                    className="text-xs tabular-nums text-muted-foreground"
+                  >
                     {Math.round(value)}%
                   </span>
                 ) : null}
@@ -314,7 +327,7 @@ export function UploadQueue({
               return (
                 <IconButton
                   key={key === "cancel" || key === "remove" ? "dismiss" : "primary"}
-                  variant="ghost"
+                  variant={key === "cancel" || key === "remove" ? "ghost" : "secondary"}
                   size="sm"
                   label={action.label(item)}
                   onClick={() => action.onClick(item)}

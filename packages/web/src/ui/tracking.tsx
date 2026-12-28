@@ -28,15 +28,16 @@ export function Timeline({ label, items, className }: TimelineProps) {
         <li key={item.id} className="relative flex items-start gap-3 pb-5 last:pb-0">
           <span
             aria-hidden
-            className="absolute inset-s-2 top-4 bottom-0 w-px bg-border"
+            data-orientation="vertical"
+            className="material-groove absolute inset-s-2 top-[18px] bottom-[-2px] w-px"
             hidden={item === items.at(-1)}
           />
-          <span className="relative grid size-4 shrink-0 place-items-center self-start mt-0.5">
+          <span className="material-well relative mt-0.5 grid size-4 shrink-0 place-items-center rounded-full">
             <StatusDot tone={item.tone} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <span className="font-medium">{item.title}</span>
+              <span className="material-text font-medium">{item.title}</span>
               {item.time != null && (
                 <span className="text-xs tabular-nums text-muted-foreground">
                   {item.time}
@@ -64,8 +65,10 @@ export interface StatProps {
 export function Stat({ label, value, detail, className }: StatProps) {
   return (
     <dl className={cn("min-w-0 text-foreground", className)}>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-3xl font-medium tracking-tight tabular-nums">{value}</dd>
+      <dt className="material-text text-sm font-medium text-muted-foreground">{label}</dt>
+      <dd className="material-text mt-1 text-3xl font-medium tracking-tight tabular-nums">
+        {value}
+      </dd>
       {detail != null && (
         <dd className="mt-1.5 text-sm text-muted-foreground">{detail}</dd>
       )}
@@ -97,8 +100,10 @@ export function Stepper({ label, items, value, onValueChange, className }: Stepp
             <span
               aria-hidden
               className={cn(
-                "grid size-6 shrink-0 place-items-center rounded-full bg-flat-face text-xs font-medium tabular-nums",
-                current && "bg-foreground text-background",
+                "grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium tabular-nums",
+                current
+                  ? "material-bar bg-foreground text-background [text-shadow:none]"
+                  : "material-well",
               )}
             >
               {index < active ? <Check className="size-3.5" /> : index + 1}
@@ -107,19 +112,22 @@ export function Stepper({ label, items, value, onValueChange, className }: Stepp
           </>
         );
         const style = cn(
-          "inline-flex min-h-9 items-center gap-1.5 rounded-full px-1.5 text-muted-foreground",
-          current && "font-medium text-foreground",
+          "inline-flex min-h-9 items-center gap-1.5 rounded-full ps-1 pe-2.5",
+          current
+            ? "material-face font-medium text-foreground"
+            : "material-text border border-transparent text-muted-foreground",
         );
         return (
           <li key={item.id} className="flex items-center gap-1.5">
-            {index > 0 && <span aria-hidden className="h-px w-4 bg-border" />}
+            {index > 0 && <span aria-hidden className="material-groove h-px w-4" />}
             {onValueChange ? (
               <button
                 type="button"
                 className={cn(
                   style,
                   focusRing,
-                  "hover:bg-flat-face-hover disabled:pointer-events-none disabled:opacity-50",
+                  "transition-[scale,background-color] duration-(--duration-press) ease-out motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
+                  !current && "hover:bg-flat-face-hover hover:text-foreground",
                 )}
                 aria-current={current ? "step" : undefined}
                 disabled={item.disabled}

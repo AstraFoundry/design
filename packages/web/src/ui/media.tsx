@@ -12,6 +12,7 @@ import {
 import { cn } from "../lib/cn.js";
 import { Carousel } from "./carousel.js";
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from "./dialog.js";
+import { StatusDot } from "./display.js";
 import { IconButton } from "./icon-button.js";
 import { focusRing } from "./styles.js";
 
@@ -176,7 +177,7 @@ function VoicePlayer({
     <div
       role="group"
       aria-label={label}
-      className={cn("text-sm text-foreground", className)}
+      className={cn("material-text text-sm text-foreground", className)}
     >
       <audio
         ref={ref}
@@ -204,39 +205,38 @@ function VoicePlayer({
           onEnded?.();
         }}
       />
-      <div className="flex items-center gap-3">
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+        <span className="truncate font-medium">{label}</span>
+        <span dir="ltr" className="shrink-0 text-xs tabular-nums text-muted-foreground">
+          {time(position)} / {time(duration)}
+        </span>
+      </div>
+      <div className="material-well flex items-center gap-3 rounded-full p-1 pe-4">
         <IconButton label={playing ? pauseLabel : playLabel} onClick={toggle}>
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </IconButton>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-medium">{label}</span>
-            <span
-              dir="ltr"
-              className="shrink-0 text-xs tabular-nums text-muted-foreground"
-            >
-              {time(position)} / {time(duration)}
-            </span>
-          </div>
-          <Waveform
-            label={seekLabel}
-            peaks={peaks}
-            duration={duration}
-            currentTime={position}
-            onSeek={(seconds) => {
-              if (ref.current) ref.current.currentTime = seconds;
-              setPosition(seconds);
-            }}
-          />
-        </div>
+        <Waveform
+          className="h-8 flex-1"
+          label={seekLabel}
+          peaks={peaks}
+          duration={duration}
+          currentTime={position}
+          onSeek={(seconds) => {
+            if (ref.current) ref.current.currentTime = seconds;
+            setPosition(seconds);
+          }}
+        />
       </div>
       {failed ? (
-        <div role="alert" className="mt-2">
+        <div role="alert" className="mt-2 flex items-center gap-1.5 text-[13px]">
+          <StatusDot tone="danger" />
           {errorLabel}
         </div>
       ) : null}
       {transcript ? (
-        <div className="mt-2 text-xs text-muted-foreground">{transcript}</div>
+        <div className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+          {transcript}
+        </div>
       ) : null}
     </div>
   );
@@ -265,30 +265,36 @@ export function PhotoStack({ label, images, className, ...rest }: PhotoStackProp
       type="button"
       aria-label={label}
       className={cn(
-        "group inline-flex min-h-32 items-center justify-center rounded-2xl px-6 disabled:opacity-50",
+        "group inline-flex min-h-32 max-w-full items-center justify-center rounded-2xl px-6 disabled:opacity-50",
+        "motion-safe:transition-[scale] motion-safe:duration-(--duration-press) motion-safe:active:scale-[0.97]",
         focusRing,
         className,
       )}
       {...rest}
     >
       {preview.map((image, index) => (
-        <img
+        <span
           key={index}
-          src={image.thumbnail ?? image.src}
-          alt=""
-          draggable={false}
           className={cn(
-            "relative h-24 w-20 rounded-xl border-2 border-card object-cover shadow-2",
-            "motion-safe:transition-transform motion-safe:duration-(--duration-indicator) motion-safe:ease-out",
-            index > 0 && "-ms-8",
+            "material-thumb relative block h-24 w-20 min-w-0 rounded-xl p-[3px]",
+            "motion-safe:transition-transform motion-safe:duration-(--duration-indicator) motion-safe:ease-spring",
+            index > 0 && "-ms-9",
+            preview.length === 3 && index === 1 && "-translate-y-2",
             preview.length > 1 &&
               index === 0 &&
-              "-rotate-9 motion-safe:group-hover:-translate-x-3 motion-safe:group-focus-visible:-translate-x-3",
+              "-rotate-6 motion-safe:group-hover:-translate-x-3 motion-safe:group-focus-visible:-translate-x-3",
             preview.length > 1 &&
               index === preview.length - 1 &&
-              "rotate-9 motion-safe:group-hover:translate-x-3 motion-safe:group-focus-visible:translate-x-3",
+              "rotate-6 motion-safe:group-hover:translate-x-3 motion-safe:group-focus-visible:translate-x-3",
           )}
-        />
+        >
+          <img
+            src={image.thumbnail ?? image.src}
+            alt=""
+            draggable={false}
+            className="size-full rounded-lg object-cover outline -outline-offset-1 outline-(--image-outline)"
+          />
+        </span>
       ))}
     </button>
   );
@@ -336,11 +342,11 @@ export function ImageGallery({
               <img
                 src={src}
                 alt={alt}
-                className="max-h-[60dvh] w-full rounded-2xl bg-flat-face object-contain"
+                className="material-well max-h-[60dvh] w-full rounded-2xl object-contain outline -outline-offset-1 outline-(--image-outline)"
               />
               <figcaption
                 aria-hidden
-                className="mt-3 text-center text-sm text-foreground"
+                className="material-text mt-3 text-center text-sm text-foreground"
               >
                 {alt}
               </figcaption>

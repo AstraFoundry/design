@@ -19,7 +19,7 @@ export function camera(t: number) {
     const p = windowed(t, s.start, s.end, 0.84);
     if (p <= 0) continue;
     const left = s.x ? 720 + 240 * p : 240 - 240 * p;
-    const top = s.y ? 525 + 165 * p : 195 - 165 * p;
+    const top = s.y ? 540 + 180 * p : 180 - 180 * p;
     return { z: 1 + p, x: -p * left, y: -p * top };
   }
   return { z: 1, x: 0, y: 0 };

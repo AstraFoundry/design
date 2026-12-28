@@ -1,6 +1,8 @@
 # Sunbeam Motion Lab
 
-This example translates [Damini Maurya’s 32-second interaction study](https://x.com/UxDamini_/status/2136863080235868256) into an interactive React scene. The example uses a 960 × 720 design surface. The components in the published library follow Sunbeam's material and color tokens. The video study's cool neutrals, accent blue, simulated cursor and camera belong to this example.
+This example translates [Damini Maurya’s 32-second interaction study](https://x.com/UxDamini_/status/2136863080235868256) into an interactive React scene. The example uses a 960 × 720 design surface. The study supplies the interaction sequence. Both pages compile the same [Sunbeam design tokens and materials](../../packages/web/DESIGN.md) as the Web library. The scene uses a warm dotted canvas and floating panels, with recessed tracks and a raised face for the selected value. The yellow action follows the current chapter. Ink carries selection and the green dot indicates a live reading.
+
+Use the theme button to inspect the scene in light or dark mode. The workbench opens with raised panels. Switch to Flat there to check the same controls on page chrome. Both builds embed the fonts used by the documentation.
 
 ## Run from the repository root
 
@@ -47,7 +49,7 @@ The script drives the built consumer with an integer frame clock, disables incid
 | frames.csv | Per-frame luma SSIM (11 × 11 Gaussian, sigma 1.5), mean absolute 8-bit luma error, percent of pixels differing by at least 32 levels, frame-to-frame motion and the mean absolute error of the two motion maps |
 | regions.csv | The same SSIM map and luma error averaged over each fully visible component box. The coordinates are CSS pixels in the comparison surface. Overlays can cover other elements. |
 
-The scores are computed before H.264 encoding. The player shows decoded frames. The background contributes to the global score, and text rendering differs across operating systems. Use the region data and visual comparison to investigate individual interactions. No score measures functional equivalence.
+The scores are computed before H.264 encoding. The player shows decoded frames. The background contributes to the global score, and text rendering differs across operating systems. The scene deliberately changes panel geometry, typography, color and materials. Region scores compare the same pixel coordinates, so a moved control can overlap different content in the reference. Use the reports to locate transitions for inspection. Neither the global nor the regional score measures design quality or functional equivalence.
 
 ### Assets
 

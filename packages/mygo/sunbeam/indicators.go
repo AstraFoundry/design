@@ -20,23 +20,20 @@ func MeterRing(c *ui.Context, value, lo, hi float64, caption string) ui.Element 
 
 func indicatorRing(c *ui.Context, role ui.Role, value, lo, hi float64, caption string) ui.Element {
 	p := Colors(c)
-	track := p.FlatFace
-	if Current() == Raised {
-		track = p.WellFace
-	}
 	value = max(lo, min(value, hi))
 	fraction := float32(0)
 	if hi > lo {
 		fraction = float32((value - lo) / (hi - lo))
 	}
-	e := ui.Box(c).Role(role).Range(lo, hi, value).Size(80, 80).Center()
+	e := ui.Box(c).Role(role).Range(lo, hi, value).Size(80, 80).Radius(RadiusFull).Center()
+	Well(c, e)
 	fraction = e.AnimateTo("value", fraction, ui.Animation{Duration: DurationIndicator})
 	e.Draw(func(pt *ui.Painter, r ui.Rect) {
 		size := min(r.W, r.H)
 		cx, cy := r.X+r.W/2, r.Y+r.H/2
-		radius, width := size*18/40, size*3/40
+		radius, width := size*16/40, size*3/40
 		var path ui.Path
-		pt.StrokePath(path.Circle(cx, cy, radius), width, track)
+		pt.StrokePath(path.Circle(cx, cy, radius), width, p.FlatFace)
 		if fraction <= 0 {
 			return
 		}
@@ -49,10 +46,17 @@ func indicatorRing(c *ui.Context, role ui.Role, value, lo, hi float64, caption s
 		}
 		pt.StrokePolyline(points[:steps+1], width, checkedFill(p))
 	})
-	if caption != "" {
-		e.Children(func() { ui.Text(c, caption).SingleLine().TextColor(p.Foreground).AccessHidden(true) })
-	}
-	return e
+	return e.Children(func() {
+		// Leave the same annulus around the face as the web ring, at any size.
+		face := ui.Box(c).WidthPercent(60).HeightPercent(60).Radius(RadiusFull).Center().PassThrough()
+		Thumb(c, face)
+		if caption != "" {
+			face.Children(func() {
+				ui.Text(c, caption).SingleLine().TextColor(p.Foreground).
+					FontSize(TypeLabelMD.Size).FontWeight(TypeLabelMD.Weight).AccessHidden(true)
+			})
+		}
+	})
 }
 
 // AvatarWithStatus marks an avatar with a dot and includes its localized

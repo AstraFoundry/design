@@ -1,3 +1,12 @@
+import { Brand, Button, IconButton, Slider } from "@astrafoundry/design/ui";
+import { Moon } from "@astrafoundry/icons/moon";
+import { Sun } from "@astrafoundry/icons/sun";
+import { Play } from "@astrafoundry/icons/play";
+import { Pause } from "@astrafoundry/icons/pause";
+import { RotateCcw } from "@astrafoundry/icons/rotate-ccw";
+import { StepBack } from "@astrafoundry/icons/step-back";
+import { StepForward } from "@astrafoundry/icons/step-forward";
+import { slice } from "../../packages/icons/skills/sunbeam-icons/scripts/brand.mjs";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -20,7 +29,10 @@ function App() {
   const [playing, play] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [rev, reset] = useState(0);
-  const [tone, setTone] = useState(false);
+  const [dark, setDark] = useState(new URLSearchParams(location.search).has("dark"));
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
   const [manual, setManual] = useState(false);
   const pending = useRef(0);
   const t = frame / FPS;
@@ -72,20 +84,32 @@ function App() {
     setManual(true);
   };
   return (
-    <div className={"lab " + (tone ? "sunbeam" : "")}>
+    <div className="lab">
       {!capture && (
         <header>
-          <h1>
-            <i />
-            Sunbeam <span>Motion Lab</span>
+          <h1 lang="en">
+            <svg aria-hidden className="size-6" viewBox="0 0 100 100" fill="currentColor">
+              <path d={slice} />
+              <path d={slice} transform="rotate(180 50 50)" />
+            </svg>
+            <Brand label="Sunbeam" hideMark />
+            <span className="lab-name">Motion Lab</span>
           </h1>
-          <button aria-pressed={tone} onClick={() => setTone(!tone)}>
-            {tone ? "暖墨黄" : "演示蓝"} <b />
-          </button>
+          <IconButton
+            label={dark ? "切换浅色模式" : "切换深色模式"}
+            size="sm"
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </IconButton>
         </header>
       )}
       <div className="viewport" ref={view}>
-        <div className="canvas" style={{ transform: `scale(${size / 960})` }}>
+        <div
+          className="canvas bg-canvas bg-dot-grid"
+          lang="en"
+          style={{ transform: `scale(${size / 960})` }}
+        >
           <div
             className="board"
             key={rev}
@@ -99,30 +123,40 @@ function App() {
       </div>
       {!capture && (
         <div className="transport">
-          <input
-            type="range"
+          <Slider
             aria-label="视频帧"
-            max={959}
             value={frame}
-            onChange={(e) => go(+e.target.value)}
-            style={{
-              background: `linear-gradient(90deg,#332f24 ${(frame / 959) * 100}%,#dedad1 0)`,
+            max={frames - 1}
+            onValueChange={(v) => {
+              if (typeof v === "number") go(v);
             }}
           />
           <div className="buttons">
-            <button aria-label="上一帧" onClick={() => go(frame - 1)} disabled={!frame}>
-              −1
-            </button>
-            <button className="start" onClick={toggle}>
-              {playing ? "Ⅱ 暂停" : frame === 959 ? "↺ 重播" : "▶ 播放"}
-            </button>
-            <button aria-label="下一帧" onClick={() => go(frame + 1)} disabled={frame === 959}>
-              +1
-            </button>
+            <IconButton
+              label="上一帧"
+              size="sm"
+              onClick={() => go(frame - 1)}
+              disabled={!frame}
+            >
+              <StepBack />
+            </IconButton>
+            <Button variant="secondary" size="sm" onClick={toggle}>
+              {playing ? <Pause /> : frame === frames - 1 ? <RotateCcw /> : <Play />}
+              {playing ? "暂停" : frame === frames - 1 ? "重播" : "播放"}
+            </Button>
+            <IconButton
+              label="下一帧"
+              size="sm"
+              onClick={() => go(frame + 1)}
+              disabled={frame === frames - 1}
+            >
+              <StepForward />
+            </IconButton>
             <code>
               {toTime(frame)} <span> / 00:32:00</span>
             </code>
             <select
+              className="material-face rounded-full"
               aria-label="播放速度"
               value={speed}
               onChange={(e) => {
@@ -136,7 +170,9 @@ function App() {
                 </option>
               ))}
             </select>
-            <button onClick={() => go(0)}>重置</button>
+            <IconButton label="重置" size="sm" onClick={() => go(0)}>
+              <RotateCcw />
+            </IconButton>
           </div>
           <nav>
             {chapterLabels.map((name, i) => (
@@ -152,7 +188,7 @@ function App() {
           <p>
             {manual
               ? "手动交互中，播放或跳帧将恢复预设时间轴。"
-              : "点击任一控件试用，拖动时间轴或用 ±1 查看单帧。"}
+              : "点击任一控件试用，拖动时间轴或用前后按钮逐帧查看。"}
             <span>本地模拟 · 无声 · 30 fps</span>
           </p>
         </div>

@@ -53,7 +53,7 @@ export function TagInput({
     <div
       className={cn(
         fieldClasses,
-        "flex min-h-10 flex-wrap items-center gap-1.5 px-2 py-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring",
+        "flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl p-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring",
         className,
       )}
       data-disabled={disabled ? "" : undefined}
@@ -61,7 +61,7 @@ export function TagInput({
       {tags.map((tag) => (
         <span
           key={tag}
-          className="material-face inline-flex max-w-full items-center rounded-full ps-2.5 text-sm"
+          className="material-face inline-flex max-w-full items-center rounded-lg ps-2.5 text-sm font-medium"
         >
           <span className="truncate">{tag}</span>
           <button
@@ -70,7 +70,8 @@ export function TagInput({
             disabled={disabled}
             onClick={() => remove(tag)}
             className={cn(
-              "grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-flat-face-hover hover:text-foreground",
+              "grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-flat-face-hover hover:text-foreground",
+              "transition-[scale,background-color,color] duration-(--duration-press) ease-out motion-safe:active:scale-[0.97]",
               focusRing,
             )}
           >
@@ -86,7 +87,7 @@ export function TagInput({
         placeholder={placeholder}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="h-7 min-w-20 flex-1 bg-transparent ps-1 outline-none placeholder:text-muted-foreground"
+        className="h-7 min-w-20 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground"
         onPaste={(event) => {
           const data = event.clipboardData.getData("text");
           if (!delimiter.test(data)) return;

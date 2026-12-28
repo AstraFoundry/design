@@ -2,6 +2,7 @@
 
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "../lib/cn.js";
+import { SegmentThumb } from "./segment-thumb.js";
 import { focusRing } from "./styles.js";
 
 export interface DateStripProps {
@@ -72,34 +73,53 @@ export function DateStrip({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("flex gap-1 overflow-auto p-1", className)}
+      className={cn(
+        "min-w-0 overflow-x-auto scroll-px-1 rounded-continuous-2xl",
+        className,
+      )}
     >
-      {days.map((day, i) => (
-        <button
-          ref={(el) => {
-            refs.current[i] = el;
-          }}
-          key={day.getTime()}
-          role="radio"
-          type="button"
-          disabled={blocked[i]}
-          tabIndex={i === tabStop ? 0 : -1}
-          aria-checked={active === i}
-          aria-label={full.format(day)}
-          onKeyDown={(e) => keyDown(e, i)}
-          onClick={() => onValueChange(day)}
-          className={cn(
-            "flex min-w-10 shrink-0 flex-col whitespace-nowrap items-center gap-1 rounded-full px-2 py-2 text-sm disabled:opacity-40",
-            focusRing,
-            i === active ? "bg-foreground text-background" : "hover:bg-flat-face-hover",
-          )}
-        >
-          <span className="text-xs">{weekday.format(day)}</span>
-          <span className="tabular-nums">
-            {date.formatToParts(day).find((part) => part.type === "day")?.value}
-          </span>
-        </button>
-      ))}
+      <div
+        data-slot="track"
+        className="material-well relative isolate grid min-w-max auto-cols-fr grid-flow-col gap-1 rounded-continuous-2xl p-1"
+      >
+        <SegmentThumb
+          index={active}
+          count={count}
+          className="-z-10 rounded-continuous-xl"
+        />
+        {days.map((day, i) => (
+          <button
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            key={day.getTime()}
+            role="radio"
+            type="button"
+            disabled={blocked[i]}
+            tabIndex={i === tabStop ? 0 : -1}
+            aria-checked={active === i}
+            aria-label={full.format(day)}
+            onFocus={(e) =>
+              e.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+            }
+            onKeyDown={(e) => keyDown(e, i)}
+            onClick={() => onValueChange(day)}
+            className={cn(
+              "flex min-w-9 select-none flex-col items-center gap-1 rounded-continuous-xl px-1 py-2 text-sm font-medium whitespace-nowrap disabled:opacity-50",
+              "transition-colors duration-(--duration-press) ease-out",
+              focusRing,
+              i === active
+                ? "material-text text-foreground"
+                : "text-muted-foreground enabled:hover:text-foreground",
+            )}
+          >
+            <span className="text-xs">{weekday.format(day)}</span>
+            <span className="tabular-nums">
+              {date.formatToParts(day).find((part) => part.type === "day")?.value}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

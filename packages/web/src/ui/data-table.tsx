@@ -5,6 +5,7 @@ import { ArrowUp } from "@astrafoundry/icons/arrow-up";
 import { ArrowUpDown } from "@astrafoundry/icons/arrow-up-down";
 import { ChevronLeft } from "@astrafoundry/icons/chevron-left";
 import { ChevronRight } from "@astrafoundry/icons/chevron-right";
+import { Search } from "@astrafoundry/icons/search";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { Checkbox } from "./choice.js";
@@ -16,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "./display.js";
-import { Input } from "./field.js";
+import { Input, InputGroup, InputGroupAddon } from "./field.js";
 import { IconButton } from "./icon-button.js";
 import { focusRing } from "./styles.js";
 import { useManagedValue } from "./use-managed-value.js";
@@ -144,15 +145,18 @@ export function DataTable<T>({
   return (
     <div className={cn("flex w-full min-w-0 flex-col gap-2", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          size="sm"
-          aria-label={labels.filter}
-          placeholder={labels.filter}
-          className="min-w-32 flex-1"
-          value={query}
-          onChange={(event) => update({ query: event.target.value, page: 1 })}
-        />
+        <InputGroup size="sm" className="min-w-32 flex-1 gap-1.5 ps-2">
+          <InputGroupAddon>
+            <Search aria-hidden className="size-3.5" />
+          </InputGroupAddon>
+          <Input
+            type="search"
+            aria-label={labels.filter}
+            placeholder={labels.filter}
+            value={query}
+            onChange={(event) => update({ query: event.target.value, page: 1 })}
+          />
+        </InputGroup>
         {selection?.actions(picked, () => update({ selected: [] }))}
       </div>
       <Table aria-label={labels.table}>
@@ -190,8 +194,11 @@ export function DataTable<T>({
                     <button
                       type="button"
                       className={cn(
-                        "inline-flex h-8 items-center gap-1 rounded-md hover:text-foreground",
-                        direction && "text-foreground",
+                        "-mx-2 inline-flex h-8 items-center gap-1.5 rounded-full px-2",
+                        "transition-[color,background-color,scale] duration-(--duration-press) ease-out motion-safe:active:scale-[0.97]",
+                        direction
+                          ? "material-face text-foreground"
+                          : "material-text border border-transparent hover:bg-flat-face-hover hover:text-foreground",
                         focusRing,
                       )}
                       onClick={() =>
@@ -255,7 +262,7 @@ export function DataTable<T>({
       <div className="flex items-center gap-1">
         <span
           role="status"
-          className="me-auto ps-2 text-xs tabular-nums text-muted-foreground"
+          className="material-text me-auto ps-2 text-xs tabular-nums text-muted-foreground"
         >
           {labels.summary(page, pages, matches.length)}
         </span>

@@ -28,6 +28,8 @@ describe("circular indicators", () => {
     const meter = screen.getByRole("meter", { name: "Space" });
     const task = screen.getByRole("progressbar", { name: "Upload" });
     expect(meter.getAttribute("aria-valuenow")).toBe("15");
+    expect(meter.classList.contains("material-well")).toBe(true);
+    expect(screen.getByText("25%").classList.contains("material-thumb")).toBe(true);
     expect(
       meter.querySelector("circle:last-child")?.getAttribute("stroke-dashoffset"),
     ).toBe("0.75");
@@ -122,6 +124,8 @@ describe("vertical sliders", () => {
     );
     const thumb = screen.getByRole("slider", { name: "Volume" }) as HTMLInputElement;
     expect(thumb.getAttribute("aria-orientation")).toBe("vertical");
+    expect(thumb.closest(".material-thumb")?.querySelector("i")).toBeTruthy();
+    expect(container.querySelectorAll("i")).toHaveLength(1);
     const indicator = container.querySelector<HTMLElement>(".material-bar")!;
     expect(indicator.style.height).toBe("25%");
     await user.tab();
