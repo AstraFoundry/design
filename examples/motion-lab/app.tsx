@@ -124,6 +124,7 @@ function App() {
       {!capture && (
         <div className="transport">
           <Slider
+            className="px-3"
             aria-label="视频帧"
             value={frame}
             max={frames - 1}
